@@ -8,9 +8,9 @@ export const eventoRepositorio: EventoRepositorio = {
     try {
       await supabasePublico.rpc('registrar_evento', {
         p_visitor_token: evento.visitorToken,
-        p_type: evento.tipo,
-        p_source_path: evento.rutaOrigen,
-        ...(evento.vehiculoId != null && { p_vehicle_id: evento.vehiculoId }),
+        p_event: evento.tipo,
+        p_path: evento.rutaOrigen,
+        ...(evento.vehiculoId != null && { p_ref_id: evento.vehiculoId }),
       })
     } catch {
       // silencio a propósito
