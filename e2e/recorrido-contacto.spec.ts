@@ -12,7 +12,11 @@ test('un visitante filtra el catálogo, abre una ficha y contacta a un asesor', 
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Vehículos' }).first().click()
+  // { exact: true }: sin esto, "Vehículos" matchea por substring y también
+  // encuentra el link del logo ("El Importador de vehículos — inicio"). Con
+  // exact, matchea el de la nav principal Y el del pie de página — .first()
+  // toma el de la nav, que es el que está visible sin hacer scroll.
+  await page.getByRole('link', { name: 'Vehículos', exact: true }).first().click()
   await expect(page).toHaveURL(/\/vehiculos$/)
 
   const primeraFicha = page.locator('a[href^="/vehiculos/"]').first()
