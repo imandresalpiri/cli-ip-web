@@ -5,7 +5,9 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-01
-**Fase actual:** 1 — Home, catálogo y ficha. Terminada, pausada antes de la fase 2.
+**Fase actual:** 1 — Home, catálogo y ficha. Terminada y **verificada de punta a punta**:
+`pnpm test:e2e` corre completo contra la base local del CRM y pasa (4/4, escritorio y móvil).
+Pausada antes de la fase 2.
 
 ## Funcionando
 
@@ -33,9 +35,10 @@
   `pg_get_function_arguments` en CI para que un rename del lado del CRM no pase inadvertido.
 - **`/api/revalidar`** — webhook con cabecera secreta → `revalidateTag('catalogo', 'hours')`.
 - Medición propia (`page_view`, `vehiculo_view`) disparada en cliente, sin bloquear la UI.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` (19 tests: `precio.test.ts`, `mapper.test.ts`,
-  `solicitar-asesor.test.ts`, `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build` y
-  `pnpm presupuesto` pasan en verde. Todas las rutas ≤ 62 KB de JS (techo 180 KB).
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (22 tests: `precio.test.ts`, `mapper.test.ts`,
+  `solicitar-asesor.test.ts`, `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build`,
+  `pnpm presupuesto` y **`pnpm test:e2e` (4/4, escritorio y móvil)** pasan en verde. Todas las
+  rutas ≤ 62 KB de JS (techo 180 KB).
 - Auditoría de superficie (agente `auditor-superficie`) sobre todo el código nuevo: **sin GRAVE ni
   RIESGO**. Dos NOTA sin urgencia, ver «Deuda aceptada».
 
@@ -46,8 +49,7 @@ plan.)_
 
 ## Pendiente de decidir
 
-- **Nada bloquea la fase 2** desde el código. Sí falta, para probar la fase 1 de punta a punta,
-  todo lo de «Descubierto sobre la marcha» de abajo.
+- **Nada bloquea la fase 2** desde el código. La fase 1 ya está probada de punta a punta.
 
 ## Descubierto sobre la marcha
 
@@ -55,11 +57,24 @@ _(esta sección es la más valiosa del archivo: es lo que evita que el próximo 
 supuesto que ya sabemos falso.)_
 
 - **`.env.local` ya apunta a la base local del CRM** (`../ip`, `supabase status`) y
-  `NEXT_PUBLIC_SITE_URL=http://localhost:3000`. `pnpm gen:types` tal cual está en `package.json`
-  (`--project-id "$SUPABASE_PROJECT_ID"`) pega contra la API de gestión del proyecto remoto, no
-  contra una base local — para regenerar `src/shared/tipos/web.ts` desde la base local se usó
-  `supabase gen types typescript --db-url "$SUPABASE_DB_URL" --schema web` una vez a mano. Razonado
-  en `docs/DECISIONES.md`.
+  `NEXT_PUBLIC_SITE_URL=http://localhost:3001` — **3001, no 3000**: el CRM ya tiene el 3000 tomado
+  con su propio dev server, y `pnpm dev`/`pnpm start` de este repositorio bindean `-p 3001`
+  (`package.json`). `pnpm gen:types` sigue pegando contra la API de gestión del proyecto remoto
+  (`--project-id`); para regenerar contra la base local existe `pnpm gen:types:local`
+  (`--db-url "$SUPABASE_DB_URL"`). Detalle de ambos en `docs/DECISIONES.md`.
+- **Playwright no carga `.env.local` solo.** `playwright.config.ts` leía
+  `process.env['NEXT_PUBLIC_SITE_URL']` directo, pero ese archivo lo ejecuta el CLI de Playwright,
+  sin el loader de entorno de Next (`next dev`/`build` sí lo cargan automático). Sin esto, `BASE`
+  caía siempre al valor hardcodeado y `webServer.reuseExistingServer` terminaba reusando lo que sea
+  que responda en ese puerto — en este equipo, el dev server del CRM en el 3000 — en vez de levantar
+  el sitio real. Se agregó `process.loadEnvFile('.env.local')` (nativo de Node, sin dependencia
+  nueva) al principio de `playwright.config.ts`, condicionado a que el archivo exista (en CI no
+  existe; las variables llegan por `env:` del job).
+- **Un proceso `pnpm start` manual que quedó corriendo de una sesión de depuración anterior
+  enmascaró el fix de `z.guid()` durante un buen rato**: con `reuseExistingServer: true`,
+  `pnpm test:e2e` seguía sirviendo ese build viejo (con `z.uuid()` todavía) en vez de reconstruir.
+  Si `pnpm test:e2e` falla de una forma que no tiene sentido con el código actual, lo primero es
+  `ss -ltnp | grep 3001` y matar cualquier proceso que no haya arrancado Playwright en esta corrida.
 - **`src/shared/tipos/web.ts` ya está generado**, no escrito a mano, y confirmó que la hipótesis
   anterior tenía cuatro nombres de parámetro mal: `solicitar_asesor` usa `p_vehiculo_id`/`p_origen`
   (no `p_vehicle_id`/`p_origin`) y le faltaba mandar `p_source` (por eso la atribución caía siempre
@@ -73,15 +88,14 @@ supuesto que ya sabemos falso.)_
   null. `entities/vehiculo/mapper.ts` las valida con `campoRequerido()` (lanza si alguna llega null
   de verdad) en vez de asumirlas con un `!`. Si se regenera el archivo de nuevo, revisar que
   `FilaVehiculo` siga coincidiendo con la nulidad real del `Row` generado.
-- **Los `id` de la semilla local (`../ip`) no son UUID válidos según RFC 4122**: usan formato
-  `d0000000-0000-0000-0000-000000000070` con nibble de versión `0`, que ni `z.uuid()` de Zod 4 ni
-  ningún UUID real generado por Postgres (`gen_random_uuid()`) producen — la única excepción que
-  Zod acepta fuera del rango de versión 1-8 es el UUID nulo exacto
-  (`00000000-0000-0000-0000-000000000000`). Bloquea `pnpm test:e2e` en el flujo de contacto (el
-  `vehiculoId` que viaja al RPC no pasa la validación) porque la semilla usa ese formato en vehículos
-  y asesores por igual. **No es un bug de este repositorio** — la validación estricta es la correcta
-  para producción — es un problema del script de semilla del CRM. Pendiente de resolver ahí antes de
-  poder correr el recorrido de contacto de punta a punta contra la base local.
+- **`z.uuid()` era más estricto que lo que Postgres exige, y era un bug de este repositorio.**
+  El tipo `uuid` de Postgres acepta cualquier valor de 128 bits con la forma correcta; el versionado
+  RFC 4122 (nibble de versión 1-8, variante 8/9/a/b) es una convención de cómo se _genera_ un uuid,
+  no una restricción de la base. `z.uuid()` de Zod 4 sí lo exige, y rechazaba `vehiculoId` de
+  vehículos reales de la semilla local (formato `d0000000-…-000000000070`, nibble de versión `0`) —
+  un id determinista o un import viejo en producción habría tenido el mismo problema. Se cambió a
+  `z.guid()` (valida forma, no versión) en los dos esquemas que reciben un id que viene de la base.
+  Razonado en `docs/DECISIONES.md`, con un test que fija la decisión para que no se revierta.
 - **La factoría de Server Actions que proponía el plan no compila.** Next.js exige que una Server
   Action sea una función de nivel superior estáticamente analizable; una función devuelta por una
   fábrica de inyección de dependencias falla en build con «Functions cannot be passed directly to
@@ -135,12 +149,18 @@ supuesto que ya sabemos falso.)_
   `docs/DECISIONES.md`.
 - **Las cinco cosas que faltan en la UI del CRM** están en `docs/PENDIENTES-CRM.md`. Sin la número 1
   (el botón «Contacté»), la cola se atasca en producción a los pocos días.
+- **La pantalla de confirmación no anteponía el `#` al código de referencia.** El RPC devuelve
+  `ref` como `"WEB-684A"`, sin `#`; `.claude/rules/acciones.md` documenta el formato de
+  presentación como `#WEB-XXXX`. `pantalla-confirmacion.tsx` ahora antepone el `#` al renderizar,
+  no lo pide el RPC.
+- **`e2e/recorrido-contacto.spec.ts` tenía un locator ambiguo**: `getByRole('link', { name:
+'Vehículos' })` sin `exact: true` matchea por substring, así que también encontraba el link del
+  logo del header (`"El Importador de vehículos — inicio"`, contiene «vehículos»), que aparece
+  antes en el DOM y ganaba el `.first()`. Nunca se había ejercitado hasta correr el spec de punta a
+  punta contra datos reales.
 
 ## Deuda aceptada
 
-- **`pnpm test:e2e` corre contra la base local, pero el recorrido de contacto no pasa** — bloqueado
-  por los `id` de semilla no conformes a RFC 4122 (ver «Descubierto sobre la marcha»), no por el
-  código de este repositorio. El spec `e2e/recorrido-contacto.spec.ts` no se tocó.
 - **La service key vive en este repositorio** para el acceso de cliente, aislada en
   `src/infra/supabase/portal/` (fase 4, todavía no escrita) y vigilada por un job de CI. Razonada
   en `docs/DECISIONES.md`.
