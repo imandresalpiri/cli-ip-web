@@ -23,10 +23,19 @@
   precio, botón de contacto. 404 propio que lleva de vuelta al catálogo.
 - **Botón «Contactar asesor disponible»** — Server Action contra `web.solicitar_asesor`, con Zod,
   `visitor_token` en cookie propia, pantalla de confirmación (nunca `alert()`).
+- **El contrato con `web.solicitar_asesor` y `web.registrar_evento` está confirmado contra la base
+  real** (local, `../ip`), no adivinado: `src/shared/tipos/web.ts` es generado
+  (`supabase gen types`), `src/infra/repositorios/solicitudes.ts` mapea las once columnas reales del
+  RPC (incluido `es_directo`/`es_respaldo` en la pantalla de confirmación, no solo tipados), y tanto
+  `p_source` como `p_event` tienen su tipo unión (`FuenteSolicitud`, `TipoEvento`) y su Zod en
+  `features/*/esquemas/` — un valor fuera de la lista no compila y no pasa el `safeParse`.
+  `scripts/verificar-contrato.mjs` (`pnpm contrato`) lo vigila contra
+  `pg_get_function_arguments` en CI para que un rename del lado del CRM no pase inadvertido.
 - **`/api/revalidar`** — webhook con cabecera secreta → `revalidateTag('catalogo', 'hours')`.
 - Medición propia (`page_view`, `vehiculo_view`) disparada en cliente, sin bloquear la UI.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` (13 tests: `precio.test.ts`, `mapper.test.ts`),
-  `pnpm build` y `pnpm presupuesto` pasan en verde. Todas las rutas ≤ 62 KB de JS (techo 180 KB).
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (19 tests: `precio.test.ts`, `mapper.test.ts`,
+  `solicitar-asesor.test.ts`, `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build` y
+  `pnpm presupuesto` pasan en verde. Todas las rutas ≤ 62 KB de JS (techo 180 KB).
 - Auditoría de superficie (agente `auditor-superficie`) sobre todo el código nuevo: **sin GRAVE ni
   RIESGO**. Dos NOTA sin urgencia, ver «Deuda aceptada».
 
@@ -45,20 +54,34 @@ plan.)_
 _(esta sección es la más valiosa del archivo: es lo que evita que el próximo prompt repita un
 supuesto que ya sabemos falso.)_
 
-- **El esquema `web` seguía sin exponerse en PostgREST** durante toda la sesión, y `.env.local`
-  quedó con los valores de `.env.example` sin completar (no se puede leer ni editar: está en el
-  deny-list de `.claude/settings.json`, y **`NEXT_PUBLIC_SITE_URL` ahí apunta al dominio real de
-  producción**, no a `localhost`). Consecuencia práctica: **no se corrió `pnpm gen:types` ni
-  `pnpm test:e2e`** en esta sesión — correr el segundo con esa variable sin corregir mandaría
-  tráfico de prueba al dominio real. Antes de la próxima sesión: completar `.env.local` a mano
-  (credenciales del Supabase del CRM + `NEXT_PUBLIC_SITE_URL=http://localhost:3000` para desarrollo
-  local) y hacer el paso 0 de `docs/PENDIENTES-CRM.md`.
-- **`src/shared/tipos/web.ts` está escrito a mano**, no generado. Las columnas de `web.vehiculos`,
-  `web.asesores` y `web.ajustes` están confirmadas contra las migraciones SQL, pero los nombres de
-  parámetros de `solicitar_asesor` y `registrar_evento` (`p_visitor_token`, `p_source_path`,
-  `p_vehicle_id`, `p_origin`, `p_asesor_handle`, `p_type`) son una **hipótesis** basada en
-  `.claude/rules/acciones.md`. Hay que confirmarlos contra el tipo real en cuanto `pnpm gen:types`
-  pueda correr, y ajustar `src/infra/repositorios/solicitudes.ts` y `eventos.ts` si no coinciden.
+- **`.env.local` ya apunta a la base local del CRM** (`../ip`, `supabase status`) y
+  `NEXT_PUBLIC_SITE_URL=http://localhost:3000`. `pnpm gen:types` tal cual está en `package.json`
+  (`--project-id "$SUPABASE_PROJECT_ID"`) pega contra la API de gestión del proyecto remoto, no
+  contra una base local — para regenerar `src/shared/tipos/web.ts` desde la base local se usó
+  `supabase gen types typescript --db-url "$SUPABASE_DB_URL" --schema web` una vez a mano. Razonado
+  en `docs/DECISIONES.md`.
+- **`src/shared/tipos/web.ts` ya está generado**, no escrito a mano, y confirmó que la hipótesis
+  anterior tenía cuatro nombres de parámetro mal: `solicitar_asesor` usa `p_vehiculo_id`/`p_origen`
+  (no `p_vehicle_id`/`p_origin`) y le faltaba mandar `p_source` (por eso la atribución caía siempre
+  en `boton_general`); `registrar_evento` usa `p_event`/`p_path` (no `p_type`/`p_source_path`) y
+  `p_ref_id` (no `p_vehicle_id`). Ninguno de los dos RPC falla con un valor inválido — coercionan o
+  descartan en silencio — así que ahora `p_source` y `p_event` tienen tipo unión + Zod en el código,
+  y `scripts/verificar-contrato.mjs` vigila los nombres reales en CI.
+- **Los tipos generados de `web.vehiculos` marcan casi todas las columnas `| null`**, incluidas
+  `id`, `slug`, `titulo`, `destacado`, `publicado_en` y `actualizado_en` — Postgres no propaga el
+  `NOT NULL` de las tablas base a través de una vista, aunque en la práctica esas columnas nunca son
+  null. `entities/vehiculo/mapper.ts` las valida con `campoRequerido()` (lanza si alguna llega null
+  de verdad) en vez de asumirlas con un `!`. Si se regenera el archivo de nuevo, revisar que
+  `FilaVehiculo` siga coincidiendo con la nulidad real del `Row` generado.
+- **Los `id` de la semilla local (`../ip`) no son UUID válidos según RFC 4122**: usan formato
+  `d0000000-0000-0000-0000-000000000070` con nibble de versión `0`, que ni `z.uuid()` de Zod 4 ni
+  ningún UUID real generado por Postgres (`gen_random_uuid()`) producen — la única excepción que
+  Zod acepta fuera del rango de versión 1-8 es el UUID nulo exacto
+  (`00000000-0000-0000-0000-000000000000`). Bloquea `pnpm test:e2e` en el flujo de contacto (el
+  `vehiculoId` que viaja al RPC no pasa la validación) porque la semilla usa ese formato en vehículos
+  y asesores por igual. **No es un bug de este repositorio** — la validación estricta es la correcta
+  para producción — es un problema del script de semilla del CRM. Pendiente de resolver ahí antes de
+  poder correr el recorrido de contacto de punta a punta contra la base local.
 - **La factoría de Server Actions que proponía el plan no compila.** Next.js exige que una Server
   Action sea una función de nivel superior estáticamente analizable; una función devuelta por una
   fábrica de inyección de dependencias falla en build con «Functions cannot be passed directly to
@@ -104,6 +127,10 @@ supuesto que ya sabemos falso.)_
 - **`web.vehiculos_usa` devuelve cero filas hasta que alguien marque `is_public_listing = true`.**
   Arranca en `false` para todos a propósito. Cero filas ahí es correcto, no es un bug.
 - **Un asesor sin `public_whatsapp` no entra en la cola**, aunque tenga `is_public_profile`.
+  `web.asesores` no exige `public_whatsapp` para listar a alguien, pero `solicitar_asesor` sí lo
+  exige para asignarle un turno — un asesor puede aparecer en `/asesores` (fase 2) y no recibir
+  nunca un contacto. Hay que decidir qué hacer con ese caso cuando se construya esa página: ocultar
+  al asesor, o mostrarlo sin el botón de contacto directo.
 - **TypeScript 6, no 7**, a propósito: TS 7 rompe el typed linting. Razón completa en
   `docs/DECISIONES.md`.
 - **Las cinco cosas que faltan en la UI del CRM** están en `docs/PENDIENTES-CRM.md`. Sin la número 1
@@ -111,21 +138,15 @@ supuesto que ya sabemos falso.)_
 
 ## Deuda aceptada
 
-- **`pnpm test:e2e` no se corrió en esta sesión** (ver arriba: `.env.local` sin completar de forma
-  segura para local). El spec `e2e/recorrido-contacto.spec.ts` existe y cubre el recorrido de
-  `docs/PLAN.md`, incluida la prueba de que dos visitantes reciben asesores distintos, pero está
-  sin ejecutar.
+- **`pnpm test:e2e` corre contra la base local, pero el recorrido de contacto no pasa** — bloqueado
+  por los `id` de semilla no conformes a RFC 4122 (ver «Descubierto sobre la marcha»), no por el
+  código de este repositorio. El spec `e2e/recorrido-contacto.spec.ts` no se tocó.
 - **La service key vive en este repositorio** para el acceso de cliente, aislada en
   `src/infra/supabase/portal/` (fase 4, todavía no escrita) y vigilada por un job de CI. Razonada
   en `docs/DECISIONES.md`.
 - **`ALTER DEFAULT PRIVILEGES` del esquema `web`** quedaba dando `SELECT` automático a `anon` sobre
   cualquier tabla futura. La migración `20260902020000` lo revoca y pasa a grants explícitos por
   vista. Cada vista nueva necesita su `GRANT` a mano, a propósito.
-- **El job `superficie` de CI se salta las tres verificaciones contra la base si `SUPABASE_DB_URL`
-  no está seteada**, en vez de fallar (`.github/workflows/ci.yml`). Hallazgo del auditor de
-  superficie: si el secreto de CI falta o se rota, el job queda verde igual sin haber verificado
-  nada contra la base real. No se tocó en esta sesión (es CI, no código de la fase 1) — arreglarlo
-  es hacer que ese paso falle en `push` a `main` si la variable está vacía, en vez de omitirse.
 - **`vehiculoRepositorio.listar()` sin límite** se usa en la home para armar la tira de «inventario
   reciente» (se trae todo el catálogo filtrable y se recorta a 6 en JS). Sin urgencia hoy —el
   catálogo es chico—, pero no escala. Se resuelve agregando paginación real a `listar()`, tarea de

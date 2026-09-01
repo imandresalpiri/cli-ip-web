@@ -226,3 +226,30 @@ tiene `keyof` = `string`: `.from('vehiculos')` matcheaba el overload de `Tables`
 `never`, así que no compite con el overload de `Views`.
 **Consecuencia:** cuando el esquema se exponga y `pnpm gen:types` reemplace este archivo, no debería
 hacer falta ningún cambio en `src/infra/repositorios/`: la forma coincide con la que genera la CLI.
+**Verificado (2026-09-01):** con la base local del CRM ya expuesta y sembrada, se regeneró el
+archivo de verdad. `Tables`/`Enums`/`CompositeTypes` siguen usando `{ [_ in never]: never }` — la
+predicción se cumplió, `src/infra/repositorios/` no necesitó cambios de forma. Lo que **sí** cambió,
+y no estaba previsto acá: `Database['web']['Views']['vehiculos']['Row']` generado marca casi todas
+las columnas `| null` (Postgres no propaga el `NOT NULL` de las tablas base a través de una vista),
+así que `FilaVehiculo` en `entities/vehiculo/mapper.ts` se amplió a juego y `mapearBase()` ahora
+valida con `campoRequerido()` los campos que en la práctica nunca son null (`id`, `slug`, `titulo`,
+`publicado_en`, `actualizado_en`) en vez de asumirlos.
+
+## 2026-09-01 — Tipos generados desde `--db-url`, no desde `--project-id`, para la base local
+
+**Contexto:** `pnpm gen:types` (`package.json`) corre
+`supabase gen types typescript --project-id "$SUPABASE_PROJECT_ID" --schema web`, que pega contra la
+API de gestión del proyecto remoto vía login del CLI. La base local del CRM (`../ip`,
+`supabase start`) no se genera contra eso: es una base Postgres corriendo en Docker con sus propios
+puertos, sin relación con el flujo de `--project-id`.
+**Decisión:** para regenerar `src/shared/tipos/web.ts` contra la base local se corrió una vez, a
+mano, `supabase gen types typescript --db-url "$SUPABASE_DB_URL" --schema web` (con el `DB_URL` que
+imprime `cd ../ip && npx supabase status`), en vez de tocar el script de `package.json`.
+**Alternativas:** cambiar `gen:types` para usar `--db-url $SUPABASE_DB_URL` siempre — descartado: ese
+script está pensado para el flujo real de despliegue, donde la fuente de verdad es el proyecto de
+Supabase de producción (compartido con el CRM), no la base local de un desarrollador; forzarlo a
+depender de `SUPABASE_DB_URL` le quita sentido en CI y en cualquier máquina sin la base local
+levantada.
+**Consecuencia:** `pnpm gen:types` tal cual sigue sirviendo para regenerar contra producción. Para
+desarrollo local con la base del CRM levantada, hay que regenerar a mano con `--db-url` — no hay
+script para eso todavía porque es una operación ocasional, no algo que corra en cada sesión.
