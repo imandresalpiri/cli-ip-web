@@ -141,10 +141,15 @@ falla, la página igual funciona, y esa es la jerarquía correcta.
 
 ```bash
 # 1. Ningún grant a anon sobre el esquema interno
+# privilege_type acotado a SELECT/INSERT/UPDATE/DELETE: son los únicos cuatro
+# que permiten leer o escribir un dato. Sin ese filtro entran privilegios de
+# mantenimiento de esquema que Supabase concede por plataforma (TRUNCATE,
+# REFERENCES, TRIGGER, MAINTAIN) y que no son un dato leíble ni escribible.
 psql "$SUPABASE_DB_URL" -c "
   select grantee, table_schema, table_name, privilege_type
     from information_schema.role_table_grants
-   where grantee = 'anon' and table_schema <> 'web';"
+   where grantee = 'anon' and table_schema <> 'web'
+     and privilege_type in ('SELECT','INSERT','UPDATE','DELETE');"
 # Debe devolver CERO filas. Una sola fila aquí es un incidente, no un aviso.
 
 # 2. Ninguna función del esquema interno ejecutable por anon

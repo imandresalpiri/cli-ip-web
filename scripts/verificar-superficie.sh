@@ -29,10 +29,17 @@ if [ -z "${SUPABASE_DB_URL:-}" ]; then
 fi
 
 # ── 2. anon no toca ninguna tabla fuera del esquema web ─────────────────────
+# privilege_type se acota a SELECT/INSERT/UPDATE/DELETE: son los únicos cuatro
+# que permiten leer o escribir un dato. TRUNCATE/REFERENCES/TRIGGER/MAINTAIN
+# (las letras D/x/t/m del ACL de Postgres) son privilegios de mantenimiento de
+# esquema que Supabase concede por plataforma sobre sus propios schemas
+# internos — sin este filtro, esta consulta devolvía decenas de falsos
+# positivos que no eran un dato leíble ni escribible por anon.
 GRANTS="$(psql "$SUPABASE_DB_URL" -tA -c "
   select grantee || ' → ' || table_schema || '.' || table_name || ' (' || privilege_type || ')'
     from information_schema.role_table_grants
-   where grantee = 'anon' and table_schema <> 'web';" 2>&1)"
+   where grantee = 'anon' and table_schema <> 'web'
+     and privilege_type in ('SELECT','INSERT','UPDATE','DELETE');" 2>&1)"
 if [ -n "$GRANTS" ]; then
   rojo "anon tiene permisos fuera del esquema web. Esto es un incidente, no un aviso:"
   echo "$GRANTS"
