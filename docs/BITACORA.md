@@ -1,0 +1,10 @@
+# Bitácora
+
+Append-only. Una línea por sesión. Lo más reciente al final.
+
+Formato: `AAAA-MM-DD — qué se hizo — qué sigue`
+
+---
+
+2026-09-01 — semilla del proyecto generada: dirección de arte cerrada («Hoja técnica»), superficie pública auditada contra el CRM, cuatro migraciones complementarias escritas, sin código de aplicación todavía — correr setup.sh y ejecutar la fase 0
+2026-09-01 — fase 0 y fase 1 completas: setup.sh corrido y sano, home/catálogo/ficha con la dirección «Hoja técnica» aplicada, botón de contacto contra web.solicitar_asesor, /api/revalidar, auditoría de superficie sin hallazgos graves — falta gen:types y test:e2e (backend no expuesto, .env.local sin completar) y empezar la fase 2

@@ -1,0 +1,228 @@
+# Decisiones
+
+Registro ligero. Una entrada por decisión que costaría entender de nuevo dentro de tres meses.
+No documentes lo obvio.
+
+Formato:
+
+## AAAA-MM-DD — decisión en una línea
+
+**Contexto:** qué problema había.
+**Decisión:** qué se eligió.
+**Alternativas:** qué se descartó y por qué.
+**Consecuencia:** qué se vuelve fácil y qué se vuelve difícil por haber elegido esto.
+
+---
+
+## 2026-09-01 — Repositorio, dominio y despliegue propios sobre el mismo Supabase que el CRM
+
+**Contexto:** el sistema interno ya existe, en producción, con su CI y su ritmo de cambios.
+**Decisión:** dos repositorios, dos despliegues, dos dominios; un solo proyecto de Supabase.
+**Alternativas:** meter la web dentro del repositorio del CRM — descartado porque el ritmo de
+cambios de una vitrina no tolera pasar por el CI del sistema, y porque un error de marketing no
+puede tumbar la operación. Un segundo proyecto de Supabase con réplica — descartado por costo y
+porque la sincronización sería la fuente de bugs número uno.
+**Consecuencia:** la web se despliega veinte veces al día sin tocar la operación. A cambio, no hay
+sesión compartida entre dominios y el enlace «soy del equipo» simplemente lleva al dominio del CRM.
+
+## 2026-09-01 — Vistas del esquema `web` con `security_invoker = false`
+
+**Contexto:** el esquema ya venía escrito así desde el CRM.
+**Decisión:** se mantiene. Las vistas corren con los permisos de su dueño; `anon` recibe `USAGE`
+sobre `web` y `SELECT` sobre cada vista, y **cero** sobre el esquema `public`.
+**Alternativas:** `security_invoker = true` con RLS en las tablas base y grants a nivel de columna.
+Es igual de seguro si nadie se equivoca nunca, pero acopla el sitio público a las políticas del
+sistema interno y deja a `anon` con acceso directo a la tabla vía PostgREST, no solo a la
+proyección.
+**Consecuencia:** la cláusula `WHERE` de cada vista **es** la frontera de seguridad; no hay RLS
+debajo que salve un filtro mal escrito. Por eso cada columna está justificada en
+`docs/SUPERFICIE-PUBLICA.md` y hay un job de CI que verifica los grants.
+**Nota para el futuro:** el linter de Supabase marca estas vistas con el aviso
+`security_definer_view`. **Es esperado y no hay que "arreglarlo"** — hacerlo rompería el sitio
+entero.
+
+## 2026-09-01 — Se revoca el `ALTER DEFAULT PRIVILEGES` del esquema `web`
+
+**Contexto:** la migración original dejó
+`ALTER DEFAULT PRIVILEGES IN SCHEMA web GRANT SELECT ON TABLES TO anon`. Cualquier tabla o vista
+que alguien cree en `web` de ahí en adelante queda legible por internet sin que nadie lo decida.
+**Decisión:** revocarlo (migración `20260902020000`) y pasar a `GRANT SELECT` explícito por vista.
+**Alternativas:** dejarlo, confiando en que nadie cree una tabla en `web`. Descartado: una frontera
+de seguridad tiene que fallar cerrada, no depender de que nadie se distraiga.
+**Consecuencia:** cada vista nueva necesita su `GRANT` a mano. Es fricción a propósito. Si una
+vista nueva devuelve «permission denied», falta el grant — está documentado en la propia migración.
+
+## 2026-09-01 — El precio se muestra siempre como rango, calculado en código
+
+**Contexto:** el negocio no quiere publicar un precio fijo, porque el precio final depende del
+remate, del tipo de cambio y de la negociación.
+**Decisión:** `web.vehiculos.precio_usd` (que escribe un humano en el CRM) se convierte en un rango
+en `src/shared/precio.ts`, con los márgenes como constantes exportadas de ese módulo — **no** en la
+base de datos y **no** en una pantalla de configuración. Arranca en −10 % / +12 %, redondeado a
+centenas. Sin `precio_usd`, «Consultar precio».
+**Alternativas:** guardar `precio_min`/`precio_max` en la base — descartado porque obliga a una
+migración y a que alguien mantenga dos números por vehículo. Una pantalla de configuración —
+descartado porque el usuario pidió explícitamente que se ajuste desde el código.
+**Consecuencia:** cambiar la política de rangos es editar dos constantes y desplegar. El módulo
+lleva test obligatorio: es la función que más caro sale equivocar en todo el sitio.
+
+## 2026-09-01 — La service key existe en este repositorio, aislada, solo para el acceso de cliente
+
+**Contexto:** `web.portal_login` y `web.portal_snapshot` están otorgadas **únicamente** a
+`service_role` — a propósito, porque `portal_snapshot` recibe el `lead_id` por parámetro y
+cualquiera con un uuid leería el expediente ajeno. La regla general de un sitio de marketing es que
+la service key no exista en el repositorio.
+**Decisión:** hacer la excepción, acotada: la clave se lee en un único directorio,
+`src/infra/supabase/portal/`, nunca en una variable `NEXT_PUBLIC_*`, solo en route handlers con
+runtime Node.js, y un job de CI falla si aparece importada desde cualquier otro sitio.
+**Alternativas:** (a) dejar el portal en el dominio del CRM, que ya tiene sesión — la mejor opción
+técnica, descartada porque el pedido de producto es explícito: el acceso de cliente va en la web.
+(b) Otorgar `portal_login` a `anon` — descartado: convierte el código `IPV-XXXXX` en un espacio de
+búsqueda atacable desde internet, y el bloqueo de 5 intentos no alcanza contra tráfico distribuido.
+**Consecuencia:** el sitio deja de ser puramente anónimo y hereda una superficie que hay que
+cuidar. Es la parte más delicada del proyecto y por eso es la fase 4, no la 1, y tiene su propia
+regla en `.claude/rules/portal.md`.
+
+## 2026-09-01 — TypeScript 6.0.3 y no 7.0.2
+
+**Contexto:** TS 7 es el port en Go, unas diez veces más rápido, y es el `latest` de npm.
+**Decisión:** fijar la mayor 6.
+**Alternativas:** TS 7 — descartado porque **no expone la API programática del compilador**, y
+`typescript-eslint@8.69.0` declara peer `typescript >=4.8.4 <6.1.0`. Con TS 7 se pierde todo el
+typed linting (`no-floating-promises`, `no-misused-promises`, `await-thenable`), que es justamente
+la parte del andamiaje que atrapa los bugs de async que la IA genera con más frecuencia.
+**Consecuencia:** `tsc` es más lento y no importa: el typecheck completo corre en el hook de `Stop`
+y en CI, no en cada tecla. **Revisar cuando salga TS 7.1**, que devuelve la API.
+
+## 2026-09-01 — Server Actions con Zod, sin `next-safe-action`
+
+**Contexto:** el sitio tiene exactamente tres escrituras: pedir asesor, registrar evento, e ingresar
+al portal.
+**Decisión:** Server Actions escritas a mano, validando con Zod al entrar.
+**Alternativas:** `next-safe-action` — excelente librería, descartada aquí porque para tres acciones
+agrega una dependencia y un patrón que hay que aprender, y este repositorio tiene un presupuesto de
+JS por ruta que defender.
+**Consecuencia:** cada action valida su entrada explícitamente. Está escrito como regla en
+`.claude/rules/acciones.md` para que no se olvide en la cuarta.
+
+## 2026-09-01 — Sin `@supabase/ssr` y sin `proxy.ts`
+
+**Contexto:** el patrón habitual de Supabase con Next incluye cliente de servidor con cookies y un
+proxy que refresca la sesión.
+**Decisión:** ninguno de los dos. El sitio es anónimo; el único cliente es
+`createClient(url, publishableKey, { db: { schema: 'web' }, auth: { persistSession: false } })`.
+**Consecuencia:** menos dependencias, menos superficie de error y ninguna cookie de Supabase. El
+acceso de cliente usa **su propia** cookie firmada, que no tiene nada que ver con Supabase Auth.
+
+## 2026-09-01 — Analítica: propia siempre, GA4 y Meta solo con consentimiento
+
+**Contexto:** el negocio quiere medir campañas de Facebook y TikTok, y a la vez cumplir con una
+política de cookies honesta.
+**Decisión:** `web.registrar_evento` (primera parte, agregada, sin identificar a nadie) corre
+siempre y se declara como medición técnica. GA4 y Meta Pixel se cargan **solo** después de aceptar,
+con Consent Mode v2 arrancando en denegado. El pixel de TikTok queda escrito y apagado.
+**Alternativas:** cargar todo siempre — descartado, es lo que hace que la política de cookies sea
+mentira. Solo medición propia — descartado, el negocio corre pauta.
+**Consecuencia:** la home carga sin un solo script de terceros hasta que alguien acepte, lo que
+además protege el presupuesto de rendimiento. A cambio, los números de GA4 subrepresentan el
+tráfico real, y hay que saberlo al leerlos.
+
+## 2026-09-01 — Páginas legales como archivos del repositorio
+
+**Contexto:** existe `web_articles`, que podría alojarlas.
+**Decisión:** archivos en `src/app/legales/`, versionados en git.
+**Alternativas:** en base de datos — descartado: un texto legal necesita historial de cambios y
+revisión por diff, que es exactamente lo que git da y un CMS no.
+**Consecuencia:** cambiar una cláusula es un commit y un despliegue. Correcto para algo que cambia
+dos veces al año y que puede acabar en una disputa.
+
+## 2026-09-01 — Filtro de precio del catálogo: nunca oculta lo que no tiene precio
+
+**Contexto:** al implementar el filtro de rango de precio de `/vehiculos`, un `gte`/`lte` puro sobre
+`precio_usd` excluye en Postgres cualquier fila con esa columna en `NULL` — y la mayoría de los
+lotes de subasta no tienen `precio_usd` cargado (son «Consultar precio»).
+**Decisión:** el filtro se traduce a `precio_usd.is.null OR (precio_usd.gte.X AND precio_usd.lte.Y)`.
+Un vehículo sin precio nunca desaparece del catálogo por poner un rango.
+**Alternativas:** excluir los `NULL` (comportamiento por defecto de un filtro numérico) — descartado
+por el usuario: esconder buena parte del inventario de subasta sin avisar es peor que mostrar de
+más. No implementar el filtro de precio en fase 1 — descartado, no había motivo para posponerlo.
+**Consecuencia:** `infra/repositorios/vehiculos.ts` usa `.or()` de postgrest-js en vez de
+`.gte()`/`.lte()` encadenados cuando hay rango de precio.
+
+## 2026-09-01 — Hero sin vehículo destacado: cae al más reciente, nunca a un hero sin datos
+
+**Contexto:** `design/direccion-de-arte.md` no describe qué mostrar en el hero cuando ningún
+vehículo tiene `destacado=true` — hoy mismo el caso real, porque `web.vehiculos_usa` da cero filas.
+**Decisión:** sin destacado, el hero usa el vehículo publicado más reciente de cualquier origen.
+Solo si el catálogo entero está vacío (ningún vehículo en ningún origen) cae a una variante
+institucional sin ficha técnica real.
+**Alternativas:** hero institucional siempre que no haya destacado — descartado por el usuario:
+tener datos reales y no mostrarlos contradice la tesis de transparencia del sitio.
+**Consecuencia:** `vehiculoRepositorio` expone `masReciente()` además de `destacados()`.
+
+## 2026-09-01 — `/api/revalidar` se construye en la fase 1, no se pospone
+
+**Contexto:** `docs/ARQUITECTURA.md` describe el webhook de revalidación como parte del mecanismo de
+caché, pero no estaba en la lista de tareas de ninguna fase de `docs/PLAN.md`.
+**Decisión:** se construye en la fase 1, junto con el resto de la lectura del catálogo que ya usa el
+mismo `cacheTag('catalogo')`.
+**Alternativas:** posponerlo — descartado por el usuario: sin él, un cambio del CRM tarda hasta una
+hora en reflejarse (el perfil `'hours'` es el respaldo, no el mecanismo).
+**Consecuencia:** `src/app/api/revalidar/route.ts` exige la cabecera `x-secreto` contra
+`REVALIDATE_SECRET` y llama `revalidateTag('catalogo', 'hours')`.
+
+## 2026-09-01 — Las Server Actions de `features/` viven en `app/_composicion/`, no en `features/**/acciones/`
+
+**Contexto:** el plan original proponía que cada Server Action fuera una **fábrica** en
+`features/<x>/acciones/` (`crearSolicitarAsesor(repo)`) para que esa capa nunca importara `infra`,
+inyectando el repositorio concreto desde `app/_composicion/acciones.ts` con `.bind()`. Al buildear,
+Next.js tira «Functions cannot be passed directly to Client Components unless you explicitly expose
+it by marking it with "use server"»: una función devuelta por una fábrica no es estáticamente
+analizable por el compilador de Server Actions, así que nunca se registra como una referencia de
+acción válida, aunque lleve `'use server'` en el cuerpo.
+**Decisión:** `solicitarAsesor` y `registrarEvento` son funciones de nivel superior en
+`src/app/_composicion/acciones.ts`, con `'use server'` a nivel de archivo, importando `infra`
+directamente. La validación con Zod sigue en `features/*/esquemas/` (esos módulos no tocan `infra`
+y el archivo de acciones los importa desde `app`, que sí puede).
+**Alternativas:** relajar `eslint-plugin-boundaries` para permitir `features/**/acciones/** → infra`
+— descartado: la fábrica no era solo una preferencia de estilo, directamente no compila; relajar el
+lint no resuelve el error de build. Dejar la acción completa (validación incluida) en `app/` sin
+esquemas en `features/` — descartado: perdía la reutilización del schema entre `app` y un eventual
+test de `features/contacto`.
+**Consecuencia:** `features/contacto/acciones/` y `features/medicion/acciones/` no existen; solo
+quedan `esquemas/` y `componentes/` en esos dos features. `.claude/rules/acciones.md` describe el
+patrón ideal pero no el único posible con las restricciones reales de Next.js — si se vuelve a leer
+esa regla, hay que leer también esta entrada.
+
+## 2026-09-01 — `eslint-plugin-boundaries` en v7: sintaxis `policies`, y `infra`/`app` se permiten a sí mismos
+
+**Contexto:** `setup.sh` instala `eslint-plugin-boundaries` sin fijar versión; resolvió v7.2.0, que
+renombró la opción `rules` a `policies` y los selectores planos (`from: "app"`) a selectores de
+entidad (`from: { element: { type: "app" } } }`). La sintaxis vieja sigue funcionando pero emite un
+warning de deprecación que `--max-warnings 0` trata como fallo. Además, el patrón de un solo nivel
+(`src/infra/*`, `src/app/*`) hace que cada subcarpeta sea una instancia distinta del mismo tipo, así
+que `infra/repositorios/` importando `infra/supabase/publico.ts` —el flujo que muestra el propio
+diagrama de `docs/ARQUITECTURA.md`— violaba la regla tal cual estaba escrita, igual que
+`app/vehiculos/page.tsx` importando `app/_composicion/acciones.ts`.
+**Decisión:** migrar `eslint.config.mjs` a la sintaxis `policies`, y agregar políticas explícitas
+`infra→infra` y `app→app`. `entities→entities` y `features→features` siguen bloqueados a propósito
+(por eso `OrigenVehiculo` vive en `shared/tipos/dominio.ts`, no en `entities/vehiculo/`, y el
+`visitor_token` en `shared/visitante.ts`, no en `features/contacto/`).
+**Consecuencia:** la frontera real que importa —`secciones`/`features` nunca tocan `infra`— sigue
+intacta. Lo que se relaja es que un módulo pueda usar a sus hermanos dentro de la misma capa
+(`infra` con `infra`, `app` con `app`), que es justo cómo está diseñado el resto del repositorio.
+
+## 2026-09-01 — Tipos de Supabase escritos a mano: `{ [_ in never]: never }`, no `Record<string, never>`
+
+**Contexto:** el esquema `web` no estaba expuesto en PostgREST durante la fase 1, así que
+`pnpm gen:types` no podía correr. Se escribió `src/shared/tipos/web.ts` a mano, siguiendo el patrón
+de `Database['web']['Views'|'Tables'|'Functions']` que exige `@supabase/postgrest-js`. Usar
+`Tables: Record<string, never>` para «no hay tablas expuestas, solo vistas» compila sin error, pero
+tiene `keyof` = `string`: `.from('vehiculos')` matcheaba el overload de `Tables` en vez del de
+`Views`, y el tipo de fila colapsaba a `never` en silencio — `pnpm typecheck` pasaba igual, porque
+`never` es asignable a cualquier cosa.
+**Decisión:** las categorías vacías (`Tables`, `Enums`, `CompositeTypes`) usan
+`{ [_ in never]: never }`, que es el patrón real que emite `supabase gen types` y tiene `keyof` =
+`never`, así que no compite con el overload de `Views`.
+**Consecuencia:** cuando el esquema se exponga y `pnpm gen:types` reemplace este archivo, no debería
+hacer falta ningún cambio en `src/infra/repositorios/`: la forma coincide con la que genera la CLI.

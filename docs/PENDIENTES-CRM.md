@@ -1,0 +1,143 @@
+# Pendientes en el CRM
+
+**Este documento no es trabajo de este repositorio.** Es la lista de lo que hay que construir en el
+repositorio del sistema interno (`ip`) para que la web pública funcione de punta a punta. La base
+de datos ya lo soporta todo; falta la interfaz.
+
+**Cómo usarlo:** abre una sesión de Claude Code **en el repositorio del CRM** y pega la tarea que
+toque, una por sesión. No mezcles con trabajo de la web: son dos repositorios y dos contextos.
+
+---
+
+## 0. Puesta en marcha (antes que cualquier código)
+
+Sin esto, el sitio no ve nada. No requiere programar.
+
+```sql
+-- a) Exponer el esquema web en PostgREST
+--    Local: supabase/config.toml → [api] schemas = ["public", "graphql_public", "web"]
+--    Nube:  Dashboard › Settings › API › Exposed schemas › agregar «web»
+
+-- b) Decidir qué estados de vehículo son vitrina.
+--    Arranca en false para TODOS a propósito: hasta que alguien lo decida,
+--    ningún vehículo sale a internet.
+update public.vehicle_states
+   set is_public_listing = true
+ where name in ('Disponible', 'En subasta');   -- ajustar a los estados reales
+
+-- c) Publicar a los asesores. Sin public_whatsapp NO entran en la cola:
+--    un turno asignado a alguien sin número deja al visitante sin a quién escribir.
+update public.profiles
+   set is_public_profile = true,
+       public_title      = 'Asesor de importación',
+       public_whatsapp   = '5917XXXXXXX'
+ where handle = 'ana';
+
+-- d) Llenar web_settings. whatsapp_fallback es el único que no puede quedar vacío:
+--    es lo que se muestra cuando la cola no puede asignar a nadie.
+update public.web_settings
+   set whatsapp_fallback         = '5917XXXXXXX',
+       office_address            = '...',
+       office_city               = 'Santa Cruz de la Sierra',
+       office_hours              = 'Lunes a sábado, 8:30 a 18:30',
+       contact_ttl_minutes       = 30,
+       sticky_days               = 30,
+       max_open_requests_default = 3,
+       legal_business_name       = '...',   -- lo agrega 20260902030000
+       tax_id                    = '...'    -- NIT, para el aviso legal
+ where id = 1;
+
+-- e) Programar el barrido de solicitudes vencidas
+select cron.schedule('web-expirar', '*/5 * * * *',
+                     $$select public.web_expire_stale_requests(200)$$);
+```
+
+> La función también corre acotada a 20 filas al principio de cada `web.solicitar_asesor`, así que
+> el mecanismo funciona aunque `pg_cron` esté caído: en una web con tráfico, el propio tráfico barre
+> la cola. El cron es el respaldo, no el mecanismo.
+
+---
+
+## 1. Botón «Contacté» en la notificación 🔴 bloqueante del lanzamiento
+
+**Dónde:** la campanita, que ya recibe notificaciones de tipo `web_contact_assigned`.
+**Qué:** dos acciones sobre la notificación — un botón «Contacté» que llama
+`confirm_web_contact(ref_code)`, y un selector de lead que llama
+`link_web_contact_to_lead(ref_code, lead_id)`.
+
+**Por qué es lo primero.** Sin esto, ningún asesor puede cerrar una solicitud. A los tres o cuatro
+visitantes cada asesor llega a su cupo de 3, sale de la rueda, y la web empieza a devolver el
+número de respaldo a todo el mundo. La cola se atasca sola en cuestión de días.
+
+**Terminado cuando:** un asesor con una notificación de web puede confirmarla en dos toques desde
+el teléfono, y `public.web_queue_status` refleja el cambio.
+
+## 2. Interruptor de disponibilidad del asesor
+
+**Dónde:** `/perfil`.
+**Qué:** un interruptor sobre `web_advisor_queue.is_available`. La política ya permite que cada
+asesor cambie **solo su propia fila** — no hace falta tocar RLS.
+
+**Por qué importa:** un asesor de vacaciones que sigue recibiendo turnos es la forma más cara de
+perder clientes, porque el visitante nunca sabe que escribió a alguien que no va a contestar.
+
+**Terminado cuando:** el asesor se apaga, deja de recibir asignaciones nuevas, y sus solicitudes
+abiertas siguen siendo suyas.
+
+## 3. Tablero de la cola
+
+**Dónde:** `/configuracion`, visible para dueño y admin.
+**Qué:** una tabla sobre la vista `public.web_queue_status`.
+
+**La columna que importa es `tasa_contacto_pct`.** Un asesor con 40 asignados y 12 contactados está
+dejando ir clientes, y eso no se ve en ninguna otra pantalla de la empresa. Debajo, el conteo de
+filas `status = 'unassigned'` por día: cada una es un visitante que casi se pierde.
+
+**Terminado cuando:** el dueño puede ver, en una pantalla, quién está convirtiendo el tráfico de la
+web y quién no.
+
+## 4. Alta del acceso de cliente
+
+**Dónde:** la ficha del lead.
+**Qué:** un botón que llama `grant_lead_portal_access(lead_id, clave)` y muestra el código
+`IPV-XXXXX` en grande para dictarlo por WhatsApp. Y `revoke_lead_portal_access(lead_id)` al lado.
+
+**Detalles que no son opcionales:** el código usa un alfabeto de 32 símbolos sin `I`, `O`, `0` ni
+`1` para que se pueda dictar por teléfono sin ambigüedad. `must_change_password` arranca en `true`
+a propósito: el asesor eligió esa clave y la dictó, así que la sabe una segunda persona.
+
+**Terminado cuando:** un asesor puede dar acceso a su cliente en menos de treinta segundos sin
+salir de la ficha del lead.
+
+## 5. Casillas de «visible para el cliente»
+
+**Dónde:** configuración de estados, y las fichas de seguimiento y de documentos.
+**Qué:** exponer los flags `is_client_visible` en `vehicle_states` (con su `client_label`),
+`vehicle_follow_ups` y `vehicle_documents`.
+
+**`client_label` es la pieza importante.** Traduce la jerga interna: «En yarda Anai» o «Esperando
+título ZAC» no le dicen nada al cliente y encima revelan con qué proveedores trabaja la empresa. Ahí
+va «En camino al puerto».
+
+Todo arranca en `false`. Un estado, una nota o un documento nuevo **no** aparece en el acceso de
+cliente hasta que alguien lo marque. Preferimos un portal que muestre de menos.
+
+**Terminado cuando:** cada estado del flujo tiene su `client_label` escrito, y un seguimiento
+interno nuevo no aparece en el portal sin que alguien lo decida.
+
+---
+
+## Lo que este repositorio sí aporta al CRM
+
+Cuatro migraciones en `supabase/migrations/publico/`, que hay que copiar al repositorio del CRM y
+aplicar desde ahí — **el CRM es el dueño del esquema**, esta web solo lo consume:
+
+| Migración                                      | Qué hace                                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| `20260902000000_web_marca_modelo.sql`          | Agrega `brand`/`model` a `public.vehicles` con backfill desde `name`             |
+| `20260902010000_web_vistas_ficha_completa.sql` | Reescribe las tres vistas para exponer marca, modelo y la ficha técnica de China |
+| `20260902020000_web_grants_explicitos.sql`     | Revoca el `ALTER DEFAULT PRIVILEGES` y pasa a grants por vista                   |
+| `20260902030000_web_settings_legal.sql`        | Agrega `legal_business_name` y `tax_id` para el aviso legal                      |
+
+Se aplican **sobre la base de producción**. Revisarlas antes, y correr `supabase db push --dry-run`
+primero.
