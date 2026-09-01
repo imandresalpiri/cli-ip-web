@@ -7,7 +7,10 @@ import { REGEX_VISITOR_TOKEN } from '@/shared/visitante'
 export const ContextoServidor = z.object({
   fuente: z.enum(FUENTES_SOLICITUD),
   rutaOrigen: z.string().min(1),
-  vehiculoId: z.uuid().optional(),
+  // z.guid(), no z.uuid(): Postgres acepta cualquier valor de 128 bits como
+  // `uuid`, no exige el versionado RFC 4122 que z.uuid() sí valida. Razonado
+  // en docs/DECISIONES.md.
+  vehiculoId: z.guid().optional(),
   origen: z.enum(ORIGENES_VEHICULO).optional(),
   asesorHandle: z.string().min(1).max(40).optional(),
 })

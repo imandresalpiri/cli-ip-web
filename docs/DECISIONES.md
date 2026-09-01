@@ -253,3 +253,27 @@ levantada.
 **Consecuencia:** `pnpm gen:types` tal cual sigue sirviendo para regenerar contra producción. Para
 desarrollo local con la base del CRM levantada, hay que regenerar a mano con `--db-url` — no hay
 script para eso todavía porque es una operación ocasional, no algo que corra en cada sesión.
+**Actualizado (2026-09-01):** sí terminó haciendo falta un script — se agrega `gen:types:local` con
+`--db-url "$SUPABASE_DB_URL"` junto al `gen:types` de producción, documentado en `README.md` para
+que quede claro cuál se usa cuándo.
+
+## 2026-09-01 — `z.guid()` en vez de `z.uuid()` para ids que vienen de la base
+
+**Contexto:** `pnpm test:e2e` fallaba porque `z.uuid()` (Zod 4) rechazaba `vehiculoId` de vehículos
+reales de la semilla local del CRM, con formato `d0000000-0000-0000-0000-000000000070`. El tipo
+`uuid` de Postgres acepta cualquier valor de 128 bits con la forma correcta — el versionado RFC 4122
+(nibble de versión 1-8, variante 8/9/a/b) no es una restricción de la base, es una convención de
+cómo se _genera_ un uuid (`gen_random_uuid()` sí produce v4, pero un id determinista, un import
+viejo o una migración no tienen por qué). `z.uuid()` sí exige ese versionado; `z.guid()` valida la
+forma sin exigirlo.
+**Decisión:** `vehiculoId` en `features/contacto/esquemas/solicitar-asesor.ts` y
+`features/medicion/esquemas/registrar-evento.ts` usa `z.guid()`, con un test que fija explícitamente
+que un id con nibble de versión `0` se acepta — para que nadie lo revierta a `z.uuid()` sin leer
+esta entrada.
+**Alternativas:** arreglar el dato de la semilla local para que use `gen_random_uuid()` — descartado:
+la validación tenía que ser correcta contra lo que la base realmente exige, no contra una convención
+más estricta que la nuestra propia inventó; un id real de producción no generado por
+`gen_random_uuid()` habría tenido el mismo problema en cualquier momento.
+**Consecuencia:** `visitor_token` (`REGEX_VISITOR_TOKEN` en `shared/visitante.ts`) no se toca: esa
+sí es una validación que el RPC exige literalmente (`^[A-Za-z0-9_-]{16,64}$`), no una convención de
+generación de uuid.
