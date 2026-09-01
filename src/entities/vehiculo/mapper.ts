@@ -1,16 +1,19 @@
 import { ORIGENES_VEHICULO, type OrigenVehiculo, type Vehiculo } from './tipos'
 
 /**
- * Forma de una fila de `web.vehiculos`. Se escribe a mano contra las columnas
- * confirmadas en `supabase/migrations/publico/20260902010000_web_vistas_ficha_completa.sql`
- * hasta que el esquema `web` esté expuesto y `pnpm gen:types` pueda reemplazarla
- * por el tipo generado real (`Database['web']['Views']['vehiculos']['Row']`).
+ * Forma de una fila de `web.vehiculos`. Coincide con
+ * `Database['web']['Views']['vehiculos']['Row']` (`src/shared/tipos/web.ts`,
+ * generado): Postgres no propaga el `NOT NULL` de las tablas base a través de
+ * una vista, así que hasta `id`, `slug`, `titulo`, `destacado`, `publicado_en`
+ * y `actualizado_en` llegan tipados como nullable aunque en la práctica nunca
+ * lo sean — `mapearBase` los valida igual que `esOrigenVehiculo` valida el
+ * origen, en vez de asumirlo con un `!`.
  */
 export type FilaVehiculo = {
-  origen: string
-  id: string
-  slug: string
-  titulo: string
+  origen: string | null
+  id: string | null
+  slug: string | null
+  titulo: string | null
   anio: number | null
   color: string | null
   km: number | null
@@ -26,7 +29,7 @@ export type FilaVehiculo = {
   precio_nota: string | null
   compra_inmediata_usd: number | null
   valor_mercado_usa_usd: number | null
-  destacado: boolean
+  destacado: boolean | null
   lote: string | null
   ubicacion: string | null
   fecha_subasta: string | null
@@ -47,8 +50,8 @@ export type FilaVehiculo = {
   condicion: string | null
   negociable: boolean | null
   acepta_permuta: boolean | null
-  publicado_en: string
-  actualizado_en: string
+  publicado_en: string | null
+  actualizado_en: string | null
   marca: string | null
   modelo: string | null
 }
@@ -57,11 +60,16 @@ function esOrigenVehiculo(valor: string): valor is OrigenVehiculo {
   return (ORIGENES_VEHICULO as readonly string[]).includes(valor)
 }
 
+function campoRequerido<T>(valor: T | null, campo: string): T {
+  if (valor == null) throw new Error(`fila de vehículo sin ${campo}`)
+  return valor
+}
+
 function mapearBase(fila: FilaVehiculo) {
   return {
-    id: fila.id,
-    slug: fila.slug,
-    titulo: fila.titulo,
+    id: campoRequerido(fila.id, 'id'),
+    slug: campoRequerido(fila.slug, 'slug'),
+    titulo: campoRequerido(fila.titulo, 'titulo'),
     anio: fila.anio,
     color: fila.color,
     km: fila.km,
@@ -76,18 +84,18 @@ function mapearBase(fila: FilaVehiculo) {
     modelo: fila.modelo,
     precioUsd: fila.precio_usd,
     precioNota: fila.precio_nota,
-    destacado: fila.destacado,
+    destacado: fila.destacado ?? false,
     imagen: fila.imagen,
     imagenes: fila.imagenes ?? [],
     descripcion: fila.descripcion,
     condicion: fila.condicion,
-    publicadoEn: fila.publicado_en,
-    actualizadoEn: fila.actualizado_en,
+    publicadoEn: campoRequerido(fila.publicado_en, 'publicado_en'),
+    actualizadoEn: campoRequerido(fila.actualizado_en, 'actualizado_en'),
   }
 }
 
 export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
-  if (!esOrigenVehiculo(fila.origen)) {
+  if (fila.origen == null || !esOrigenVehiculo(fila.origen)) {
     throw new Error(`origen de vehículo desconocido: ${fila.origen}`)
   }
   const base = mapearBase(fila)
