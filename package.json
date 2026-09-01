@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "presupuesto": "next build && node scripts/presupuesto.mjs",
     "superficie": "bash scripts/verificar-superficie.sh",
+    "contrato": "node scripts/verificar-contrato.mjs",
     "gen:types": "supabase gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" --schema web > src/shared/tipos/web.ts && prettier --write src/shared/tipos/web.ts",
     "preinstall": "npx only-allow pnpm"
   },
