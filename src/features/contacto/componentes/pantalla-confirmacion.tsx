@@ -10,6 +10,10 @@ type Props = {
 export function PantallaConfirmacion({ resultado, onCerrar }: Props) {
   const nombre = resultado.asesor?.nombre ?? 'Nuestro equipo'
   const enlace = construirEnlaceWhatsApp(resultado.whatsapp, resultado.mensajePrearmado)
+  // Cuenta regresiva solo cuando el turno puede vencer: un contacto directo
+  // (es_directo) y el respaldo (es_respaldo) no tienen ese riesgo, y mostrarla
+  // ahí sería un dato interno sin sentido para el visitante.
+  const mostrarExpiracion = !resultado.esDirecto && !resultado.esRespaldo && resultado.expiraEn
 
   return (
     <div
@@ -19,7 +23,7 @@ export function PantallaConfirmacion({ resultado, onCerrar }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--color-carbon)]/60 p-(--spacing-margen)"
     >
       <div className="w-full max-w-md border border-[color:var(--regla)] bg-[color:var(--color-papel)] p-8">
-        <p className="etiqueta">{resultado.referencia}</p>
+        {resultado.referencia ? <p className="etiqueta">{resultado.referencia}</p> : null}
         <div className="mt-4 flex items-center gap-4">
           {resultado.asesor?.avatar ? (
             <Image
@@ -30,10 +34,24 @@ export function PantallaConfirmacion({ resultado, onCerrar }: Props) {
               className="rounded-full"
             />
           ) : null}
-          <p className="text-[color:var(--color-carbon)]">
-            Tu contacto quedó con <strong>{nombre}</strong>.
-          </p>
+          <div>
+            <p className="text-[color:var(--color-carbon)]">
+              Tu contacto quedó con <strong>{nombre}</strong>.
+            </p>
+            {resultado.asesor?.cargo ? (
+              <p className="dato text-[color:var(--color-carbon)]/70">{resultado.asesor.cargo}</p>
+            ) : null}
+          </div>
         </div>
+        {mostrarExpiracion ? (
+          <p className="dato mt-2 text-[color:var(--color-rojo)]">
+            Turno reservado hasta las{' '}
+            {new Date(resultado.expiraEn!).toLocaleTimeString('es-BO', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </p>
+        ) : null}
         <a
           href={enlace}
           target="_blank"

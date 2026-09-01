@@ -15,6 +15,7 @@ export default async function Home() {
   const recientes = listado.filter((v) => v.id !== vehiculoHero?.id).slice(0, 6)
 
   const accionContacto = solicitarAsesor.bind(null, {
+    fuente: 'boton_general',
     rutaOrigen: '/',
     vehiculoId: vehiculoHero?.id,
     origen: vehiculoHero?.origen,

@@ -22,7 +22,10 @@ async function ResultadosCatalogo({ searchParams }: Props) {
   const filtrosActivos = Object.values(filtros).some((valor) => valor != null)
 
   if (vehiculos.length === 0) {
-    const accionContacto = solicitarAsesor.bind(null, { rutaOrigen: '/vehiculos' })
+    const accionContacto = solicitarAsesor.bind(null, {
+      fuente: 'listado',
+      rutaOrigen: '/vehiculos',
+    })
     return (
       <CatalogoVacio
         filtrosActivos={filtrosActivos}

@@ -44,6 +44,7 @@ export default async function Page({ params }: Props) {
 
   const rutaOrigen = `/vehiculos/${origen}/${slug}`
   const accionContacto = solicitarAsesor.bind(null, {
+    fuente: 'ficha_vehiculo',
     rutaOrigen,
     vehiculoId: vehiculo.id,
     origen: vehiculo.origen,
