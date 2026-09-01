@@ -1,10 +1,21 @@
+import { existsSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
 
 // Playwright cubre lo que Vitest no puede: Server Components async y los flujos
 // completos. Los tres que no se negocian están en docs/PLAN.md — el botón de
 // contacto de punta a punta, el filtrado del catálogo, y que el acceso de
 // cliente no deje entrar con código ajeno.
-const BASE = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3000'
+
+// A diferencia de `next dev`/`next build`, el CLI de Playwright NO carga
+// `.env.local` solo — este archivo lo ejecuta directamente, sin el loader de
+// entorno de Next. Sin esto, BASE caía siempre al valor por defecto de abajo y
+// `reuseExistingServer` terminaba reusando lo que sea que responda en ese
+// puerto (en este equipo, el CRM), en vez de levantar el sitio real. En CI no
+// hay `.env.local`: las variables llegan por `env:` del job y esto no hace nada.
+if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+
+// 3001, no 3000: el CRM (../ip) ocupa el 3000 en desarrollo local.
+const BASE = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3001'
 
 export default defineConfig({
   testDir: './e2e',

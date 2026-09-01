@@ -154,7 +154,10 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          # 3001, no 3000: `pnpm start` bindea -p 3001 (package.json) porque
+          # el CRM ocupa el 3000 en desarrollo local, y este job usa el mismo
+          # comando de arranque.
+          NEXT_PUBLIC_SITE_URL: http://localhost:3001
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
