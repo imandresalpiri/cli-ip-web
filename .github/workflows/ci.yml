@@ -103,13 +103,24 @@ jobs:
             fi
           done
 
-      - name: Grants de anon y advisors
+      # Un fork sin secretos no puede correr las verificaciones contra la base,
+      # así que el paso de abajo se omite ahí — pero en push a main SÍ hay
+      # secretos, y si faltan, es una rotación rota o un secreto borrado, no un
+      # motivo para quedar verde sin haber verificado nada real.
+      - name: SUPABASE_DB_URL es obligatoria en push a main
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && env.SUPABASE_DB_URL == ''
+        run: |
+          echo "::error::SUPABASE_DB_URL está vacía en un push a main. Las verificaciones contra la base (grants, advisors, contrato de los RPC) no pueden omitirse acá. Revisá el secreto SUPABASE_DB_URL del repositorio."
+          exit 1
+
+      - name: Grants de anon, advisors y contrato de los RPC
         if: env.SUPABASE_DB_URL != ''
         run: |
           sudo apt-get install -y --no-install-recommends postgresql-client
           curl -fsSL https://raw.githubusercontent.com/supabase/splinter/main/splinter.sql \
             -o scripts/splinter.sql
           bash scripts/verificar-superficie.sh
+          pnpm contrato
 
   e2e:
     name: Playwright
