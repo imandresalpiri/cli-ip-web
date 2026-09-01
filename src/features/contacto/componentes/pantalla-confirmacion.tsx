@@ -23,7 +23,9 @@ export function PantallaConfirmacion({ resultado, onCerrar }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--color-carbon)]/60 p-(--spacing-margen)"
     >
       <div className="w-full max-w-md border border-[color:var(--regla)] bg-[color:var(--color-papel)] p-8">
-        {resultado.referencia ? <p className="etiqueta">{resultado.referencia}</p> : null}
+        {/* El RPC devuelve el código sin "#" (p. ej. "WEB-684A"); el
+            "#WEB-XXXX" de .claude/rules/acciones.md es de presentación. */}
+        {resultado.referencia ? <p className="etiqueta">#{resultado.referencia}</p> : null}
         <div className="mt-4 flex items-center gap-4">
           {resultado.asesor?.avatar ? (
             <Image
