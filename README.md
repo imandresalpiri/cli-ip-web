@@ -10,7 +10,7 @@ Next.js 16 · React 19 · Tailwind 4 · Supabase (solo lectura del esquema `web`
 ```bash
 bash setup.sh                     # scaffolding con las versiones del día
 cp .env.example .env.local        # y completar
-pnpm gen:types                    # tipos del esquema web
+pnpm gen:types                    # tipos del esquema web (contra producción; ver abajo)
 pnpm dev
 ```
 
@@ -20,15 +20,22 @@ qué estados de vehículo son vitrina, publicar a los asesores con su WhatsApp, 
 `web_settings`. Hasta entonces las vistas existen pero devuelven cero filas — **eso es correcto, no
 es un bug**.
 
+**Puerto 3001, no 3000.** `pnpm dev` y `pnpm start` bindean `-p 3001`: el CRM (`../ip`) corre su
+propio dev server en el 3000, y sin fijar el puerto Playwright terminaba reusando ese servidor
+ajeno en vez de levantar este sitio. `playwright.config.ts` y `.env.local` (`NEXT_PUBLIC_SITE_URL`)
+tienen que coincidir con eso.
+
 ## Comandos
 
 ```bash
 pnpm dev            pnpm build          pnpm start
 pnpm lint           pnpm typecheck
 pnpm test           pnpm test:e2e
-pnpm presupuesto    # falla si una ruta pasa el techo de JS o de imagen
-pnpm superficie     # las cuatro verificaciones de seguridad
-pnpm gen:types      # tipos SOLO del esquema web
+pnpm presupuesto        # falla si una ruta pasa el techo de JS o de imagen
+pnpm superficie         # las cuatro verificaciones de seguridad
+pnpm contrato           # nombres y orden de parámetros de los RPC de web, contra SUPABASE_DB_URL
+pnpm gen:types          # tipos del esquema web, contra el proyecto de PRODUCCIÓN (requiere login del CLI)
+pnpm gen:types:local    # lo mismo, contra la base LOCAL del CRM (requiere SUPABASE_DB_URL exportada)
 ```
 
 ## Por dónde empezar a leer

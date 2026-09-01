@@ -17,6 +17,7 @@
     "superficie": "bash scripts/verificar-superficie.sh",
     "contrato": "node scripts/verificar-contrato.mjs",
     "gen:types": "supabase gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" --schema web > src/shared/tipos/web.ts && prettier --write src/shared/tipos/web.ts",
+    "gen:types:local": "supabase gen types typescript --db-url \"$SUPABASE_DB_URL\" --schema web > src/shared/tipos/web.ts && prettier --write src/shared/tipos/web.ts",
     "preinstall": "npx only-allow pnpm"
   },
   "dependencies": {
