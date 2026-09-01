@@ -1,0 +1,29 @@
+# Anillo 3. lefthook y no husky: husky 9.1.7 no publica desde noviembre de 2024,
+# y lefthook trae {staged_files} nativo, así que tampoco hace falta lint-staged.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: lint
+      glob: '*.{js,jsx,ts,tsx,mts,mjs}'
+      run: npx eslint --fix --max-warnings 0 {staged_files}
+      stage_fixed: true
+    - name: format
+      glob: '*.{ts,tsx,css,json,md,yml,yaml}'
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+    - name: typecheck
+      glob: '*.{ts,tsx,mts}'
+      run: npx tsc --noEmit
+    - name: service-key
+      # La única regla de seguridad que depende de la ruta del archivo.
+      run: |
+        FUGA=$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ --include='*.ts' --include='*.tsx' 2>/dev/null | grep -v '^src/infra/supabase/portal/' || true)
+        if [ -n "$FUGA" ]; then
+          echo "✗ La clave de servicio solo puede leerse en src/infra/supabase/portal/:"
+          echo "$FUGA"
+          exit 1
+        fi
+
+commit-msg:
+  jobs:
+    - run: npx commitlint --edit {1}

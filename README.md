@@ -1,0 +1,68 @@
+# El Importador de vehículos — sitio público
+
+Vitrina de marketing de la importadora, sobre el **mismo proyecto de Supabase** que el CRM interno.
+Repositorio, dominio y despliegue propios: el CRM no se toca.
+
+Next.js 16 · React 19 · Tailwind 4 · Supabase (solo lectura del esquema `web`) · español, modo claro.
+
+## Arrancar en local
+
+```bash
+bash setup.sh                     # scaffolding con las versiones del día
+cp .env.example .env.local        # y completar
+pnpm gen:types                    # tipos del esquema web
+pnpm dev
+```
+
+**Antes de que el sitio vea algo**, alguien tiene que hacer el paso 0 de
+[`docs/PENDIENTES-CRM.md`](docs/PENDIENTES-CRM.md): exponer el esquema `web` en PostgREST, marcar
+qué estados de vehículo son vitrina, publicar a los asesores con su WhatsApp, y llenar
+`web_settings`. Hasta entonces las vistas existen pero devuelven cero filas — **eso es correcto, no
+es un bug**.
+
+## Comandos
+
+```bash
+pnpm dev            pnpm build          pnpm start
+pnpm lint           pnpm typecheck
+pnpm test           pnpm test:e2e
+pnpm presupuesto    # falla si una ruta pasa el techo de JS o de imagen
+pnpm superficie     # las cuatro verificaciones de seguridad
+pnpm gen:types      # tipos SOLO del esquema web
+```
+
+## Por dónde empezar a leer
+
+| Archivo                                                      | Qué responde                                           |
+| ------------------------------------------------------------ | ------------------------------------------------------ |
+| [`CLAUDE.md`](CLAUDE.md)                                     | Comandos, capas, gotchas del stack, qué nunca se hace  |
+| [`docs/ESTADO.md`](docs/ESTADO.md)                           | En qué vamos ahora mismo — **léelo primero**           |
+| [`docs/PLAN.md`](docs/PLAN.md)                               | Las cinco fases y el criterio de terminado de cada una |
+| [`docs/SUPERFICIE-PUBLICA.md`](docs/SUPERFICIE-PUBLICA.md)   | Qué expone el backend y por qué cada columna está o no |
+| [`design/direccion-de-arte.md`](design/direccion-de-arte.md) | Cómo se ve el sitio, con los tokens                    |
+| [`docs/CONVERSION.md`](docs/CONVERSION.md)                   | Qué objeción responde cada sección y qué se mide       |
+| [`docs/PENDIENTES-CRM.md`](docs/PENDIENTES-CRM.md)           | Lo que falta **en el otro repositorio**                |
+
+## Las tres cosas que hay que entender antes de tocar código
+
+1. **Este repositorio no es dueño de nada de la base.** El sitio lee vistas del esquema `web` y
+   ejecuta tres funciones. Nunca una tabla de `public`. Las migraciones de
+   `supabase/migrations/publico/` se copian al repositorio del CRM y se aplican desde ahí.
+
+2. **El sitio es anónimo.** No hay sesión de Supabase, no hay `@supabase/ssr`, no hay `proxy.ts`.
+   El único inicio de sesión es el del acceso de cliente (fase 4), y usa una cookie propia firmada.
+
+3. **La dirección de arte se decidió antes que el código y está escrita.** Si vas a construir un
+   bloque que no está en `design/direccion-de-arte.md`, primero se decide cómo se ve y se anota.
+
+## Migraciones
+
+`supabase/migrations/publico/` tiene cuatro migraciones que **se aplican sobre la base de producción
+del CRM**. Revisarlas antes, ensayar con `--dry-run`, y aplicarlas desde el repositorio del CRM, que
+es el dueño del esquema. El detalle está al final de `docs/PENDIENTES-CRM.md`.
+
+## Despliegue
+
+Vercel, dominio `elimportadordevehiculos.com`. Variables de entorno según `.env.example`.
+`SUPABASE_SERVICE_ROLE_KEY` y `CLIENT_SESSION_SECRET` **solo** a partir de la fase 4, y solo en
+Vercel — nunca en el repositorio.

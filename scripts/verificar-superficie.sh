@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Las cuatro verificaciones de docs/SUPERFICIE-PUBLICA.md.
+# Es un test de seguridad, no de código: corre en CI y antes de cada despliegue.
+#
+# Uso:  SUPABASE_DB_URL=postgres://... bash scripts/verificar-superficie.sh
+set -uo pipefail
+
+FALLOS=0
+rojo()  { printf '\033[1;31m✗ %s\033[0m\n' "$1"; FALLOS=1; }
+verde() { printf '\033[1;32m✓ %s\033[0m\n' "$1"; }
+
+# ── 1. La service key no salió del módulo del portal ────────────────────────
+# Esta no necesita base de datos, así que corre siempre.
+FUGA="$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ \
+          --include='*.ts' --include='*.tsx' 2>/dev/null \
+          | grep -v '^src/infra/supabase/portal/' || true)"
+if [ -n "$FUGA" ]; then
+  rojo "La clave de servicio aparece fuera de src/infra/supabase/portal/:"
+  echo "$FUGA"
+else
+  verde "La clave de servicio está donde tiene que estar"
+fi
+
+# ── Las tres que sí necesitan la base ───────────────────────────────────────
+if [ -z "${SUPABASE_DB_URL:-}" ]; then
+  echo "⚠ SUPABASE_DB_URL no está definida: se omiten las verificaciones contra la base."
+  echo "  Son obligatorias antes de un despliegue a producción."
+  exit "$FALLOS"
+fi
+
+# ── 2. anon no toca ninguna tabla fuera del esquema web ─────────────────────
+GRANTS="$(psql "$SUPABASE_DB_URL" -tA -c "
+  select grantee || ' → ' || table_schema || '.' || table_name || ' (' || privilege_type || ')'
+    from information_schema.role_table_grants
+   where grantee = 'anon' and table_schema <> 'web';" 2>&1)"
+if [ -n "$GRANTS" ]; then
+  rojo "anon tiene permisos fuera del esquema web. Esto es un incidente, no un aviso:"
+  echo "$GRANTS"
+else
+  verde "anon no toca ninguna tabla fuera del esquema web"
+fi
+
+# ── 3. El privilegio por defecto del esquema web sigue revocado ─────────────
+DEFACL="$(psql "$SUPABASE_DB_URL" -tA -c "
+  select defaclacl::text
+    from pg_default_acl
+   where defaclnamespace = 'web'::regnamespace;" 2>&1)"
+if echo "$DEFACL" | grep -q "anon=r"; then
+  rojo "ALTER DEFAULT PRIVILEGES le devuelve SELECT a anon sobre toda tabla futura de web."
+  rojo "Volvé a aplicar supabase/migrations/publico/20260902020000_web_grants_explicitos.sql"
+else
+  verde "Sin privilegio por defecto para anon en el esquema web"
+fi
+
+# ── 4. Advisors de seguridad de Supabase ────────────────────────────────────
+# No existe comando CLI oficial (la petición se cerró como "not planned"),
+# así que splinter.sql por psql es la única forma de tenerlo en CI.
+if [ -f scripts/splinter.sql ]; then
+  # splinter.sql devuelve una fila por hallazgo. Con -tA -F'|' las columnas salen
+  # separadas por '|', y el NIVEL es una columna, no el principio de la línea:
+  # por eso hay que buscar '|ERROR|' y no '^ERROR', que solo matchearía un error
+  # de psql y dejaría pasar todos los hallazgos reales.
+  #
+  # security_definer_view se excluye a propósito y con razón escrita: es el
+  # patrón elegido para el esquema web (ver docs/DECISIONES.md). Sin esa
+  # exclusión el job quedaría rojo para siempre, que es la forma más rápida de
+  # que un gate deje de leerse.
+  ADV="$(psql "$SUPABASE_DB_URL" -tA -F'|' -f scripts/splinter.sql 2>/dev/null \
+          | grep '|ERROR|' \
+          | grep -v 'security_definer_view' || true)"
+  if [ -n "$ADV" ]; then
+    rojo "Los advisors reportan errores de nivel ERROR:"
+    echo "$ADV"
+  else
+    verde "Advisors sin errores (security_definer_view excluido: es el patrón elegido)"
+  fi
+else
+  echo "⚠ scripts/splinter.sql no está. Descargalo con:"
+  echo "  curl -fsSL https://raw.githubusercontent.com/supabase/splinter/main/splinter.sql -o scripts/splinter.sql"
+fi
+
+exit "$FALLOS"

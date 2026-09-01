@@ -1,0 +1,30 @@
+node_modules
+.next
+out
+build
+.DS_Store
+
+# entorno
+.env
+.env.local
+.env.*.local
+
+# Next 16 lo regenera en cada build
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# tipos generados
+src/shared/tipos/web.ts
+
+# tests
+/test-results
+/playwright-report
+/blob-report
+coverage
+
+# hooks
+.claude/.ultimo-fallo
+
+# supabase
+supabase/.branches
+supabase/.temp

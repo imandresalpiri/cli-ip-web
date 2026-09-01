@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pnpm run *)",
+      "Bash(pnpm dev*)",
+      "Bash(pnpm build*)",
+      "Bash(pnpm lint*)",
+      "Bash(pnpm typecheck*)",
+      "Bash(pnpm test*)",
+      "Bash(pnpm presupuesto*)",
+      "Bash(pnpm superficie*)",
+      "Bash(pnpm gen:types*)",
+      "Bash(pnpm install*)",
+      "Bash(pnpm exec *)",
+      "Bash(pnpm dlx supabase *)",
+      "Bash(npx supabase *)",
+      "Bash(bash scripts/*)",
+      "Bash(bash setup.sh*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git checkout -b *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.production)",
+      "Bash(npm i -g *)",
+      "Bash(npm install -g *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-archivo.sh",
+            "timeout": 45,
+            "statusMessage": "Linteando el archivo…"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/verificar.sh",
+            "timeout": 300,
+            "statusMessage": "Verificando: typecheck, lint y tests…"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/bloquear-peligrosos.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

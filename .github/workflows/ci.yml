@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Lint · typecheck · tests · build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_SITE_URL: https://elimportadordevehiculos.com
+      # El presupuesto se verifica, no se aspira. Un presupuesto que no falla el
+      # build es una intención, y las intenciones se erosionan en la tercera semana.
+      # Se llama al script directo porque el build ya corrió arriba; `pnpm
+      # presupuesto` construiría de nuevo.
+      - run: node scripts/presupuesto.mjs
+
+  superficie:
+    name: Superficie pública
+    runs-on: ubuntu-latest
+    # A nivel de job para que los `if:` de abajo puedan leerlos: el contexto `env`
+    # de un step no está disponible en el `if` de ese mismo step.
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # No necesita base de datos: es una verificación de código, y es la que más
+      # veces va a saltar. Corre siempre, también en los forks.
+      - name: La clave de servicio no salió del módulo del portal
+        run: |
+          FUGA=$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ \
+                   --include='*.ts' --include='*.tsx' 2>/dev/null \
+                   | grep -v '^src/infra/supabase/portal/' || true)
+          if [ -n "$FUGA" ]; then
+            echo "::error::La clave de servicio aparece fuera de src/infra/supabase/portal/"
+            echo "$FUGA"
+            exit 1
+          fi
+
+      - name: Nadie consulta el esquema public directamente
+        run: |
+          # El cliente está creado con db.schema = 'web', así que un .schema('public')
+          # explícito es la única forma de salirse, y siempre es un error.
+          MAL=$(grep -rn "\.schema(['\"]public['\"])" src/ \
+                  --include='*.ts' --include='*.tsx' 2>/dev/null || true)
+          if [ -n "$MAL" ]; then
+            echo "::error::Hay consultas al esquema public. El sitio solo lee del esquema web."
+            echo "$MAL"
+            exit 1
+          fi
+
+      - name: Sin marcado FAQPage
+        run: |
+          # Google lo retiró en mayo de 2026: dejó de producir resultados
+          # enriquecidos y en agosto salió de la API de Search Console.
+          if grep -rn '"@type"[[:space:]]*:[[:space:]]*"FAQPage"' src/ 2>/dev/null; then
+            echo "::error::FAQPage está retirado. Mantené el contenido en HTML y borrá el marcado."
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # A propósito NO hay un `supabase db push` acá, ni siquiera en seco: el CLI
+      # solo lee supabase/migrations/*.sql y las nuestras viven en el subdirectorio
+      # publico/, que no escanea — pero sobre todo porque este repositorio no es el
+      # dueño del esquema. Las migraciones se aplican desde el repositorio del CRM.
+      # Ver .claude/rules/migraciones.md.
+      - name: Las migraciones llevan su cabecera de producción
+        run: |
+          for f in supabase/migrations/publico/*.sql; do
+            if ! head -n 12 "$f" | grep -qi "PRODUCCIÓN\|PRODUCCION"; then
+              echo "::error file=$f::Falta el aviso de producción en la cabecera"
+              exit 1
+            fi
+          done
+
+      - name: Grants de anon y advisors
+        if: env.SUPABASE_DB_URL != ''
+        run: |
+          sudo apt-get install -y --no-install-recommends postgresql-client
+          curl -fsSL https://raw.githubusercontent.com/supabase/splinter/main/splinter.sql \
+            -o scripts/splinter.sql
+          bash scripts/verificar-superficie.sh
+
+  e2e:
+    name: Playwright
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v5
+
+      # Hasta la fase 1 no hay specs. Sin esta guarda, el job fallaría en cada PR
+      # desde el primer día y la gente aprendería a ignorar el rojo.
+      - id: hay_specs
+        run: |
+          if ls e2e/*.spec.ts >/dev/null 2>&1; then echo "si=true" >> "$GITHUB_OUTPUT";
+          else echo "si=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay specs de Playwright."; fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.hay_specs.outputs.si == 'true'
+      - uses: actions/setup-node@v5
+        if: steps.hay_specs.outputs.si == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.hay_specs.outputs.si == 'true'
+      - run: pnpm exec playwright install --with-deps chromium
+        if: steps.hay_specs.outputs.si == 'true'
+      # playwright.config.ts levanta el sitio con su `webServer`: el job no tiene
+      # que servirlo aparte.
+      - run: pnpm test:e2e
+        if: steps.hay_specs.outputs.si == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

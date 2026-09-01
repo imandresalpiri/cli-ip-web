@@ -1,0 +1,198 @@
+/* Tokens de la dirección de arte «Hoja técnica».
+ * Se importa desde src/app/globals.css DESPUÉS de `@import "tailwindcss"`.
+ *
+ * Regla de Tailwind 4: `@theme` para lo que debe generar utilidades (bg-tinta, text-carbon);
+ * `:root` para variables que solo se usan en CSS propio. No hay tailwind.config.js.
+ *
+ * Modo claro únicamente: no hay bloque `prefers-color-scheme: dark` y no se agrega uno.
+ */
+
+@theme {
+  /* ── Color ─────────────────────────────────────────────────────────────
+   * Medidos del archivo del logotipo, no aproximados.
+   * Contrastes verificados: carbon/papel 15.4:1 · tinta/papel 7.1:1
+   *                         tenue/papel 5.9:1 · rojo/papel 5.5:1 · blanco/rojo 5.3:1
+   */
+  --color-tinta: #12527e;
+  --color-tinta-oscura: #0d3f63; /* hover de superficies en tinta */
+  --color-rojo: #c22630;
+  --color-rojo-oscuro: #a11d26;
+  --color-papel: #fbfcfd;
+  --color-papel-hondo: #f2f5f8; /* hover de fila, fondo de lámina */
+  --color-carbon: #0b2033;
+
+  --color-ok: #1b7a4b;
+  --color-aviso: #9a6206;
+
+  /* ── Espaciado y retícula ──────────────────────────────────────────────*/
+  --spacing-margen: clamp(1.1rem, 4vw, 3.2rem);
+  --spacing-seccion: clamp(2.6rem, 6vw, 5.6rem);
+
+  /* ── Radios: cero, y es una decisión ───────────────────────────────────*/
+  --radius-nada: 0px;
+}
+
+/* ── Tipografía ────────────────────────────────────────────────────────────
+ * Va en `@theme inline` y no en `@theme` porque estos tokens apuntan a OTRAS
+ * variables — las que inyecta next/font. Sin `inline`, Tailwind copia el texto
+ * `var(--fuente-mono)` en vez de resolverlo, y la utilidad queda rota.
+ *
+ * Dos familias descargadas. La tercera voz es la pila del sistema y no cuesta
+ * un byte: es lo que mantiene el presupuesto de fuentes en dos.
+ */
+@theme inline {
+  --font-display: var(--fuente-condensada), 'Archivo Narrow', 'Arial Narrow', sans-serif;
+  --font-mono: var(--fuente-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-lectura: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+  /* Derivados. No inventes grises: todo sale de la tinta o del carbón. */
+  --guia: color-mix(in oklab, var(--color-tinta) 18%, transparent);
+  --regla: color-mix(in oklab, var(--color-tinta) 34%, transparent);
+  --tenue: color-mix(in oklab, var(--color-carbon) 62%, transparent);
+
+  /* Escala tipográfica fluida. El cuerpo NO se toca: 17px es el piso de lectura. */
+  --paso--2: clamp(0.66rem, 0.63rem + 0.14vw, 0.75rem);
+  --paso--1: clamp(0.78rem, 0.74rem + 0.22vw, 0.9rem);
+  --paso-0: clamp(1rem, 0.96rem + 0.24vw, 1.0625rem); /* 16 → 17px */
+  --paso-1: clamp(1.18rem, 1.09rem + 0.46vw, 1.5rem);
+  --paso-2: clamp(1.4rem, 1.24rem + 0.78vw, 1.95rem);
+  --paso-3: clamp(1.66rem, 1.4rem + 1.3vw, 2.6rem);
+  --display: clamp(2.4rem, 7.6vw, 6.6rem);
+
+  --ancho-max: 1320px;
+  --alto-header: 4.25rem;
+
+  color-scheme: light;
+}
+
+html {
+  /* WCAG 2.4.11: un header pegajoso no puede tapar el elemento enfocado. */
+  scroll-padding-top: calc(var(--alto-header) + 1rem);
+}
+
+body {
+  background: var(--color-papel);
+  color: var(--color-carbon);
+  font-family: var(--font-lectura);
+  font-size: var(--paso-0);
+  line-height: 1.6;
+  font-synthesis-weight: none;
+}
+
+/* Titular: line-height < 1 y tracking negativo solo funcionan en tamaño grande.
+ * Es lo que hace que se lea como una decisión y no como un font-size subido. */
+.display {
+  font-family: var(--font-display);
+  font-size: var(--display);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.028em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.dato {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--paso--1);
+}
+
+.etiqueta {
+  font-family: var(--font-mono);
+  font-size: var(--paso--2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-tinta);
+}
+
+p {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+
+/* ── La retícula dibujada: el recurso central de la dirección ────────────
+ * pointer-events:none y aria-hidden. Bajo 760px se apaga: doce líneas en un
+ * teléfono son ruido, no estructura.
+ */
+.guias {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to right,
+    var(--guia) 0 1px,
+    transparent 1px calc(100% / 12)
+  );
+  background-size: calc(100% - 2 * var(--spacing-margen)) 100%;
+  background-position: var(--spacing-margen) 0;
+  background-repeat: no-repeat;
+}
+@media (max-width: 760px) {
+  .guias {
+    display: none;
+  }
+}
+
+/* ── Foco que sobrevive a cualquier fondo del sitio ──────────────────────
+ * Única excepción declarada al «radio 0, cero sombras» de la dirección de arte:
+ * el box-shadow acá NO es una sombra, es el anillo exterior que garantiza 3:1
+ * sobre cualquier fondo, y los 2px de radio evitan que las esquinas del anillo
+ * se coman el glifo. Es un requisito de accesibilidad y manda sobre el estilo.
+ */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-rojo);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--color-papel);
+  border-radius: 2px;
+}
+
+/* ── Revelado: estado base LEGIBLE, la animación solo esconde ────────────
+ * Al revés (opacity:0 de base) es el bug que deja media página en blanco en
+ * Firefox y arruina el LCP en todos lados si el JS tarda.
+ * `animation-timeline` va DESPUÉS del atajo `animation` o no aplica.
+ */
+.revelar {
+  opacity: 1;
+}
+@supports (animation-timeline: view()) {
+  @media not (prefers-reduced-motion: reduce) {
+    .revelar {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+  }
+}
+@keyframes revelar {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* El punto de «subasta en curso»: el único bucle del sitio (ver
+ * design/direccion-de-arte.md). Vive en la cuenta regresiva de la ficha. */
+@keyframes latir {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+/* Reducir, no eliminar: cada elemento queda en su estado final y los eventos
+ * de animación siguen disparando. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
