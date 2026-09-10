@@ -45,6 +45,11 @@ describe('POST /api/revalidar', () => {
     expect(revalidateTagSpy).not.toHaveBeenCalled()
   })
 
+  it('con el secreto correcto, responde 200', async () => {
+    const respuesta = await POST(pedido({ secreto: SECRETO }))
+    expect(respuesta.status).toBe(200)
+  })
+
   it('con un secreto inválido, responde 401 sin mirar el cuerpo', async () => {
     const respuesta = await POST(
       pedido({ secreto: 'un-secreto-cualquiera', cuerpo: { etiquetas: ['portal'] } }),

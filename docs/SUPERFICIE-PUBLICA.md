@@ -145,10 +145,20 @@ falla, la página igual funciona, y esa es la jerarquía correcta.
 # que permiten leer o escribir un dato. Sin ese filtro entran privilegios de
 # mantenimiento de esquema que Supabase concede por plataforma (TRUNCATE,
 # REFERENCES, TRIGGER, MAINTAIN) y que no son un dato leíble ni escribible.
+#
+# Eso no bastaba: Supabase también le da a anon SELECT/INSERT/UPDATE/DELETE de
+# fábrica sobre tablas de sus propios esquemas de plataforma (storage.objects,
+# realtime.messages, supabase_functions.hooks, cron.job, net.http_request,
+# extensions.*, graphql_public.*) — 31 filas de ruido en la base real, todas
+# ajenas al contrato de este repositorio. Se excluyen por nombre, uno por uno,
+# en vez de invertir la consulta a `table_schema = 'public'`: la gracia de este
+# gate es vigilar cualquier esquema nuevo que aparezca mañana (uno de negocio,
+# no de plataforma), y solo la lista negra deja esa red abierta.
 psql "$SUPABASE_DB_URL" -c "
   select grantee, table_schema, table_name, privilege_type
     from information_schema.role_table_grants
    where grantee = 'anon' and table_schema <> 'web'
+     and table_schema not in ('storage','realtime','supabase_functions','cron','net','extensions','graphql_public')
      and privilege_type in ('SELECT','INSERT','UPDATE','DELETE');"
 # Debe devolver CERO filas. Una sola fila aquí es un incidente, no un aviso.
 

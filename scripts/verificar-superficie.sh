@@ -33,12 +33,22 @@ fi
 # que permiten leer o escribir un dato. TRUNCATE/REFERENCES/TRIGGER/MAINTAIN
 # (las letras D/x/t/m del ACL de Postgres) son privilegios de mantenimiento de
 # esquema que Supabase concede por plataforma sobre sus propios schemas
-# internos — sin este filtro, esta consulta devolvía decenas de falsos
+# internos — sin ese filtro, esta consulta devolvía decenas de falsos
 # positivos que no eran un dato leíble ni escribible por anon.
+#
+# Eso no bastaba: Supabase también le da a anon SELECT/INSERT/UPDATE/DELETE de
+# fábrica sobre tablas de sus propios esquemas de plataforma (storage.objects,
+# realtime.messages, supabase_functions.hooks, cron.job, net.http_request,
+# extensions.*, graphql_public.*) — 31 filas de ruido en la base real, todas
+# ajenas al contrato de este repositorio. Se excluyen por nombre, uno por uno,
+# en vez de invertir la consulta a `table_schema = 'public'`: la gracia de este
+# gate es vigilar cualquier esquema nuevo que aparezca mañana (uno de negocio,
+# no de plataforma), y solo la lista negra deja esa red abierta.
 GRANTS="$(psql "$SUPABASE_DB_URL" -tA -c "
   select grantee || ' → ' || table_schema || '.' || table_name || ' (' || privilege_type || ')'
     from information_schema.role_table_grants
    where grantee = 'anon' and table_schema <> 'web'
+     and table_schema not in ('storage','realtime','supabase_functions','cron','net','extensions','graphql_public')
      and privilege_type in ('SELECT','INSERT','UPDATE','DELETE');" 2>&1)"
 if [ -n "$GRANTS" ]; then
   rojo "anon tiene permisos fuera del esquema web. Esto es un incidente, no un aviso:"

@@ -275,6 +275,15 @@ supuesto que ya sabemos falso.)_
   reciente» (se trae todo el catálogo filtrable y se recorta a 6 en JS). Sin urgencia hoy —el
   catálogo es chico—, pero no escala. Se resuelve agregando paginación real a `listar()`, tarea de
   una sesión futura y no de esta.
+- **`Asesor.whatsapp` viaja completo hasta `LaminaAsesor`, `IdentidadAsesor`, `ContactoAsesor` y
+  `BandaAsesor`**, que reciben la entidad entera aunque solo usan nombre/handle/avatar/cargo/bio/
+  especialidades/desde y nunca lo imprimen. Hoy no filtra nada (las cuatro son Server Components, y
+  `web.asesores.whatsapp` ya es público por contrato — ver `.claude/rules/superficie-publica.md`),
+  pero es un campo sensible viajando por inercia. **Disparador para resolverlo:** el día que
+  cualquiera de esas cuatro secciones necesite `'use client'`, primero se le estrechan las props (el
+  subconjunto de campos que de verdad usa, no `Asesor` completo) y **después** se agrega la
+  directiva — nunca al revés, porque una vez que es cliente el campo ya viajó en el payload de
+  Flight antes de que alguien lo note.
 
 ## Últimas decisiones nuevas (todas ya en `docs/DECISIONES.md`)
 

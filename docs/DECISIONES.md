@@ -388,3 +388,21 @@ Envolver todo en un único `@graph` explícito — descartado: acopla el layout 
 donde vive su dato sin que un componente necesite conocer al otro.
 **Consecuencia:** cualquier página nueva que necesite referenciar a la organización (guías, fase 3)
 solo importa `idOrganizacion(urlSitio)`, no la entidad `Ajustes` completa.
+
+## 2026-09-10 — El NIT se queda en `Organization` de toda ruta, aunque el `COMMENT` de la columna diga «solo legales»
+
+**Contexto:** la auditoría de superficie de la fase 2 marcó que `entities/ajustes/jsonld.ts` imprime
+`taxID` dentro del `Organization` que `layout.tsx` pone en cada página, y que eso contradice
+literalmente el `COMMENT ON COLUMN "public"."web_settings"."tax_id"` de
+`supabase/migrations/publico/20260902030000_web_settings_legal.sql`: «Solo para las páginas
+legales».
+**Decisión:** el código se queda como está. El NIT ya es un dato público (por eso `web.ajustes` lo
+expone sin autenticación) y `taxID` dentro de `Organization` es exactamente su lugar en schema.org,
+no una filtración. Lo que quedó desactualizado es el comentario de la columna, escrito antes de que
+existiera `Organization`, y no se puede editar en una migración ya aplicada contra producción.
+**Alternativas:** restringir `taxID`/`legalName` a las rutas de `/legal/*` — descartado: fragmenta el
+`Organization` según la ruta sin que schema.org lo pida, y Google ya no lo vería en el layout raíz
+para el resto del sitio.
+**Consecuencia:** la próxima migración que toque `web_settings` corrige el `COMMENT` de `tax_id`
+(anotado en `docs/PENDIENTES-CRM.md`); hasta entonces, el comentario de la columna es el que está
+viejo, no el código.

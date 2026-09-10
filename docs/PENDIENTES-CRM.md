@@ -56,6 +56,16 @@ select cron.schedule('web-expirar', '*/5 * * * *',
 > el mecanismo funciona aunque `pg_cron` esté caído: en una web con tráfico, el propio tráfico barre
 > la cola. El cron es el respaldo, no el mecanismo.
 
+> **Falta un fixture en el seed local para probar el tercer caso de 404 de `/a/<handle>`.**
+> `ip/supabase/seed/08_web_publica.sql` publica a `sofia-ramos`, `ricardo-suarez` y `diego-vargas`,
+> los tres con `public_whatsapp`. `elimportador-web/e2e/recorrido-asesor.spec.ts` necesita, además,
+> un asesor con `is_public_profile = true` y `public_whatsapp = NULL` para ejercitar el caso
+> «publicado pero sin whatsapp» (indistinguible del despublicado y del inexistente por diseño, pero
+> hoy no hay ningún dato que recorra esa rama: `web.asesores` no filtra por whatsapp, ese filtro
+> vive entero en `asesorRepositorio` del sitio). Agregar una cuarta fila al `UPDATE` de esa sección
+> con `public_whatsapp` en `NULL` (o sin tocarlo) resuelve esto. Mientras no exista, ese caso del
+> spec se salta solo con un mensaje explícito — no es un fallo silencioso.
+
 > **El webhook de `/api/revalidar` ahora acepta etiquetas.** Si el webhook de Supabase que apunta
 > ahí se configuró para mandar un cuerpo, puede mandar `{ "etiquetas": ["catalogo"] }` (o
 > `"asesores"`, o `"ajustes"`) para revalidar solo lo que cambió. **Si no manda cuerpo, el
@@ -161,6 +171,12 @@ aplicar desde ahí — **el CRM es el dueño del esquema**, esta web solo lo con
 | `20260902010000_web_vistas_ficha_completa.sql` | Reescribe las tres vistas para exponer marca, modelo y la ficha técnica de China |
 | `20260902020000_web_grants_explicitos.sql`     | Revoca el `ALTER DEFAULT PRIVILEGES` y pasa a grants por vista                   |
 | `20260902030000_web_settings_legal.sql`        | Agrega `legal_business_name` y `tax_id` para el aviso legal                      |
+
+> **Pendiente menor:** el `COMMENT ON COLUMN "public"."web_settings"."tax_id"` de esa migración dice
+> «Solo para las páginas legales», pero la fase 2 terminó imprimiendo el NIT en el `Organization` de
+> toda ruta (`docs/DECISIONES.md`, «El NIT se queda en `Organization` de toda ruta»). No amerita una
+> migración propia: la próxima que toque `web_settings` de todos modos, actualizá ese `COMMENT` para
+> que diga lo que el dato realmente es hoy — público, no acotado a lo legal.
 
 Se aplican **sobre la base de producción**. Revisarlas antes, y correr `supabase db push --dry-run`
 primero.
