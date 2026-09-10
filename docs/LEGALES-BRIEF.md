@@ -287,6 +287,11 @@ cara de neutra.
 - **P-03** `[bloqueante]` ¿El cliente paga algo **antes** del remate?
   · respuesta: un monto, un porcentaje, o «nada» · bloquea: Términos §Pagos, y valida o desmiente
   «no pagás nada» · mientras siga abierta: los Términos no mencionan anticipos ni reservas.
+  > R 2026-09-10: depende del vehículo, así que no es una regla publicable con un monto o porcentaje
+  > fijo: lo define el contrato de cada operación. Términos §Pagos dice eso —que la condición de
+  > anticipo la fija el contrato de la operación, no un número general del sitio— en vez de inventar
+  > un monto único. Abre **P-35**: qué es lo que determina, dentro de cada operación, si hay
+  > anticipo o no.
 - **P-04** `[bloqueante]` Si no se gana la subasta, ¿se devuelve el 100 % de lo entregado?
   · respuesta: sí / no / sí menos un concepto nombrado · bloquea: Términos §Pagos
   · mientras siga abierta: no se escribe ninguna política de devolución.
@@ -295,6 +300,15 @@ cara de neutra.
 - **P-06** `[bloqueante]` ¿Existe un contrato escrito que el cliente firma antes de importar?
   · respuesta: sí / no · bloquea: Términos §Relación contractual
   · mientras siga abierta: los Términos dicen solo que el sitio no crea relación contractual.
+  > R 2026-09-10: sí, siempre hay un contrato escrito que el cliente firma antes de importar.
+  > Consecuencia, anotada como tal: los Términos del sitio dejan de definir la operación comercial.
+  > Rigen el uso del sitio y la etapa previa —qué es el catálogo, qué significa el rango de precio,
+  > qué pasa al tocar el botón de contacto— y remiten al contrato para todo lo comercial (plazos,
+  > pagos, devoluciones, garantía). Con una condición que va escrita: los Términos no pueden
+  > contradecir el contrato, porque el art. 18 de la Ley 453 mira lo ofertado, y lo ofertado en
+  > firme es lo que dice el contrato, no la home. Ver **P-34**: el texto del contrato todavía no
+  > está disponible como insumo, así que esta remisión queda declarada pero sin poder verificarse
+  > contra el documento real.
 - **P-07** Si existe, ¿es un contrato de adhesión aprobado por autoridad competente?
   · respuesta: sí / no / no sé · bloquea: nada de la página; es Ley 453 arts. 19 y 40 e
   · mientras siga abierta: no se menciona. Es un pendiente de la empresa, no del sitio.
@@ -313,9 +327,26 @@ cara de neutra.
 - **P-11** ¿La empresa ofrece alguna garantía sobre el vehículo entregado?
   · respuesta: no / sí, sobre esto y por este plazo · bloquea: Términos §Garantías y Aviso legal
   · mientras siga abierta: **no se escribe la palabra garantía en ninguna de las cinco páginas.**
+  > R 2026-09-10: sin decidir — la decide el dueño, y sigue abierta a propósito. Mientras siga
+  > abierta, los Términos no dicen nada sobre garantía: es la posición segura, porque la Ley 453
+  > tiene su propio piso (art. 18: reparación o sustitución si no se cumple lo ofertado) y el
+  > silencio del sitio no lo elimina ni lo reemplaza.
 - **P-12** ¿El cliente puede desistir después de ganada la subasta?
   · respuesta: no / sí, con esta consecuencia nombrada · bloquea: Términos §Desistimiento
   · mientras siga abierta: no se menciona.
+- **P-34** `[bloqueante]` ¿Está disponible el texto del contrato de importación firmado, para
+  usarlo como insumo directo de la redacción de Términos? · respuesta: sí / no, hoy no está
+  disponible · bloquea: Términos entera — P-06 remite todo lo comercial al contrato, y sin el
+  documento no hay con qué verificar que el copy publicado no lo contradiga (art. 18 mira lo
+  ofertado) · mientras siga abierta: la página de Términos no se escribe.
+  > R 2026-09-10: no, hoy no está disponible. El contrato firmado es insumo obligatorio de la
+  > redacción de Términos, y sin él esa página no se escribe. Queda como pendiente de la empresa,
+  > no del sitio: se resuelve entregando el documento, no rediscutiendo la pregunta.
+- **P-35** ¿Qué determina, dentro de cada operación, si el cliente paga algo antes del remate?
+  · respuesta: un criterio nombrado (p. ej. tipo de vehículo, monto de la puja, política del
+  contrato) · bloquea: nada de la página; es contexto para quien redacte la remisión al contrato
+  · mientras siga abierta: Términos remite genéricamente al contrato de la operación, sin nombrar
+  el criterio que decide si hay anticipo. Hija de P-03.
 
 ### 6.2 Política de privacidad
 
@@ -669,10 +700,10 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 | ---- | -------------------------------------------- | ------------- | ----- | ---------- |
 | P-01 | Hitos exactos del plazo de 45-70 días        | Términos      | ●     | abierta    |
 | P-02 | Causales que extienden ese plazo             | Términos      | ●     | abierta    |
-| P-03 | Qué paga el cliente antes del remate         | Términos      | ●     | abierta    |
+| P-03 | Qué paga el cliente antes del remate         | Términos      | ●     | respondida |
 | P-04 | Si no se gana, ¿se devuelve el 100 %?        | Términos      | ●     | abierta    |
 | P-05 | Plazo de esa devolución                      | Términos      |       | abierta    |
-| P-06 | ¿Hay contrato escrito?                       | Términos      | ●     | abierta    |
+| P-06 | ¿Hay contrato escrito?                       | Términos      | ●     | respondida |
 | P-07 | ¿Es de adhesión aprobado?                    | Términos      |       | abierta    |
 | P-08 | Qué incluye «Puesto en Bolivia»              | Términos      | ●     | abierta    |
 | P-09 | Qué queda fuera y paga el cliente            | Términos      | ●     | abierta    |
@@ -700,18 +731,23 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 | P-31 | Titular del dominio                          | Aviso legal   | ●     | abierta    |
 | P-32 | Licencia de importador                       | Aviso legal   |       | abierta    |
 | P-33 | ¿Se aprueban los cinco slugs?                | Rutas         | ●     | abierta    |
+| P-34 | ¿Está disponible el contrato firmado?        | Términos      | ●     | respondida |
+| P-35 | Qué determina el anticipo en cada operación  | Términos      |       | abierta    |
 
 `●` bloquea su página · `●●` **P-18 bloquea la fase 3 entera**, no solo su página.
 
-**Doce bloqueantes siguen abiertas** — P-01, P-02, P-03, P-04, P-06, P-08, P-09, P-27, P-28, P-29,
-P-31 y P-33. Bajó de las trece de la auditoría anterior porque P-13, P-14 y P-15 ya se respondieron
-en esta sesión (2026-09-10). **P-18 también se respondió, y sigue marcada bloqueante**: la pregunta
-en sí (¿hay consentimiento?) tiene respuesta, pero lo que desbloquea la fase 3 no es la respuesta
-sino que exista, en el CRM, el registro guardado y fechado de ese consentimiento — eso sigue
-pendiente y la guarda de CI sobre `web.testimonios` sigue activa hasta entonces (ver
-`docs/PENDIENTES-CRM.md`). Tres de las doce que siguen abiertas —**P-27, P-28 y P-31**— bloquean
-las cinco páginas a la vez: sin razón social, NIT y titular no hay ninguna página publicable. Son
-también las más fáciles de responder, así que conviene pedirlas primero y por separado.
+**Diez bloqueantes siguen abiertas** — P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31 y P-33.
+Bajó de las doce de la auditoría anterior porque P-03 y P-06 ya se respondieron en esta sesión
+(2026-09-10), sumadas a P-13, P-14 y P-15 respondidas en la sesión previa. **P-18 también se
+respondió, y sigue marcada bloqueante**: la pregunta en sí (¿hay consentimiento?) tiene respuesta,
+pero lo que desbloquea la fase 3 no es la respuesta sino que exista, en el CRM, el registro
+guardado y fechado de ese consentimiento — eso sigue pendiente y la guarda de CI sobre
+`web.testimonios` sigue activa hasta entonces (ver `docs/PENDIENTES-CRM.md`). **P-34, nueva esta
+sesión, también se respondió y sigue marcada bloqueante**: el contrato firmado es insumo
+obligatorio de Términos y hoy no está disponible — la página no se escribe hasta que la empresa lo
+entregue. Tres de las diez que siguen abiertas —**P-27, P-28 y P-31**— bloquean las cinco páginas a
+la vez: sin razón social, NIT y titular no hay ninguna página publicable. Son también las más
+fáciles de responder, así que conviene pedirlas primero y por separado.
 
 **Los números no se reciclan.** Si una pregunta muere, queda como `descartada` con su motivo; una
 nueva toma el siguiente libre aunque quede fuera de orden temático. Renumerar invalida respuestas
