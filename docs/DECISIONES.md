@@ -406,3 +406,26 @@ para el resto del sitio.
 **Consecuencia:** la próxima migración que toque `web_settings` corrige el `COMMENT` de `tax_id`
 (anotado en `docs/PENDIENTES-CRM.md`); hasta entonces, el comentario de la columna es el que está
 viejo, no el código.
+
+## 2026-09-10 — Las legales no citan Ley 164 art. 56 como norma que obligue a este sitio
+
+**Contexto:** la plantilla legal boliviana de uso corriente cita el Artículo 56 de la Ley 164 como
+si fuera la norma de protección de datos aplicable a cualquier sitio web, porque Bolivia no tiene
+ley de protección de datos personales —verificado en septiembre de 2026: los anteproyectos de
+AGETIC y de InternetBolivia.org siguen sin sancionarse—. Al preparar `docs/LEGALES-BRIEF.md` había
+que decidir si seguir esa costumbre.
+**Decisión:** no se cita como fuente de obligaciones. El texto del artículo dirige el deber a «los
+operadores de redes públicas y proveedores de servicios de telecomunicaciones y tecnologías de
+información y comunicación», y esta empresa importa y vende vehículos: es usuaria de servicios de
+TIC, no proveedora de ellos. Se puede mencionar como antecedente normativo del tratamiento de datos
+en Bolivia, nunca como norma que la alcance. Lo que sí se cita: CPE art. 21 inc. 2, CPE art. 130
+(Acción de Protección de Privacidad, que alcanza a bancos de datos **privados**) y Ley 453 art. 40
+inc. f, que es un deber general de todo proveedor.
+**Alternativas:** citarla como hace la plantilla — descartado: encuadrar el sitio bajo una norma
+cuyo supuesto de hecho no cumple es inventar una obligación, y el brief prohíbe exactamente eso.
+Omitir toda referencia normativa hasta que hable un abogado — descartado: la Constitución y la Ley
+453 sí aplican y verificarlas era el trabajo.
+**Consecuencia:** la política de privacidad se apoya en la Constitución y en Ley 453, no en
+telecomunicaciones. Y como el art. 130 reconoce el derecho a obtener la eliminación de datos en
+bancos privados, queda expuesto que el sitio no tiene con qué cumplirlo: no existe ruta ni RPC para
+borrar un `visitor_token`. Es P-15 del brief, y es una tarea de producto, no de redacción.

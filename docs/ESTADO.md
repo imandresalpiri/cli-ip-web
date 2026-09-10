@@ -119,7 +119,20 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
 
 ## En curso
 
-- **Nada.** Fase 2 cerrada. La fase 3 (`docs/PLAN.md`) no empezó.
+- **Fase 3, arrancada por el insumo legal.** `docs/LEGALES-BRIEF.md` reúne el material para
+  redactar las cinco páginas legales: qué obliga a decir lo que el sitio ya hace (con
+  `archivo:línea`), qué obliga la normativa boliviana, y 33 preguntas cerradas `P-01…P-33` que solo
+  el dueño puede contestar. **Trece son bloqueantes**, y tres de ellas —razón social (P-27), NIT
+  (P-28) y titular del dominio (P-31)— bloquean las cinco páginas a la vez.
+- **Ninguna página legal está escrita, y ninguna pasó por abogado**, como exige
+  `.claude/rules/legales.md:73-76`. No hay nada bajo `src/app/legales/` y el pie sigue sin enlaces
+  legales.
+- **P-18 bloquea la fase 3 entera, no solo su página:** `web.testimonios` expone nombre, ciudad y
+  foto de clientes reales y ya está abierta a `anon`. Hay que confirmar que existe consentimiento
+  **antes** de que la primera ruta la lea.
+- La auditoría dejó siete discrepancias entre el código y sus reglas (sección 4 del brief). Dos
+  tocan la política de cookies: la cookie se llama `visitante`, no `ipv_visitante`, y el sitio pone
+  **una** cookie, no las cinco que lista la tabla de la regla.
 
 ## Pendiente de decidir
 
