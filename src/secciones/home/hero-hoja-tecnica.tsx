@@ -2,7 +2,7 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { formatearPrecioUsd } from '@/shared/precio'
-import { LaminaTecnica } from './lamina-tecnica'
+import { LaminaTecnica } from '@/shared/ui/lamina-tecnica'
 
 type Props = {
   vehiculo: Vehiculo | null

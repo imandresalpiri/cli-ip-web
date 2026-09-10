@@ -5,10 +5,12 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-10
-**Fase actual:** 1 — Home, catálogo y ficha. Terminada y **verificada de punta a punta**:
+**Fase actual:** 2 — Asesores, **en progreso**. `/asesores` (el listado) está construido y probado a
+mano contra la base local, con sus tres casos límite verificados en el navegador. Falta
+`/a/[handle]` (el perfil individual), `generateStaticParams`, `revalidateTag('asesores', 'hours')`
+en `/api/revalidar` y los datos estructurados `Person` — a propósito no se tocaron en esta sesión,
+son el siguiente prompt. La fase 1 (home, catálogo, ficha) sigue **verificada de punta a punta**:
 `pnpm test:e2e` corre completo contra la base local del CRM y pasa (4/4, escritorio y móvil).
-Pausada antes de la fase 2, con la **dirección de arte de la fase 2 ya decidida y escrita** —
-construir `/asesores` y `/a/[handle]` no requiere decidir nada más de diseño.
 
 ## Funcionando
 
@@ -26,6 +28,12 @@ construir `/asesores` y `/a/[handle]` no requiere decidir nada más de diseño.
   precio, botón de contacto. 404 propio que lleva de vuelta al catálogo.
 - **Botón «Contactar asesor disponible»** — Server Action contra `web.solicitar_asesor`, con Zod,
   `visitor_token` en cookie propia, pantalla de confirmación (nunca `alert()`).
+- **`/asesores`** — listado en bandas de ancho completo (`entities/asesor/`,
+  `infra/repositorios/asesores.ts` con `cacheTag('asesores')`), fila entera como `<Link>` a
+  `/a/<handle>` (todavía 404 genérico: esa ruta es la tarea siguiente), avatar circular con
+  iniciales de respaldo, especialidades y «desde» que se omiten en silencio si faltan, lámina vacía
+  con marcas de esquina cuando no hay asesores publicados o todos quedaron sin `whatsapp`. «Asesores»
+  ya está en el nav de `Cabecera` y en el pie.
 - **El contrato con `web.solicitar_asesor` y `web.registrar_evento` está confirmado contra la base
   real** (local, `../ip`), no adivinado: `src/shared/tipos/web.ts` es generado
   (`supabase gen types`), `src/infra/repositorios/solicitudes.ts` mapea las once columnas reales del
@@ -36,25 +44,29 @@ construir `/asesores` y `/a/[handle]` no requiere decidir nada más de diseño.
   `pg_get_function_arguments` en CI para que un rename del lado del CRM no pase inadvertido.
 - **`/api/revalidar`** — webhook con cabecera secreta → `revalidateTag('catalogo', 'hours')`.
 - Medición propia (`page_view`, `vehiculo_view`) disparada en cliente, sin bloquear la UI.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` (22 tests: `precio.test.ts`, `mapper.test.ts`,
-  `solicitar-asesor.test.ts`, `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build`,
-  `pnpm presupuesto` y **`pnpm test:e2e` (4/4, escritorio y móvil)** pasan en verde. Todas las
-  rutas ≤ 62 KB de JS (techo 180 KB).
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (30 tests: `precio.test.ts`, `fecha.test.ts`,
+  `vehiculo/mapper.test.ts`, `asesor/mapper.test.ts`, `solicitar-asesor.test.ts`,
+  `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build`, `pnpm presupuesto` y
+  **`pnpm test:e2e` (4/4, escritorio y móvil)** pasan en verde. Todas las rutas ≤ 62 KB de JS
+  (techo 180 KB); `/asesores` no suma bundle nuevo (52 KB, la banda es un `<Link>` sin componente
+  cliente propio).
 - Auditoría de superficie (agente `auditor-superficie`) sobre todo el código nuevo: **sin GRAVE ni
   RIESGO**. Dos NOTA sin urgencia, ver «Deuda aceptada».
 
 ## En curso
 
-_(nada: la fase 1 está cerrada. La sesión para acá, sin empezar la fase 2, por instrucción del
-plan.)_
+- **Fase 2, mitad hecha.** `/asesores` (listado) está construido y verificado. Falta `/a/[handle]`
+  (el perfil), `generateStaticParams`, `revalidateTag('asesores', 'hours')` en `/api/revalidar`, y
+  los datos estructurados `Person`. La sesión paró ahí por instrucción del plan — no seguir sin
+  reportar primero.
 
 ## Pendiente de decidir
 
-- **Nada bloquea la fase 2**, ni desde el código ni desde el diseño. La fase 1 está probada de
-  punta a punta, y `design/direccion-de-arte.md` ya describe `/asesores` y `/a/[handle]` con
-  retícula, jerarquía, tratamiento del avatar, presentación de «especialidades» y «desde», bloque
-  de contacto directo y los cinco casos límite (cero asesores, sin bio, sin especialidades, sin
-  redes, catálogo filtrado a cero dentro del perfil).
+- **Nada bloquea el resto de la fase 2**, ni desde el código ni desde el diseño.
+  `design/direccion-de-arte.md` ya describe `/a/[handle]` completo: retícula de tres zonas,
+  tratamiento del avatar a 160px, la excepción de etiqueta del botón (ya en `docs/DECISIONES.md`),
+  y los cuatro casos límite que le tocan (sin bio, sin redes, catálogo filtrado a cero dentro del
+  perfil, handle inexistente o despublicado con el mismo copy de 404).
 
 ## Descubierto sobre la marcha
 
@@ -165,6 +177,26 @@ supuesto que ya sabemos falso.)_
   logo del header (`"El Importador de vehículos — inicio"`, contiene «vehículos»), que aparece
   antes en el DOM y ganaba el `.first()`. Nunca se había ejercitado hasta correr el spec de punta a
   punta contra datos reales.
+- **`eslint-plugin-boundaries` trata todo `src/secciones/*` como un solo tipo**, y su política solo
+  permite `secciones → entities, shared` — no incluye `secciones → secciones`. Un bloque nuevo no
+  puede importar un componente de otro bloque, ni siquiera algo tan neutro como el SVG de marcas de
+  esquina. Se movió `LaminaTecnica` de `secciones/home/` a `shared/ui/` (que `shared/README.md` ya
+  reservaba para esto y no existía todavía) para que `secciones/asesores/` pudiera reusarlo. Criterio
+  para la próxima vez que un bloque necesite algo de otro: mover a `shared/ui/` recién en el segundo
+  consumidor real, no antes.
+- **`typedRoutes: true` no deja hacer `<Link href={...}>` a una ruta que no existe todavía**, ni con
+  una plantilla dinámica. `secciones/asesores/banda-asesor.tsx` linkea a `/a/<handle>` a propósito
+  (la tarea siguiente construye esa ruta) — se resolvió con `href={`/a/${handle}` as Route}`
+  (`import type { Route } from 'next'`), el escape hatch que el propio paquete documenta. Además,
+  los tipos de rutas estáticas nuevas (`/asesores` en el nav) no se conocen hasta correr `next dev`
+  o `next build` una vez — si `pnpm typecheck` se queja de un `href` a una ruta que sí existe,
+  correr un build primero antes de sospechar del código.
+- **`web.asesores.especialidades` nunca llega `null` en la práctica**, aunque el tipo generado diga
+  `string[] | null`: la columna real (`profiles.public_specialties`) tiene
+  `NOT NULL DEFAULT '{}'::text[]`, así que "sin especialidades" es un arreglo vacío, no un nulo. El
+  chequeo por truthiness (`especialidades ? ... : null` sobre el string ya unido) cubre los dos
+  casos sin distinguir, pero si algún consumidor futuro compara contra `=== null` en vez de longitud,
+  va a fallar en silencio con datos reales.
 
 ## Deuda aceptada
 

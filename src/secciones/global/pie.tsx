@@ -32,6 +32,11 @@ export function Pie() {
                 Vehículos
               </Link>
             </li>
+            <li>
+              <Link href="/asesores" className="etiqueta hover:text-tinta-oscura">
+                Asesores
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

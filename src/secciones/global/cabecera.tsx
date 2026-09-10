@@ -5,6 +5,7 @@ import logo from '../../../public/logo.png'
 const ENLACES = [
   { href: '/', etiqueta: 'Inicio' },
   { href: '/vehiculos', etiqueta: 'Vehículos' },
+  { href: '/asesores', etiqueta: 'Asesores' },
 ] as const
 
 export function Cabecera() {
