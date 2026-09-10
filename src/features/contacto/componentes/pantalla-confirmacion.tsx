@@ -57,7 +57,7 @@ export function PantallaConfirmacion({ resultado, onCerrar }: Props) {
         <a
           href={enlace}
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           className="etiqueta mt-6 flex h-12 items-center justify-center bg-[color:var(--color-rojo)] text-[color:var(--color-papel)] hover:bg-[color:var(--color-rojo-oscuro)]"
         >
           Abrir WhatsApp
