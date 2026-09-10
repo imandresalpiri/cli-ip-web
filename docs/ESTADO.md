@@ -5,18 +5,46 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-10
-**Fase actual:** 2 — Asesores, **cerrada en código**, falta solo la auditoría de superficie y
-`pnpm test:e2e` (prompt siguiente, no se corrieron en esta sesión a propósito). `/asesores`
-(listado) y `/a/[handle]` (perfil) están construidos y probados a mano contra la base local, todos
-sus casos límite verificados en el navegador, incluido el flujo de contacto directo real
-(`es_directo`, sin cuenta regresiva). Los datos estructurados `Organization` (layout raíz) y
-`Person` (`/a/[handle]`) ya están, más `BreadcrumbList` adelantado de la fase 3 en las cuatro rutas
-anidadas que ya existen (`/vehiculos`, la ficha, `/asesores`, `/a/[handle]`). `/api/revalidar` ya
-acepta `asesores` y `ajustes` además de `catalogo` (etiqueta opcional en el cuerpo, Zod valida
-contra las tres; sin cuerpo revalida las tres, retrocompatible), y `sitemap.ts` suma `/asesores` y
-un handle por cada asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta a
-punta**: `pnpm test:e2e` corrió completo contra la base local del CRM y pasó (4/4, escritorio y
-móvil) la última vez que se corrió.
+**Fase actual:** 2 — Asesores, **cerrada y verificada**. `/asesores` (listado) y `/a/[handle]`
+(perfil) están construidos y probados a mano contra la base local, todos sus casos límite
+verificados en el navegador, incluido el flujo de contacto directo real (`es_directo`, sin cuenta
+regresiva). Los datos estructurados `Organization` (layout raíz) y `Person` (`/a/[handle]`) ya
+están, más `BreadcrumbList` adelantado de la fase 3 en las cuatro rutas anidadas que ya existen
+(`/vehiculos`, la ficha, `/asesores`, `/a/[handle]`). `/api/revalidar` ya acepta `asesores` y
+`ajustes` además de `catalogo` (etiqueta opcional en el cuerpo, Zod valida contra las tres; sin
+cuerpo revalida las tres, retrocompatible), y `sitemap.ts` suma `/asesores` y un handle por cada
+asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta a punta**:
+`pnpm test:e2e` corrió completo contra la base local del CRM y pasó (4/4, escritorio y móvil) la
+última vez que se corrió.
+
+**Cierre de fase 2 (esta sesión):**
+
+- `next.config.ts` había vuelto a traer `picsum.photos` en `images.remotePatterns` (segunda
+  reaparición después de revertirse — ver «Descubierto sobre la marcha»). Se sacó, y el job
+  `superficie` de `.github/workflows/ci.yml` ahora falla si aparece un host fuera de la lista
+  permitida (hoy solo `**.supabase.co`), con el motivo escrito al lado del paso.
+- `pnpm test:e2e e2e/recorrido-asesor.spec.ts` corrió por primera vez: **8 passed, 2 skipped**
+  (escritorio y móvil). Los dos skips son el caso «asesor publicado sin whatsapp», documentado en
+  el propio spec como dependiente de un fixture que no existe en el seed local
+  (`docs/PENDIENTES-CRM.md`) — no es una falla del sitio ni del spec.
+- El JSON-LD de `/` (`Organization`) y de `/a/diego-vargas` (`Organization` + `Person` +
+  `BreadcrumbList`) se pegaron en validator.schema.org: **0 errores, 0 advertencias** en los dos.
+  En la página del asesor el validador reportó solo 2 entidades de nivel superior (`Person` y
+  `BreadcrumbList`, no 3) — plegó `Organization` dentro de `Person.worksFor` porque el `@id`
+  coincide, que es la confirmación de que el enlace funciona. (El validador empezó a pedir
+  reCAPTCHA después de la segunda prueba automatizada; no se intentó sortearlo.)
+
+**Lo que hereda la fase 3:**
+
+- `ajustesRepositorio.obtener()` (`entities/ajustes/`, `infra/repositorios/ajustes.ts`) ya existe y
+  expone `razonSocial` y `nit` (columnas reales de `web.ajustes`, confirmadas contra la base local),
+  ambas nullable — las legales de fase 3 los leen de ahí, no los inventan ni los vuelven a mapear.
+- `BreadcrumbList` ya está resuelto como constructor puro y testeado (`entities/*/jsonld.ts`); las
+  rutas nuevas de fase 3 (`/guias`, `/guias/[slug]`, `/como-funciona`, `/preguntas`, las cinco
+  legales) solo necesitan invocarlo, no diseñarlo.
+- `ajustesRepositorio.obtener()` ya atrapa errores de mapeo además de los de red (decisión 7 más
+  abajo): cualquier ruta nueva que dependa de `ajustes` hereda ese mismo comportamiento de
+  degradar en silencio, no de tumbar la página.
 
 ## Funcionando
 
@@ -73,34 +101,36 @@ móvil) la última vez que se corrió.
   se corrió.
 - Auditoría de superficie (agente `auditor-superficie`) sobre todo el código nuevo: **sin GRAVE ni
   RIESGO**. Dos NOTA sin urgencia, ver «Deuda aceptada».
+- **Fase 2 cerrada y verificada.** `entities/ajustes/` (nueva entidad, mismo patrón que
+  `entities/asesor/`) e `infra/repositorios/ajustes.ts`
+  (`cacheTag('ajustes')`/`cacheLife('max')`) leen `web.ajustes` por primera vez en este repositorio,
+  y exponen `razonSocial`/`nit` para cuando la fase 3 los necesite. `Organization` sale del layout
+  raíz en toda ruta (se omite en silencio si `web.ajustes` no devuelve fila, o si le falta
+  `nombre`); `Person` sale en `/a/[handle]`, enlazado a `Organization` por `@id` (no anidado, no
+  duplicado — ver `docs/DECISIONES.md`, confirmado contra validator.schema.org) y sin `whatsapp` ni
+  `sameAs`; `secciones/global/pie.tsx` ya no tiene el nombre de la empresa escrito a mano, lo recibe
+  por prop desde `layout.tsx`. De paso se adelantó `BreadcrumbList` (fase 3 en `docs/PLAN.md`) a las
+  cuatro rutas anidadas que ya existen — `Article` y las legales de fase 3 siguen sin tocar.
+  `/api/revalidar` acepta `{ etiquetas: [...] }` (Zod contra `catalogo`/`asesores`/`ajustes`, 400
+  fuera de la lista, sin cuerpo revalida las tres) y `sitemap.ts` suma `/asesores` y un handle por
+  asesor publicado, sin `lastModified` inventado (`web.asesores` no tiene columna de fecha). La
+  auditoría de superficie y `pnpm test:e2e e2e/recorrido-asesor.spec.ts` (8/2 passed/skipped)
+  cerraron esta sesión sin encontrar nada del sitio — ver «Cierre de fase 2» arriba.
 
 ## En curso
 
-- **Fase 2 cerrada en código.** `entities/ajustes/` (nueva entidad, mismo patrón que
-  `entities/asesor/`) e `infra/repositorios/ajustes.ts`
-  (`cacheTag('ajustes')`/`cacheLife('max')`) leen `web.ajustes` por primera vez en este repositorio.
-  `Organization` sale del layout raíz en toda ruta (se omite en silencio si `web.ajustes` no
-  devuelve fila, o si le falta `nombre`); `Person` sale en `/a/[handle]`, enlazado a `Organization`
-  por `@id` (no anidado, no duplicado — ver `docs/DECISIONES.md`) y sin `whatsapp` ni `sameAs`;
-  `secciones/global/pie.tsx` ya no tiene el nombre de la empresa escrito a mano, lo recibe por prop
-  desde `layout.tsx`. De paso se adelantó `BreadcrumbList` (fase 3 en `docs/PLAN.md`) a las cuatro
-  rutas anidadas que ya existen — `Article` y las legales de fase 3 siguen sin tocar.
-  `/api/revalidar` acepta `{ etiquetas: [...] }` (Zod contra `catalogo`/`asesores`/`ajustes`, 400
-  fuera de la lista, sin cuerpo revalida las tres) y `sitemap.ts` suma `/asesores` y un handle por
-  asesor publicado, sin `lastModified` inventado (`web.asesores` no tiene columna de fecha). Falta
-  la auditoría de superficie y `pnpm test:e2e` — el prompt siguiente, a propósito no se corrieron
-  acá.
+- **Nada.** Fase 2 cerrada. La fase 3 (`docs/PLAN.md`) no empezó.
 
 ## Pendiente de decidir
 
-- **Nada bloquea el cierre de la fase 2.** El único ajuste hecho a la dirección de arte durante la
-  construcción fue pragmático, no una decisión de diseño nueva: el caso «sin especialidades y sin
-  desde» dice textualmente que «la zona 2 se ensancha a las columnas 4–12», pero esas son las
-  columnas de la zona de contacto (9–12) también — literalmente no pueden convivir ambas zonas en
-  esa fila. Se implementó sin el ensanche (la zona 2 se queda en 4–8, la zona 3 nunca se mueve): es
-  más importante que el botón de contacto tenga siempre su columna propia, visible sin scroll, que
-  aprovechar el espacio que deja un `dl` vacío. Si alguien quiere el ensanche literal, hay que
-  decidir primero qué pasa con la zona de contacto en ese caso.
+- **Nada bloquea el cierre de la fase 2**, ya cerrada. El único ajuste hecho a la dirección de arte
+  durante la construcción fue pragmático, no una decisión de diseño nueva: el caso «sin
+  especialidades y sin desde» dice textualmente que «la zona 2 se ensancha a las columnas 4–12»,
+  pero esas son las columnas de la zona de contacto (9–12) también — literalmente no pueden
+  convivir ambas zonas en esa fila. Se implementó sin el ensanche (la zona 2 se queda en 4–8, la
+  zona 3 nunca se mueve): es más importante que el botón de contacto tenga siempre su columna
+  propia, visible sin scroll, que aprovechar el espacio que deja un `dl` vacío. Si alguien quiere el
+  ensanche literal, hay que decidir primero qué pasa con la zona de contacto en ese caso.
 
 ## Descubierto sobre la marcha
 
@@ -254,7 +284,9 @@ supuesto que ya sabemos falso.)_
   src prop... hostname not configured»). No es un bug de este repositorio ni hay que agregar
   `picsum.photos` a `next.config.ts`: en producción los avatares salen del bucket de Supabase, que
   ya está en `remotePatterns`. Para verificar visualmente el avatar con foto contra la semilla local,
-  agregar `picsum.photos` a `remotePatterns` **temporalmente**, revertirlo antes de cerrar la sesión.
+  agregar `picsum.photos` a `remotePatterns` **temporalmente**, revertirlo antes de cerrar la
+  sesión. Ya reapareció sin revertir dos veces; desde el cierre de fase 2 el job `superficie` de CI
+  falla el build si queda adentro, así que un olvido ya no llega a `main`.
 - **No había ningún dato estructurado (JSON-LD) en el sitio, en ninguna ruta.** La fase 2 (ver
   arriba) daba a `Organization` por resuelta de antemano y no lo estaba: no existía ni siquiera una
   lectura de `web.ajustes` en este repositorio — solo el tipo generado en `src/shared/tipos/web.ts`.

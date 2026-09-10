@@ -82,6 +82,27 @@ jobs:
             exit 1
           fi
 
+      - name: remotePatterns de images no trae hosts fuera de la lista permitida
+        run: |
+          # Un host en images.remotePatterns vuelve al optimizador de Next un
+          # proxy abierto hacia ese dominio. Es superficie pública que ni el
+          # agente auditor ni `pnpm superficie` ven, porque los dos grepean
+          # src/ y esto vive en next.config.ts. picsum.photos (agregado para
+          # probar avatares contra el seed local) ya reapareció dos veces
+          # después de revertirse — de ahí este paso.
+          PERMITIDOS="**.supabase.co"
+          HOSTS=$(grep -oP "hostname:\s*'\K[^']+" next.config.ts || true)
+          for host in $HOSTS; do
+            ok=false
+            for permitido in $PERMITIDOS; do
+              [ "$host" = "$permitido" ] && ok=true
+            done
+            if [ "$ok" = false ]; then
+              echo "::error file=next.config.ts::Host no permitido en images.remotePatterns: $host"
+              exit 1
+            fi
+          done
+
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:

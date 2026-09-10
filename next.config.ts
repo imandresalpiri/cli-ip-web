@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
     formats: ['image/webp'],
     // El dominio del proyecto de Supabase, para las fotos del catálogo.
     // Se completa en la fase 0 con el host real.
+    //
+    // picsum.photos NO va acá aunque el seed local lo use para avatares
+    // (docs/ESTADO.md, «Descubierto sobre la marcha»): un host en esta lista
+    // vuelve al optimizador de Next un proxy abierto hacia ese dominio, y es
+    // superficie pública que ni el auditor ni `pnpm superficie` cubren, porque
+    // ambos grepean src/ y no esta configuración. El job `superficie` de CI
+    // falla si aparece un host fuera de la lista permitida.
     remotePatterns: [
       { protocol: 'https', hostname: '**.supabase.co', pathname: '/storage/v1/object/public/**' },
     ],
