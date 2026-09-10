@@ -5,7 +5,11 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-10
-**Fase actual:** 2 — Asesores, **cerrada y verificada**. `/asesores` (listado) y `/a/[handle]`
+**Fase actual:** 3 — Legales, **en curso**. `/legales/cookies` y la plantilla compartida de las
+cinco páginas legales ya están construidas y verificadas (`pnpm lint && typecheck && test && build
+&& presupuesto && superficie` en verde); las otras cuatro siguen bloqueadas por preguntas del brief
+sin responder — ver «En curso» más abajo. Fase 2 — Asesores, **cerrada y verificada**. `/asesores`
+(listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
 verificados en el navegador, incluido el flujo de contacto directo real (`es_directo`, sin cuenta
 regresiva). Los datos estructurados `Organization` (layout raíz) y `Person` (`/a/[handle]`) ya
@@ -101,6 +105,14 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   se corrió.
 - Auditoría de superficie (agente `auditor-superficie`) sobre todo el código nuevo: **sin GRAVE ni
   RIESGO**. Dos NOTA sin urgencia, ver «Deuda aceptada».
+- **`/legales/cookies`** — la plantilla legal compartida (`secciones/legales/`) más el contenido
+  propio de la página: la tabla real de una fila (`visitante`), por qué no es `HttpOnly`, las dos
+  finalidades, cero terceros, cómo borrarla, y por qué hoy no hay aviso de cookies. `Article`
+  (`shared/articulo.ts`) y `BreadcrumbList`. 48 KB de JS (techo 180 KB). `pnpm lint`, `typecheck`,
+  `test` (16 archivos, 68 tests), `build`, `presupuesto` y `superficie` en verde; verificado a mano
+  contra `pnpm start` que el aviso de dato faltante, la tabla, los tres JSON-LD y el enlace nuevo del
+  pie renderizan (la base local tiene `razonSocial`/`nit` cargados, así que el camino NULL solo se
+  ejerció por test unitario, no visualmente).
 - **Fase 2 cerrada y verificada.** `entities/ajustes/` (nueva entidad, mismo patrón que
   `entities/asesor/`) e `infra/repositorios/ajustes.ts`
   (`cacheTag('ajustes')`/`cacheLife('max')`) leen `web.ajustes` por primera vez en este repositorio,
@@ -121,17 +133,33 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
 
 - **Fase 3, arrancada por el insumo legal.** `docs/LEGALES-BRIEF.md` reúne el material para
   redactar las cinco páginas legales: qué obliga a decir lo que el sitio ya hace (con
-  `archivo:línea`), qué obliga la normativa boliviana, y 33 preguntas cerradas `P-01…P-33` que solo
-  el dueño puede contestar. **Trece son bloqueantes**, y tres de ellas —razón social (P-27), NIT
-  (P-28) y titular del dominio (P-31)— bloquean las cinco páginas a la vez.
-- **Ninguna página legal está escrita, y ninguna pasó por abogado**, como exige
-  `.claude/rules/legales.md:73-76`. No hay nada bajo `src/app/legales/` y el pie sigue sin enlaces
-  legales.
+  `archivo:línea`), qué obliga la normativa boliviana, y ahora 35 preguntas cerradas `P-01…P-35`
+  que solo el dueño puede contestar (P-34 y P-35 son nuevas de esta sesión). **Diez siguen
+  bloqueantes**, y tres de ellas —razón social (P-27), NIT (P-28) y titular del dominio (P-31)—
+  bloquean las cinco páginas a la vez.
+- **`/legales/cookies` está construida y es la primera página legal publicada.** Con su plantilla
+  compartida (`secciones/legales/`, ver `docs/DECISIONES.md`), lista para que las otras cuatro la
+  reusen cuando sus preguntas se respondan. `Article` + `BreadcrumbList` verificados en el build; la
+  tabla de cookies tiene la única fila real (`visitante`). **El pie del sitio ya enlaza esta
+  página**, en su propia `nav aria-label="Legal"`, separada de la navegación de producto. **P-33
+  quedó respondida por aprobación**: los cinco slugs de la sección 9 del brief se usan tal como
+  estaban propuestos.
+- **Las otras cuatro páginas legales siguen sin escribir**, bloqueadas por el resto del brief:
+  Términos (P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31), Privacidad (P-16, P-17, P-19 a
+  P-22, y P-18 aunque respondida — ver abajo), Accesibilidad (P-25, P-26) y Aviso legal (P-27 a
+  P-32). **Ninguna de las cinco pasó por abogado todavía**, como exige
+  `.claude/rules/legales.md:73-76`.
+- **P-06, P-03 y P-11 se respondieron esta sesión** (`docs/LEGALES-BRIEF.md`): siempre hay contrato
+  escrito y los Términos remiten a él para lo comercial (P-06); el anticipo antes del remate depende
+  del contrato de cada operación, no es un número publicable (P-03, abre P-35 sobre qué lo
+  determina); la garantía sigue sin decidir a propósito (P-11). **P-34, nueva**, quedó respondida
+  pero sigue bloqueando Términos: el contrato firmado todavía no está disponible como insumo, así
+  que esa página no se escribe hasta que la empresa lo entregue.
 - **P-18 bloquea la fase 3 entera, no solo su página:** `web.testimonios` expone nombre, ciudad y
   foto de clientes reales y ya está abierta a `anon`. Hay que confirmar que existe consentimiento
   **antes** de que la primera ruta la lea.
-- **Las siete discrepancias de la sección 4 del brief ya están cerradas o escaladas** (esta
-  sesión). `.claude/rules/legales.md` y `acciones.md` ya coinciden con el código: una cookie,
+- **Las siete discrepancias de la sección 4 del brief ya están cerradas o escaladas** (sesión
+  anterior). `.claude/rules/legales.md` y `acciones.md` ya coinciden con el código: una cookie,
   `visitante` (D-1, D-2, D-7 — decisión en `docs/DECISIONES.md`). `bloque-precio.tsx` tenía un bug
   real: mostraba el precio en bolivianos sin mirar `mostrar_bob` — corregido, con test que cubre
   `mostrarBob=false` con `precioBob` presente (D-3). El enlace de WhatsApp de la confirmación ya

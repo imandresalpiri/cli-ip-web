@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { asesorRepositorio } from '@/infra/repositorios/asesores'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { urlSitio } from '@/shared/config'
+import { PAGINAS_LEGALES } from '@/shared/paginas-legales'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [vehiculos, asesores] = await Promise.all([
@@ -14,6 +15,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${urlSitio}/vehiculos`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${urlSitio}/asesores`, changeFrequency: 'weekly', priority: 0.6 },
   ]
+
+  // Sin `lastModified` inventado con `new Date()`: rompería el shell
+  // prerenderizado, mismo criterio que ya usan las rutas de asesores más abajo.
+  const deLegales: MetadataRoute.Sitemap = PAGINAS_LEGALES.map((pagina) => ({
+    url: `${urlSitio}/legales/${pagina.slug}`,
+    changeFrequency: 'yearly',
+    priority: 0.3,
+  }))
 
   const deVehiculos: MetadataRoute.Sitemap = vehiculos.map((vehiculo) => ({
     url: `${urlSitio}/vehiculos/${vehiculo.origen}/${vehiculo.slug}`,
@@ -31,5 +40,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }))
 
-  return [...estaticas, ...deVehiculos, ...deAsesores]
+  return [...estaticas, ...deVehiculos, ...deAsesores, ...deLegales]
 }

@@ -1,7 +1,9 @@
+import type { Route } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { connection } from 'next/server'
+import { PAGINAS_LEGALES } from '@/shared/paginas-legales'
 import marca from '../../../public/marca.png'
 
 // `new Date()` en el shell prerenderizado rompe el build con cacheComponents:
@@ -25,20 +27,42 @@ export function Pie({ nombre }: { nombre: string }) {
             {nombre}
           </span>
         </div>
-        <nav aria-label="Pie de página">
-          <ul className="flex items-center gap-6">
-            <li>
-              <Link href="/vehiculos" className="etiqueta hover:text-tinta-oscura">
-                Vehículos
-              </Link>
-            </li>
-            <li>
-              <Link href="/asesores" className="etiqueta hover:text-tinta-oscura">
-                Asesores
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+          <nav aria-label="Pie de página">
+            <ul className="flex items-center gap-6">
+              <li>
+                <Link href="/vehiculos" className="etiqueta hover:text-tinta-oscura">
+                  Vehículos
+                </Link>
+              </li>
+              <li>
+                <Link href="/asesores" className="etiqueta hover:text-tinta-oscura">
+                  Asesores
+                </Link>
+              </li>
+            </ul>
+          </nav>
+          {/* Lista aparte de la navegación de producto: son de otra naturaleza y
+           * mezclarlas las esconde (docs/LEGALES-BRIEF.md §8). Solo lo que existe
+           * de verdad — hoy, una sola página. */}
+          <nav aria-label="Legal">
+            <ul className="flex items-center gap-6">
+              {PAGINAS_LEGALES.map((pagina) => (
+                <li key={pagina.slug}>
+                  {/* `as Route`: cada slug es una página estática distinta, y
+                   * `typedRoutes` no genera un patrón `/legales/${string}` para
+                   * eso. `PAGINAS_LEGALES` solo lista páginas que existen. */}
+                  <Link
+                    href={`/legales/${pagina.slug}` as Route}
+                    className="etiqueta hover:text-tinta-oscura"
+                  >
+                    {pagina.titulo}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </div>
     </footer>
   )

@@ -447,3 +447,51 @@ declararía cuatro cookies que no existen.
 **Consecuencia:** quien redacte la política de cookies hoy solo tiene una fila que escribir; no hace
 falta inventar fechas de vigencia para cookies que no se pusieron todavía. De paso responde P-23:
 no se renombra `visitante`, se publica con el nombre que ya tiene en código.
+
+## 2026-09-10 — Plantilla compartida de las cinco páginas legales, hoy construida solo para cookies
+
+**Contexto:** `docs/LEGALES-BRIEF.md` sección 7 describe una sola plantilla para las cinco páginas
+legales (cabecera, identidad con aviso de dato faltante, fecha, enlaces cruzados), con dos
+excepciones declaradas (cookies y accesibilidad). Solo se construyó `/legales/cookies` en esta
+sesión; las otras cuatro siguen bloqueadas por preguntas del brief sin responder.
+**Decisión:** las piezas compartidas viven en `secciones/legales/` (`cabecera-legal.tsx`,
+`identidad-legal.tsx`, `enlaces-legales.tsx`, compuestas por `plantilla-legal.tsx`), y dos
+utilidades genéricas nuevas en `shared/`: `shared/articulo.ts` (el JSON-LD `Article`, al mismo nivel
+que `shared/breadcrumb.ts` — ninguno de los dos es una entidad de dominio) y
+`shared/paginas-legales.ts` (el registro de qué páginas legales existen de verdad, que lee tanto
+`EnlacesLegales` como `secciones/global/pie.tsx`, para que las dos listas nunca se desincronicen).
+El registro solo lista páginas que ya son una ruta real: hoy, una fila (`cookies`). Cuando se
+escriba la próxima, entra al registro en el mismo commit — nunca antes, siguiendo el mismo criterio
+que ya rige la tabla de cookies (ver la decisión anterior en este archivo).
+**Alternativas:** duplicar la cabecera/identidad/enlaces en cada página legal a medida que se
+escriban — descartado, es exactamente el trabajo que la plantilla evita y multiplica por cinco el
+lugar donde corregir un bug del aviso de dato faltante. Poner el registro de páginas legales en
+`entities/` — descartado: no hay I/O ni regla de dominio, es configuración estática de rutas, el
+mismo tipo de dato que ya vive en `shared/config.ts`.
+**Consecuencia:** las cuatro páginas que faltan (`terminos`, `privacidad`, `accesibilidad`,
+`aviso-legal`) solo necesitan escribir su contenido y sumar su fila a `shared/paginas-legales.ts` —
+la cabecera, el aviso de dato faltante y los enlaces cruzados ya están resueltos. Los enlaces a
+slugs que no existen todavía usan `href={... as Route}` en `enlaces-legales.tsx` y en `pie.tsx`,
+porque `typedRoutes` no genera un patrón `/legales/${string}` para una ruta estática (a diferencia
+de `/a/${handle}`, que sí es dinámica): el cast se queda mientras las rutas legales sean archivos
+estáticos independientes, no es un pendiente a remover como el de `banda-asesor.tsx`.
+
+## 2026-09-10 — La política de cookies no explica en el sitio por qué no hay banner, solo que no lo hay
+
+**Contexto:** `docs/LEGALES-BRIEF.md` §5.4 razona por qué hoy no hace falta un banner de
+consentimiento (cookie técnica de primera parte, cero cookies de terceros) y agrega que Bolivia no
+tiene una norma equivalente al art. 5.3 de la ePrivacy europea que lo exija — pero esto último está
+marcado `[fuera de alcance]`/`[sin verificar]` en el propio brief: es una posición razonada para que
+la confirme un abogado, no una certeza legal.
+**Decisión:** la página pública (`secciones/legales/contenido-cookies.tsx`, sección «Por qué no hay
+un aviso de cookies») solo publica el hecho verificado —no hay cookies de terceros ni analítica
+externa, por eso no hay nada que aceptar— y **no** afirma la comparación con la norma boliviana. Esa
+segunda parte del razonamiento queda únicamente acá, marcada `[sin verificar]`, para que la revise
+un abogado antes del lanzamiento (`.claude/rules/legales.md` «Advertencia»).
+**Alternativas:** publicar el razonamiento completo, incluida la comparación normativa — descartado:
+imprimir en una página legal pública una conclusión de derecho que el propio brief marca como no
+verificada es exactamente el tipo de certeza inventada que `docs/LEGALES-BRIEF.md` prohíbe en su
+regla de apertura.
+**Consecuencia:** si el abogado determina que la comparación normativa no sostiene, no hay nada que
+corregir en el sitio — la página nunca la afirmó. Si la confirma, se puede agregar como una oración
+más en esa misma sección, en un commit aparte.

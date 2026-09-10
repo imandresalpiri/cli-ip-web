@@ -15,3 +15,19 @@ export function formatearDesde(fecha: string | null): string | null {
   if (Number.isNaN(valor.getTime())) return null
   return FORMATEADOR.format(valor)
 }
+
+const FORMATEADOR_LEGAL = new Intl.DateTimeFormat('es-BO', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/**
+ * Fecha completa para las páginas legales — «10 de septiembre de 2026». Recibe
+ * una fecha fija que quien redacta escribe a mano cada vez que el copy cambia,
+ * nunca `new Date()`: eso rompe el shell prerenderizado con `cacheComponents`.
+ */
+export function formatearFechaLegal(fecha: string): string {
+  return FORMATEADOR_LEGAL.format(new Date(fecha))
+}

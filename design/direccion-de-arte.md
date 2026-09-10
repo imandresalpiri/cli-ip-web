@@ -265,6 +265,48 @@ Dos notas de andamiaje que estas rutas necesitan y ya existen: «Asesores» entr
 existe: el CRM debería subir retratos aproximadamente cuadrados — el `object-position: center top`
 es la red de contención, no la solución.
 
+## Las páginas legales
+
+Prefijo `/legales/*`. **Una sola plantilla para las cinco**, construida en `secciones/legales/`:
+`cabecera-legal.tsx`, `identidad-legal.tsx` y `enlaces-legales.tsx` son las piezas, y
+`plantilla-legal.tsx` las compone. Hoy solo existe `/legales/cookies`; las otras cuatro reusan
+exactamente esta plantilla cuando se escriban — ver `docs/LEGALES-BRIEF.md` sección 7.
+
+**Cabecera:** la misma banda que `CabeceraAsesores` — borde inferior, `.guias`, kicker `.etiqueta`
+«Legal», h1 `.display` con el título de la página, bajada de una línea en `--tenue`.
+
+**El cuerpo apaga la retícula.** Es la única desviación consciente de la dirección en esta sección:
+`.guias` existe para comparar datos en columna, y un texto legal es lectura corrida, no una tabla de
+especificaciones. El cuerpo vive en la columna de lectura que ya da la regla global `p { max-width:
+68ch }` — no hace falta una clase nueva ni un ancho especial.
+
+**Identidad:** debajo de la cabecera, razón social y NIT en `.dato` sobre `--tenue` — «Razón social
+· NIT 1234567890». Si cualquiera de los dos viene `NULL` (hoy siempre, ver `web.ajustes`), el bloque
+se reemplaza por un aviso: borde de 1px en `--color-aviso`, texto `.etiqueta` en ese mismo color —
+«Falta cargar razón social y NIT en la configuración.» **Nunca `null`, nunca un guion, nunca un dato
+inventado** (`.claude/rules/legales.md`).
+
+**Fecha:** «Actualizado el 10 de septiembre de 2026», en `.dato` sobre `--tenue`. Es una fecha fija
+que quien redacta escribe a mano cada vez que el copy cambia — nunca `new Date()`, que con
+`cacheComponents: true` rompe el shell prerenderizado.
+
+**Enlaces cruzados:** al pie del artículo, una lista en `.etiqueta` a las demás páginas legales que
+existen de verdad — nunca a las que todavía no se escribieron. El registro vive en
+`shared/paginas-legales.ts`, una sola fuente de verdad que también lee el pie del sitio. Con una
+sola página publicada, la lista sale vacía y el bloque no se renderiza: no hay nada que enlazar
+todavía.
+
+**El pie del sitio** enlaza la misma lista, en su propia `nav`, separada de «Vehículos»/«Asesores»:
+son de otra naturaleza y mezclarlas las esconde (`docs/LEGALES-BRIEF.md` sección 8).
+
+**Tabla de datos reales** (como la de cookies, hoy de una fila): `<table>` semántico, no un `dl` —
+acá el dato es genuinamente tabular con encabezados de columna, a diferencia de la hoja técnica de
+vehículo o asesor. Borde de 1px en `--regla`, encabezados en `.etiqueta`, celdas en `.dato`, dentro
+de un contenedor `overflow-x-auto` para que una fila larga no rompa el ancho de la página en móvil.
+
+**Marcado:** `Article` (`shared/articulo.ts` — genérico, no es una entidad de dominio, igual que
+`shared/breadcrumb.ts`) y `BreadcrumbList`. Nunca `FAQPage`.
+
 ## Rupturas declaradas
 
 **Se respeta:** el logotipo y su aire mínimo; el tono exacto del azul y del rojo; la voz de la
