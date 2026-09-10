@@ -333,3 +333,58 @@ descartado: pierde el nombre, que es el motivo por el que el visitante entró al
 **Consecuencia:** el sitio tiene una única excepción documentada a la regla de etiqueta única — no
 dos, no "depende del contexto". `pantalla-confirmacion.tsx` ya oculta la cuenta regresiva cuando
 `es_directo` es verdadero, así que no hace falta tocarla para que el perfil se comporte bien.
+
+## 2026-09-10 — `ajustesRepositorio.obtener()` atrapa también los errores de mapeo, no solo los de red
+
+**Contexto:** al agregar `entities/ajustes/` para los datos estructurados `Organization`, el mapper
+sigue el mismo patrón que `entities/asesor/mapper.ts`: `campoRequerido()` lanza si `nombre` (o
+`mostrar_bob`) llegan `null`. `asesorRepositorio` solo atrapa errores de Supabase y deja que un
+mapeo roto se propague, porque alimenta rutas concretas (`/asesores`, `/a/[handle]`) donde un 500
+queda acotado. `ajustesRepositorio.obtener()` en cambio alimenta el **layout raíz**: se llama en
+cada request, en cada ruta del sitio.
+**Decisión:** `obtener()` envuelve la llamada a `mapearFilaAjustes()` en un `try/catch` y devuelve
+`null` si lanza, además de devolver `null` si Supabase responde con error o sin fila.
+**Alternativas:** dejar que el mapper lance sin atrapar, igual que `asesores.ts` — descartado: un
+campo que el CRM todavía no cargó (o una fila de `web.ajustes` corrupta) tumbaría el layout raíz y,
+con él, cada ruta del sitio. Hacer `nombre` opcional en el dominio para que el mapper nunca lance —
+descartado: pierde la validación de `campoRequerido()` que ya usan `asesor` y `vehiculo`, y el
+`try/catch` en el repositorio resuelve lo mismo sin debilitar el tipo de dominio.
+**Consecuencia:** si `web.ajustes` devuelve una fila sin `nombre`, el sitio se sigue sirviendo —el
+`<script>` de `Organization` simplemente no se imprime y el pie de página cae al nombre
+hardcodeado— en vez de un 500 en toda la vitrina.
+
+## 2026-09-10 — `Person` no incluye `sameAs`, aunque `Organization` sí
+
+**Contexto:** `web.ajustes.facebook`/`.tiktok` son URL completas de verdad — la migración
+`20260902030000` las mapea desde `facebook_url`/`tiktok_url` — así que `Organization.sameAs` se
+arma directo con esos valores. `web.asesores.facebook`/`.tiktok` no tienen esa garantía: la única
+otra superficie del sitio que los toca (`secciones/perfil-asesor/contacto-asesor.tsx`) los usa como
+etiqueta de texto (`<span>Facebook</span>`), nunca como `href`, y el fixture de test existente
+(`entities/asesor/mapper.test.ts`) usa un valor con forma de _handle_ (`'ana.perez'`), no de URL.
+**Decisión:** `construirPersonJsonLd()` no emite `sameAs`. Solo imprime `name`, `url`, `jobTitle`,
+`description`, `image` y `worksFor`.
+**Alternativas:** construir la URL a mano (`https://facebook.com/${asesor.facebook}`) — descartado:
+es una suposición sin respaldo sobre el formato real del dato, y publicar una URL rota en
+`sameAs` es peor que omitir el campo.
+**Consecuencia:** el `Person` de cada asesor queda sin redes hasta que se confirme el formato real
+de `web.asesores.facebook`/`.tiktok` (o se documente en `docs/SUPERFICIE-PUBLICA.md`). Cuando se
+confirme, es un cambio de una línea en `entities/asesor/jsonld.ts`.
+
+## 2026-09-10 — `Organization` y `Person` se enlazan por `@id`, no se anidan ni se duplican
+
+**Contexto:** el prompt pedía "`Person` por asesor dentro de esa `Organization`" en `/a/[handle]`.
+La `Organization` ya se imprime en el layout raíz (una sola vez, en cada ruta); repetirla completa
+dentro del `Person` de cada asesor duplicaría `legalName`/`taxID`/`address` en cada perfil, y
+anidarla como propiedad de `Person` no es cómo schema.org modela la relación.
+**Decisión:** `Organization` lleva su propio `@id` (`${urlSitio}#organizacion`, armado una sola vez
+por `shared/config.ts#idOrganizacion`); `Person.worksFor` es una referencia a ese `@id`
+(`{ '@id': urlOrganizacion }`), en un `<script>` separado. Es el mismo patrón que usan herramientas
+como Yoast: varios bloques `application/ld+json` en la misma página, unidos por `@id`, que Google
+procesa como un grafo implícito.
+**Alternativas:** anidar el objeto `Organization` completo dentro de `Person.worksFor` — descartado:
+duplica los datos legales en cada perfil de asesor y los desincroniza si `web.ajustes` cambia.
+Envolver todo en un único `@graph` explícito — descartado: acopla el layout raíz (dueño de
+`Organization`) con cada página que emite `Person`/`BreadcrumbList`, cuando hoy cada uno se resuelve
+donde vive su dato sin que un componente necesite conocer al otro.
+**Consecuencia:** cualquier página nueva que necesite referenciar a la organización (guías, fase 3)
+solo importa `idOrganizacion(urlSitio)`, no la entidad `Ajustes` completa.

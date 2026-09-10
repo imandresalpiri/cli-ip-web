@@ -10,7 +10,15 @@ import { CabeceraCatalogo } from '@/secciones/catalogo/cabecera-catalogo'
 import { CatalogoVacio } from '@/secciones/catalogo/catalogo-vacio'
 import { RejillaVehiculos } from '@/secciones/catalogo/rejilla-vehiculos'
 import { RejillaVehiculosCargando } from '@/secciones/catalogo/rejilla-vehiculos-cargando'
+import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
+import { urlSitio } from '@/shared/config'
+import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../_composicion/acciones'
+
+const breadcrumb = construirBreadcrumbListJsonLd([
+  { nombre: 'Inicio', url: `${urlSitio}/` },
+  { nombre: 'Vehículos', url: `${urlSitio}/vehiculos` },
+])
 
 const cacheDeFiltros = createSearchParamsCache(parsersFiltrosCatalogo)
 
@@ -43,6 +51,7 @@ export default function Page({ searchParams }: Props) {
   return (
     <>
       <RegistradorEvento accion={accionEvento} />
+      <JsonLd data={breadcrumb} />
       <CabeceraCatalogo />
       <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
         {/* useQueryStates usa useSearchParams(), que siempre necesita Suspense. */}

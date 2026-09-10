@@ -8,10 +8,13 @@
 **Fase actual:** 2 — Asesores, **en progreso, casi cerrada**. `/asesores` (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
 verificados en el navegador, incluido el flujo de contacto directo real (`es_directo`, sin cuenta
-regresiva). Falta `revalidateTag('asesores', 'hours')` en `/api/revalidar`, `sitemap.ts` y los datos
-estructurados `Person` — a propósito no se tocaron en esta sesión, son el prompt de cierre de la
-fase. La fase 1 (home, catálogo, ficha) sigue **verificada de punta a punta**: `pnpm test:e2e` corre
-completo contra la base local del CRM y pasa (4/4, escritorio y móvil).
+regresiva). Los datos estructurados `Organization` (layout raíz) y `Person` (`/a/[handle]`) ya
+están, más `BreadcrumbList` adelantado de la fase 3 en las cuatro rutas anidadas que ya existen
+(`/vehiculos`, la ficha, `/asesores`, `/a/[handle]`) — detalle abajo. Sigue faltando
+`revalidateTag('asesores', 'hours')` en `/api/revalidar` y `sitemap.ts` con los handles publicados:
+no se tocaron a propósito, son el prompt de cierre de la fase. La fase 1 (home, catálogo, ficha)
+sigue **verificada de punta a punta**: `pnpm test:e2e` corre completo contra la base local del CRM y
+pasa (4/4, escritorio y móvil).
 
 ## Funcionando
 
@@ -55,21 +58,33 @@ completo contra la base local del CRM y pasa (4/4, escritorio y móvil).
   `pg_get_function_arguments` en CI para que un rename del lado del CRM no pase inadvertido.
 - **`/api/revalidar`** — webhook con cabecera secreta → `revalidateTag('catalogo', 'hours')`.
 - Medición propia (`page_view`, `vehiculo_view`) disparada en cliente, sin bloquear la UI.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` (30 tests: `precio.test.ts`, `fecha.test.ts`,
-  `vehiculo/mapper.test.ts`, `asesor/mapper.test.ts`, `solicitar-asesor.test.ts`,
-  `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build`, `pnpm presupuesto` y
-  **`pnpm test:e2e` (4/4, escritorio y móvil)** pasan en verde. Todas las rutas ≤ 62 KB de JS
-  (techo 180 KB); `/asesores` no suma bundle nuevo (52 KB) y `/a/[handle]` es el bundle de
-  `/vehiculos` más `BotonContactar` (62 KB), tal como predijo la dirección de arte.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (51 tests: `precio.test.ts`, `fecha.test.ts`,
+  `breadcrumb.test.ts`, `vehiculo/mapper.test.ts`, `asesor/mapper.test.ts`, `asesor/jsonld.test.ts`,
+  `ajustes/mapper.test.ts`, `ajustes/jsonld.test.ts`, `solicitar-asesor.test.ts`,
+  `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build` y `pnpm presupuesto` pasan en
+  verde. Todas las rutas ≤ 62 KB de JS (techo 180 KB) — el marcado JSON-LD es HTML, no suma bundle:
+  `/asesores` sigue en 52 KB y `/a/[handle]` en 62 KB. Confirmado a mano contra el build de
+  producción (`pnpm start`) que `/`, `/a/<handle>`, `/vehiculos`, la ficha y `/asesores` sirven sus
+  `<script type="application/ld+json">` reales. `pnpm test:e2e` no se corrió en esta sesión (fuera
+  de alcance del prompt); la fase 1 seguía **verificada de punta a punta** (4/4) la última vez que
+  se corrió.
 - Auditoría de superficie (agente `auditor-superficie`) sobre todo el código nuevo: **sin GRAVE ni
   RIESGO**. Dos NOTA sin urgencia, ver «Deuda aceptada».
 
 ## En curso
 
-- **Fase 2, listado y perfil hechos.** Falta el cierre de la fase:
-  `revalidateTag('asesores', 'hours')` en `/api/revalidar`, `sitemap.ts` con los handles publicados,
-  y los datos estructurados `Person` dentro de `Organization`. La sesión paró ahí por instrucción
-  del plan — no seguir sin reportar primero.
+- **Fase 2, listado, perfil y datos estructurados hechos.** `entities/ajustes/` (nueva entidad,
+  mismo patrón que `entities/asesor/`) e `infra/repositorios/ajustes.ts`
+  (`cacheTag('ajustes')`/`cacheLife('max')`) leen `web.ajustes` por primera vez en este repositorio.
+  `Organization` sale del layout raíz en toda ruta (se omite en silencio si `web.ajustes` no
+  devuelve fila, o si le falta `nombre`); `Person` sale en `/a/[handle]`, enlazado a `Organization`
+  por `@id` (no anidado, no duplicado — ver `docs/DECISIONES.md`) y sin `whatsapp` ni `sameAs`;
+  `secciones/global/pie.tsx` ya no tiene el nombre de la empresa escrito a mano, lo recibe por prop
+  desde `layout.tsx`. De paso se adelantó `BreadcrumbList` (fase 3 en `docs/PLAN.md`) a las cuatro
+  rutas anidadas que ya existen — `Article` y las legales de fase 3 siguen sin tocar. Falta el
+  cierre de la fase 2: `revalidateTag('asesores', 'hours')` en `/api/revalidar` y `sitemap.ts` con
+  los handles publicados. La sesión paró ahí por instrucción del plan — no seguir sin reportar
+  primero.
 
 ## Pendiente de decidir
 
@@ -235,6 +250,13 @@ supuesto que ya sabemos falso.)_
   `picsum.photos` a `next.config.ts`: en producción los avatares salen del bucket de Supabase, que
   ya está en `remotePatterns`. Para verificar visualmente el avatar con foto contra la semilla local,
   agregar `picsum.photos` a `remotePatterns` **temporalmente**, revertirlo antes de cerrar la sesión.
+- **No había ningún dato estructurado (JSON-LD) en el sitio, en ninguna ruta.** La fase 2 (ver
+  arriba) daba a `Organization` por resuelta de antemano y no lo estaba: no existía ni siquiera una
+  lectura de `web.ajustes` en este repositorio — solo el tipo generado en `src/shared/tipos/web.ts`.
+  Se agregó `entities/ajustes/` (mismo patrón que `entities/asesor/`) e
+  `infra/repositorios/ajustes.ts`, y los tres constructores de JSON-LD (`Organization`, `Person`,
+  `BreadcrumbList`) como funciones puras testeadas. Detalle de las decisiones no obvias en
+  `docs/DECISIONES.md`.
 
 ## Deuda aceptada
 
@@ -259,3 +281,9 @@ supuesto que ya sabemos falso.)_
    `/vehiculos`, no una copia.
 6. **(2026-09-10)** `/a/[handle]` es la única ruta con una etiqueta de botón distinta: «Contactar a
    <Nombre>».
+7. **(2026-09-10)** `ajustesRepositorio.obtener()` atrapa también los errores de mapeo (no solo los
+   de red): alimenta el layout raíz, no puede tumbar el sitio entero.
+8. **(2026-09-10)** El `Person` de cada asesor no lleva `sameAs`: el formato de
+   `web.asesores.facebook`/`.tiktok` no está confirmado como URL.
+9. **(2026-09-10)** `Organization` y `Person` se enlazan por `@id` en `<script>` separados, no se
+   anidan ni se duplican.

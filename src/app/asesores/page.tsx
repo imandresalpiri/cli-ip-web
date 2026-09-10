@@ -7,7 +7,15 @@ import { AsesoresVacio } from '@/secciones/asesores/asesores-vacio'
 import { CabeceraAsesores } from '@/secciones/asesores/cabecera-asesores'
 import { ListaAsesores } from '@/secciones/asesores/lista-asesores'
 import { ListaAsesoresCargando } from '@/secciones/asesores/lista-asesores-cargando'
+import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
+import { urlSitio } from '@/shared/config'
+import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../_composicion/acciones'
+
+const breadcrumb = construirBreadcrumbListJsonLd([
+  { nombre: 'Inicio', url: `${urlSitio}/` },
+  { nombre: 'Asesores', url: `${urlSitio}/asesores` },
+])
 
 async function ResultadoAsesores({ botonContacto }: { botonContacto: ReactNode }) {
   const asesores = await asesorRepositorio.listar()
@@ -23,6 +31,7 @@ export default function Page() {
   return (
     <>
       <RegistradorEvento accion={accionEvento} />
+      <JsonLd data={breadcrumb} />
       <CabeceraAsesores botonContacto={botonContacto} />
       <div className="px-margen py-seccion relative mx-auto max-w-(--ancho-max)">
         <div className="guias" aria-hidden="true" />

@@ -7,7 +7,10 @@ import { BloquePrecio } from '@/secciones/ficha-vehiculo/bloque-precio'
 import { BloqueSubasta } from '@/secciones/ficha-vehiculo/bloque-subasta'
 import { Galeria } from '@/secciones/ficha-vehiculo/galeria'
 import { TablaTecnica } from '@/secciones/ficha-vehiculo/tabla-tecnica'
+import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
+import { urlSitio } from '@/shared/config'
 import { ORIGENES_VEHICULO, type OrigenVehiculo } from '@/shared/tipos/dominio'
+import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../../../_composicion/acciones'
 
 // Sin generateStaticParams (el inventario cambia seguido y hoy puede estar
@@ -54,10 +57,16 @@ export default async function Page({ params }: Props) {
     rutaOrigen,
     vehiculoId: vehiculo.id,
   })
+  const breadcrumb = construirBreadcrumbListJsonLd([
+    { nombre: 'Inicio', url: `${urlSitio}/` },
+    { nombre: 'Vehículos', url: `${urlSitio}/vehiculos` },
+    { nombre: vehiculo.titulo, url: `${urlSitio}${rutaOrigen}` },
+  ])
 
   return (
     <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
       <RegistradorEvento accion={accionEvento} />
+      <JsonLd data={breadcrumb} />
       <div className="grid gap-8 lg:grid-cols-2">
         <Galeria imagenes={vehiculo.imagenes} titulo={vehiculo.titulo} />
         <div>

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import type { SearchParams } from 'nuqs/server'
 import { createSearchParamsCache } from 'nuqs/server'
+import { construirPersonJsonLd } from '@/entities/asesor/jsonld'
 import type { Asesor } from '@/entities/asesor/tipos'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { FiltrosCatalogo } from '@/features/catalogo/componentes/filtros-catalogo'
@@ -17,6 +18,9 @@ import { CabeceraInventarioAsesor } from '@/secciones/perfil-asesor/cabecera-inv
 import { ContactoAsesor } from '@/secciones/perfil-asesor/contacto-asesor'
 import { IdentidadAsesor } from '@/secciones/perfil-asesor/identidad-asesor'
 import { LaminaAsesor } from '@/secciones/perfil-asesor/lamina-asesor'
+import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
+import { idOrganizacion, urlSitio } from '@/shared/config'
+import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../../_composicion/acciones'
 
 const cacheDeFiltros = createSearchParamsCache(parsersFiltrosCatalogo)
@@ -114,10 +118,21 @@ async function PerfilAsesor({ params, searchParams }: Props) {
   const botonContacto = (
     <BotonContactar accion={accionContacto} etiqueta={`Contactar a ${asesor.nombre}`} />
   )
+  const persona = construirPersonJsonLd(asesor, {
+    urlSitio,
+    urlOrganizacion: idOrganizacion(urlSitio),
+  })
+  const breadcrumb = construirBreadcrumbListJsonLd([
+    { nombre: 'Inicio', url: `${urlSitio}/` },
+    { nombre: 'Asesores', url: `${urlSitio}/asesores` },
+    { nombre: asesor.nombre, url: `${urlSitio}${rutaOrigen}` },
+  ])
 
   return (
     <>
       <RegistradorEvento accion={accionEvento} />
+      <JsonLd data={persona} />
+      <JsonLd data={breadcrumb} />
       <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
         <div className="grid gap-8 lg:grid-cols-12">
           <LaminaAsesor asesor={asesor} />

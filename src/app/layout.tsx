@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
 import { IBM_Plex_Mono, IBM_Plex_Sans_Condensed } from 'next/font/google'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
+import { construirOrganizationJsonLd } from '@/entities/ajustes/jsonld'
+import { ajustesRepositorio } from '@/infra/repositorios/ajustes'
 import { Cabecera } from '@/secciones/global/cabecera'
 import { Pie } from '@/secciones/global/pie'
+import { urlSitio } from '@/shared/config'
+import { JsonLd } from '@/shared/ui/jsonld'
 import './globals.css'
 
 const fuenteCondensada = IBM_Plex_Sans_Condensed({
@@ -19,8 +23,6 @@ const fuenteMono = IBM_Plex_Mono({
   display: 'swap',
 })
 
-const urlSitio = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3000'
-
 export const metadata: Metadata = {
   metadataBase: new URL(urlSitio),
   title: {
@@ -31,14 +33,18 @@ export const metadata: Metadata = {
     'Vehículos de subasta en EE. UU., catálogo de China y unidades en oficina. El daño, el título y el rango de precio puesto en Bolivia, antes de que pujes.',
 }
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default async function RootLayout({ children }: LayoutProps<'/'>) {
+  const ajustes = await ajustesRepositorio.obtener()
+  const organizacion = ajustes ? construirOrganizationJsonLd(ajustes, urlSitio) : null
+
   return (
     <html lang="es" className={`${fuenteCondensada.variable} ${fuenteMono.variable}`}>
       <body className="min-h-dvh">
+        {organizacion && <JsonLd data={organizacion} />}
         <NuqsAdapter>
           <Cabecera />
           {children}
-          <Pie />
+          <Pie nombre={ajustes?.nombre ?? 'El Importador de vehículos'} />
         </NuqsAdapter>
       </body>
     </html>

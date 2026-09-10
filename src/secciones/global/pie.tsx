@@ -11,7 +11,7 @@ async function AnioActual() {
   return <>{new Date().getFullYear()}</>
 }
 
-export function Pie() {
+export function Pie({ nombre }: { nombre: string }) {
   return (
     <footer className="border-(--regla) bg-papel border-t">
       <div className="px-margen mx-auto flex max-w-(--ancho-max) flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
@@ -22,7 +22,7 @@ export function Pie() {
             <Suspense fallback="2026">
               <AnioActual />
             </Suspense>{' '}
-            El Importador de vehículos
+            {nombre}
           </span>
         </div>
         <nav aria-label="Pie de página">
