@@ -4,10 +4,11 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-01
+**Última actualización:** 2026-09-10
 **Fase actual:** 1 — Home, catálogo y ficha. Terminada y **verificada de punta a punta**:
 `pnpm test:e2e` corre completo contra la base local del CRM y pasa (4/4, escritorio y móvil).
-Pausada antes de la fase 2.
+Pausada antes de la fase 2, con la **dirección de arte de la fase 2 ya decidida y escrita** —
+construir `/asesores` y `/a/[handle]` no requiere decidir nada más de diseño.
 
 ## Funcionando
 
@@ -49,7 +50,11 @@ plan.)_
 
 ## Pendiente de decidir
 
-- **Nada bloquea la fase 2** desde el código. La fase 1 ya está probada de punta a punta.
+- **Nada bloquea la fase 2**, ni desde el código ni desde el diseño. La fase 1 está probada de
+  punta a punta, y `design/direccion-de-arte.md` ya describe `/asesores` y `/a/[handle]` con
+  retícula, jerarquía, tratamiento del avatar, presentación de «especialidades» y «desde», bloque
+  de contacto directo y los cinco casos límite (cero asesores, sin bio, sin especialidades, sin
+  redes, catálogo filtrado a cero dentro del perfil).
 
 ## Descubierto sobre la marcha
 
@@ -143,8 +148,10 @@ supuesto que ya sabemos falso.)_
 - **Un asesor sin `public_whatsapp` no entra en la cola**, aunque tenga `is_public_profile`.
   `web.asesores` no exige `public_whatsapp` para listar a alguien, pero `solicitar_asesor` sí lo
   exige para asignarle un turno — un asesor puede aparecer en `/asesores` (fase 2) y no recibir
-  nunca un contacto. Hay que decidir qué hacer con ese caso cuando se construya esa página: ocultar
-  al asesor, o mostrarlo sin el botón de contacto directo.
+  nunca un contacto. **Resuelto (2026-09-10):** el sitio agrega esa sexta condición por su cuenta —
+  sin `whatsapp` el asesor no se lista y su `/a/<handle>` da 404. Razonado en `docs/DECISIONES.md`;
+  el filtro va en el repositorio de asesores, porque lo necesitan cuatro consumidores (listado,
+  perfil, `generateStaticParams` y `sitemap`).
 - **TypeScript 6, no 7**, a propósito: TS 7 rompe el typed linting. Razón completa en
   `docs/DECISIONES.md`.
 - **Las cinco cosas que faltan en la UI del CRM** están en `docs/PENDIENTES-CRM.md`. Sin la número 1
@@ -172,8 +179,16 @@ supuesto que ya sabemos falso.)_
   catálogo es chico—, pero no escala. Se resuelve agregando paginación real a `listar()`, tarea de
   una sesión futura y no de esta.
 
-## Últimas tres decisiones nuevas (no estaban en `docs/DECISIONES.md`, agregadas ahí)
+## Últimas decisiones nuevas (todas ya en `docs/DECISIONES.md`)
 
 1. Filtro de precio: un vehículo con `precio_usd = NULL` nunca se oculta por el filtro de rango.
 2. Hero sin `destacado=true`: cae al vehículo publicado más reciente de cualquier origen.
 3. `/api/revalidar` se construyó en esta fase, no se pospuso.
+4. **(2026-09-10)** Un asesor sin `public_whatsapp` no se lista y su `/a/<handle>` da 404.
+5. **(2026-09-10)** `/a/[handle]` reusa los parsers de `nuqs` y el `<FiltrosCatalogo>` de
+   `/vehiculos`, no una copia.
+
+Una decisión de la dirección de arte que **no** está en `docs/DECISIONES.md` y conviene conocer
+antes de construir la fase 2: en `/a/[handle]` el botón dice «Contactar a <Nombre>», y es la única
+ruta del sitio que rompe la regla de etiqueta única de `docs/CONVERSION.md`. La razón está escrita
+en `design/direccion-de-arte.md`, en «Las dos rutas de asesores».

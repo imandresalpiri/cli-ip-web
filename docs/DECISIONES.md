@@ -277,3 +277,43 @@ más estricta que la nuestra propia inventó; un id real de producción no gener
 **Consecuencia:** `visitor_token` (`REGEX_VISITOR_TOKEN` en `shared/visitante.ts`) no se toca: esa
 sí es una validación que el RPC exige literalmente (`^[A-Za-z0-9_-]{16,64}$`), no una convención de
 generación de uuid.
+
+## 2026-09-10 — Un asesor sin `public_whatsapp` no se lista, y su `/a/<handle>` da 404
+
+**Contexto:** `docs/ESTADO.md` dejó la trampa anotada y sin resolver desde la fase 1.
+`web.asesores` **no** exige `public_whatsapp` para listar a alguien —le alcanza con
+`is_public_profile`, `is_active`, `not is_blocked`, `handle` no nulo y `role = 'advisor'`—, pero
+`web.solicitar_asesor` **sí** lo exige para asignarle un turno. Sin decidir nada, un asesor podía
+aparecer en `/asesores`, tener perfil propio, y no recibir jamás un contacto.
+**Decisión:** el sitio agrega esa sexta condición por su cuenta. Un asesor sin `public_whatsapp` no
+aparece en `/asesores`, no aparece en `generateStaticParams` ni en el `sitemap`, y su
+`/a/<handle>` responde 404 con el mismo copy que un handle inexistente.
+**Alternativas:** mostrarlo sin botón de contacto —descartado: un perfil que no convierte es un
+callejón sin salida, y el visitante que llegó ahí buscando hablar con alguien se va sin entender
+por qué esa persona no tiene botón; peor todavía si llegó desde un enlace compartido por WhatsApp.
+Mostrarlo con el botón de cola genérico —descartado: promete a esa persona y entrega a otra, que es
+justo lo contrario de lo que `/a/<handle>` existe para hacer.
+**Consecuencia:** no existe el estado «asesor sin botón» en ninguna de las dos rutas, y por lo tanto
+no hay que diseñarlo ni testearlo. A cambio, el filtro por `whatsapp` no nulo hay que repetirlo en
+cuatro lugares (listado, perfil, `generateStaticParams`, `sitemap`), así que vive en el repositorio
+de asesores y no en cada consumidor. Un asesor que apaga su WhatsApp público desaparece del sitio
+sin previo aviso: es correcto, y el CRM es donde tiene que verse esa consecuencia.
+
+## 2026-09-10 — `/a/[handle]` reusa la maquinaria de filtros de `/vehiculos`, no una copia
+
+**Contexto:** el perfil de cada asesor muestra **todo** el inventario de la casa —`web.vehiculos`
+no tiene columna de asesor, y esa ausencia es la garantía del producto—. Ese catálogo completo es
+igual de largo que el de `/vehiculos`, así que necesita los mismos filtros.
+**Decisión:** los mismos `parsersFiltrosCatalogo` de `features/catalogo/esquemas/filtros.ts` y el
+mismo `<FiltrosCatalogo>`, con el mismo `createSearchParamsCache` en el servidor. Ni un parser
+paralelo ni un componente gemelo.
+**Alternativas:** el perfil sin filtros —descartado: deja al visitante frente a la lista entera sin
+manera de acotarla, justo después de haber elegido a una persona, que es el momento de mayor
+intención de todo el sitio. Un juego propio de parsers para no acoplar las rutas —descartado: dos
+fuentes de verdad para los mismos parámetros de URL, el doble de bundle cliente, y la garantía de
+que en seis meses `/vehiculos` filtre por algo que el perfil no.
+**Consecuencia:** `/a/<handle>?marca=Toyota&anio=2019` se comparte por WhatsApp exactamente igual
+que una búsqueda del catálogo, y cualquier filtro nuevo aparece en las dos rutas sin tocarlas. El
+acoplamiento es real y está aceptado: cambiar los parsers cambia las dos rutas a la vez, que es lo
+que queremos. `CatalogoVacio` gana una variante que conoce el nombre del asesor, porque el escape
+de un filtro sin resultados dentro de un perfil tiene que devolver al perfil y no a `/vehiculos`.

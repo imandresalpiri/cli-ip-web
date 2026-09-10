@@ -112,6 +112,159 @@ sitio donde todo se mueve no tiene truco; tiene ruido.
 Su acompañante silencioso es la **retícula dibujada**, que no se mueve nunca y sostiene todo lo
 demás.
 
+## Las dos rutas de asesores
+
+`/asesores` y `/a/[handle]`. Todo el dato que existe son las **doce columnas de `web.asesores`**
+(`id`, `handle`, `nombre`, `avatar`, `cargo`, `bio`, `whatsapp`, `especialidades`, `desde`,
+`facebook`, `tiktok`, `orden`). No hay ciudad, ni antigüedad calculada, ni conteo de ventas, ni
+calificación. Cualquier cosa que estas dos rutas muestren y no salga de esa lista está inventada.
+
+**La idea:** el asesor se presenta **con la misma hoja técnica que un vehículo**. Kicker en mono,
+nombre en condensada, `dl` de `dt`/`dd` en monoespaciada que descarta las filas nulas exactamente
+como `secciones/ficha-vehiculo/tabla-tecnica.tsx`, y el bloque de acción en rojo al final. Una sola
+idea resuelve la jerarquía, la presentación de «especialidades» y «desde», y los cinco casos de
+dato faltante, sin componentes nuevos. Y dice algo cierto: **acá la persona está tan documentada
+como el auto**, que es la tesis del sitio aplicada a quien te va a atender.
+
+### El avatar — la única curva del sitio
+
+Tres diámetros y ninguno más: **160px** en la lámina del perfil, **88px** en la fila del listado
+(una columna exacta de la retícula a 1320px), **56px** en la pantalla de confirmación, que ya
+existe. Anillo de 1px en `--regla`, `object-cover` y `object-position: center top` — las fotos
+vienen del CRM y un retrato de cuerpo entero tiene que conservar la cara al recortarse.
+
+**Sin `avatar`:** las iniciales en `--font-mono`, `--color-tinta`, sobre `--color-papel-hondo`,
+mismo diámetro y mismo anillo. Es una celda de dato, no un adorno. Nunca una silueta genérica,
+nunca un relleno de color derivado del nombre.
+
+Prohibido sobre el avatar: zoom en hover, escala de grises, duotono, anillo animado. Es un radio
+prestado por necesidad, no una invitación a tratarlo como el resto de la web trata las fotos de
+perfil.
+
+### El nombre de una persona nunca lleva `.display`
+
+La clase es versales y tracking negativo: deforma un nombre propio y lo grita. Los nombres van en
+`--font-display` peso 600, **caja normal**, tracking 0. La `.display` queda para el h1 de
+`/asesores` y para nada más de estas dos rutas.
+
+### `/asesores` — el listado
+
+**Cabecera:** la misma banda que `CabeceraCatalogo` (borde inferior, `.guias`, `py-12`). Kicker
+`EQUIPO`, h1 `.display` **«Quién te atiende»**, bajada: «Todos trabajan con el mismo inventario.
+Elegí a quien te atienda, o dejá que el turno lo decida.» Debajo, el botón de cola
+(`fuente: 'listado'`): es el **único** llamado a la acción de la página.
+
+**El listado son bandas, no tarjetas.** Una fila por asesor, ancho completo, separadas por una
+regla de 1px arriba (`border-t pt-4`, el idioma que ya usan `como-funciona` y `tabla-tecnica`). Una
+grilla de tarjetas de equipo es el lenguaje de una agencia, no de un manual; además deja una fila
+huérfana con cinco asesores y no absorbe una lista de especialidades de largo variable. La banda
+aguanta de uno a veinte sin cambiar de forma.
+
+Reparto sobre las 12 columnas, cada zona arrancando en una guía dibujada:
+
+| Columnas | Qué va                                                                                |
+| -------- | ------------------------------------------------------------------------------------- |
+| 1        | El avatar, 88px                                                                       |
+| 2–6      | El nombre, y debajo `cargo` en `.etiqueta`                                            |
+| 7–10     | `especialidades`, hasta tres, unidas con `·` en `.dato` sobre `--tenue`, sin contador |
+| 11–12    | `Desde marzo de 2019` en `.dato`, alineado a la derecha                               |
+
+Bajo 760px: avatar y nombre arriba en una línea, el resto apilado en mono. Las guías ya se apagan
+solas a ese ancho.
+
+**La fila entera es un `<Link>` a `/a/<handle>`.** Un solo destino por fila: sin interactivos
+anidados, sin dos botones compitiendo, y el listado no suma un solo componente cliente. El hover es
+el cambio de fondo a `--color-papel-hondo` en 120ms `linear` que la dirección ya declara para la
+fila del catálogo — sin escala, sin desplazamiento. Sin marcas de esquina: la `⌐` queda reservada a
+las láminas.
+
+**No se muestra la bio en el listado** — es la recompensa por entrar al perfil. **Y no se numeran
+las filas.** `orden` ordena en silencio: un `01` junto a una cara se lee como un ranking de
+calidad, y el dato no dice eso.
+
+`.guias` corren detrás de la cabecera y detrás del listado. Es la página donde la alineación de
+cada fila a las columnas es el recurso entero.
+
+### `/a/[handle]` — el perfil
+
+Una **banda de tres zonas** sobre las 12 columnas y, debajo, el inventario a ancho completo.
+
+**Zona 1, columnas 1–3 — la lámina.** Celda cuadrada con `<LaminaTecnica/>` (las dos marcas `⌐` en
+vértices opuestos), el avatar de 160px centrado, y `@handle` en `.etiqueta` como pie de lámina. El
+rectángulo es lo que hace que el círculo se lea como un espécimen montado en una placa y no como
+una burbuja de red social: la contención es el diseño.
+
+**Zona 2, columnas 4–8 — la identidad.** Kicker `ASESOR`, el nombre como h1, `cargo` en
+`.etiqueta`, la bio en `--font-lectura` (la regla global de `p` ya le pone `max-width: 68ch`), y
+debajo la hoja de datos: un `dl` con la forma exacta de `tabla-tecnica.tsx`
+(`grid-cols-[auto_1fr]`, mono, `dt` en `--tenue`, regla de 1px arriba) con dos filas,
+**Especialidades** y **Desde**, descartando la que venga nula.
+
+`desde` se muestra **siempre como fecha absoluta** — «marzo de 2019», o solo el año si el dato no
+trae mes — y nunca como antigüedad relativa. Por dos razones que apuntan igual: «seis años de
+experiencia» es una afirmación y «marzo de 2019» es un hecho, y además calcular el «hace» exige
+`new Date()` en el shell prerenderizado, que con `cacheComponents: true` rompe el build.
+
+**Zona 3, columnas 9–12 — el contacto.** Es el punto de la página y por eso tiene columna propia,
+arriba y a la derecha, visible sin scroll:
+
+- El botón rojo, `h-12`, `bg-rojo` / `hover:bg-rojo-oscuro`, `.etiqueta` sobre `text-papel`. Mismo
+  botón que en todo el sitio.
+- **La etiqueta acá es «Contactar a \<Nombre\>»**, y es la única ruta donde se rompe la regla de
+  etiqueta única de `docs/CONVERSION.md`. El visitante ya eligió persona, el RPC devuelve
+  `es_directo` y no hay cola: decir «asesor disponible» insinuaría que le puede tocar otro, que es
+  justo lo que no pasa. La regla existe para que el botón no se lea como presión, y nombrar a quien
+  ya elegiste no presiona.
+- Debajo, la línea que explica qué compró al entrar acá: **«Le escribís directo a \<Nombre\>, no a
+  quien esté de turno.»**
+- Debajo, las redes como texto en mono —«Facebook», «TikTok»— separadas por una regla. Nunca íconos
+  de marca a color: meterían dos colores ajenos a la paleta y una librería de íconos que este sitio
+  no tiene.
+
+**El número de WhatsApp no se imprime como texto en ninguna parte.** Sacarlo del botón pierde el
+código `#WEB-XXXX`, y con él el lead en el CRM. El botón es el único camino.
+
+**Nada de cuenta regresiva acá.** El arco trazado sigue apareciendo una sola vez en todo el sitio,
+en la ficha del vehículo de subasta. `pantalla-confirmacion.tsx` ya oculta el reloj de expiración
+cuando `es_directo`, y esta ruta siempre lo es.
+
+**El inventario.** Banda propia, ancho completo: kicker `INVENTARIO`, h2 «Todo el inventario», y la
+línea que mata la lectura equivocada — «Es el catálogo completo de la casa, no una selección
+personal. \<Nombre\> te acompaña con cualquiera de estos vehículos.» Debajo, `FiltrosCatalogo` y
+`RejillaVehiculos` **idénticos a `/vehiculos`**, con los mismos parsers de `nuqs`, así que
+`/a/<handle>?marca=Toyota` se comparte por WhatsApp igual que una búsqueda del catálogo. Sin
+`.guias` en esta banda, para mantener paridad con `/vehiculos`.
+
+### Los cinco casos que la dirección tiene que resolver
+
+| Caso                                            | Cómo se ve                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Cero asesores publicados**                    | La cabecera se queda entera. En lugar del listado, una lámina con marcas de esquina —el idioma de `LaminaVacia` del hero—: «Estamos completando los perfiles del equipo. Mientras tanto, el botón te asigna al asesor con turno disponible.» más el botón de cola. Nunca un 404, nunca una página en blanco                                                                                |
+| **Sin `bio`**                                   | No se renderiza el párrafo, y **no se inventa una frase de reemplazo**: atribuirle a una persona real una línea que no escribió es exactamente el adjetivo que prohíbe `design/marca.md`. La `description` del `<meta>` sí lleva respaldo institucional — eso no se muestra en pantalla como voz suya                                                                                      |
+| **Sin `especialidades` o sin `desde`**          | La fila del `dl` no existe, igual que en `tabla-tecnica.tsx`. Si el `dl` se queda sin ninguna fila, no se renderiza y la zona 2 se ensancha a las columnas 4–12                                                                                                                                                                                                                            |
+| **Sin `facebook` ni `tiktok`**                  | El bloque de redes no se renderiza. Sin hueco reservado, sin separador suelto                                                                                                                                                                                                                                                                                                              |
+| **Catálogo filtrado a cero, dentro del perfil** | Tercera variante de `CatalogoVacio`, con el nombre del asesor. El enlace de escape es **«Ver todo el inventario» → `/a/<handle>`**, no `/vehiculos`: sacar al visitante del perfil que eligió es tirar la elección a la basura. Copy: «Probá con menos filtros, o escribile a \<Nombre\> y lo busca por vos.» Con el catálogo vacío de raíz, la sección igual se renderiza con su cabecera |
+
+**El 404 de `/a/[handle]`** tiene la misma forma que el del vehículo, y **el copy es idéntico para
+un handle inexistente y para uno despublicado**: cualquier diferencia filtra que la persona existe.
+Kicker «Perfil no disponible», h1 «Este perfil no está disponible», bajada «Puede que la dirección
+esté mal escrita. Mirá el equipo completo.», y un enlace «Ver el equipo» a `/asesores`.
+
+No existe el estado «asesor sin botón de contacto»: un asesor sin `public_whatsapp` no se lista y
+su perfil da 404 (`docs/DECISIONES.md`).
+
+### Lo que estas dos rutas cuestan
+
+`/asesores` no suma **ni un solo componente cliente nuevo** — la fila es un `<Link>`.
+`/a/[handle]` es el bundle de `/vehiculos` más `BotonContactar`, los dos ya desplegados en el
+sitio. Cero librerías nuevas, cero familias tipográficas nuevas, cero radios fuera del avatar. El
+techo de 180 KB por ruta no corre riesgo.
+
+Dos notas de andamiaje que estas rutas necesitan y ya existen: «Asesores» entra en el nav de
+`Cabecera` y en el pie, y el evento `asesor_view` ya está en `EVENTOS_VALIDOS`. Y una que no
+existe: el CRM debería subir retratos aproximadamente cuadrados — el `object-position: center top`
+es la red de contención, no la solución.
+
 ## Rupturas declaradas
 
 **Se respeta:** el logotipo y su aire mínimo; el tono exacto del azul y del rojo; la voz de la
