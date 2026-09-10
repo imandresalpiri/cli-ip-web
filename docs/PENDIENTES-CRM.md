@@ -125,6 +125,23 @@ cliente hasta que alguien lo marque. Preferimos un portal que muestre de menos.
 **Terminado cuando:** cada estado del flujo tiene su `client_label` escrito, y un seguimiento
 interno nuevo no aparece en el portal sin que alguien lo decida.
 
+## 6. Guiar la carga del avatar del asesor a un encuadre cuadrado
+
+**Dónde:** el formulario donde se sube `avatar` (`profiles.avatar_url`), hoy sin ninguna guía de
+encuadre.
+
+**Qué:** advertir al asesor (o recortar automáticamente) para que la foto que sube sea
+aproximadamente cuadrada y con la cara en el tercio superior — un recorte simple en el cliente antes
+de subir alcanza, no hace falta reconocimiento facial.
+
+**Por qué importa:** el sitio público (`/asesores` y `/a/<handle>`) recorta ese `avatar` a un círculo
+con `object-position: center top`. Es la red de contención, no la solución
+(`design/direccion-de-arte.md`, «El avatar — la única curva del sitio»): un retrato de cuerpo entero
+o muy panorámico puede terminar con la cara cortada en el círculo de 88px o 160px.
+
+**Terminado cuando:** el flujo de carga de avatar en el CRM guía o recorta hacia un encuadre cuadrado
+antes de guardar, y un asesor nuevo no necesita que alguien le retoque la foto a mano.
+
 ---
 
 ## Lo que este repositorio sí aporta al CRM

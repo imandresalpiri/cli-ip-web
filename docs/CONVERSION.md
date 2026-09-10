@@ -49,6 +49,10 @@ Facebook / TikTok / Google
 disponible». Aparece en el hero, en cada ficha, en cada perfil de asesor y al final de cada guía.
 Que sea siempre el mismo botón es lo que hace que no se lea como presión.
 
+**La única excepción declarada** es `/a/<handle>` (perfil de asesor, fase 2): ahí la etiqueta es
+«Contactar a `<Nombre>`», porque el visitante ya eligió a la persona y el RPC responde `es_directo`.
+Razonado en `docs/DECISIONES.md`.
+
 **El único acelerador legítimo** es el reloj de cierre del lote de subasta, porque la subasta cierra
 de verdad a esa hora. Ninguna otra urgencia es real y ninguna otra se inventa.
 

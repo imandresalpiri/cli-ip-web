@@ -187,8 +187,5 @@ supuesto que ya sabemos falso.)_
 4. **(2026-09-10)** Un asesor sin `public_whatsapp` no se lista y su `/a/<handle>` da 404.
 5. **(2026-09-10)** `/a/[handle]` reusa los parsers de `nuqs` y el `<FiltrosCatalogo>` de
    `/vehiculos`, no una copia.
-
-Una decisión de la dirección de arte que **no** está en `docs/DECISIONES.md` y conviene conocer
-antes de construir la fase 2: en `/a/[handle]` el botón dice «Contactar a <Nombre>», y es la única
-ruta del sitio que rompe la regla de etiqueta única de `docs/CONVERSION.md`. La razón está escrita
-en `design/direccion-de-arte.md`, en «Las dos rutas de asesores».
+6. **(2026-09-10)** `/a/[handle]` es la única ruta con una etiqueta de botón distinta: «Contactar a
+   <Nombre>».

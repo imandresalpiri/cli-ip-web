@@ -317,3 +317,19 @@ que una búsqueda del catálogo, y cualquier filtro nuevo aparece en las dos rut
 acoplamiento es real y está aceptado: cambiar los parsers cambia las dos rutas a la vez, que es lo
 que queremos. `CatalogoVacio` gana una variante que conoce el nombre del asesor, porque el escape
 de un filtro sin resultados dentro de un perfil tiene que devolver al perfil y no a `/vehiculos`.
+
+## 2026-09-10 — `/a/[handle]` rompe la regla de etiqueta única del botón de contacto
+
+**Contexto:** `docs/CONVERSION.md` fija una sola etiqueta de llamado a la acción para todo el sitio,
+«Contactar asesor disponible», precisamente para que el botón nunca se lea como presión de venta. En
+el perfil de un asesor (`/a/[handle]`, fase 2) el visitante ya eligió a la persona antes de tocar el
+botón: el RPC `solicitar_asesor` responde con `es_directo: true` cuando se manda `asesorHandle`, así
+que no hay cola ni riesgo de que le toque otro asesor.
+**Decisión:** en `/a/[handle]`, y solo ahí, la etiqueta cambia a «Contactar a `<Nombre>`».
+**Alternativas:** mantener «Contactar asesor disponible» también en el perfil — descartado: insinúa
+que puede tocarle otro asesor, justo lo contrario de lo que pasa con `es_directo`, y le miente al
+visitante sobre a quién le va a escribir. Una tercera etiqueta genérica, tipo «Contactar ahora» —
+descartado: pierde el nombre, que es el motivo por el que el visitante entró al perfil.
+**Consecuencia:** el sitio tiene una única excepción documentada a la regla de etiqueta única — no
+dos, no "depende del contexto". `pantalla-confirmacion.tsx` ya oculta la cuenta regresiva cuando
+`es_directo` es verdadero, así que no hace falta tocarla para que el perfil se comporte bien.
