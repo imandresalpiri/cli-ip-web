@@ -107,8 +107,11 @@ estadounidense.
 ### 3.4 Qué no existe todavía
 
 Banner de consentimiento (fase 5) · GA4, Meta y TikTok (fase 5) · portal del cliente y su cookie de
-sesión (fase 4) · **cualquier ruta o RPC para borrar un `visitor_token` y sus eventos** · las cinco
-páginas legales · un solo enlace legal en el pie.
+sesión (fase 4) · **cualquier ruta o RPC para borrar un `visitor_token` y sus eventos** ·
+**cualquier mecanismo de retención o purga de `web_events` / `web_contact_requests`, en ninguno de
+los dos repositorios** — el único `pg_cron` documentado (`docs/web-publica.md` del repositorio
+`ip`) vence solicitudes para reasignarlas, no borra nada · las cinco páginas legales · un solo
+enlace legal en el pie.
 
 ## 4. Discrepancias entre el código y sus propias reglas
 
@@ -117,15 +120,15 @@ están cerradas o escaladas — ver la columna Estado. Ninguna se redacta en una
 cerrar la discrepancia solo significa que las tres fuentes (código, regla, este brief) ya dicen lo
 mismo.
 
-| #   | La regla dice                                                                                 | El código hace                                                                                                                   | Qué gana para redactar                                                                                                                                                                 | Estado                                                                                                                                                          |
-| --- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D-1 | La cookie es `ipv_visitante` (`.claude/rules/legales.md:50`)                                  | Se llama `visitante` (`src/shared/visitante.ts:2`)                                                                               | **El código.** Se publica el nombre real, o se renombra la cookie antes (→ P-23)                                                                                                       | **Resuelta — código gana.** `legales.md` publica ahora una tabla con `visitante`. Responde P-23. Ver `docs/DECISIONES.md`.                                      |
-| D-2 | Tabla de **cinco** cookies (`legales.md:48-54`)                                               | El sitio pone **una**                                                                                                            | **El código.** Publicar las cinco declara dos cookies propias inexistentes y dos de terceros que no se cargan — «una tabla desactualizada es una política falsa», dice la propia regla | **Resuelta — código gana.** Misma edición que D-1: la tabla se recorta a la fila real, las demás se agregan cuando existan.                                     |
-| D-3 | `precio_bob` aparece «solo si `mostrar_bob` está prendido» (`.claude/rules/precios.md:27-28`) | `bloque-precio.tsx:12,18` lo muestra siempre que `precioBob` exista; `mostrarBob` se mapea y **no lo consume ningún componente** | **Hay que decidirlo** (→ sección 10; es decisión de código, no del dueño)                                                                                                              | **Resuelta — regla gana.** `bloque-precio.tsx` ahora exige `mostrarBob`, con test que cubre el caso `mostrarBob=false` con `precioBob` presente.                |
-| D-4 | —                                                                                             | No hay ruta ni RPC de supresión                                                                                                  | Declarar el derecho de borrado sería declarar algo que el sistema no puede cumplir (→ P-15)                                                                                            | **Escalada, sin cambio.** No hay nada que este repositorio pueda tocar sin decidir producto; ver P-15.                                                          |
-| D-5 | —                                                                                             | La retención vive en `web_contact_requests` / `web_events` / `lead_portal_access`, **en el repositorio del CRM**                 | No es auditable desde acá. Es el hueco principal de Privacidad (→ P-13, P-14)                                                                                                          | **Escalada, sin cambio.** No auditable desde acá; ver P-13/P-14.                                                                                                |
-| D-6 | —                                                                                             | `pantalla-confirmacion.tsx:60` abre `wa.me` con `rel="noopener"` **sin** `noreferrer`, y el `mensajePrearmado` lo redacta el CRM | Hay una transferencia a Meta iniciada por el sitio, y su contenido no es auditable acá (→ P-21)                                                                                        | **Parcial.** El enlace ya lleva `rel="noopener noreferrer"` (no era un compromiso comercial). El contenido del mensaje sigue sin poder auditarse acá; ver P-21. |
-| D-7 | El campo se llama `visitante` (`.claude/rules/acciones.md:35`)                                | En código es `visitorToken`; la cookie es `visitante`                                                                            | Cosmético, pero la política de cookies debe nombrar **la cookie**, no el campo                                                                                                         | **Resuelta — código gana.** `acciones.md` ahora usa `visitorToken` en el ejemplo.                                                                               |
+| #   | La regla dice                                                                                 | El código hace                                                                                                                                                                                                                                                     | Qué gana para redactar                                                                                                                                                                 | Estado                                                                                                                                                          |
+| --- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-1 | La cookie es `ipv_visitante` (`.claude/rules/legales.md:50`)                                  | Se llama `visitante` (`src/shared/visitante.ts:2`)                                                                                                                                                                                                                 | **El código.** Se publica el nombre real, o se renombra la cookie antes (→ P-23)                                                                                                       | **Resuelta — código gana.** `legales.md` publica ahora una tabla con `visitante`. Responde P-23. Ver `docs/DECISIONES.md`.                                      |
+| D-2 | Tabla de **cinco** cookies (`legales.md:48-54`)                                               | El sitio pone **una**                                                                                                                                                                                                                                              | **El código.** Publicar las cinco declara dos cookies propias inexistentes y dos de terceros que no se cargan — «una tabla desactualizada es una política falsa», dice la propia regla | **Resuelta — código gana.** Misma edición que D-1: la tabla se recorta a la fila real, las demás se agregan cuando existan.                                     |
+| D-3 | `precio_bob` aparece «solo si `mostrar_bob` está prendido» (`.claude/rules/precios.md:27-28`) | `bloque-precio.tsx:12,18` lo muestra siempre que `precioBob` exista; `mostrarBob` se mapea y **no lo consume ningún componente**                                                                                                                                   | **Hay que decidirlo** (→ sección 10; es decisión de código, no del dueño)                                                                                                              | **Resuelta — regla gana.** `bloque-precio.tsx` ahora exige `mostrarBob`, con test que cubre el caso `mostrarBob=false` con `precioBob` presente.                |
+| D-4 | —                                                                                             | No hay ruta ni RPC de supresión                                                                                                                                                                                                                                    | Declarar el derecho de borrado sería declarar algo que el sistema no puede cumplir (→ P-15)                                                                                            | **Escalada, sin cambio.** No hay nada que este repositorio pueda tocar sin decidir producto; ver P-15.                                                          |
+| D-5 | —                                                                                             | **No hay ningún mecanismo de retención en ninguno de los dos repositorios.** El único `pg_cron` documentado (`docs/web-publica.md` de `ip`) corre `web_expire_stale_requests()` cada 5 minutos, y vence solicitudes para reasignarlas — no borra ni anonimiza nada | No es una búsqueda pendiente en el CRM: es una ausencia real. Los plazos y la purga de P-13/P-14 son trabajo nuevo, no algo que ya exista y falte auditar                              | **Resuelta — es ausencia, no incógnita.** Respondida en P-13/P-14; la purga queda anotada en `docs/PENDIENTES-CRM.md`.                                          |
+| D-6 | —                                                                                             | `pantalla-confirmacion.tsx:60` abre `wa.me` con `rel="noopener"` **sin** `noreferrer`, y el `mensajePrearmado` lo redacta el CRM                                                                                                                                   | Hay una transferencia a Meta iniciada por el sitio, y su contenido no es auditable acá (→ P-21)                                                                                        | **Parcial.** El enlace ya lleva `rel="noopener noreferrer"` (no era un compromiso comercial). El contenido del mensaje sigue sin poder auditarse acá; ver P-21. |
+| D-7 | El campo se llama `visitante` (`.claude/rules/acciones.md:35`)                                | En código es `visitorToken`; la cookie es `visitante`                                                                                                                                                                                                              | Cosmético, pero la política de cookies debe nombrar **la cookie**, no el campo                                                                                                         | **Resuelta — código gana.** `acciones.md` ahora usa `visitorToken` en el ejemplo.                                                                               |
 
 ## 5. Normativa boliviana
 
@@ -354,15 +357,39 @@ cara de neutra.
   · respuesta: un número de días, o «indefinido» · bloquea: Privacidad §Conservación
   · mientras siga abierta: la página no declara ningún plazo. Es la peor omisión posible en una
   política de privacidad, y **la respuesta está en el repositorio del CRM, no en este**.
+  > R 2026-09-10: 12 meses, y se borra (fila eliminada, no anonimizada). Es medición agregada de
+  > primera parte sin valor de registro pasado ese plazo, así que no hay motivo para retenerla más.
+  > La purga es un `pg_cron` que hay que crear — hoy no existe ninguno (ver nota bajo la tabla del
+  > punto 3.4) — en el repositorio del CRM: anotado en `docs/PENDIENTES-CRM.md`.
 - **P-14** `[bloqueante]` ¿Y las de `public.web_contact_requests`?
   · respuesta: un número de días, o «indefinido» · bloquea: Privacidad §Conservación
   · mientras siga abierta: ídem.
+  > R 2026-09-10: acá el plazo es distinto porque el dato es distinto. No se borra ninguna fila. A
+  > los 12 meses se anonimiza el `visitor_token` —y solo el token— en las solicitudes que **nunca**
+  > se vincularon a un lead. Las que sí se vincularon (`link_web_contact_to_lead`) no se tocan: el
+  > CRM las ata a un lead y un trigger sobre `follow_ups` (`trg_follow_ups_web_contact`, ver
+  > `docs/web-publica.md` del repositorio `ip`) las usa para confirmar el contacto solo; borrarlas o
+  > anonimizarlas rompe esa cadena. Y son registro comercial, no solo medición: cuánto tiempo exige
+  > conservarlas el Código de Comercio boliviano queda `[sin verificar]` — es pregunta para el
+  > abogado, no una aproximación de este documento. La purga (la anonimización a los 12 meses de las
+  > no vinculadas) es otro `pg_cron` a crear en el repositorio del CRM: anotado en
+  > `docs/PENDIENTES-CRM.md`.
 - **P-15** `[bloqueante]` Si alguien pide por WhatsApp que se borre su `visitor_token` y sus
   eventos, ¿hay hoy forma de hacerlo? · respuesta: sí, manual / sí, automatizada / no
   · bloquea: Privacidad §Derechos, y es lo que exige la CPE art. 130
   · mientras siga abierta: **no se declara el derecho.** Declararlo sin poder cumplirlo es peor que
   no tener la página. Si la respuesta es «no», esto deja de ser redacción y pasa a ser una tarea de
   producto.
+  > R 2026-09-10: sí, pero manual — la página declara un **procedimiento con responsable y plazo**,
+  > no una ruta de borrado automatizada. Por qué no se construye una ruta: la cookie `visitante` no
+  > es `HttpOnly` ni está firmada (`src/shared/visitante.ts:17`), así que un endpoint sin autenticar
+  > que borre por el `visitor_token` que provee quien llama dejaría borrar datos ajenos con solo
+  > adivinar o copiar el token de otra persona. Ese es el motivo que queda escrito en la página, para
+  > que nadie lo redescubra y lo construya después. Mientras tanto la página sí puede decir dos cosas
+  > ciertas sin depender de nadie: la cookie vence sola al año, y borrar las cookies del navegador
+  > elimina el identificador en el acto (aunque no las filas ya escritas con ese token — esas siguen
+  > el procedimiento manual). Quién ejecuta el procedimiento y en cuántos días responde quedan
+  > abiertas como P-16 y P-17.
 - **P-16** ¿En cuántos días hábiles se responde un pedido de este tipo?
   · respuesta: un número · bloquea: Privacidad §Derechos, y Ley 453 art. 40 g
   · mientras siga abierta: no se promete plazo.
@@ -374,6 +401,16 @@ cara de neutra.
   · bloquea: **la fase 3 entera, no solo esta página** — la vista ya está abierta a `anon`
   (`20260902020000_web_grants_explicitos.sql:47`) y la primera ruta que la lea publica esos datos
   · mientras siga abierta: **no se construye la sección de testimonios.**
+  > R 2026-09-10: hay consentimiento, pero es verbal o por WhatsApp. Vale como consentimiento —no
+  > es que falte el permiso— pero no vale como prueba: antes de publicar un testimonio tiene que
+  > existir un registro guardado y fechado de ese permiso, y hoy no existe ninguno. Eso es una
+  > columna nueva en el CRM (`leads` o `testimonials`, con quién autorizó y cuándo), no trabajo de
+  > este repositorio: anotado en `docs/PENDIENTES-CRM.md`. **La guarda de CI sobre
+  > `web.testimonios` no se retira con esta respuesta.** Se retira cuando esa columna exista y esté
+  > llena para el testimonio que se vaya a publicar, no antes. El paso de CI y `PENDIENTES-CRM.md`
+  > quedan corregidos para decir eso en vez de «cuando P-18 esté contestada» — la condición correcta
+  > es «cuando exista registro guardado y fechado del consentimiento», que es un estado del CRM, no
+  > de esta pregunta.
 - **P-19** Si hay consentimiento, ¿cubre foto, nombre y ciudad juntos, y permite retirarlo?
   · respuesta: sí / no / parcial · bloquea: Privacidad §Datos de terceros
   · mientras siga abierta: ídem P-18.
@@ -425,11 +462,19 @@ La tabla que corresponde publicar hoy:
   misma decisión que cierra D-1/D-2 (ver `docs/DECISIONES.md`, 2026-09-10): renombrar un dato real
   para que coincida con un borrador es al revés, y publicar uno que no existe es exactamente la
   política falsa que la regla prohíbe. `.claude/rules/legales.md` ya publica `visitante`.
-- **P-24** ¿La persistencia de 30 días del asesor (`sticky_days`) sigue siendo 30?
-  · respuesta: un número · bloquea: Cookies §Para qué
-  · mientras siga abierta: se dice «unas semanas» en vez de un número — es el único caso de todo
-  este documento donde vaguear es correcto, porque el valor lo fija el CRM y puede cambiar sin que
-  este repositorio se entere.
+- **P-24** `[reformulada 2026-09-10]` ¿Puede la política de cookies nombrar un número de días fijo
+  para la persistencia del asesor? · respuesta original descartada: pedía confirmar si `sticky_days`
+  «sigue siendo 30», como si fuera una constante del código. No lo es: `contact_ttl_minutes`,
+  `sticky_days` y `max_open_requests_default` son configuración viva en `public.web_settings`
+  (verificado en `supabase/migrations/20260907123007_remote_schema.sql` del repositorio `ip`, valor
+  por defecto 30 días pero editable sin desplegar código), así que un número que hoy es correcto
+  puede quedar falso mañana sin que este repositorio se entere del cambio.
+  · respuesta: no, la página describe la persistencia sin fijar un número («por un tiempo, para que
+  te toque el mismo asesor si volvés»), o el número se lee en vivo de `web_settings` en vez de
+  escribirse en el copy · bloquea: Cookies §Para qué
+  · mientras siga abierta: la fila de la tabla dice «un tiempo determinado por configuración» en
+  vez de un número — es, junto con la propia cookie, el único caso de este documento donde vaguear
+  a propósito es correcto, porque fijar el número es precisamente lo que produce la política falsa.
 
 Esta página genera pocas preguntas al dueño **a propósito**: su contenido lo decide el código, no
 el negocio. Las filas de fases 4 y 5 (`ipv_consentimiento`, `ipv_sesion_cliente`, `_ga`, `_fbp`)
@@ -634,18 +679,18 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 | P-10 | ¿El rango puede subir después?               | Términos      |       | abierta    |
 | P-11 | ¿Hay garantía sobre el vehículo?             | Términos      |       | abierta    |
 | P-12 | ¿Puede desistir tras ganar la subasta?       | Términos      |       | abierta    |
-| P-13 | Retención de `web_events`                    | Privacidad    | ●     | abierta    |
-| P-14 | Retención de `web_contact_requests`          | Privacidad    | ●     | abierta    |
-| P-15 | ¿Se puede borrar un `visitor_token`?         | Privacidad    | ●     | abierta    |
+| P-13 | Retención de `web_events`                    | Privacidad    | ●     | respondida |
+| P-14 | Retención de `web_contact_requests`          | Privacidad    | ●     | respondida |
+| P-15 | ¿Se puede borrar un `visitor_token`?         | Privacidad    | ●     | respondida |
 | P-16 | Plazo de respuesta a un pedido de derechos   | Privacidad    |       | abierta    |
 | P-17 | Quién lo ejecuta                             | Privacidad    |       | abierta    |
-| P-18 | Consentimiento de los testimonios            | Privacidad    | ●●    | abierta    |
+| P-18 | Consentimiento de los testimonios            | Privacidad    | ●●    | respondida |
 | P-19 | Alcance de ese consentimiento                | Privacidad    |       | abierta    |
 | P-20 | Región de Supabase y Vercel                  | Privacidad    |       | abierta    |
 | P-21 | Qué lleva el `mensajePrearmado`              | Privacidad    |       | abierta    |
 | P-22 | Aviso al asesor que se va                    | Privacidad    |       | abierta    |
 | P-23 | ¿Renombrar la cookie o publicar `visitante`? | Cookies       | ●     | respondida |
-| P-24 | ¿`sticky_days` sigue en 30?                  | Cookies       |       | abierta    |
+| P-24 | ¿Puede la política fijar un número de días?  | Cookies       |       | abierta    |
 | P-25 | ¿Se declara WCAG 2.2 AA?                     | Accesibilidad |       | abierta    |
 | P-26 | Plazo de respuesta a una barrera             | Accesibilidad |       | abierta    |
 | P-27 | Razón social exacta                          | Aviso legal   | ●     | abierta    |
@@ -658,9 +703,15 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 
 `●` bloquea su página · `●●` **P-18 bloquea la fase 3 entera**, no solo su página.
 
-Trece bloqueantes. Tres de ellos —**P-27, P-28 y P-31**— bloquean las cinco páginas a la vez: sin
-razón social, NIT y titular no hay ninguna página publicable. Son también los más fáciles de
-responder, así que conviene pedirlos primero y por separado.
+**Doce bloqueantes siguen abiertas** — P-01, P-02, P-03, P-04, P-06, P-08, P-09, P-27, P-28, P-29,
+P-31 y P-33. Bajó de las trece de la auditoría anterior porque P-13, P-14 y P-15 ya se respondieron
+en esta sesión (2026-09-10). **P-18 también se respondió, y sigue marcada bloqueante**: la pregunta
+en sí (¿hay consentimiento?) tiene respuesta, pero lo que desbloquea la fase 3 no es la respuesta
+sino que exista, en el CRM, el registro guardado y fechado de ese consentimiento — eso sigue
+pendiente y la guarda de CI sobre `web.testimonios` sigue activa hasta entonces (ver
+`docs/PENDIENTES-CRM.md`). Tres de las doce que siguen abiertas —**P-27, P-28 y P-31**— bloquean
+las cinco páginas a la vez: sin razón social, NIT y titular no hay ninguna página publicable. Son
+también las más fáciles de responder, así que conviene pedirlas primero y por separado.
 
 **Los números no se reciclan.** Si una pregunta muere, queda como `descartada` con su motivo; una
 nueva toma el siguiente libre aunque quede fuera de orden temático. Renumerar invalida respuestas
@@ -682,7 +733,11 @@ que van a llegar días después de escrito esto.
 ## Lo que este documento no cubre
 
 - El texto de las páginas. No se redactó ninguna, a propósito.
-- La retención real de datos: vive en el repositorio del CRM (migraciones `20260901*`), no en este.
+- La retención real de datos: respondida en P-13/P-14. El mecanismo que la implemente (los `pg_cron`
+  nuevos) va en el repositorio del CRM, no en este — descrito en `docs/PENDIENTES-CRM.md`. Las
+  migraciones `20260901*` que este documento citaba antes ya no existen: fueron aplastadas en
+  `supabase/migrations/20260907123007_remote_schema.sql`; lo que describe el esquema hoy es
+  `docs/web-publica.md`, ambos del repositorio `ip`.
 - El contenido del `mensajePrearmado`, que redacta el CRM.
 - Qué guarda `portal_snapshot`: devuelve `Json` opaco y el portal es fase 4.
 - Los registros de IP de Vercel y Supabase. El código de la aplicación no lee ninguna IP, pero los

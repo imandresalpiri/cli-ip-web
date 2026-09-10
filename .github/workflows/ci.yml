@@ -84,16 +84,18 @@ jobs:
 
       # web.testimonios ya es legible por `anon` (grant de
       # 20260902020000_web_grants_explicitos.sql) y expone nombre, ciudad y foto
-      # de clientes reales, pero P-18 (consentimiento) en docs/LEGALES-BRIEF.md
-      # sigue abierta. La primera ruta que la consulte los publica sin que nadie
-      # lo haya decidido. Retirar este paso cuando P-18 pase de "abierta" a
-      # "respondida" en la sección 11 del brief.
-      - name: Sin consultas a web.testimonios mientras P-18 siga abierta
+      # de clientes reales. P-18 (consentimiento) en docs/LEGALES-BRIEF.md ya está
+      # respondida: hay consentimiento, pero verbal o por WhatsApp, y eso vale como
+      # permiso pero no como prueba. Este paso NO se retira cuando P-18 pasa a
+      # "respondida" — se retira cuando exista, en el CRM, un registro guardado y
+      # fechado de ese consentimiento para el testimonio que se vaya a publicar
+      # (columna pendiente, ver docs/PENDIENTES-CRM.md en este repositorio).
+      - name: Sin consultas a web.testimonios mientras falte el registro de consentimiento
         run: |
           MAL=$(grep -rnE "\.from\(['\"]testimonios['\"]\)" src/ \
                   --include='*.ts' --include='*.tsx' 2>/dev/null || true)
           if [ -n "$MAL" ]; then
-            echo "::error::Hay una consulta a web.testimonios en src/, y P-18 (consentimiento) sigue sin responder en docs/LEGALES-BRIEF.md."
+            echo "::error::Hay una consulta a web.testimonios en src/. P-18 en docs/LEGALES-BRIEF.md está respondida, pero el registro guardado y fechado del consentimiento (docs/PENDIENTES-CRM.md) todavía no existe en el CRM."
             echo "$MAL"
             exit 1
           fi
