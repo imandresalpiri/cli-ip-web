@@ -130,9 +130,17 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
 - **P-18 bloquea la fase 3 entera, no solo su página:** `web.testimonios` expone nombre, ciudad y
   foto de clientes reales y ya está abierta a `anon`. Hay que confirmar que existe consentimiento
   **antes** de que la primera ruta la lea.
-- La auditoría dejó siete discrepancias entre el código y sus reglas (sección 4 del brief). Dos
-  tocan la política de cookies: la cookie se llama `visitante`, no `ipv_visitante`, y el sitio pone
-  **una** cookie, no las cinco que lista la tabla de la regla.
+- **Las siete discrepancias de la sección 4 del brief ya están cerradas o escaladas** (esta
+  sesión). `.claude/rules/legales.md` y `acciones.md` ya coinciden con el código: una cookie,
+  `visitante` (D-1, D-2, D-7 — decisión en `docs/DECISIONES.md`). `bloque-precio.tsx` tenía un bug
+  real: mostraba el precio en bolivianos sin mirar `mostrar_bob` — corregido, con test que cubre
+  `mostrarBob=false` con `precioBob` presente (D-3). El enlace de WhatsApp de la confirmación ya
+  lleva `noreferrer` (D-6, parcial: el contenido del mensaje lo sigue redactando el CRM, sin
+  auditoría posible desde acá). D-4 y D-5 quedan escaladas sin cambio de código, ver P-15 y
+  P-13/P-14 del brief.
+- **Guarda nueva en CI:** el job `superficie` falla si aparece una consulta a `testimonios` en
+  `src/`, mientras P-18 (consentimiento) siga abierta — `web.testimonios` ya es legible por `anon`.
+  El grant en sí solo se revoca desde el repositorio del CRM; anotado en `docs/PENDIENTES-CRM.md`.
 
 ## Pendiente de decidir
 

@@ -112,17 +112,20 @@ páginas legales · un solo enlace legal en el pie.
 
 ## 4. Discrepancias entre el código y sus propias reglas
 
-Siete, todas verificadas. Importan porque quien redacte va a leer la regla y copiarla.
+Siete, todas verificadas. Importan porque quien redacte va a leer la regla y copiarla. Las siete
+están cerradas o escaladas — ver la columna Estado. Ninguna se redacta en una página legal todavía;
+cerrar la discrepancia solo significa que las tres fuentes (código, regla, este brief) ya dicen lo
+mismo.
 
-| #   | La regla dice                                                                                 | El código hace                                                                                                                   | Qué gana para redactar                                                                                                                                                                 |
-| --- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D-1 | La cookie es `ipv_visitante` (`.claude/rules/legales.md:50`)                                  | Se llama `visitante` (`src/shared/visitante.ts:2`)                                                                               | **El código.** Se publica el nombre real, o se renombra la cookie antes (→ P-23)                                                                                                       |
-| D-2 | Tabla de **cinco** cookies (`legales.md:48-54`)                                               | El sitio pone **una**                                                                                                            | **El código.** Publicar las cinco declara dos cookies propias inexistentes y dos de terceros que no se cargan — «una tabla desactualizada es una política falsa», dice la propia regla |
-| D-3 | `precio_bob` aparece «solo si `mostrar_bob` está prendido» (`.claude/rules/precios.md:27-28`) | `bloque-precio.tsx:12,18` lo muestra siempre que `precioBob` exista; `mostrarBob` se mapea y **no lo consume ningún componente** | **Hay que decidirlo** (→ sección 10; es decisión de código, no del dueño)                                                                                                              |
-| D-4 | —                                                                                             | No hay ruta ni RPC de supresión                                                                                                  | Declarar el derecho de borrado sería declarar algo que el sistema no puede cumplir (→ P-15)                                                                                            |
-| D-5 | —                                                                                             | La retención vive en `web_contact_requests` / `web_events` / `lead_portal_access`, **en el repositorio del CRM**                 | No es auditable desde acá. Es el hueco principal de Privacidad (→ P-13, P-14)                                                                                                          |
-| D-6 | —                                                                                             | `pantalla-confirmacion.tsx:60` abre `wa.me` con `rel="noopener"` **sin** `noreferrer`, y el `mensajePrearmado` lo redacta el CRM | Hay una transferencia a Meta iniciada por el sitio, y su contenido no es auditable acá (→ P-21)                                                                                        |
-| D-7 | El campo se llama `visitante` (`.claude/rules/acciones.md:35`)                                | En código es `visitorToken`; la cookie es `visitante`                                                                            | Cosmético, pero la política de cookies debe nombrar **la cookie**, no el campo                                                                                                         |
+| #   | La regla dice                                                                                 | El código hace                                                                                                                   | Qué gana para redactar                                                                                                                                                                 | Estado                                                                                                                                                          |
+| --- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-1 | La cookie es `ipv_visitante` (`.claude/rules/legales.md:50`)                                  | Se llama `visitante` (`src/shared/visitante.ts:2`)                                                                               | **El código.** Se publica el nombre real, o se renombra la cookie antes (→ P-23)                                                                                                       | **Resuelta — código gana.** `legales.md` publica ahora una tabla con `visitante`. Responde P-23. Ver `docs/DECISIONES.md`.                                      |
+| D-2 | Tabla de **cinco** cookies (`legales.md:48-54`)                                               | El sitio pone **una**                                                                                                            | **El código.** Publicar las cinco declara dos cookies propias inexistentes y dos de terceros que no se cargan — «una tabla desactualizada es una política falsa», dice la propia regla | **Resuelta — código gana.** Misma edición que D-1: la tabla se recorta a la fila real, las demás se agregan cuando existan.                                     |
+| D-3 | `precio_bob` aparece «solo si `mostrar_bob` está prendido» (`.claude/rules/precios.md:27-28`) | `bloque-precio.tsx:12,18` lo muestra siempre que `precioBob` exista; `mostrarBob` se mapea y **no lo consume ningún componente** | **Hay que decidirlo** (→ sección 10; es decisión de código, no del dueño)                                                                                                              | **Resuelta — regla gana.** `bloque-precio.tsx` ahora exige `mostrarBob`, con test que cubre el caso `mostrarBob=false` con `precioBob` presente.                |
+| D-4 | —                                                                                             | No hay ruta ni RPC de supresión                                                                                                  | Declarar el derecho de borrado sería declarar algo que el sistema no puede cumplir (→ P-15)                                                                                            | **Escalada, sin cambio.** No hay nada que este repositorio pueda tocar sin decidir producto; ver P-15.                                                          |
+| D-5 | —                                                                                             | La retención vive en `web_contact_requests` / `web_events` / `lead_portal_access`, **en el repositorio del CRM**                 | No es auditable desde acá. Es el hueco principal de Privacidad (→ P-13, P-14)                                                                                                          | **Escalada, sin cambio.** No auditable desde acá; ver P-13/P-14.                                                                                                |
+| D-6 | —                                                                                             | `pantalla-confirmacion.tsx:60` abre `wa.me` con `rel="noopener"` **sin** `noreferrer`, y el `mensajePrearmado` lo redacta el CRM | Hay una transferencia a Meta iniciada por el sitio, y su contenido no es auditable acá (→ P-21)                                                                                        | **Parcial.** El enlace ya lleva `rel="noopener noreferrer"` (no era un compromiso comercial). El contenido del mensaje sigue sin poder auditarse acá; ver P-21. |
+| D-7 | El campo se llama `visitante` (`.claude/rules/acciones.md:35`)                                | En código es `visitorToken`; la cookie es `visitante`                                                                            | Cosmético, pero la política de cookies debe nombrar **la cookie**, no el campo                                                                                                         | **Resuelta — código gana.** `acciones.md` ahora usa `visitorToken` en el ejemplo.                                                                               |
 
 ## 5. Normativa boliviana
 
@@ -388,7 +391,7 @@ cara de neutra.
 
 ### 6.3 Política de cookies
 
-`/legales/cookies` · **se sale de la plantilla**, ver sección 7 · bloqueada por P-23
+`/legales/cookies` · **se sale de la plantilla**, ver sección 7 · P-23 respondida: se publica `visitante`
 
 **Qué tiene que decir**
 
@@ -417,10 +420,11 @@ La tabla que corresponde publicar hoy:
 
 **Qué falta**
 
-- **P-23** `[bloqueante]` ¿Se renombra la cookie a `ipv_visitante` antes de publicar la política, o
-  se publica el nombre actual `visitante`? · respuesta: renombrar / publicar como está
-  · bloquea: la fila de la tabla · mientras siga abierta: se publica el nombre real, `visitante`,
-  porque publicar uno que no existe es exactamente la política falsa que la regla prohíbe.
+- **P-23** `[respondida]` ¿Se renombra la cookie a `ipv_visitante` antes de publicar la política, o
+  se publica el nombre actual `visitante`? · respuesta: **publicar como está**, `visitante`. Es la
+  misma decisión que cierra D-1/D-2 (ver `docs/DECISIONES.md`, 2026-09-10): renombrar un dato real
+  para que coincida con un borrador es al revés, y publicar uno que no existe es exactamente la
+  política falsa que la regla prohíbe. `.claude/rules/legales.md` ya publica `visitante`.
 - **P-24** ¿La persistencia de 30 días del asesor (`sticky_days`) sigue siendo 30?
   · respuesta: un número · bloquea: Cookies §Para qué
   · mientras siga abierta: se dice «unas semanas» en vez de un número — es el único caso de todo
@@ -601,56 +605,56 @@ Esto **no se aplica en este trabajo** y no está en el alcance de la fase 3. Se 
 redactar los Términos sin tocar el copy deja al sitio diciendo dos cosas distintas, y de las dos la
 que obliga es la de la home: Ley 453 art. 18 mira lo ofertado, no el pie de página.
 
-| Dónde                               | Hoy                                                               | Por qué conviene revisarlo                                                                                                                                                    |
-| ----------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `como-funciona.tsx:18`              | «Entre 45 y 70 días desde el remate hasta tu garaje.»             | Es una condición ofertada sin salvedad (art. 18). Basta con nombrar el hito y remitir a Términos: el número es el argumento del sitio y no hay que perderlo, hay que acotarlo |
-| `como-funciona.tsx:18`              | «Si no se gana la subasta, no pagás nada.»                        | Obligación abierta hasta que P-03 y P-04 la definan. Si la respuesta confirma la frase, queda como está y **gana fuerza** por estar respaldada                                |
-| `como-funciona.tsx:24`              | «Acceso de solo lectura al estado de tu vehículo»                 | Describe en presente algo que no existe hasta la fase 4                                                                                                                       |
-| `bloque-precio.tsx:16`              | «Puesto en Bolivia», sin desglose                                 | Art. 25 castiga la omisión sobre el precio. Con P-08 resuelto, alcanza con enlazar «qué incluye» a Términos                                                                   |
-| Tarjeta, hero e inventario reciente | El rango va **sin ningún rótulo**                                 | Peor que en la ficha: el número aparece sin decir siquiera que es puesto en Bolivia                                                                                           |
-| `bloque-precio.tsx:12,18`           | Muestra Bs siempre que `precioBob` exista, ignorando `mostrarBob` | D-3: contradice `precios.md:27-28`. Y roza el art. 14 d, que pide el precio total en moneda nacional                                                                          |
-| `tabla-tecnica.tsx:30`              | `Código de título` con el valor crudo (`Salvage`, `Rebuilt`)      | La transparencia es el argumento del sitio; un término que el visitante no entiende no informa. Un glosario en `/como-funciona` lo resuelve sin tocar la ficha                |
+| Dónde                               | Hoy                                                          | Por qué conviene revisarlo                                                                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `como-funciona.tsx:18`              | «Entre 45 y 70 días desde el remate hasta tu garaje.»        | Es una condición ofertada sin salvedad (art. 18). Basta con nombrar el hito y remitir a Términos: el número es el argumento del sitio y no hay que perderlo, hay que acotarlo |
+| `como-funciona.tsx:18`              | «Si no se gana la subasta, no pagás nada.»                   | Obligación abierta hasta que P-03 y P-04 la definan. Si la respuesta confirma la frase, queda como está y **gana fuerza** por estar respaldada                                |
+| `como-funciona.tsx:24`              | «Acceso de solo lectura al estado de tu vehículo»            | Describe en presente algo que no existe hasta la fase 4                                                                                                                       |
+| `bloque-precio.tsx:16`              | «Puesto en Bolivia», sin desglose                            | Art. 25 castiga la omisión sobre el precio. Con P-08 resuelto, alcanza con enlazar «qué incluye» a Términos                                                                   |
+| Tarjeta, hero e inventario reciente | El rango va **sin ningún rótulo**                            | Peor que en la ficha: el número aparece sin decir siquiera que es puesto en Bolivia                                                                                           |
+| `bloque-precio.tsx:12,18`           | D-3 resuelta: ya exige `mostrarBob`, no solo `precioBob`     | Cuando se prenda `mostrar_bob`, el Bs que se muestre roza el art. 14 d, que pide el precio total en moneda nacional — revisarlo en ese momento, no antes                      |
+| `tabla-tecnica.tsx:30`              | `Código de título` con el valor crudo (`Salvage`, `Rebuilt`) | La transparencia es el argumento del sitio; un término que el visitante no entiende no informa. Un glosario en `/como-funciona` lo resuelve sin tocar la ficha                |
 
 ## 11. Índice de preguntas
 
 El cuerpo de la sección 6 es la fuente; esta tabla se deriva de él. Si se desincronizan, **manda el
 cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 
-| #    | Pregunta                                     | Página        | Bloq. | Estado  |
-| ---- | -------------------------------------------- | ------------- | ----- | ------- |
-| P-01 | Hitos exactos del plazo de 45-70 días        | Términos      | ●     | abierta |
-| P-02 | Causales que extienden ese plazo             | Términos      | ●     | abierta |
-| P-03 | Qué paga el cliente antes del remate         | Términos      | ●     | abierta |
-| P-04 | Si no se gana, ¿se devuelve el 100 %?        | Términos      | ●     | abierta |
-| P-05 | Plazo de esa devolución                      | Términos      |       | abierta |
-| P-06 | ¿Hay contrato escrito?                       | Términos      | ●     | abierta |
-| P-07 | ¿Es de adhesión aprobado?                    | Términos      |       | abierta |
-| P-08 | Qué incluye «Puesto en Bolivia»              | Términos      | ●     | abierta |
-| P-09 | Qué queda fuera y paga el cliente            | Términos      | ●     | abierta |
-| P-10 | ¿El rango puede subir después?               | Términos      |       | abierta |
-| P-11 | ¿Hay garantía sobre el vehículo?             | Términos      |       | abierta |
-| P-12 | ¿Puede desistir tras ganar la subasta?       | Términos      |       | abierta |
-| P-13 | Retención de `web_events`                    | Privacidad    | ●     | abierta |
-| P-14 | Retención de `web_contact_requests`          | Privacidad    | ●     | abierta |
-| P-15 | ¿Se puede borrar un `visitor_token`?         | Privacidad    | ●     | abierta |
-| P-16 | Plazo de respuesta a un pedido de derechos   | Privacidad    |       | abierta |
-| P-17 | Quién lo ejecuta                             | Privacidad    |       | abierta |
-| P-18 | Consentimiento de los testimonios            | Privacidad    | ●●    | abierta |
-| P-19 | Alcance de ese consentimiento                | Privacidad    |       | abierta |
-| P-20 | Región de Supabase y Vercel                  | Privacidad    |       | abierta |
-| P-21 | Qué lleva el `mensajePrearmado`              | Privacidad    |       | abierta |
-| P-22 | Aviso al asesor que se va                    | Privacidad    |       | abierta |
-| P-23 | ¿Renombrar la cookie o publicar `visitante`? | Cookies       | ●     | abierta |
-| P-24 | ¿`sticky_days` sigue en 30?                  | Cookies       |       | abierta |
-| P-25 | ¿Se declara WCAG 2.2 AA?                     | Accesibilidad |       | abierta |
-| P-26 | Plazo de respuesta a una barrera             | Accesibilidad |       | abierta |
-| P-27 | Razón social exacta                          | Aviso legal   | ●     | abierta |
-| P-28 | NIT                                          | Aviso legal   | ●     | abierta |
-| P-29 | Domicilio legal                              | Aviso legal   | ●     | abierta |
-| P-30 | Matrícula de comercio                        | Aviso legal   |       | abierta |
-| P-31 | Titular del dominio                          | Aviso legal   | ●     | abierta |
-| P-32 | Licencia de importador                       | Aviso legal   |       | abierta |
-| P-33 | ¿Se aprueban los cinco slugs?                | Rutas         | ●     | abierta |
+| #    | Pregunta                                     | Página        | Bloq. | Estado     |
+| ---- | -------------------------------------------- | ------------- | ----- | ---------- |
+| P-01 | Hitos exactos del plazo de 45-70 días        | Términos      | ●     | abierta    |
+| P-02 | Causales que extienden ese plazo             | Términos      | ●     | abierta    |
+| P-03 | Qué paga el cliente antes del remate         | Términos      | ●     | abierta    |
+| P-04 | Si no se gana, ¿se devuelve el 100 %?        | Términos      | ●     | abierta    |
+| P-05 | Plazo de esa devolución                      | Términos      |       | abierta    |
+| P-06 | ¿Hay contrato escrito?                       | Términos      | ●     | abierta    |
+| P-07 | ¿Es de adhesión aprobado?                    | Términos      |       | abierta    |
+| P-08 | Qué incluye «Puesto en Bolivia»              | Términos      | ●     | abierta    |
+| P-09 | Qué queda fuera y paga el cliente            | Términos      | ●     | abierta    |
+| P-10 | ¿El rango puede subir después?               | Términos      |       | abierta    |
+| P-11 | ¿Hay garantía sobre el vehículo?             | Términos      |       | abierta    |
+| P-12 | ¿Puede desistir tras ganar la subasta?       | Términos      |       | abierta    |
+| P-13 | Retención de `web_events`                    | Privacidad    | ●     | abierta    |
+| P-14 | Retención de `web_contact_requests`          | Privacidad    | ●     | abierta    |
+| P-15 | ¿Se puede borrar un `visitor_token`?         | Privacidad    | ●     | abierta    |
+| P-16 | Plazo de respuesta a un pedido de derechos   | Privacidad    |       | abierta    |
+| P-17 | Quién lo ejecuta                             | Privacidad    |       | abierta    |
+| P-18 | Consentimiento de los testimonios            | Privacidad    | ●●    | abierta    |
+| P-19 | Alcance de ese consentimiento                | Privacidad    |       | abierta    |
+| P-20 | Región de Supabase y Vercel                  | Privacidad    |       | abierta    |
+| P-21 | Qué lleva el `mensajePrearmado`              | Privacidad    |       | abierta    |
+| P-22 | Aviso al asesor que se va                    | Privacidad    |       | abierta    |
+| P-23 | ¿Renombrar la cookie o publicar `visitante`? | Cookies       | ●     | respondida |
+| P-24 | ¿`sticky_days` sigue en 30?                  | Cookies       |       | abierta    |
+| P-25 | ¿Se declara WCAG 2.2 AA?                     | Accesibilidad |       | abierta    |
+| P-26 | Plazo de respuesta a una barrera             | Accesibilidad |       | abierta    |
+| P-27 | Razón social exacta                          | Aviso legal   | ●     | abierta    |
+| P-28 | NIT                                          | Aviso legal   | ●     | abierta    |
+| P-29 | Domicilio legal                              | Aviso legal   | ●     | abierta    |
+| P-30 | Matrícula de comercio                        | Aviso legal   |       | abierta    |
+| P-31 | Titular del dominio                          | Aviso legal   | ●     | abierta    |
+| P-32 | Licencia de importador                       | Aviso legal   |       | abierta    |
+| P-33 | ¿Se aprueban los cinco slugs?                | Rutas         | ●     | abierta    |
 
 `●` bloquea su página · `●●` **P-18 bloquea la fase 3 entera**, no solo su página.
 

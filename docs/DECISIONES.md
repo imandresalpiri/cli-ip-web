@@ -429,3 +429,21 @@ Omitir toda referencia normativa hasta que hable un abogado — descartado: la C
 telecomunicaciones. Y como el art. 130 reconoce el derecho a obtener la eliminación de datos en
 bancos privados, queda expuesto que el sitio no tiene con qué cumplirlo: no existe ruta ni RPC para
 borrar un `visitor_token`. Es P-15 del brief, y es una tarea de producto, no de redacción.
+
+## 2026-09-10 — La tabla de cookies de `legales.md` muestra solo la cookie `visitante` que existe hoy, no las cinco planeadas
+
+**Contexto:** la auditoría del brief legal (`docs/LEGALES-BRIEF.md` sección 4, D-1 y D-2) encontró
+que `.claude/rules/legales.md` describía una tabla de cinco cookies (`ipv_visitante`,
+`ipv_consentimiento`, `ipv_sesion_cliente`, `_ga`/`_ga_*`, `_fbp`), pero el código de fase 2 solo
+pone una: `visitante` (`src/shared/visitante.ts`), sin el prefijo `ipv_`. El resto (banner de
+consentimiento, portal de cliente, GA4/Meta) todavía no existe.
+**Decisión:** la regla se recorta a lo que el código pone hoy — una fila, con el nombre real
+`visitante` — y las demás se agregan en el mismo commit que las implemente, siguiendo el patrón que
+la propia regla ya tenía para el pixel de TikTok.
+**Alternativas:** dejar la tabla de cinco como estaba, documentada como diseño objetivo —
+descartado: la regla la presenta como «la tabla real de lo que el sitio pone, y solo eso», y ella
+misma llama «política falsa» a una tabla desactualizada. Publicar esa tabla en la página de cookies
+declararía cuatro cookies que no existen.
+**Consecuencia:** quien redacte la política de cookies hoy solo tiene una fila que escribir; no hace
+falta inventar fechas de vigencia para cookies que no se pusieron todavía. De paso responde P-23:
+no se renombra `visitante`, se publica con el nombre que ya tiene en código.

@@ -43,18 +43,19 @@ aceptó cookies), cuánto se conserva, y cómo ejercer derechos. Marco boliviano
 inc. 2 y la acción de protección de privacidad; si al escribirla hay una ley de protección de datos
 vigente en Bolivia, **verificala** y citala; si no la hay, decilo sin inventar una norma.
 
-**Política de cookies** — la tabla real de lo que el sitio pone, y solo eso:
+**Política de cookies** — la tabla real de lo que el sitio pone, y solo eso. Hoy, en fase 2, es una
+sola fila:
 
-| Cookie               | Tipo              | Para qué                                                    | Vida    |
-| -------------------- | ----------------- | ----------------------------------------------------------- | ------- |
-| `ipv_visitante`      | Técnica, propia   | Que te toque el mismo asesor si volvés, y medición agregada | 1 año   |
-| `ipv_consentimiento` | Técnica, propia   | Recordar qué elegiste en el banner                          | 6 meses |
-| `ipv_sesion_cliente` | Técnica, propia   | Tu sesión en el acceso de cliente                           | 2 horas |
-| `_ga`, `_ga_*`       | Analítica, Google | Estadísticas de uso                                         | 2 años  |
-| `_fbp`               | Publicidad, Meta  | Medición de campañas                                        | 3 meses |
+| Cookie      | Tipo            | Para qué                                                    | Vida  |
+| ----------- | --------------- | ----------------------------------------------------------- | ----- |
+| `visitante` | Técnica, propia | Que te toque el mismo asesor si volvés, y medición agregada | 1 año |
 
-Las dos últimas **solo existen si aceptaste**. Si se agrega el pixel de TikTok, entra en esta tabla
-en el mismo commit. Una tabla desactualizada es una política falsa.
+Las demás filas se agregan recién cuando el código las pone, **en el mismo commit** que las
+implementa — el mismo criterio que `medicion.md` ya fija para el pixel de TikTok:
+`ipv_consentimiento` cuando exista el banner, la del acceso de cliente cuando exista el portal
+(`portal.md`), `_ga`/`_ga_*` y `_fbp` cuando se cargue GA4/Meta tras aceptar. Publicar hoy una fila
+para una cookie que el sitio todavía no pone sería la tabla desactualizada que esta misma regla
+llama política falsa — no importa si está planeada, importa si existe.
 
 **Accesibilidad** — el compromiso con WCAG 2.2 nivel AA, qué se hizo (contraste medido, foco
 visible, navegación por teclado, `prefers-reduced-motion`, alternativas de texto), qué se sabe que

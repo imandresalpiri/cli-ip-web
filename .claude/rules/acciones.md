@@ -32,7 +32,7 @@ El sitio escribe en exactamente tres lugares. No hay un cuarto, y si aparece uno
 ```ts
 'use server'
 const Entrada = z.object({
-  visitante: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/), // el RPC lo exige, y lanza si no cumple
+  visitorToken: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/), // el RPC lo exige, y lanza si no cumple
   vehiculoId: z.uuid().optional(),
   origen: z.enum(['usa', 'china', 'oficina']).optional(),
   asesorHandle: z.string().min(1).max(40).optional(), // solo en /a/<handle>
