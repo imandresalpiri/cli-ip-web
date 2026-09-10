@@ -180,3 +180,12 @@ aplicar desde ahí — **el CRM es el dueño del esquema**, esta web solo lo con
 
 Se aplican **sobre la base de producción**. Revisarlas antes, y correr `supabase db push --dry-run`
 primero.
+
+> **Grant abierto sobre `web.testimonios` mientras P-18 siga sin responder.**
+> `20260902020000_web_grants_explicitos.sql` le da a `anon` `SELECT` sobre `web.testimonios`, que
+> expone nombre, ciudad y foto de clientes reales. `docs/LEGALES-BRIEF.md` P-18 (consentimiento)
+> sigue abierta, y hasta que se responda, `elimportador-web` se protege con una guarda en CI
+> (`.github/workflows/ci.yml`, job `superficie`) que falla si aparece una consulta a `testimonios`
+> en `src/` — pero el grant en sí sigue activo en la base, y esta web no puede tocarlo. Revocarlo (o
+> condicionarlo) es una migración nueva **en el repositorio del CRM**, no en este: agregala cuando
+> P-18 se responda que no, o parcialmente.

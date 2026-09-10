@@ -82,6 +82,22 @@ jobs:
             exit 1
           fi
 
+      # web.testimonios ya es legible por `anon` (grant de
+      # 20260902020000_web_grants_explicitos.sql) y expone nombre, ciudad y foto
+      # de clientes reales, pero P-18 (consentimiento) en docs/LEGALES-BRIEF.md
+      # sigue abierta. La primera ruta que la consulte los publica sin que nadie
+      # lo haya decidido. Retirar este paso cuando P-18 pase de "abierta" a
+      # "respondida" en la sección 11 del brief.
+      - name: Sin consultas a web.testimonios mientras P-18 siga abierta
+        run: |
+          MAL=$(grep -rnE "\.from\(['\"]testimonios['\"]\)" src/ \
+                  --include='*.ts' --include='*.tsx' 2>/dev/null || true)
+          if [ -n "$MAL" ]; then
+            echo "::error::Hay una consulta a web.testimonios en src/, y P-18 (consentimiento) sigue sin responder en docs/LEGALES-BRIEF.md."
+            echo "$MAL"
+            exit 1
+          fi
+
       - name: remotePatterns de images no trae hosts fuera de la lista permitida
         run: |
           # Un host en images.remotePatterns vuelve al optimizador de Next un
