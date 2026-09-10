@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
+import { ajustesRepositorio } from '@/infra/repositorios/ajustes'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { BloquePrecio } from '@/secciones/ficha-vehiculo/bloque-precio'
 import { BloqueSubasta } from '@/secciones/ficha-vehiculo/bloque-subasta'
@@ -44,6 +45,7 @@ export default async function Page({ params }: Props) {
   if (!esOrigenValido(origen)) notFound()
   const vehiculo = await vehiculoRepositorio.porSlug(origen, slug)
   if (!vehiculo) notFound()
+  const ajustes = await ajustesRepositorio.obtener()
 
   const rutaOrigen = `/vehiculos/${origen}/${slug}`
   const accionContacto = solicitarAsesor.bind(null, {
@@ -76,6 +78,7 @@ export default async function Page({ params }: Props) {
           {vehiculo.origen === 'usa' ? <BloqueSubasta vehiculo={vehiculo} /> : null}
           <BloquePrecio
             vehiculo={vehiculo}
+            mostrarBob={ajustes?.mostrarBob ?? false}
             botonContacto={<BotonContactar accion={accionContacto} />}
           />
         </div>

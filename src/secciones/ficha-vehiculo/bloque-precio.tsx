@@ -4,12 +4,14 @@ import { formatearPrecioBob, formatearPrecioUsd } from '@/shared/precio'
 
 type Props = {
   vehiculo: Vehiculo
+  /** `web.ajustes.mostrar_bob`: sin esto en `true`, el precio en bolivianos no se publica. */
+  mostrarBob: boolean
   /** `<BotonContactar>` ya compuesto en `app/`: `secciones` no puede importar `features`. */
   botonContacto: ReactNode
 }
 
-export function BloquePrecio({ vehiculo, botonContacto }: Props) {
-  const precioBob = formatearPrecioBob(vehiculo.precioBob)
+export function BloquePrecio({ vehiculo, mostrarBob, botonContacto }: Props) {
+  const precioBob = mostrarBob ? formatearPrecioBob(vehiculo.precioBob) : null
 
   return (
     <div className="border-(--regla) border-t pt-4">
