@@ -5,10 +5,11 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-10
-**Fase actual:** 3 — Legales, **en curso**. `/legales/cookies` y la plantilla compartida de las
-cinco páginas legales ya están construidas y verificadas (`pnpm lint && typecheck && test && build
-&& presupuesto && superficie` en verde); las otras cuatro siguen bloqueadas por preguntas del brief
-sin responder — ver «En curso» más abajo. Fase 2 — Asesores, **cerrada y verificada**. `/asesores`
+**Fase actual:** 3 — Legales, **en curso**. `/legales/cookies` y `/legales/privacidad` y la
+plantilla compartida de las cinco páginas legales ya están construidas y verificadas (`pnpm lint &&
+typecheck && test && build && presupuesto && superficie` en verde); las otras tres siguen
+bloqueadas por preguntas del brief sin responder — ver «En curso» más abajo. Fase 2 — Asesores,
+**cerrada y verificada**. `/asesores`
 (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
 verificados en el navegador, incluido el flujo de contacto directo real (`es_directo`, sin cuenta
@@ -113,6 +114,28 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   contra `pnpm start` que el aviso de dato faltante, la tabla, los tres JSON-LD y el enlace nuevo del
   pie renderizan (la base local tiene `razonSocial`/`nit` cargados, así que el camino NULL solo se
   ejerció por test unitario, no visualmente).
+- **`/legales/privacidad`** — segunda página legal, misma plantilla compartida, sin variantes
+  nuevas. Responde, textual, a P-13/P-14 (retención asimétrica: `web_events` se borra a los 12
+  meses, `web_contact_requests` nunca se borra y solo anonimiza el `visitor_token` a los 12 meses en
+  las que no se vincularon a un lead — y dice explícito que la purga automática todavía no está
+  construida, para no declarar un plazo que nadie ejecuta), P-15 (procedimiento manual de borrado,
+  con su motivo: la cookie no está firmada), y las nuevas P-16 (15 días hábiles **para responder**,
+  no resolver) y P-17 (responde «el área de atención al cliente», un rol, no una persona). El canal
+  es el WhatsApp de `web.ajustes.whatsapp`, con enlace `wa.me` real (`construirEnlaceWhatsApp`); si
+  ese campo viene NULL, la sección de derechos muestra un aviso en vez de inventar un canal, mismo
+  criterio que `IdentidadLegal`. **P-20 (región de Supabase/Vercel) se verificó, no se decidió**:
+  ningún `config.toml`, `.env` ni configuración de Vercel de ninguno de los dos repositorios declara
+  una región — sigue abierta, y la página dice que los proveedores operan fuera de Bolivia sin
+  nombrar país. Sin testimonios (P-18 sigue bloqueando esa lectura, no esta página). Dos puntos
+  quedan marcados `[sin verificar]` en el propio texto para el abogado: si el país exacto de
+  alojamiento cambia esta sección, y si el Código de Comercio boliviano exige retener las
+  solicitudes de contacto más de lo que describe la página. `EnlacesLegales` ya cruza en los dos
+  sentidos (cookies → privacidad y privacidad → cookies), verificado con test y a mano. Corregido en
+  el camino: `direccion` en la base local ya trae la ciudad adentro, y el primer intento de mostrar
+  «domicilio» la duplicaba (`Santa Cruz de la Sierra, Santa Cruz de la Sierra`) — la función que arma
+  esa línea ahora la omite si ya está incluida. 48 KB de JS (techo 180 KB). `pnpm lint`, `typecheck`,
+  `test` (17 archivos, 76 tests), `build`, `presupuesto` y `superficie` en verde; verificado a mano
+  contra `pnpm start` con datos reales de la base local (no solo el camino NULL).
 - **Fase 2 cerrada y verificada.** `entities/ajustes/` (nueva entidad, mismo patrón que
   `entities/asesor/`) e `infra/repositorios/ajustes.ts`
   (`cacheTag('ajustes')`/`cacheLife('max')`) leen `web.ajustes` por primera vez en este repositorio,
@@ -137,18 +160,24 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   que solo el dueño puede contestar (P-34 y P-35 son nuevas de esta sesión). **Diez siguen
   bloqueantes**, y tres de ellas —razón social (P-27), NIT (P-28) y titular del dominio (P-31)—
   bloquean las cinco páginas a la vez.
-- **`/legales/cookies` está construida y es la primera página legal publicada.** Con su plantilla
-  compartida (`secciones/legales/`, ver `docs/DECISIONES.md`), lista para que las otras cuatro la
-  reusen cuando sus preguntas se respondan. `Article` + `BreadcrumbList` verificados en el build; la
-  tabla de cookies tiene la única fila real (`visitante`). **El pie del sitio ya enlaza esta
-  página**, en su propia `nav aria-label="Legal"`, separada de la navegación de producto. **P-33
-  quedó respondida por aprobación**: los cinco slugs de la sección 9 del brief se usan tal como
-  estaban propuestos.
-- **Las otras cuatro páginas legales siguen sin escribir**, bloqueadas por el resto del brief:
-  Términos (P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31), Privacidad (P-16, P-17, P-19 a
-  P-22, y P-18 aunque respondida — ver abajo), Accesibilidad (P-25, P-26) y Aviso legal (P-27 a
-  P-32). **Ninguna de las cinco pasó por abogado todavía**, como exige
-  `.claude/rules/legales.md:73-76`.
+- **`/legales/cookies` y `/legales/privacidad` están construidas y publicadas**, las dos primeras
+  páginas legales. Con su plantilla compartida (`secciones/legales/`, ver `docs/DECISIONES.md`),
+  lista para que las otras tres la reusen cuando sus preguntas se respondan. `Article` +
+  `BreadcrumbList` verificados en el build en las dos; la tabla de cookies tiene la única fila real
+  (`visitante`). **El pie del sitio ya enlaza las dos**, en su propia `nav aria-label="Legal"`,
+  separada de la navegación de producto, y se enlazan entre sí (`EnlacesLegales`, verificado en los
+  dos sentidos). **P-33 quedó respondida por aprobación**: los cinco slugs de la sección 9 del brief
+  se usan tal como estaban propuestos.
+- **Privacidad ya no está bloqueada.** Sus cuatro preguntas bloqueantes (P-13, P-14, P-15, P-18)
+  estaban respondidas de sesiones anteriores, y esta sesión respondió además P-16 y P-17 (no
+  bloqueaban la página, pero sin ellas no había plazo de respuesta ni responsable que declarar) y
+  verificó P-20 (sigue abierta — ver la entrada de `/legales/privacidad` en «Funcionando»). P-18
+  sigue bloqueando **la lectura de testimonios**, no la página de privacidad: esta no los menciona.
+- **Las otras tres páginas legales siguen sin escribir**, bloqueadas por el resto del brief:
+  Términos (P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31), Accesibilidad (P-25, P-26) y
+  Aviso legal (P-27 a P-32). **Ninguna de las cinco pasó por abogado todavía**, como exige
+  `.claude/rules/legales.md:73-76` — y dentro de `/legales/privacidad` quedan además dos afirmaciones
+  marcadas `[sin verificar]` en el propio texto, a la espera de esa revisión.
 - **P-06, P-03 y P-11 se respondieron esta sesión** (`docs/LEGALES-BRIEF.md`): siempre hay contrato
   escrito y los Términos remiten a él para lo comercial (P-06); el anticipo antes del remate depende
   del contrato de cada operación, no es un número publicable (P-03, abre P-35 sobre qué lo

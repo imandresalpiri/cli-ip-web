@@ -10,4 +10,7 @@ export type PaginaLegal = {
  * `secciones/legales/enlaces-legales.tsx` como `secciones/global/pie.tsx`,
  * para que las dos listas nunca se desincronicen.
  */
-export const PAGINAS_LEGALES: PaginaLegal[] = [{ slug: 'cookies', titulo: 'Política de cookies' }]
+export const PAGINAS_LEGALES: PaginaLegal[] = [
+  { slug: 'cookies', titulo: 'Política de cookies' },
+  { slug: 'privacidad', titulo: 'Política de privacidad' },
+]

@@ -424,8 +424,17 @@ cara de neutra.
 - **P-16** ¿En cuántos días hábiles se responde un pedido de este tipo?
   · respuesta: un número · bloquea: Privacidad §Derechos, y Ley 453 art. 40 g
   · mientras siga abierta: no se promete plazo.
+  > R 2026-09-10: 15 días hábiles **para responder, no para resolver**. El motivo va escrito en la
+  > propia página: un plazo incumplible publicado es peor que uno holgado. Que el pedido esté
+  > resuelto del todo en 15 días hábiles no siempre va a ser cierto; que alguien lo haya leído y
+  > respondido, sí.
 - **P-17** ¿Quién lo ejecuta? · respuesta: un rol nombrado (no una persona)
   · bloquea: nada de la página; es control interno · mientras siga abierta: no se menciona.
+  > R 2026-09-10: un rol, «el área de atención al cliente», no una persona con nombre. Nombrarla
+  > obliga a editar la página cuando esa persona cambie, y nadie se acuerda de hacerlo.
+  > R 2026-09-10 (canal): el canal para ejercer estos derechos es el WhatsApp de
+  > `web.ajustes.whatsapp`, el único canal de contacto real que tiene el sitio hoy. Sin inventar un
+  > correo que no existe.
 - **P-18** `[bloqueante]` Los testimonios que llegan en fase 3 traen nombre, ciudad y foto de
   clientes reales. ¿Hay consentimiento escrito de cada uno para publicarlos?
   · respuesta: sí, de todos / sí, de algunos / no
@@ -448,6 +457,14 @@ cara de neutra.
 - **P-20** ¿En qué región están alojados el proyecto de Supabase y el despliegue de Vercel?
   · respuesta: dos nombres de región · bloquea: Privacidad §Transferencias
   · mientras siga abierta: se dice que hay proveedores en el exterior sin nombrar el país.
+  > R 2026-09-10: verificada, no decidida — y sigue sin poder responderse. `supabase/config.toml`
+  > de este repositorio y de `../ip` solo traen `project_id`, sin región; ninguno de los dos `.env`
+  > guarda más que la URL del proyecto (que trae la referencia, no la región); no hay `vercel.json`
+  > ni configuración de Vercel versionada en ningún repositorio. La región no está escrita en
+  > ninguna parte a la que este documento tenga acceso. **Sigue abierta.** La página de privacidad
+  > dice que Supabase y Vercel operan fuera de Bolivia, sin nombrar país ni región, y explica por
+  > qué: un país equivocado en una política de privacidad es peor que el silencio. Se resuelve
+  > mirando el panel de control de las dos cuentas, no leyendo código.
 - **P-21** El `mensajePrearmado` lo redacta el CRM y viaja en la URL de `wa.me`. ¿Contiene algún
   dato del visitante además del código `WEB-XXXX` y el vehículo?
   · respuesta: no / sí, estos campos nombrados · bloquea: Privacidad §Qué se comparte con Meta
@@ -713,8 +730,8 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 | P-13 | Retención de `web_events`                    | Privacidad    | ●     | respondida |
 | P-14 | Retención de `web_contact_requests`          | Privacidad    | ●     | respondida |
 | P-15 | ¿Se puede borrar un `visitor_token`?         | Privacidad    | ●     | respondida |
-| P-16 | Plazo de respuesta a un pedido de derechos   | Privacidad    |       | abierta    |
-| P-17 | Quién lo ejecuta                             | Privacidad    |       | abierta    |
+| P-16 | Plazo de respuesta a un pedido de derechos   | Privacidad    |       | respondida |
+| P-17 | Quién lo ejecuta                             | Privacidad    |       | respondida |
 | P-18 | Consentimiento de los testimonios            | Privacidad    | ●●    | respondida |
 | P-19 | Alcance de ese consentimiento                | Privacidad    |       | abierta    |
 | P-20 | Región de Supabase y Vercel                  | Privacidad    |       | abierta    |
