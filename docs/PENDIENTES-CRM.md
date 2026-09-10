@@ -56,6 +56,12 @@ select cron.schedule('web-expirar', '*/5 * * * *',
 > el mecanismo funciona aunque `pg_cron` esté caído: en una web con tráfico, el propio tráfico barre
 > la cola. El cron es el respaldo, no el mecanismo.
 
+> **El webhook de `/api/revalidar` ahora acepta etiquetas.** Si el webhook de Supabase que apunta
+> ahí se configuró para mandar un cuerpo, puede mandar `{ "etiquetas": ["catalogo"] }` (o
+> `"asesores"`, o `"ajustes"`) para revalidar solo lo que cambió. **Si no manda cuerpo, el
+> comportamiento no cambió**: revalida las tres etiquetas, igual que antes. No hace falta tocar la
+> configuración del webhook por esto.
+
 ---
 
 ## 1. Botón «Contacté» en la notificación 🔴 bloqueante del lanzamiento

@@ -5,16 +5,18 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-10
-**Fase actual:** 2 — Asesores, **en progreso, casi cerrada**. `/asesores` (listado) y `/a/[handle]`
-(perfil) están construidos y probados a mano contra la base local, todos sus casos límite
-verificados en el navegador, incluido el flujo de contacto directo real (`es_directo`, sin cuenta
-regresiva). Los datos estructurados `Organization` (layout raíz) y `Person` (`/a/[handle]`) ya
-están, más `BreadcrumbList` adelantado de la fase 3 en las cuatro rutas anidadas que ya existen
-(`/vehiculos`, la ficha, `/asesores`, `/a/[handle]`) — detalle abajo. Sigue faltando
-`revalidateTag('asesores', 'hours')` en `/api/revalidar` y `sitemap.ts` con los handles publicados:
-no se tocaron a propósito, son el prompt de cierre de la fase. La fase 1 (home, catálogo, ficha)
-sigue **verificada de punta a punta**: `pnpm test:e2e` corre completo contra la base local del CRM y
-pasa (4/4, escritorio y móvil).
+**Fase actual:** 2 — Asesores, **cerrada en código**, falta solo la auditoría de superficie y
+`pnpm test:e2e` (prompt siguiente, no se corrieron en esta sesión a propósito). `/asesores`
+(listado) y `/a/[handle]` (perfil) están construidos y probados a mano contra la base local, todos
+sus casos límite verificados en el navegador, incluido el flujo de contacto directo real
+(`es_directo`, sin cuenta regresiva). Los datos estructurados `Organization` (layout raíz) y
+`Person` (`/a/[handle]`) ya están, más `BreadcrumbList` adelantado de la fase 3 en las cuatro rutas
+anidadas que ya existen (`/vehiculos`, la ficha, `/asesores`, `/a/[handle]`). `/api/revalidar` ya
+acepta `asesores` y `ajustes` además de `catalogo` (etiqueta opcional en el cuerpo, Zod valida
+contra las tres; sin cuerpo revalida las tres, retrocompatible), y `sitemap.ts` suma `/asesores` y
+un handle por cada asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta a
+punta**: `pnpm test:e2e` corrió completo contra la base local del CRM y pasó (4/4, escritorio y
+móvil) la última vez que se corrió.
 
 ## Funcionando
 
@@ -58,11 +60,12 @@ pasa (4/4, escritorio y móvil).
   `pg_get_function_arguments` en CI para que un rename del lado del CRM no pase inadvertido.
 - **`/api/revalidar`** — webhook con cabecera secreta → `revalidateTag('catalogo', 'hours')`.
 - Medición propia (`page_view`, `vehiculo_view`) disparada en cliente, sin bloquear la UI.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` (51 tests: `precio.test.ts`, `fecha.test.ts`,
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (56 tests: `precio.test.ts`, `fecha.test.ts`,
   `breadcrumb.test.ts`, `vehiculo/mapper.test.ts`, `asesor/mapper.test.ts`, `asesor/jsonld.test.ts`,
   `ajustes/mapper.test.ts`, `ajustes/jsonld.test.ts`, `solicitar-asesor.test.ts`,
-  `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build` y `pnpm presupuesto` pasan en
-  verde. Todas las rutas ≤ 62 KB de JS (techo 180 KB) — el marcado JSON-LD es HTML, no suma bundle:
+  `registrar-evento.test.ts`, `solicitud/tipos.test.ts`, `api/revalidar/route.test.ts`), `pnpm build`
+  y `pnpm presupuesto` pasan en verde. Todas las rutas ≤ 62 KB de JS (techo 180 KB) — el marcado
+  JSON-LD es HTML, no suma bundle:
   `/asesores` sigue en 52 KB y `/a/[handle]` en 62 KB. Confirmado a mano contra el build de
   producción (`pnpm start`) que `/`, `/a/<handle>`, `/vehiculos`, la ficha y `/asesores` sirven sus
   `<script type="application/ld+json">` reales. `pnpm test:e2e` no se corrió en esta sesión (fuera
@@ -73,18 +76,20 @@ pasa (4/4, escritorio y móvil).
 
 ## En curso
 
-- **Fase 2, listado, perfil y datos estructurados hechos.** `entities/ajustes/` (nueva entidad,
-  mismo patrón que `entities/asesor/`) e `infra/repositorios/ajustes.ts`
+- **Fase 2 cerrada en código.** `entities/ajustes/` (nueva entidad, mismo patrón que
+  `entities/asesor/`) e `infra/repositorios/ajustes.ts`
   (`cacheTag('ajustes')`/`cacheLife('max')`) leen `web.ajustes` por primera vez en este repositorio.
   `Organization` sale del layout raíz en toda ruta (se omite en silencio si `web.ajustes` no
   devuelve fila, o si le falta `nombre`); `Person` sale en `/a/[handle]`, enlazado a `Organization`
   por `@id` (no anidado, no duplicado — ver `docs/DECISIONES.md`) y sin `whatsapp` ni `sameAs`;
   `secciones/global/pie.tsx` ya no tiene el nombre de la empresa escrito a mano, lo recibe por prop
   desde `layout.tsx`. De paso se adelantó `BreadcrumbList` (fase 3 en `docs/PLAN.md`) a las cuatro
-  rutas anidadas que ya existen — `Article` y las legales de fase 3 siguen sin tocar. Falta el
-  cierre de la fase 2: `revalidateTag('asesores', 'hours')` en `/api/revalidar` y `sitemap.ts` con
-  los handles publicados. La sesión paró ahí por instrucción del plan — no seguir sin reportar
-  primero.
+  rutas anidadas que ya existen — `Article` y las legales de fase 3 siguen sin tocar.
+  `/api/revalidar` acepta `{ etiquetas: [...] }` (Zod contra `catalogo`/`asesores`/`ajustes`, 400
+  fuera de la lista, sin cuerpo revalida las tres) y `sitemap.ts` suma `/asesores` y un handle por
+  asesor publicado, sin `lastModified` inventado (`web.asesores` no tiene columna de fecha). Falta
+  la auditoría de superficie y `pnpm test:e2e` — el prompt siguiente, a propósito no se corrieron
+  acá.
 
 ## Pendiente de decidir
 
