@@ -1,8 +1,7 @@
-import type { Route } from 'next'
 import Link from 'next/link'
 import type { Asesor } from '@/entities/asesor/tipos'
 import { formatearDesde } from '@/shared/fecha'
-import { AvatarAsesor } from './avatar-asesor'
+import { AvatarAsesor } from '@/shared/ui/avatar-asesor'
 
 export function BandaAsesor({ asesor }: { asesor: Asesor }) {
   const especialidades = asesor.especialidades?.slice(0, 3).join(' · ') ?? null
@@ -11,9 +10,7 @@ export function BandaAsesor({ asesor }: { asesor: Asesor }) {
   return (
     <li className="border-(--regla) border-t">
       <Link
-        // `/a/[handle]` es la tarea siguiente: todavía no existe como ruta, así
-        // que `typedRoutes` no puede verificar este href. El cast es a propósito.
-        href={`/a/${asesor.handle}` as Route}
+        href={`/a/${asesor.handle}`}
         className="hover:bg-papel-hondo grid grid-cols-[88px_1fr] items-center gap-x-4 gap-y-2 py-4 transition-colors duration-120 ease-linear min-[761px]:grid-cols-12"
       >
         <AvatarAsesor nombre={asesor.nombre} avatarUrl={asesor.avatar} />

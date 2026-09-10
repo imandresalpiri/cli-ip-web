@@ -5,12 +5,13 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-10
-**Fase actual:** 2 — Asesores, **en progreso**. `/asesores` (el listado) está construido y probado a
-mano contra la base local, con sus tres casos límite verificados en el navegador. Falta
-`/a/[handle]` (el perfil individual), `generateStaticParams`, `revalidateTag('asesores', 'hours')`
-en `/api/revalidar` y los datos estructurados `Person` — a propósito no se tocaron en esta sesión,
-son el siguiente prompt. La fase 1 (home, catálogo, ficha) sigue **verificada de punta a punta**:
-`pnpm test:e2e` corre completo contra la base local del CRM y pasa (4/4, escritorio y móvil).
+**Fase actual:** 2 — Asesores, **en progreso, casi cerrada**. `/asesores` (listado) y `/a/[handle]`
+(perfil) están construidos y probados a mano contra la base local, todos sus casos límite
+verificados en el navegador, incluido el flujo de contacto directo real (`es_directo`, sin cuenta
+regresiva). Falta `revalidateTag('asesores', 'hours')` en `/api/revalidar`, `sitemap.ts` y los datos
+estructurados `Person` — a propósito no se tocaron en esta sesión, son el prompt de cierre de la
+fase. La fase 1 (home, catálogo, ficha) sigue **verificada de punta a punta**: `pnpm test:e2e` corre
+completo contra la base local del CRM y pasa (4/4, escritorio y móvil).
 
 ## Funcionando
 
@@ -30,10 +31,20 @@ son el siguiente prompt. La fase 1 (home, catálogo, ficha) sigue **verificada d
   `visitor_token` en cookie propia, pantalla de confirmación (nunca `alert()`).
 - **`/asesores`** — listado en bandas de ancho completo (`entities/asesor/`,
   `infra/repositorios/asesores.ts` con `cacheTag('asesores')`), fila entera como `<Link>` a
-  `/a/<handle>` (todavía 404 genérico: esa ruta es la tarea siguiente), avatar circular con
-  iniciales de respaldo, especialidades y «desde» que se omiten en silencio si faltan, lámina vacía
-  con marcas de esquina cuando no hay asesores publicados o todos quedaron sin `whatsapp`. «Asesores»
-  ya está en el nav de `Cabecera` y en el pie.
+  `/a/<handle>`, avatar circular con iniciales de respaldo, especialidades y «desde» que se omiten
+  en silencio si faltan, lámina vacía con marcas de esquina cuando no hay asesores publicados o
+  todos quedaron sin `whatsapp`. «Asesores» ya está en el nav de `Cabecera` y en el pie.
+- **`/a/[handle]`** — perfil en banda de tres zonas (lámina con avatar de 160px, identidad con hoja
+  de datos, contacto), más el inventario completo de la casa con los mismos `FiltrosCatalogo` y
+  `RejillaVehiculos` de `/vehiculos`. `generateStaticParams` prerenderiza los handles publicados;
+  uno que no está en la lista (recién creado, o inexistente) cae a streaming bajo demanda sin
+  penalizar a los que sí son estáticos. El botón dice «Contactar a `<Nombre>`» y entra con
+  `asesorHandle`, así que el RPC siempre responde `es_directo: true` — probado a mano: WhatsApp del
+  asesor correcto, código de referencia, sin cuenta regresiva. `CatalogoVacio` ganó una tercera
+  variante (prop `asesor`) que cambia el copy y el escape a `/a/<handle>`, no a `/vehiculos`. Sin
+  `bio`, sin `especialidades`/`desde` (la hoja de datos entera desaparece), o sin redes: cada bloque
+  se omite en silencio, sin inventar texto. Un handle inexistente, despublicado o sin `whatsapp` da
+  el mismo 404 (mismo copy, mismo código — no se puede distinguir cuál pasó).
 - **El contrato con `web.solicitar_asesor` y `web.registrar_evento` está confirmado contra la base
   real** (local, `../ip`), no adivinado: `src/shared/tipos/web.ts` es generado
   (`supabase gen types`), `src/infra/repositorios/solicitudes.ts` mapea las once columnas reales del
@@ -48,25 +59,28 @@ son el siguiente prompt. La fase 1 (home, catálogo, ficha) sigue **verificada d
   `vehiculo/mapper.test.ts`, `asesor/mapper.test.ts`, `solicitar-asesor.test.ts`,
   `registrar-evento.test.ts`, `solicitud/tipos.test.ts`), `pnpm build`, `pnpm presupuesto` y
   **`pnpm test:e2e` (4/4, escritorio y móvil)** pasan en verde. Todas las rutas ≤ 62 KB de JS
-  (techo 180 KB); `/asesores` no suma bundle nuevo (52 KB, la banda es un `<Link>` sin componente
-  cliente propio).
+  (techo 180 KB); `/asesores` no suma bundle nuevo (52 KB) y `/a/[handle]` es el bundle de
+  `/vehiculos` más `BotonContactar` (62 KB), tal como predijo la dirección de arte.
 - Auditoría de superficie (agente `auditor-superficie`) sobre todo el código nuevo: **sin GRAVE ni
   RIESGO**. Dos NOTA sin urgencia, ver «Deuda aceptada».
 
 ## En curso
 
-- **Fase 2, mitad hecha.** `/asesores` (listado) está construido y verificado. Falta `/a/[handle]`
-  (el perfil), `generateStaticParams`, `revalidateTag('asesores', 'hours')` en `/api/revalidar`, y
-  los datos estructurados `Person`. La sesión paró ahí por instrucción del plan — no seguir sin
-  reportar primero.
+- **Fase 2, listado y perfil hechos.** Falta el cierre de la fase:
+  `revalidateTag('asesores', 'hours')` en `/api/revalidar`, `sitemap.ts` con los handles publicados,
+  y los datos estructurados `Person` dentro de `Organization`. La sesión paró ahí por instrucción
+  del plan — no seguir sin reportar primero.
 
 ## Pendiente de decidir
 
-- **Nada bloquea el resto de la fase 2**, ni desde el código ni desde el diseño.
-  `design/direccion-de-arte.md` ya describe `/a/[handle]` completo: retícula de tres zonas,
-  tratamiento del avatar a 160px, la excepción de etiqueta del botón (ya en `docs/DECISIONES.md`),
-  y los cuatro casos límite que le tocan (sin bio, sin redes, catálogo filtrado a cero dentro del
-  perfil, handle inexistente o despublicado con el mismo copy de 404).
+- **Nada bloquea el cierre de la fase 2.** El único ajuste hecho a la dirección de arte durante la
+  construcción fue pragmático, no una decisión de diseño nueva: el caso «sin especialidades y sin
+  desde» dice textualmente que «la zona 2 se ensancha a las columnas 4–12», pero esas son las
+  columnas de la zona de contacto (9–12) también — literalmente no pueden convivir ambas zonas en
+  esa fila. Se implementó sin el ensanche (la zona 2 se queda en 4–8, la zona 3 nunca se mueve): es
+  más importante que el botón de contacto tenga siempre su columna propia, visible sin scroll, que
+  aprovechar el espacio que deja un `dl` vacío. Si alguien quiere el ensanche literal, hay que
+  decidir primero qué pasa con la zona de contacto en ese caso.
 
 ## Descubierto sobre la marcha
 
@@ -183,20 +197,44 @@ supuesto que ya sabemos falso.)_
   esquina. Se movió `LaminaTecnica` de `secciones/home/` a `shared/ui/` (que `shared/README.md` ya
   reservaba para esto y no existía todavía) para que `secciones/asesores/` pudiera reusarlo. Criterio
   para la próxima vez que un bloque necesite algo de otro: mover a `shared/ui/` recién en el segundo
-  consumidor real, no antes.
+  consumidor real, no antes. **Se cumplió al construir `/a/[handle]`:** `AvatarAsesor` (88px en el
+  listado) necesitó una segunda instancia a 160px en el perfil, y en ese momento —no antes— se movió
+  de `secciones/asesores/` a `shared/ui/avatar-asesor.tsx` con un prop `tamano` (default 88).
 - **`typedRoutes: true` no deja hacer `<Link href={...}>` a una ruta que no existe todavía**, ni con
-  una plantilla dinámica. `secciones/asesores/banda-asesor.tsx` linkea a `/a/<handle>` a propósito
-  (la tarea siguiente construye esa ruta) — se resolvió con `href={`/a/${handle}` as Route}`
-  (`import type { Route } from 'next'`), el escape hatch que el propio paquete documenta. Además,
-  los tipos de rutas estáticas nuevas (`/asesores` en el nav) no se conocen hasta correr `next dev`
-  o `next build` una vez — si `pnpm typecheck` se queja de un `href` a una ruta que sí existe,
-  correr un build primero antes de sospechar del código.
+  una plantilla dinámica — y los tipos de una ruta nueva (estática o dinámica) no se conocen hasta
+  correr `next dev` o `next build` una vez. Si `pnpm typecheck` se queja de un `href` a una ruta que
+  sí existe en el código, correr un build primero antes de sospechar del código. El cast temporal
+  `href={`/a/${handle}` as Route}` que usaba `secciones/asesores/banda-asesor.tsx` para linkear a
+  `/a/<handle>` antes de que esa ruta existiera **ya se sacó**: apenas se construyó `/a/[handle]` y
+  se corrió un build, el `href` de plantilla directo volvió a tipar sin cast.
 - **`web.asesores.especialidades` nunca llega `null` en la práctica**, aunque el tipo generado diga
   `string[] | null`: la columna real (`profiles.public_specialties`) tiene
   `NOT NULL DEFAULT '{}'::text[]`, así que "sin especialidades" es un arreglo vacío, no un nulo. El
   chequeo por truthiness (`especialidades ? ... : null` sobre el string ya unido) cubre los dos
   casos sin distinguir, pero si algún consumidor futuro compara contra `=== null` en vez de longitud,
   va a fallar en silencio con datos reales.
+- **Una ruta dinámica CON `generateStaticParams` tiene un problema distinto al de la ficha de
+  vehículo (que no tiene ninguno).** Los handles conocidos prerenderizan bien, pero un handle que no
+  está en la lista (recién publicado, o inexistente) fuerza un render bajo demanda, y ese acceso a
+  `params` fuera de un `<Suspense>` dispara el mismo error de «runtime data during prerendering» que
+  documenta la entrada de la ficha — con la diferencia de que acá **la solución no es
+  `export const instant = false`**: eso volvería bloqueante la ruta entera, perdiendo el prerender
+  estático de los handles que sí se conocen. La solución correcta (la que el propio overlay de
+  Next sugiere como «Stream») es mover todo el cuerpo que depende de `params` a un componente async
+  envuelto en `<Suspense>`, dejando el `export default function Page` como un simple wrapper. Con
+  eso, los handles estáticos siguen sirviéndose prerenderizados y solo el que falta cae a streaming
+  bajo demanda. Ver `src/app/a/[handle]/page.tsx`.
+- **Un handle sin `generateStaticParams` que además no existe también da el mismo bug de status 200
+  ya documentado para la ficha de vehículo** (el `notFound()` de una ruta envuelta en `Suspense`
+  bajo el layout raíz que ya hace streaming responde 200, no 404, porque el código de estado se
+  manda antes de que el `Suspense` resuelva el `notFound()` interno). Verificado a mano: el body es
+  el 404 correcto, el status HTTP es 200. Es el mismo límite de Next, no un bug nuevo — no perseguir.
+- **El seed local (`../ip`) usa avatares de `picsum.photos`, no de Supabase Storage**, así que
+  `next/image` los rechaza con el mismo error que cualquier host fuera de `remotePatterns` («Invalid
+  src prop... hostname not configured»). No es un bug de este repositorio ni hay que agregar
+  `picsum.photos` a `next.config.ts`: en producción los avatares salen del bucket de Supabase, que
+  ya está en `remotePatterns`. Para verificar visualmente el avatar con foto contra la semilla local,
+  agregar `picsum.photos` a `remotePatterns` **temporalmente**, revertirlo antes de cerrar la sesión.
 
 ## Deuda aceptada
 
