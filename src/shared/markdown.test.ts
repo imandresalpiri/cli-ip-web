@@ -29,4 +29,16 @@ describe('renderizarMarkdown', () => {
     expect(html).not.toContain('<div')
     expect(html).toContain('&lt;div onclick=&quot;alert(1)&quot;&gt;')
   })
+
+  it('escapa una imagen con un manejador onerror en vez de dejarla ejecutable', () => {
+    const html = renderizarMarkdown('<img src="x" onerror="alert(1)">')
+    expect(html).not.toContain('<img')
+    expect(html).toContain('&lt;img src=&quot;x&quot; onerror=&quot;alert(1)&quot;&gt;')
+  })
+
+  it('escapa un iframe crudo en vez de dejarlo incrustado', () => {
+    const html = renderizarMarkdown('<iframe src="https://evil.example/"></iframe>')
+    expect(html).not.toContain('<iframe')
+    expect(html).toContain('&lt;iframe')
+  })
 })
