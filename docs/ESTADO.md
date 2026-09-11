@@ -5,13 +5,31 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-11
-**Fase actual:** 3 — Legales, **en curso**. `/legales/cookies`, `/legales/privacidad`,
-`/legales/accesibilidad`, `/como-funciona`, `/preguntas` y ahora **`/guias` y `/guias/[slug]`**
-(esta sesión) ya están construidas y verificadas (`pnpm lint && typecheck && test && build &&
-presupuesto && superficie` en verde); las dos legales que faltan —Términos y Aviso legal— siguen
-sin escribir, bloqueadas por preguntas del brief sin responder — ver «En curso» más abajo.
-`/api/revalidar` acepta ahora cinco etiquetas (`catalogo`, `asesores`, `ajustes`, `preguntas`,
-`guias`) en vez de cuatro. Fase 2 — Asesores,
+**Fase actual:** 3 — Legales, **cierre parcial**. `/legales/cookies`, `/legales/privacidad`,
+`/legales/accesibilidad`, `/como-funciona`, `/preguntas` y `/guias` + `/guias/[slug]` están
+**construidas y verificadas** (`pnpm lint && typecheck && test && build && presupuesto &&
+superficie` en verde). Esta sesión, además, se blindó la frontera de Markdown de `renderizarMarkdown`
+con los cuatro casos de ataque (`<script>`, `onerror=` en una imagen, un `href` `javascript:`, un
+`iframe` — los cuatro escapados, ninguno ejecutable) y se fijó con test que el slug de build
+`sin-guias-publicadas` (el que `generateStaticParams` inventa cuando `web.guias` está vacía) nunca
+aparece en `sitemap.ts` ni en ningún enlace del sitio, y que da el mismo 404 que cualquier slug
+inventado (`sitemap.test.ts`, `e2e/guias.spec.ts`).
+
+Lo que queda de la fase 3 **no es trabajo de programación pendiente: son insumos que faltan**, y
+nadie los destraba escribiendo código:
+
+- **Testimonios** — bloqueado por P-18: falta confirmar que existe registro de consentimiento de
+  cada cliente antes de leer `web.testimonios` (nombre, ciudad y foto de una persona real). Ese
+  registro lo tiene que crear el CRM, no este repositorio.
+- **Aviso legal** — bloqueado por P-27 a P-31 del brief: razón social, NIT, domicilio legal y
+  titular del dominio. Son datos de identidad que solo el dueño puede dar.
+- **Términos y condiciones** — bloqueado por P-34: el contrato de compraventa firmado todavía no
+  está disponible como insumo para redactar a qué remiten los Términos en lo comercial.
+
+Ninguna de las tres tiene una tarea de código esperando: la plantilla legal compartida
+(`secciones/legales/`) ya existe y las tres la van a reusar sin cambios el día que su insumo
+llegue. `/api/revalidar` acepta ahora cinco etiquetas (`catalogo`, `asesores`, `ajustes`,
+`preguntas`, `guias`) en vez de cuatro. Fase 2 — Asesores,
 **cerrada y verificada**. `/asesores`
 (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
@@ -279,6 +297,18 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   sin duplicados. `/guias` y `/guias/[slug]` en 52 KB de JS (techo 180 KB). `pnpm lint`, `typecheck`,
   `test` (24 archivos, 106 tests, nuevos en `markdown.test.ts`, `guia/mapper.test.ts` y
   `guia/categoria.test.ts`), `build`, `presupuesto` y `superficie` en verde.
+- **La frontera de Markdown quedó blindada por test, no solo verificada a mano (esta sesión).**
+  `markdown.test.ts` sumó los dos casos de ataque que faltaban —una imagen con `onerror=` y un
+  `iframe`— a los dos que ya existían (`<script>`, `href` `javascript:`), así que la seguridad de
+  `renderizarMarkdown` ya no depende de que nadie le pase `allowDangerousHtml: true` a micromark sin
+  que un test se dé cuenta: los cuatro fijan que la salida nunca contiene la etiqueta o el atributo
+  ejecutable, solo su forma escapada. Se agregó además `sitemap.test.ts` (mockea las tres
+  repositorios y corre `sitemap()` con `web.guias` vacía) y `e2e/guias.spec.ts` (tres casos: el slug
+  falso `sin-guias-publicadas` no aparece en `/sitemap.xml`, no aparece como enlace en `/guias`, y da
+  el mismo 404 que un slug inventado) para que esa separación —`sitemap.ts` lee
+  `guiaRepositorio.listar()` directo, nunca `generateStaticParams`— quede fijada, no solo sea cierta
+  hoy por accidente. `pnpm test` (25 archivos, 109 tests) y `pnpm test:e2e e2e/guias.spec.ts` (6/6,
+  escritorio y móvil) en verde.
 - **Las otras dos páginas legales siguen sin escribir**: Términos (P-01, P-02, P-04, P-08, P-09,
   P-27, P-28, P-29, P-31) y Aviso legal (P-27 a P-32) siguen bloqueadas por el resto del brief.
   **Ninguna de las tres construidas pasó por abogado todavía**, como exige
