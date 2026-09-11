@@ -531,3 +531,50 @@ arreglo quirúrgico de los dos botones rotos.
 `docs/ACCESIBILIDAD.md` sigan abiertos. Cualquier otro lugar del código que combine `.etiqueta` con
 una utilidad de color de Tailwind tiene el mismo bug latente si no lleva `!`; vale la pena
 grepear `etiqueta.*text-\[color` antes de dar por buena una combinación nueva.
+
+## 2026-09-10 — Cerrar las tres escaladas de accesibilidad: token nuevo, no valor nuevo; `<dialog>`, no trampa a mano
+
+**Contexto:** `docs/ACCESIBILIDAD.md` dejó tres cosas abiertas para que el dueño de la dirección de
+arte decidiera: `--regla` bajo el 3:1 de 1.4.11 en bordes de control, un comentario de `--tenue`
+que no coincidía con lo medido, y el modal de contacto sin trampa de foco ni `Escape`. El pedido de
+cierre fue explícito en los tres puntos: no mover `--regla`, no dar nada por arreglado sin
+remedirlo, y usar `<dialog>` antes que escribir una trampa de foco propia.
+**Decisión:** (1) `--control` es un token nuevo (`var(--color-tinta)`, sólido, sin `color-mix`) que
+vive al lado de `--regla` en `design/tokens.css` con un comentario cruzado explicando por qué son
+dos cosas distintas — un separador decorativo y el límite de un control real — que llegan al mismo
+tono por coincidencia. Se aplicó solo a la lista cerrada que pidió la tarea (selects, campos,
+botones de solo borde), no a todo lo que hoy usa `--regla`. (2) Al corregir el comentario de
+`--tenue` (5.9:1 documentado → 4.66:1 medido) se encontró que los otros tres números del mismo
+comentario (`carbon/papel`, `tinta/papel`, `rojo/papel`) tampoco coincidían con una medición real —
+se verificó primero que la fórmula propia no fuera la que estaba mal (negro/blanco da 21:1 exacto)
+antes de tocar los números documentados, y se corrigieron los cuatro, no solo uno. Se agregó
+`src/shared/contraste-tokens.test.ts`, que lee `design/tokens.css` con una regex y recalcula el
+contraste real de `--tenue` y `--control` en cada `pnpm test` — es una aproximación en JS puro (sin
+motor de render), pero el margen sobre los mínimos (4.5:1 y 3:1) es demasiado grande para que una
+diferencia de redondeo de un par de centésimas cambie el resultado. (3) El modal de contacto pasó
+de un `<div role="dialog">` posicionado a mano a un `<dialog>` nativo con `showModal()` en un
+`useEffect` de montaje: trampa de foco, fondo inerte y cierre con `Escape` los da el elemento, no
+código nuevo. Lo único escrito a mano fue devolver el foco al botón que abre el modal
+(`BotonContactar` guarda una `ref` y la enfoca al cerrar), porque ese botón se deshabilita mientras
+la acción está pendiente y un elemento deshabilitado pierde el foco — para cuando el diálogo se
+cierra, el navegador ya no tiene a dónde devolverlo por su cuenta.
+**Alternativas:** oscurecer `--regla` para que cumpliera 3:1 en todos sus usos — descartado porque
+es exactamente la decisión de dirección de arte que la tarea pidió no tomar por mi cuenta, y porque
+la mayoría de los usos de `--regla` son separadores donde 1.4.11 no exige nada. Escribir la trampa
+de foco a mano (guardar el elemento anterior, interceptar `Tab`/`Shift+Tab`, gestionar `inert` en el
+resto del árbol) — descartado explícitamente por la tarea: es más código que `<dialog>` y reproduce
+peor algo que el navegador ya da correcto. Un test de contraste que dependiera de renderizar de
+verdad en un navegador (Playwright dentro de Vitest) — descartado por costo: la aproximación en JS
+puro alcanza para vigilar los dos umbrales reales sin necesitar un navegador en cada corrida de
+`pnpm test`.
+**Consecuencia:** un cambio futuro a `--color-tinta`, `--color-papel` o al porcentaje de `--tenue`
+que tire cualquiera de los dos mínimos bajo su umbral rompe `pnpm test` antes de llegar a
+producción, en vez de esperar a la próxima auditoría manual. `<dialog>` tiene un detalle de
+comportamiento nativo de Chromium que no es un bug propio: al ciclar el foco de un extremo al otro
+del modal, pasa de forma transitoria por `document.body` antes de volver al primer control — no es
+una fuga a contenido real de la página (verificado con Playwright), pero un futuro checker de foco
+más estricto que asuma «el foco siempre está contenido en el diálogo, sin excepción» va a marcar un
+falso positivo ahí; documentado en `docs/ACCESIBILIDAD.md` para que no se lea como una regresión.
+P-25 del brief legal se reafirmó sin cambiar de respuesta: cerrar estas tres cosas no acerca a una
+declaración de conformidad, porque lo que falta (cobertura más allá de axe-core, una auditoría
+independiente) no se resuelve arreglando hallazgos uno por uno.

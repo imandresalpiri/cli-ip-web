@@ -192,16 +192,29 @@ funciona`/`Inventario reciente` pasan de `<p>` a `<h2>`), el área táctil de lo
   disponible» y «Abrir WhatsApp» mostraban `--color-tinta` sobre `--color-rojo` (1.42:1) en vez del
   `--color-papel` que el código pedía, por un bug de capas CSS (`.etiqueta` fuera de `@layer` le
   gana a cualquier utilidad de Tailwind sin `!`) — ver `docs/DECISIONES.md`. **No se tocó ningún
-  valor de la dirección de arte**: `--regla` contra `--papel` mide 1.80:1 (bajo el 3:1 de 1.4.11 en
-  los bordes de controles de interfaz) y `--tenue` contra `--papel` mide 4.66:1 (pasa el 4.5:1 de
-  1.4.3, pero no coincide con el 5.9:1 que documenta `design/tokens.css:14`) — los dos quedan
-  anotados con su medición para que el dueño de la dirección de arte decida. El modal de contacto
-  sigue sin trampa de foco ni cierre con `Escape` (ya estaba en el brief como «qué falta», sigue
-  así). **P-25 y P-26 del brief legal quedaron respondidas**: no se declara conformidad WCAG 2.2 AA
-  mientras haya incumplimientos abiertos (se declara el objetivo), y el plazo de una barrera
-  reportada es 15 días hábiles para responder, mismo canal de WhatsApp que privacidad.
-  `/legales/accesibilidad` **todavía no se escribió** — es la página que va a consumir este
-  documento, y no era parte de esta tarea.
+  valor de la dirección de arte.** **P-25 y P-26 del brief legal quedaron respondidas**: no se
+  declara conformidad WCAG 2.2 AA mientras haya incumplimientos abiertos (se declara el objetivo), y
+  el plazo de una barrera reportada es 15 días hábiles para responder, mismo canal de WhatsApp que
+  privacidad. `/legales/accesibilidad` **todavía no se escribió** — es la página que va a consumir
+  este documento, y no era parte de esta tarea.
+- **Las tres escaladas de esa auditoría, cerradas en la misma sesión** (`docs/ACCESIBILIDAD.md`,
+  «Las tres escaladas, cerradas»; `docs/DECISIONES.md`): `--regla` **no se tocó** — sigue en 1.80:1
+  contra `--papel`, y sigue siendo correcto porque es un separador decorativo, no un control; se
+  agregó `--control` (`design/tokens.css`), un token nuevo y separado (`--color-tinta` sólido,
+  8.07:1) para los bordes que sí son límites de un componente de interfaz (selects, campos, botones
+  de solo borde) — la lista cerrada que pidió la tarea, nada más. `--tenue` tampoco se tocó (4.66:1
+  sigue cumpliendo 4.5:1); se corrigió el comentario falso de `design/tokens.css:14`, y de paso se
+  encontró que los otros tres números del mismo comentario (`carbon/papel`, `tinta/papel`,
+  `rojo/papel`) tampoco coincidían con lo medido — los cuatro se corrigieron, no solo uno.
+  `src/shared/contraste-tokens.test.ts` recalcula `--tenue` y `--control` desde los tokens reales en
+  cada `pnpm test`. El modal de contacto (`pantalla-confirmacion.tsx`) pasó a `<dialog>` nativo con
+  `showModal()`: trampa de foco, fondo inerte y `Escape` los da el elemento; lo único escrito a mano
+  fue devolver el foco al botón que lo abre (se deshabilita mientras la acción está pendiente, así
+  que pierde el foco antes de que el modal se cierre). `e2e/recorrido-contacto.spec.ts` suma el
+  recorrido completo solo con teclado. **P-25 se reafirmó sin cambiar de respuesta** — cerrar estos
+  tres no acerca a declarar conformidad, y `docs/ACCESIBILIDAD.md` deja escrito por qué (axe-core
+  cubre una fracción, y no hubo auditoría independiente) para que nadie lo reabra pensando que
+  alcanza con tachar hallazgos de una lista.
 - **P-06, P-03 y P-11 se respondieron esta sesión** (`docs/LEGALES-BRIEF.md`): siempre hay contrato
   escrito y los Términos remiten a él para lo comercial (P-06); el anticipo antes del remate depende
   del contrato de cada operación, no es un número publicable (P-03, abre P-35 sobre qué lo

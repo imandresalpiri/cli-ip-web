@@ -573,6 +573,15 @@ el negocio. Las filas de fases 4 y 5 (`ipv_consentimiento`, `ipv_sesion_cliente`
   > hoy, y no usa la palabra «conforme» en ningún lado. Cuando una auditoría futura cierre lo que
   > queda abierto, recién ahí se puede declarar conformidad — y con la misma evidencia detrás, no
   > antes.
+  > R 2026-09-10 (segunda vuelta, mismo día): los tres incumplimientos que esta respuesta citaba
+  > como ejemplo —contraste de los bordes de control, el comentario falso de `--tenue`, el modal sin
+  > trampa de foco— ya se cerraron (`docs/ACCESIBILIDAD.md`, «Las tres escaladas, cerradas»). **La
+  > respuesta no cambia igual:** «objetivo declarado» no es una etiqueta que dependa de cuántos
+  > hallazgos queden abiertos, depende de que axe-core cubre una fracción de los criterios y de que
+  > nadie ajeno a quien escribió el código auditó el conjunto. Esas dos condiciones siguen iguales
+  > después de cerrar tres cosas, y van a seguir iguales después de cerrar la próxima — ver «Por qué
+  > P-25 no cambia de respuesta» en `docs/ACCESIBILIDAD.md` para el razonamiento completo, para que
+  > nadie lo reabra pensando que alcanza con seguir tachando hallazgos de una lista.
 - **P-26** ¿En cuántos días se responde el reporte de una barrera?
   · respuesta: un número · bloquea: Accesibilidad §Cómo reportar
   · mientras siga abierta: se da el canal sin prometer plazo.
