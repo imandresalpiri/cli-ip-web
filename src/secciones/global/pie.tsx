@@ -31,12 +31,20 @@ export function Pie({ nombre }: { nombre: string }) {
           <nav aria-label="Pie de página">
             <ul className="flex items-center gap-6">
               <li>
-                <Link href="/vehiculos" className="etiqueta hover:text-tinta-oscura">
+                <Link
+                  href="/vehiculos"
+                  // -my-1.75/py-1.75: amplía el área táctil a ≥24px sin mover el texto —
+                  // WCAG 2.5.8, el enlace mide 15px sin esto.
+                  className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
+                >
                   Vehículos
                 </Link>
               </li>
               <li>
-                <Link href="/asesores" className="etiqueta hover:text-tinta-oscura">
+                <Link
+                  href="/asesores"
+                  className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
+                >
                   Asesores
                 </Link>
               </li>
@@ -54,7 +62,7 @@ export function Pie({ nombre }: { nombre: string }) {
                    * eso. `PAGINAS_LEGALES` solo lista páginas que existen. */}
                   <Link
                     href={`/legales/${pagina.slug}` as Route}
-                    className="etiqueta hover:text-tinta-oscura"
+                    className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
                   >
                     {pagina.titulo}
                   </Link>

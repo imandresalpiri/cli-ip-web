@@ -33,7 +33,7 @@ export function BotonContactar({ accion, etiqueta = 'Contactar asesor disponible
         type="button"
         onClick={contactar}
         disabled={pendiente}
-        className="etiqueta flex h-12 items-center justify-center bg-[color:var(--color-rojo)] px-6 text-[color:var(--color-papel)] hover:bg-[color:var(--color-rojo-oscuro)] disabled:opacity-60"
+        className="etiqueta flex h-12 items-center justify-center bg-[color:var(--color-rojo)] px-6 text-papel! hover:bg-[color:var(--color-rojo-oscuro)] disabled:opacity-60"
       >
         {pendiente ? 'Buscando asesor…' : etiqueta}
       </button>

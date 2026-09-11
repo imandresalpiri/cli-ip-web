@@ -41,9 +41,18 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="es" className={`${fuenteCondensada.variable} ${fuenteMono.variable}`}>
       <body className="min-h-dvh">
         {organizacion && <JsonLd data={organizacion} />}
+        {/* --color-carbon, no --color-rojo: el rojo es del anillo de foco del sitio
+            (design/tokens.css) y también queda reservado a "lo que está vivo"
+            (design/direccion-de-arte.md) — un enlace de salto no es ninguna de las dos. */}
+        <a
+          href="#contenido"
+          className="etiqueta bg-carbon text-papel! focus-visible:px-margen fixed left-0 top-0 z-50 -translate-y-full px-4 py-3 focus-visible:translate-y-0"
+        >
+          Saltar al contenido
+        </a>
         <NuqsAdapter>
           <Cabecera />
-          {children}
+          <main id="contenido">{children}</main>
           <Pie nombre={ajustes?.nombre ?? 'El Importador de vehículos'} />
         </NuqsAdapter>
       </body>

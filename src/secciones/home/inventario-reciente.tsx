@@ -12,8 +12,11 @@ export function InventarioReciente({ vehiculos }: Props) {
     <section className="border-(--regla) py-seccion border-t">
       <div className="px-margen mx-auto max-w-(--ancho-max)">
         <div className="flex items-baseline justify-between">
-          <p className="etiqueta">Inventario reciente</p>
-          <Link href="/vehiculos" className="etiqueta hover:text-tinta-oscura">
+          <h2 className="etiqueta">Inventario reciente</h2>
+          <Link
+            href="/vehiculos"
+            className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
+          >
             Ver todo el catálogo
           </Link>
         </div>

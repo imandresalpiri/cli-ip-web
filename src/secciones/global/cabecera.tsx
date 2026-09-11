@@ -20,7 +20,12 @@ export function Cabecera() {
           <ul className="flex items-center gap-8">
             {ENLACES.map((enlace) => (
               <li key={enlace.href}>
-                <Link href={enlace.href} className="etiqueta hover:text-tinta-oscura">
+                <Link
+                  href={enlace.href}
+                  // -my-[7px]/py-[7px]: amplía el área táctil a 24px sin mover el texto
+                  // ni el resto de la retícula — WCAG 2.5.8, el enlace mide 15px sin esto.
+                  className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
+                >
                   {enlace.etiqueta}
                 </Link>
               </li>

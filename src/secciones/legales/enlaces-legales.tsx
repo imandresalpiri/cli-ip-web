@@ -18,7 +18,7 @@ export function EnlacesLegales({ actual }: { actual: string }) {
              * `PAGINAS_LEGALES`, que solo lista páginas que existen de verdad. */}
             <Link
               href={`/legales/${pagina.slug}` as Route}
-              className="etiqueta hover:text-tinta-oscura"
+              className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
             >
               {pagina.titulo}
             </Link>

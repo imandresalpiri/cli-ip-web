@@ -29,7 +29,7 @@ export function ComoFunciona() {
   return (
     <section className="border-(--regla) py-seccion border-t">
       <div className="px-margen mx-auto max-w-(--ancho-max)">
-        <p className="etiqueta">Cómo funciona</p>
+        <h2 className="etiqueta">Cómo funciona</h2>
         <ol className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {ETAPAS.map((etapa) => (
             <li key={etapa.numero} className="border-(--regla) border-t pt-4">
