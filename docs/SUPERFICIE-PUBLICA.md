@@ -81,10 +81,100 @@ legal.
 Deja fuera a propósito los parámetros de la cola (`contact_ttl_minutes`, `sticky_days`,
 `max_open_requests_default`): son política interna y no le incumben al navegador.
 
-### `web.guias`, `web.faqs`, `web.testimonios`
+### `web.guias`
 
-Solo filas con `is_published`. En `guias` sale el autor (`full_name`, `avatar_url`, `handle`)
-porque la firma es parte del contenido; no sale su email.
+```sql
+CREATE VIEW web.guias AS
+ SELECT a.slug,
+    a.title AS titulo,
+    a.excerpt AS resumen,
+    a.body_md AS cuerpo,
+    a.cover_url AS portada,
+    a.category AS categoria,
+    a.reading_minutes AS minutos,
+    a.seo_title,
+    a.seo_description,
+    a.published_at AS publicado_en,
+    a.sort_order AS orden,
+    p.full_name AS autor,
+    p.avatar_url AS autor_avatar,
+    p.handle AS autor_handle
+   FROM public.web_articles a
+     LEFT JOIN public.profiles p ON p.id = a.author_id
+  WHERE a.is_published;
+```
+
+Confirmado contra la definición real (`pg_get_viewdef`) en la base local del CRM, no contra la
+migración fuente — igual que `web.faqs`, `20260901030000_web_contenido.sql` (`../ip`) quedó
+aplastada en `supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio.
+
+| Columna           | De dónde sale         | Por qué es pública / nota                                                                                                                                                         |
+| ----------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`            | `web_articles.slug`   | La URL. Formato forzado por `web_articles_slug_format_chk` (`^[a-z0-9]+(-[a-z0-9]+)*$`)                                                                                           |
+| `titulo`          | `title`               | —                                                                                                                                                                                 |
+| `resumen`         | `excerpt`             | Nullable. Bajada para el listado                                                                                                                                                  |
+| `cuerpo`          | `body_md`             | **Es Markdown, no texto plano ni HTML.** Ver «Freno» abajo                                                                                                                        |
+| `portada`         | `cover_url`           | Nullable                                                                                                                                                                          |
+| `categoria`       | `category`            | `guia` \| `proceso` \| `costos` \| `legal` \| `noticia` (`web_articles_category_chk`). Sí se muestra: ordena la biblioteca del listado, a diferencia de `categoria` en `web.faqs` |
+| `minutos`         | `reading_minutes`     | Nullable, entero. Tiempo de lectura declarado al cargar la guía, no calculado                                                                                                     |
+| `seo_title`       | `seo_title`           | Nullable. Para `generateMetadata`, no para el cuerpo visible                                                                                                                      |
+| `seo_description` | `seo_description`     | Nullable. Ídem                                                                                                                                                                    |
+| `publicado_en`    | `published_at`        | No nulo si `is_published` (`web_articles_publicado_chk`). `lastModified` del sitemap                                                                                              |
+| `orden`           | `sort_order`          | Orden de aparición en el listado. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                                                             |
+| `autor`           | `profiles.full_name`  | La firma es parte del contenido editorial                                                                                                                                         |
+| `autor_avatar`    | `profiles.avatar_url` | Ídem                                                                                                                                                                              |
+| `autor_handle`    | `profiles.handle`     | Ídem — nunca su email ni su teléfono, que no están en esta vista                                                                                                                  |
+
+`author_id` es `LEFT JOIN`: una guía sin autor asignado en el CRM igual sale, con las tres columnas
+de autor en `NULL`.
+
+**Condición de publicación:** una sola — `web_articles.is_published`. Igual que `web.faqs`, sin
+condición de fecha adicional (`published_at` ya está garantizado no nulo por el check constraint
+cuando `is_published` es verdadero).
+
+**Freno de formato — `cuerpo` es Markdown, confirmado, no HTML crudo.** El comentario de la propia
+tabla en el repositorio del CRM lo declara sin ambigüedad:
+
+> `COMMENT ON TABLE "public"."web_articles"`: _"Guías del sitio. body_md es Markdown, se renderiza
+> en el servidor de Next."_
+
+La base local tiene la tabla vacía (`select count(*) from web_articles` → 0), así que no hay una
+fila real para confirmar visualmente qué sintaxis de Markdown usa el CRM, pero el nombre de columna,
+el comentario de la tabla y el alias de la vista coinciden en lo mismo. Esto **no** es el freno de
+HTML crudo (ejecutar en el navegador lo que alguien escriba en el CRM) — es el otro freno de la
+skill `seccion`: meter un renderizador de Markdown es una dependencia nueva, y este proyecto no las
+agrega sin que el dueño la discuta primero. **La sección `/guias` no se construyó en esta sesión por
+esta razón** — ver `docs/ESTADO.md`.
+
+### `web.testimonios`
+
+```sql
+CREATE VIEW web.testimonios AS
+ SELECT client_name AS cliente,
+    city AS ciudad,
+    quote AS texto,
+    vehicle_label AS vehiculo,
+    photo_url AS foto,
+    sort_order AS orden
+   FROM public.web_testimonials t
+  WHERE is_published;
+```
+
+Confirmado contra `pg_get_viewdef` en la base local, documentado ahora junto con `guias` porque
+ninguna de las dos estaba en este archivo — no se construyó ninguna sección nueva sobre esta vista,
+sigue bloqueada por P-18 (consentimiento, `docs/LEGALES-BRIEF.md`) y por la guarda de CI que falla
+si aparece una consulta a `testimonios` en `src/` (`docs/ESTADO.md`, «Guarda nueva en CI»).
+
+| Columna    | De dónde sale                  | Por qué es pública / nota                                                     |
+| ---------- | ------------------------------ | ----------------------------------------------------------------------------- |
+| `cliente`  | `web_testimonials.client_name` | Dato de una persona real — es lo que P-18 tiene que confirmar antes de leerse |
+| `ciudad`   | `city`                         | Ídem                                                                          |
+| `texto`    | `quote`                        | —                                                                             |
+| `vehiculo` | `vehicle_label`                | Texto libre, no un FK a `web.vehiculos`                                       |
+| `foto`     | `photo_url`                    | Nullable                                                                      |
+| `orden`    | `sort_order`                   | Sin `ORDER BY` en la vista                                                    |
+
+**Condición de publicación:** una sola — `web_testimonials.is_published`.
 
 ### `web.faqs`
 

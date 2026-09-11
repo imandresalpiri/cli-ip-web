@@ -10,7 +10,9 @@
 construidas y verificadas (`pnpm lint && typecheck && test && build && presupuesto && superficie`
 en verde); las dos legales que faltan —Términos y Aviso legal— siguen sin escribir, bloqueadas por
 preguntas del brief sin responder — ver «En curso» más abajo. `/api/revalidar` acepta ahora cuatro
-etiquetas (`catalogo`, `asesores`, `ajustes`, `preguntas`) en vez de tres. Fase 2 — Asesores,
+etiquetas (`catalogo`, `asesores`, `ajustes`, `preguntas`) en vez de tres. **`/guias` se verificó y
+se frenó en esta misma sesión, sin construirse**: `web.guias.cuerpo` es Markdown, no texto plano —
+ver «En curso» más abajo, es una decisión pendiente del dueño, no trabajo por terminar. Fase 2 — Asesores,
 **cerrada y verificada**. `/asesores`
 (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
@@ -236,6 +238,23 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   sello «Actualizado el» de la plantilla como al cuerpo del texto — no está escrita a mano dos veces.
   `EnlacesLegales` ahora cruza en los tres sentidos (test actualizado), y el pie y `sitemap.ts` la
   suman solos porque los dos leen `PAGINAS_LEGALES`.
+- **`/guias` se verificó y se frenó, no se construyó (esta sesión).** La skill `seccion` pide
+  confirmar antes de escribir nada el nombre real de la vista, sus columnas y el formato del cuerpo
+  de una guía, con dos frenos explícitos. Se confirmó contra `pg_get_viewdef('web.guias'::regclass,
+true)` en la base local: la vista existe, tiene catorce columnas
+  (`slug`/`titulo`/`resumen`/`cuerpo`/`portada`/`categoria`/`minutos`/`seo_title`/`seo_description`/
+  `publicado_en`/`orden`/`autor`/`autor_avatar`/`autor_handle`), una sola condición de publicación
+  (`is_published`, igual que `web.faqs`) y sin `ORDER BY` en la vista. **`cuerpo` es Markdown, no
+  texto plano**: la columna fuente se llama `body_md`, y el comentario de la propia tabla en el
+  repositorio del CRM (`web_articles`, `20260907123007_remote_schema.sql:10933`) lo dice sin
+  ambigüedad — "body_md es Markdown, se renderiza en el servidor de Next". Eso dispara el segundo
+  freno de la skill (no el de HTML crudo): meter un renderizador de Markdown es una dependencia
+  nueva que el proyecto no agrega sin que el dueño la discuta primero. `docs/SUPERFICIE-PUBLICA.md`
+  ya documenta `web.guias` completa (columna por columna, con el freno anotado) y de paso
+  `web.testimonios` (que tampoco estaba documentada), sin construir nada sobre ninguna de las dos —
+  los testimonios siguen bloqueados por P-18 y la guarda de CI no se tocó. **Pendiente de decidir
+  por el dueño:** qué renderizador de Markdown usar (o si se prefiere pedirle al CRM que convierta a
+  texto plano al guardar), antes de retomar `/guias`.
 - **Las otras dos páginas legales siguen sin escribir**: Términos (P-01, P-02, P-04, P-08, P-09,
   P-27, P-28, P-29, P-31) y Aviso legal (P-27 a P-32) siguen bloqueadas por el resto del brief.
   **Ninguna de las tres construidas pasó por abogado todavía**, como exige
