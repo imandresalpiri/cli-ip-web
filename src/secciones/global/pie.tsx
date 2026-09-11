@@ -13,6 +13,14 @@ async function AnioActual() {
   return <>{new Date().getFullYear()}</>
 }
 
+const PAGINAS_PRODUCTO: Array<{ href: Route; etiqueta: string }> = [
+  { href: '/vehiculos', etiqueta: 'Vehículos' },
+  { href: '/asesores', etiqueta: 'Asesores' },
+  { href: '/como-funciona', etiqueta: 'Cómo funciona' },
+  { href: '/guias', etiqueta: 'Guías' },
+  { href: '/preguntas', etiqueta: 'Preguntas' },
+]
+
 export function Pie({ nombre }: { nombre: string }) {
   return (
     <footer className="border-(--regla) bg-papel border-t">
@@ -30,40 +38,18 @@ export function Pie({ nombre }: { nombre: string }) {
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
           <nav aria-label="Pie de página">
             <ul className="flex items-center gap-6">
-              <li>
-                <Link
-                  href="/vehiculos"
-                  // -my-1.75/py-1.75: amplía el área táctil a ≥24px sin mover el texto —
-                  // WCAG 2.5.8, el enlace mide 15px sin esto.
-                  className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
-                >
-                  Vehículos
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/asesores"
-                  className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
-                >
-                  Asesores
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/como-funciona"
-                  className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
-                >
-                  Cómo funciona
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/preguntas"
-                  className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
-                >
-                  Preguntas
-                </Link>
-              </li>
+              {PAGINAS_PRODUCTO.map((pagina) => (
+                <li key={pagina.href}>
+                  {/* -my-1.75/py-1.75: amplía el área táctil a ≥24px sin mover el texto —
+                   * WCAG 2.5.8, el enlace mide 15px sin esto. */}
+                  <Link
+                    href={pagina.href}
+                    className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
+                  >
+                    {pagina.etiqueta}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
           {/* Lista aparte de la navegación de producto: son de otra naturaleza y

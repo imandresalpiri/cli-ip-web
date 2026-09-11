@@ -629,3 +629,35 @@ de `/preguntas` se cuentan junto con los de la home bajo `boton_general`. Es una
 granularidad aceptada, no un bug: si alguna vez importa distinguirlos, la migración que agregue
 `'preguntas'` a la lista es un cambio de una línea en el `CHECK` y en `FUENTES_SOLICITUD`, no un
 rediseño.
+
+## 2026-09-11 — `micromark` para renderizar `web.guias.cuerpo` (Markdown)
+
+**Contexto:** al verificar `web.guias` antes de construir `/guias` (skill `seccion`), `cuerpo`
+resultó ser Markdown, no texto plano: la columna fuente es `web_articles.body_md`, y el comentario
+de esa tabla en el repositorio del CRM lo dice sin ambigüedad («body_md es Markdown, se renderiza en
+el servidor de Next»). La skill frena la construcción ante ese hallazgo — meter un renderizador es
+una dependencia nueva que el proyecto no agrega sin que el dueño la discuta. Se reportó y el dueño
+delegó la elección de vuelta («decidilo tu»).
+**Decisión:** `micromark` (`^4.0.2`, única dependencia nueva), con sus opciones por defecto —
+**sin pasar `allowDangerousHtml`**, que por defecto es `false`. Se verificó a mano contra tres casos
+antes de decidir: un `<script>alert(1)</script>` crudo en el Markdown sale escapado como texto
+(`&lt;script&gt;…`), un bloque `<div onclick="…">` crudo sale igual de escapado, y un enlace
+`[texto](javascript:alert(1))` sale con `href=""` — el destino se vacía en vez de ejecutarse. Corre
+entero en `shared/markdown.ts`, invocado solo desde un Server Component
+(`secciones/guias/contenido-guia.tsx`): cero bytes de JS en el navegador, no compite con el
+presupuesto de la ruta.
+**Alternativas:** pedirle al CRM que guarde texto plano en vez de Markdown — descartado por
+desproporcionado, cambia el editor que ya usa el equipo de contenido por un problema de este
+repositorio. `react-markdown`/`remark` (el ecosistema completo alrededor de `micromark`) —
+descartado por más pesado de lo que este sitio necesita: no hace falta un AST manipulable ni plugins,
+solo Markdown → HTML de una sola pasada, que es exactamente lo que expone el paquete base.
+`marked` — descartado porque por defecto no distingue HTML crudo del Markdown que genera (haría
+falta una lista blanca de etiquetas aparte para lograr lo que `micromark` ya hace con una opción que
+ni siquiera hace falta tocar).
+**Consecuencia:** una dependencia nueva en `package.json`, sin transitivas de peso (paquete propio,
+sin runtime dependencies fuera de sus propios módulos `micromark-*`). Si una guía futura necesita
+tablas o texto tachado (GFM), hace falta sumar `micromark-extension-gfm` aparte — no viene incluido
+a propósito, y hoy ninguna guía lo necesita. `AvatarAsesor` (`shared/ui/`) se renombró a
+`AvatarPersona` al ganar este tercer consumidor que no es un asesor (la firma de una guía): mismo
+componente, mismo criterio de "mover/renombrar recién en el segundo consumidor real" que ya dejó
+`docs/ESTADO.md` sobre `LaminaTecnica`.

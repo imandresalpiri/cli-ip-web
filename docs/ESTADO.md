@@ -6,13 +6,12 @@
 
 **Última actualización:** 2026-09-11
 **Fase actual:** 3 — Legales, **en curso**. `/legales/cookies`, `/legales/privacidad`,
-`/legales/accesibilidad`, `/como-funciona` y ahora **`/preguntas`** (esta sesión) ya están
-construidas y verificadas (`pnpm lint && typecheck && test && build && presupuesto && superficie`
-en verde); las dos legales que faltan —Términos y Aviso legal— siguen sin escribir, bloqueadas por
-preguntas del brief sin responder — ver «En curso» más abajo. `/api/revalidar` acepta ahora cuatro
-etiquetas (`catalogo`, `asesores`, `ajustes`, `preguntas`) en vez de tres. **`/guias` se verificó y
-se frenó en esta misma sesión, sin construirse**: `web.guias.cuerpo` es Markdown, no texto plano —
-ver «En curso» más abajo, es una decisión pendiente del dueño, no trabajo por terminar. Fase 2 — Asesores,
+`/legales/accesibilidad`, `/como-funciona`, `/preguntas` y ahora **`/guias` y `/guias/[slug]`**
+(esta sesión) ya están construidas y verificadas (`pnpm lint && typecheck && test && build &&
+presupuesto && superficie` en verde); las dos legales que faltan —Términos y Aviso legal— siguen
+sin escribir, bloqueadas por preguntas del brief sin responder — ver «En curso» más abajo.
+`/api/revalidar` acepta ahora cinco etiquetas (`catalogo`, `asesores`, `ajustes`, `preguntas`,
+`guias`) en vez de cuatro. Fase 2 — Asesores,
 **cerrada y verificada**. `/asesores`
 (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
@@ -223,8 +222,9 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   (por test unitario del branch `preguntas.length === 0`). No se escribió ninguna pregunta ni
   respuesta de ejemplo propia, ni siquiera como marcador de posición: todo el texto que aparece es
   el que ya sembró esa migración. `Article` + `BreadcrumbList`, nunca `FAQPage`. Sumada al pie y a
-  `sitemap.ts` (`changeFrequency: 'weekly'`, prioridad 0.4); no construidas las guías ni los
-  testimonios (fuera de alcance del prompt; testimonios siguen bloqueados por P-18). 52 KB de JS
+  `sitemap.ts` (`changeFrequency: 'weekly'`, prioridad 0.4); en ese momento, ni las guías ni los
+  testimonios estaban construidos (las guías se construyeron después, en esta misma sesión — ver
+  más arriba; los testimonios siguen bloqueados por P-18). 52 KB de JS
   (techo 180 KB). `pnpm lint`, `typecheck`, `test` (21 archivos, 92 tests, 4 nuevos en
   `pregunta/mapper.test.ts`), `build`, `presupuesto` y `superficie` en verde.
 - **`/legales/accesibilidad` está construida y publicada** (esta sesión), tercera página sobre la
@@ -238,23 +238,47 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   sello «Actualizado el» de la plantilla como al cuerpo del texto — no está escrita a mano dos veces.
   `EnlacesLegales` ahora cruza en los tres sentidos (test actualizado), y el pie y `sitemap.ts` la
   suman solos porque los dos leen `PAGINAS_LEGALES`.
-- **`/guias` se verificó y se frenó, no se construyó (esta sesión).** La skill `seccion` pide
-  confirmar antes de escribir nada el nombre real de la vista, sus columnas y el formato del cuerpo
-  de una guía, con dos frenos explícitos. Se confirmó contra `pg_get_viewdef('web.guias'::regclass,
-true)` en la base local: la vista existe, tiene catorce columnas
+- **`/guias` y `/guias/[slug]` están construidas y publicadas (esta sesión).** Se verificó primero,
+  sin construir nada: `web.guias` existe con catorce columnas
   (`slug`/`titulo`/`resumen`/`cuerpo`/`portada`/`categoria`/`minutos`/`seo_title`/`seo_description`/
-  `publicado_en`/`orden`/`autor`/`autor_avatar`/`autor_handle`), una sola condición de publicación
-  (`is_published`, igual que `web.faqs`) y sin `ORDER BY` en la vista. **`cuerpo` es Markdown, no
-  texto plano**: la columna fuente se llama `body_md`, y el comentario de la propia tabla en el
-  repositorio del CRM (`web_articles`, `20260907123007_remote_schema.sql:10933`) lo dice sin
-  ambigüedad — "body_md es Markdown, se renderiza en el servidor de Next". Eso dispara el segundo
-  freno de la skill (no el de HTML crudo): meter un renderizador de Markdown es una dependencia
-  nueva que el proyecto no agrega sin que el dueño la discuta primero. `docs/SUPERFICIE-PUBLICA.md`
-  ya documenta `web.guias` completa (columna por columna, con el freno anotado) y de paso
-  `web.testimonios` (que tampoco estaba documentada), sin construir nada sobre ninguna de las dos —
-  los testimonios siguen bloqueados por P-18 y la guarda de CI no se tocó. **Pendiente de decidir
-  por el dueño:** qué renderizador de Markdown usar (o si se prefiere pedirle al CRM que convierta a
-  texto plano al guardar), antes de retomar `/guias`.
+  `publicado_en`/`orden`/`autor`/`autor_avatar`/`autor_handle`), confirmadas contra
+  `pg_get_viewdef('web.guias'::regclass, true)` en la base local, una sola condición de publicación
+  (`is_published`, igual que `web.faqs`) y sin `ORDER BY` en la vista — documentado en
+  `docs/SUPERFICIE-PUBLICA.md`, junto con `web.testimonios` (tampoco documentada hasta ahora, sin
+  construir nada sobre ella: sigue bloqueada por P-18 y la guarda de CI no se tocó). **`cuerpo` es
+  Markdown** (`web_articles.body_md`, confirmado por el comentario de esa tabla en el repositorio
+  del CRM), lo que frenó la construcción a mitad de sesión — es el segundo freno de la skill
+  `seccion` (dependencia nueva, no el de HTML crudo). Se reportó, **el dueño delegó la elección**
+  («decidilo tu»), y se resolvió con `micromark` (`^4.0.2`, única dependencia nueva), sin pasar
+  `allowDangerousHtml` (su default, `false`): verificado a mano que un `<script>`, un `onclick=` o
+  un `href` `javascript:` escritos en el CRM salen escapados o vacíos, nunca ejecutables — razonado
+  en `docs/DECISIONES.md`. Nuevo `entities/guia/` (mapper con `campoRequerido`, más
+  `categoria.ts` que traduce las cinco categorías de `web_articles_category_chk` a una etiqueta
+  legible) e `infra/repositorios/guias.ts` (`cacheTag('guias')`, `cacheLife('days')`, sumada a
+  `/api/revalidar`). `shared/markdown.ts` (`renderizarMarkdown`, con test que fija los tres casos
+  peligrosos) es la única frontera que convierte `cuerpo` a HTML, invocada solo desde un Server
+  Component (`secciones/guias/contenido-guia.tsx`, `.cuerpo-guia` en `design/tokens.css`): cero
+  bytes de JS en el navegador. `AvatarAsesor` (`shared/ui/`) se renombró a `AvatarPersona` al ganar
+  este tercer consumidor no-asesor (la firma de una guía), mismo criterio que ya dejó esta sección
+  sobre `LaminaTecnica`. Diseño documentado primero en `design/direccion-de-arte.md` (sección
+  `/guias` y `/guias/[slug]`), como exige la skill `seccion`: el listado toma el patrón de bandas de
+  `/asesores` (retícula encendida, metadatos comparables en columna — a diferencia de `/preguntas`,
+  que es lectura corrida), y el detalle reusa exactamente la columna de lectura de las legales, sin
+  inventar una tercera. `generateStaticParams` + `generateMetadata` en el detalle, 404 propio con el
+  mismo copy para una guía inexistente y una despublicada (la vista ya las trata igual). **Gotcha
+  nuevo de este stack, ver «Descubierto sobre la marcha»:** con `cacheComponents: true`, un
+  `generateStaticParams` que devuelve `[]` rompe el build entero — y `web.guias` arranca vacía, que
+  es el estado normal. `Article` (`fechaActualizacion` real, `guia.publicadoEn`, a diferencia de las
+  legales) y `BreadcrumbList` en las dos rutas. Sumadas al pie y a `sitemap.ts` (`/guias` con
+  `changeFrequency: 'weekly'`, cada guía con `lastModified: guia.publicadoEn`); no al nav de
+  `Cabecera`. El botón único del sitio aparece solo al final de cada guía (`fuente: 'guia'`, ya
+  reservada en `FUENTES_SOLICITUD` desde antes de esta sesión) — el listado no lleva CTA, mismo
+  criterio que `/preguntas`. No se escribió ninguna guía de ejemplo: la tabla sigue vacía, y el
+  estado vacío del listado (`GuiasVacio`) se verificó a mano contra `pnpm start`, igual que el 404 de
+  un slug inexistente y los tres `JsonLd` (`Organization` del layout, `BreadcrumbList`, `Article`),
+  sin duplicados. `/guias` y `/guias/[slug]` en 52 KB de JS (techo 180 KB). `pnpm lint`, `typecheck`,
+  `test` (24 archivos, 106 tests, nuevos en `markdown.test.ts`, `guia/mapper.test.ts` y
+  `guia/categoria.test.ts`), `build`, `presupuesto` y `superficie` en verde.
 - **Las otras dos páginas legales siguen sin escribir**: Términos (P-01, P-02, P-04, P-08, P-09,
   P-27, P-28, P-29, P-31) y Aviso legal (P-27 a P-32) siguen bloqueadas por el resto del brief.
   **Ninguna de las tres construidas pasó por abogado todavía**, como exige
@@ -331,6 +355,35 @@ funciona`/`Inventario reciente` pasan de `<p>` a `<h2>`), el área táctil de lo
 _(esta sección es la más valiosa del archivo: es lo que evita que el próximo prompt repita un
 supuesto que ya sabemos falso.)_
 
+- **Con `cacheComponents: true`, un `generateStaticParams` que devuelve `[]` rompe el build
+  entero**, no solo esa ruta: «When using Cache Components, all `generateStaticParams` functions
+  must return at least one result» (`E898`, ver
+  `node_modules/next/dist/shared/lib/errors/empty-generate-static-params-error.js`). Pasa porque
+  Next necesita renderizar al menos una combinación de params en build time para validar que la
+  ruta no tiene accesos dinámicos fuera de un `Suspense` — sin ninguna fila, no tiene qué renderizar
+  y tira el error en vez de asumir que está bien. Apareció al construir `/guias/[slug]`: `web.guias`
+  arranca vacía, que es el estado normal de lanzamiento (`docs/SUPERFICIE-PUBLICA.md`), así que
+  `guiaRepositorio.listar()` devuelve `[]` y el build de producción fallaría siempre hasta que
+  exista al menos una guía publicada. **No hay una opción de configuración por ruta para
+  desactivarlo** (no es lo que hace `export const instant`, que es para prefetch; y
+  `dynamic`/`fetchCache`/`revalidate` ya están prohibidos por `cacheComponents` de por sí) — se
+  revisó el código fuente de Next 16.3.4 para confirmarlo antes de improvisar una solución.
+  **Solución:** cuando la lista viene vacía, `generateStaticParams` devuelve un único slug que no
+  existe de verdad (`sin-guias-publicadas`); esa combinación se prerrenderiza y cae directo a
+  `notFound()` dentro del componente, sin publicar nada ni aparecer en el sitemap o el listado. En
+  cuanto haya una guía real, deja de usarse solo. Ver `src/app/guias/[slug]/page.tsx`. **Este mismo
+  riesgo existe hoy, sin resolver, en `/a/[handle]`** (`asesorRepositorio.listar()` también podría
+  devolver `[]` si algún día no hay ningún asesor publicado con `whatsapp`) — no se tocó porque está
+  fuera del alcance de esta tarea, pero el día que `/asesores` se vacíe de verdad en producción, el
+  build va a fallar con el mismo error hasta que se le aplique el mismo parche.
+- **`psql` no viene en el PATH de este sandbox** (confirmado de nuevo esta sesión, en un entorno
+  distinto al que dejó la nota original más abajo): se armó un shim de una línea en el directorio de
+  scratchpad de la sesión, que descarta el primer argumento si es una connection string y ejecuta
+  `docker exec -i supabase_db_ip psql -U postgres -d postgres "$@"`. `SUPABASE_DB_URL` tampoco
+  estaba en el entorno del shell (aunque `.env.local` la tenga, `bash` no la carga sola); se exportó
+  a mano con el puerto real del contenedor (`docker port supabase_db_ip` → `54342`) antes de correr
+  `pnpm superficie`. Es el mismo problema que ya documentaba la entrada de abajo sobre este mismo
+  tema — persiste porque el shim vive en un directorio de sesión, no en el repositorio.
 - **`.env.local` ya apunta a la base local del CRM** (`../ip`, `supabase status`) y
   `NEXT_PUBLIC_SITE_URL=http://localhost:3001` — **3001, no 3000**: el CRM ya tiene el 3000 tomado
   con su propio dev server, y `pnpm dev`/`pnpm start` de este repositorio bindean `-p 3001`

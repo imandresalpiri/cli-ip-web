@@ -152,6 +152,77 @@ p {
   text-wrap: pretty;
 }
 
+/* ── El cuerpo de una guía, único lugar del sitio con HTML generado desde
+ * Markdown (`shared/markdown.ts`) en vez de JSX a mano. Mismos tokens de
+ * siempre, aplicados a etiquetas que hasta ahora no existían acá.
+ */
+.cuerpo-guia {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.cuerpo-guia h2,
+.cuerpo-guia h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-carbon);
+}
+.cuerpo-guia h2 {
+  font-size: var(--paso-2);
+}
+.cuerpo-guia h3 {
+  font-size: var(--paso-1);
+}
+.cuerpo-guia ul,
+.cuerpo-guia ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 1.5rem;
+  max-width: 68ch;
+}
+.cuerpo-guia ul {
+  list-style: disc;
+}
+.cuerpo-guia ol {
+  list-style: decimal;
+}
+.cuerpo-guia blockquote {
+  border-left: 2px solid var(--regla);
+  padding-left: 1rem;
+  color: var(--tenue);
+  max-width: 68ch;
+}
+.cuerpo-guia code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-papel-hondo);
+  padding: 0.1em 0.35em;
+}
+.cuerpo-guia pre {
+  background: var(--color-papel-hondo);
+  padding: 1rem;
+  overflow-x: auto;
+}
+.cuerpo-guia pre code {
+  background: none;
+  padding: 0;
+}
+.cuerpo-guia a {
+  color: var(--color-tinta);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cuerpo-guia a:hover {
+  color: var(--color-tinta-oscura);
+}
+.cuerpo-guia hr {
+  border: none;
+  border-top: 1px solid var(--regla);
+}
+
 /* ── La retícula dibujada: el recurso central de la dirección ────────────
  * pointer-events:none y aria-hidden. Bajo 760px se apaga: doce líneas en un
  * teléfono son ruido, no estructura.

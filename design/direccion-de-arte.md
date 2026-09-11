@@ -366,6 +366,104 @@ hay un origen de cola dedicado a esta página). Nunca una página en blanco, nun
 **Marcado:** `Article` y `BreadcrumbList`, mismo criterio que las legales y `/como-funciona`. Nunca
 `FAQPage`: Google lo retiró en mayo de 2026 y la regla del proyecto lo prohíbe de todos modos.
 
+## `/guias` y `/guias/[slug]`
+
+Dos piezas visuales, cada una prestada de una ruta que ya existe — ninguna se inventa de cero.
+
+### `/guias` — el listado
+
+**El listado son bandas, no lectura corrida**: cada guía es un documento con metadatos que se
+comparan entre sí (categoría, minutos, fecha), exactamente lo que ya resuelve `/asesores`. Por eso
+el listado toma **el patrón de asesores**, no el de `/preguntas` — la retícula queda encendida, la
+fila entera es un `<Link>`, sin componente cliente nuevo.
+
+**Cabecera:** la misma banda que `CabeceraAsesores`/`CabeceraPreguntas` — borde inferior, `.guias`,
+kicker `.etiqueta` **«Guías»**, h1 `.display` **«Guías para importar»**, bajada de una línea en
+`--tenue`: «Proceso, costos y trámites explicados con el mismo detalle que un vehículo.» Sin botón
+de cola en la cabecera — el único llamado a la acción de esta ruta vive al final de cada guía, no
+en el listado (`docs/CONVERSION.md`).
+
+**Reparto sobre las 12 columnas**, cada fila separada por `border-t` en `--regla`, hover a
+`--color-papel-hondo` en 120 ms `linear` — mismo idioma que `BandaAsesor`:
+
+| Columnas | Qué va                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1–2      | `categoria` en `.etiqueta` (`Guía`, `Proceso`, `Costos`, `Legal`, `Noticia`)                                                                      |
+| 3–9      | `titulo` en `--font-display` peso 600 caja normal (nunca `.display`, esa clase es del h1 de la página) y `resumen` debajo en `--tenue`, si existe |
+| 10–12    | `minutos` — «6 min de lectura» — en `.dato`, alineado a la derecha, si existe                                                                     |
+
+Sin `resumen` la fila se queda más baja, sin hueco reservado. Sin `minutos` la tercera columna no
+se renderiza — igual que «Desde» en `BandaAsesor` cuando `desde` es nulo. Bajo 760px: categoría y
+título apilados en una columna, `minutos` debajo en mono; la retícula ya se apaga sola a ese ancho.
+
+**Sin portada en el listado.** Un thumbnail por fila convierte la banda en una tarjeta y duplica el
+peso de imagen de una página que ya compite por el mismo presupuesto que el catálogo. La portada
+aparece una sola vez, en el propio detalle.
+
+**Tabla vacía — la ruta normal, no el caso raro.** Mismo idioma que `PreguntasVacio`: la cabecera se
+queda entera, lámina con marcas de esquina (`LaminaTecnica`) y «Todavía no publicamos guías.
+Mientras tanto, el botón te asigna al asesor con turno disponible.», con el botón de cola (`fuente:
+'boton_general'`, sin origen de cola propio para esta página — mismo criterio que `/preguntas`).
+
+**Marcado:** `Article` (el listado también es contenido editorial, mismo criterio que las legales) y
+`BreadcrumbList`.
+
+### `/guias/[slug]` — el detalle
+
+**El detalle es lectura larga.** No inventa una tercera columna de lectura: reusa exactamente la que
+ya resolvieron las páginas legales — cuerpo dentro de `p { max-width: 68ch }`, retícula apagada.
+
+**Cabecera propia** (`CabeceraGuia`, no la de las legales: esta lleva metadatos que ninguna legal
+tiene), misma banda de fondo — borde inferior, `.guias`:
+
+- Kicker `.etiqueta`: la propia `categoria` de la guía (`etiquetaCategoria`), no la palabra fija
+  «Guía» — es un dato real de `web.guias`, no una etiqueta decorativa.
+- h1 `.display`: `titulo`.
+- Bajada: `resumen`, si existe — se omite en silencio si no, igual que la bio de un asesor sin
+  inventar una frase de reemplazo.
+- **Firma**, una línea nueva debajo de la bajada: avatar de 32px (`AvatarPersona`, el mismo
+  componente que `/a/[handle]`, con iniciales de respaldo si no hay `autor_avatar`) + `autor` +
+  `publicado_en` formateada con `formatearFechaLegal` (es una fecha real de la base, a diferencia
+  de la fecha escrita a mano de las legales) + `minutos` si existe, todo en `.dato` sobre `--tenue`,
+  separado por `·`. Sin `autor`: la firma muestra solo fecha y minutos, sin inventar un nombre.
+
+**Portada**, si `portada` existe: una sola imagen, `next/image`, proporción 16:9, `object-cover`,
+**radio 0** (no es el avatar, no aplica la excepción), ancho de la columna de lectura — no rompe a
+ancho completo, porque acá no hay retícula que la justifique como plano. Sin `portada`, no se
+reserva hueco.
+
+**El cuerpo** es `web.guias.cuerpo` (Markdown) renderizado a HTML en el servidor
+(`shared/markdown.ts`) e insertado con `dangerouslySetInnerHTML` en un contenedor `.cuerpo-guia`
+(`design/tokens.css`): párrafos en `--font-lectura` (heredado de `body`, sin clase nueva),
+encabezados internos en `--font-display` peso 600 sin versales (un h2 de guía no es el h1 de la
+página), listas con viñeta o número, cita en borde izquierdo `--regla`, código en `--font-mono`
+sobre `--color-papel-hondo`. Nada de esto es nuevo: son los mismos tokens de siempre, aplicados a
+etiquetas que hoy no existían en el sitio porque el contenido siempre había sido JSX a mano.
+
+**El único llamado a la acción de la ruta**, al final del cuerpo, después de una regla `border-t`:
+el botón rojo de siempre, sin etiqueta especial («Contactar asesor disponible» — a diferencia de
+`/a/[handle]`, acá no se eligió persona), `fuente: 'guia'`. Es el cierre del embudo que describe
+`docs/CONVERSION.md`: «aparece… al final de cada guía».
+
+**El 404** tiene la misma forma que el de asesor y vehículo, y el mismo copy para una guía
+inexistente y una despublicada (la vista ya las trata igual: `WHERE is_published` las excluye a las
+dos por igual, no hace falta un chequeo aparte). Kicker «Guía no disponible», h1 «Esta guía no está
+disponible», bajada «Puede que la dirección esté mal escrita o que ya no esté publicada. Mirá el
+resto de las guías.», enlace «Ver todas las guías» a `/guias`.
+
+**Marcado:** `Article` (`shared/articulo.ts`, con `fechaActualizacion: guia.publicadoEn` — a
+diferencia de las legales, acá la fecha es un dato real, no una constante escrita a mano) y
+`BreadcrumbList` (Inicio → Guías → `titulo`).
+
+### Lo que estas dos rutas cuestan
+
+Una dependencia nueva, discutida y decidida con el dueño: `micromark` para pasar `cuerpo` de
+Markdown a HTML en el servidor, con sus opciones por defecto (`allowDangerousHtml` sin pasar, que
+es `false`) — cualquier HTML crudo que alguien escriba en el CRM sale escapado como texto, nunca
+ejecutable. Corre entero en un Server Component: cero bytes de JS en el navegador. `AvatarPersona`
+(antes `AvatarAsesor`) gana su tercer consumidor y el nombre que le correspondía desde el segundo.
+Cero radios nuevos fuera del avatar, cero familias tipográficas nuevas.
+
 ## Rupturas declaradas
 
 **Se respeta:** el logotipo y su aire mínimo; el tono exacto del azul y del rojo; la voz de la

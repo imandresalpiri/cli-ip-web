@@ -3,7 +3,7 @@ import Image from 'next/image'
 type Props = {
   nombre: string
   avatarUrl: string | null
-  /** 88px en la fila del listado, 160px en la lámina del perfil. */
+  /** 88px en la fila de asesores, 160px en la lámina de perfil, 32px en la firma de una guía. */
   tamano?: number
 }
 
@@ -14,7 +14,13 @@ function iniciales(nombre: string): string {
   return (primera + ultima).toUpperCase()
 }
 
-export function AvatarAsesor({ nombre, avatarUrl, tamano = 88 }: Props) {
+/**
+ * Compartido entre `entities/asesor` y el autor de `entities/guia`: los dos
+ * salen de `profiles` (avatar + nombre + iniciales de respaldo), así que es
+ * el mismo componente, no una copia. Movido de `avatar-asesor.tsx` cuando
+ * apareció el segundo consumidor real que no es un asesor.
+ */
+export function AvatarPersona({ nombre, avatarUrl, tamano = 88 }: Props) {
   const estilo = { width: tamano, height: tamano }
 
   if (avatarUrl) {

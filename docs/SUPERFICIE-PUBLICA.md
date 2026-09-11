@@ -108,22 +108,22 @@ Confirmado contra la definición real (`pg_get_viewdef`) en la base local del CR
 migración fuente — igual que `web.faqs`, `20260901030000_web_contenido.sql` (`../ip`) quedó
 aplastada en `supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio.
 
-| Columna           | De dónde sale         | Por qué es pública / nota                                                                                                                                                         |
-| ----------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `slug`            | `web_articles.slug`   | La URL. Formato forzado por `web_articles_slug_format_chk` (`^[a-z0-9]+(-[a-z0-9]+)*$`)                                                                                           |
-| `titulo`          | `title`               | —                                                                                                                                                                                 |
-| `resumen`         | `excerpt`             | Nullable. Bajada para el listado                                                                                                                                                  |
-| `cuerpo`          | `body_md`             | **Es Markdown, no texto plano ni HTML.** Ver «Freno» abajo                                                                                                                        |
-| `portada`         | `cover_url`           | Nullable                                                                                                                                                                          |
-| `categoria`       | `category`            | `guia` \| `proceso` \| `costos` \| `legal` \| `noticia` (`web_articles_category_chk`). Sí se muestra: ordena la biblioteca del listado, a diferencia de `categoria` en `web.faqs` |
-| `minutos`         | `reading_minutes`     | Nullable, entero. Tiempo de lectura declarado al cargar la guía, no calculado                                                                                                     |
-| `seo_title`       | `seo_title`           | Nullable. Para `generateMetadata`, no para el cuerpo visible                                                                                                                      |
-| `seo_description` | `seo_description`     | Nullable. Ídem                                                                                                                                                                    |
-| `publicado_en`    | `published_at`        | No nulo si `is_published` (`web_articles_publicado_chk`). `lastModified` del sitemap                                                                                              |
-| `orden`           | `sort_order`          | Orden de aparición en el listado. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                                                             |
-| `autor`           | `profiles.full_name`  | La firma es parte del contenido editorial                                                                                                                                         |
-| `autor_avatar`    | `profiles.avatar_url` | Ídem                                                                                                                                                                              |
-| `autor_handle`    | `profiles.handle`     | Ídem — nunca su email ni su teléfono, que no están en esta vista                                                                                                                  |
+| Columna           | De dónde sale         | Por qué es pública / nota                                                                                                                                                                                                                                     |
+| ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`            | `web_articles.slug`   | La URL. Formato forzado por `web_articles_slug_format_chk` (`^[a-z0-9]+(-[a-z0-9]+)*$`)                                                                                                                                                                       |
+| `titulo`          | `title`               | —                                                                                                                                                                                                                                                             |
+| `resumen`         | `excerpt`             | Nullable. Bajada para el listado                                                                                                                                                                                                                              |
+| `cuerpo`          | `body_md`             | **Es Markdown, no texto plano ni HTML.** Ver «Freno» abajo                                                                                                                                                                                                    |
+| `portada`         | `cover_url`           | Nullable                                                                                                                                                                                                                                                      |
+| `categoria`       | `category`            | `guia` \| `proceso` \| `costos` \| `legal` \| `noticia` (`web_articles_category_chk`). Sí se muestra: identifica de qué trata cada guía en el listado y en su propio detalle, a diferencia de `categoria` en `web.faqs`, que solo organiza la carga en el CRM |
+| `minutos`         | `reading_minutes`     | Nullable, entero. Tiempo de lectura declarado al cargar la guía, no calculado                                                                                                                                                                                 |
+| `seo_title`       | `seo_title`           | Nullable. Para `generateMetadata`, no para el cuerpo visible                                                                                                                                                                                                  |
+| `seo_description` | `seo_description`     | Nullable. Ídem                                                                                                                                                                                                                                                |
+| `publicado_en`    | `published_at`        | No nulo si `is_published` (`web_articles_publicado_chk`). `lastModified` del sitemap                                                                                                                                                                          |
+| `orden`           | `sort_order`          | Orden de aparición en el listado. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                                                                                                                                         |
+| `autor`           | `profiles.full_name`  | La firma es parte del contenido editorial                                                                                                                                                                                                                     |
+| `autor_avatar`    | `profiles.avatar_url` | Ídem                                                                                                                                                                                                                                                          |
+| `autor_handle`    | `profiles.handle`     | Ídem — nunca su email ni su teléfono, que no están en esta vista                                                                                                                                                                                              |
 
 `author_id` es `LEFT JOIN`: una guía sin autor asignado en el CRM igual sale, con las tres columnas
 de autor en `NULL`.
@@ -132,19 +132,20 @@ de autor en `NULL`.
 condición de fecha adicional (`published_at` ya está garantizado no nulo por el check constraint
 cuando `is_published` es verdadero).
 
-**Freno de formato — `cuerpo` es Markdown, confirmado, no HTML crudo.** El comentario de la propia
-tabla en el repositorio del CRM lo declara sin ambigüedad:
+**`cuerpo` es Markdown, confirmado, no HTML crudo.** El comentario de la propia tabla en el
+repositorio del CRM lo declara sin ambigüedad:
 
 > `COMMENT ON TABLE "public"."web_articles"`: _"Guías del sitio. body_md es Markdown, se renderiza
 > en el servidor de Next."_
 
-La base local tiene la tabla vacía (`select count(*) from web_articles` → 0), así que no hay una
+La base local tiene la tabla vacía (`select count(*) from web_articles` → 0), así que no hubo una
 fila real para confirmar visualmente qué sintaxis de Markdown usa el CRM, pero el nombre de columna,
-el comentario de la tabla y el alias de la vista coinciden en lo mismo. Esto **no** es el freno de
-HTML crudo (ejecutar en el navegador lo que alguien escriba en el CRM) — es el otro freno de la
-skill `seccion`: meter un renderizador de Markdown es una dependencia nueva, y este proyecto no las
-agrega sin que el dueño la discuta primero. **La sección `/guias` no se construyó en esta sesión por
-esta razón** — ver `docs/ESTADO.md`.
+el comentario de la tabla y el alias de la vista coinciden en lo mismo. Esto activó el freno de la
+skill `seccion` sobre dependencias nuevas (no el de HTML crudo: no hay riesgo de ejecutar en el
+navegador lo que alguien escriba en el CRM, es la elección de librería para convertir Markdown a
+HTML lo que el proyecto no agrega sin discutirlo). Se reportó, el dueño delegó la elección
+(«decidilo tu»), y `cuerpo` se renderiza con `micromark` (`shared/markdown.ts`) — ver
+`docs/DECISIONES.md`.
 
 ### `web.testimonios`
 

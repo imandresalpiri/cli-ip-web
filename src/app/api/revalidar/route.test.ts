@@ -23,14 +23,15 @@ describe('POST /api/revalidar', () => {
     process.env['REVALIDATE_SECRET'] = SECRETO
   })
 
-  it('sin cuerpo, revalida las cuatro etiquetas (retrocompatible)', async () => {
+  it('sin cuerpo, revalida las cinco etiquetas (retrocompatible)', async () => {
     const respuesta = await POST(pedido())
     expect(respuesta.status).toBe(200)
-    expect(revalidateTagSpy).toHaveBeenCalledTimes(4)
+    expect(revalidateTagSpy).toHaveBeenCalledTimes(5)
     expect(revalidateTagSpy).toHaveBeenCalledWith('catalogo', 'hours')
     expect(revalidateTagSpy).toHaveBeenCalledWith('asesores', 'hours')
     expect(revalidateTagSpy).toHaveBeenCalledWith('ajustes', 'max')
     expect(revalidateTagSpy).toHaveBeenCalledWith('preguntas', 'days')
+    expect(revalidateTagSpy).toHaveBeenCalledWith('guias', 'days')
   })
 
   it('con una etiqueta válida, revalida solo esa con su perfil', async () => {
