@@ -15,6 +15,24 @@ con los cuatro casos de ataque (`<script>`, `onerror=` en una imagen, un `href` 
 aparece en `sitemap.ts` ni en ningún enlace del sitio, y que da el mismo 404 que cualquier slug
 inventado (`sitemap.test.ts`, `e2e/guias.spec.ts`).
 
+**Cerrados los dos defectos de lanzamiento que destapó `docs/LANZAMIENTO.md` (esta sesión):**
+`/a/[handle]` tenía el mismo bug que ya se había resuelto en `/guias/[slug]` — con `web.asesores`
+vacía, `generateStaticParams` devolvía `[]` y `next build` fallaba con `E898`
+(`cacheComponents: true` exige al menos un resultado). Se revisaron **las tres** rutas dinámicas,
+no solo las dos que ya tenían el patrón: `/vehiculos/[origen]/[slug]` se confirmó a salvo contra el
+código fuente de Next 16.3.4 (el error solo lo lanza un segmento que define
+`generateStaticParams`, y esa ruta no la tiene a propósito, usa `export const instant = false`).
+La solución de `/guias/[slug]` se extrajo a `src/shared/params-estaticos.ts`
+(`paramsOValorInexistente`) y ahora la comparten las dos rutas que sí lo necesitan, con el mismo
+handle falso (`sin-asesores-publicados`) fijado por `sitemap.test.ts` y
+`e2e/asesor-handle-falso.spec.ts`, igual que ya estaba fijado para guías. Aparte,
+`NEXT_PUBLIC_SITE_URL` faltante ya no cae a `localhost:3000` en silencio: `src/shared/config.ts`
+(`resolverUrlSitio`) lanza si falta en un build de producción, con el mismo tratamiento que las dos
+variables de Supabase — antes era la única variable de la tabla de `docs/LANZAMIENTO.md` con una
+falla silenciosa y corruptiva (corrompía el sitemap, los canónicos y cada `@id` de JSON-LD sin dar
+ningún síntoma), y ya no lo es (`src/shared/config.test.ts`). `docs/LANZAMIENTO.md` quedó
+actualizado con ambos cierres.
+
 Lo que queda de la fase 3 **no es trabajo de programación pendiente: son insumos que faltan**, y
 nadie los destraba escribiendo código:
 
