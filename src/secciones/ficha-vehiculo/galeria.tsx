@@ -37,7 +37,7 @@ export function Galeria({ imagenes, titulo }: Props) {
                 onClick={() => setIndice(posicion)}
                 aria-label={`Foto ${(posicion + 1).toString()} de ${imagenes.length.toString()}`}
                 aria-current={posicion === indice}
-                className="border-(--control) relative block size-16 shrink-0 border data-[activa=true]:border-tinta"
+                className="border-(--cota) relative block size-16 shrink-0 border data-[activa=true]:border-tinta"
                 data-activa={posicion === indice}
               >
                 <Image src={imagen} alt="" fill sizes="64px" className="object-cover" />

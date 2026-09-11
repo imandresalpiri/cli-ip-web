@@ -31,7 +31,7 @@ export function AvatarPersona({ nombre, avatarUrl, tamano = 88 }: Props) {
         width={tamano}
         height={tamano}
         style={estilo}
-        className="ring-(--regla) shrink-0 rounded-full object-cover object-top ring-1"
+        className="ring-(--velo) shrink-0 rounded-full object-cover object-top ring-1"
       />
     )
   }
@@ -40,7 +40,7 @@ export function AvatarPersona({ nombre, avatarUrl, tamano = 88 }: Props) {
     <div
       aria-hidden="true"
       style={estilo}
-      className="etiqueta bg-papel-hondo text-tinta ring-(--regla) flex shrink-0 items-center justify-center rounded-full ring-1"
+      className="etiqueta bg-papel-hondo text-tinta ring-(--velo) flex shrink-0 items-center justify-center rounded-full ring-1"
     >
       {iniciales(nombre)}
     </div>

@@ -90,7 +90,7 @@ async function DetalleGuia({ params }: Props) {
         <div className="flex max-w-prose flex-col gap-8">
           {guia.portada ? <PortadaGuia portada={guia.portada} /> : null}
           <ContenidoGuia cuerpo={guia.cuerpo} />
-          <div className="border-(--regla) border-t pt-6">{botonContacto}</div>
+          <div className="border-(--linea) border-t pt-6">{botonContacto}</div>
         </div>
       </div>
     </>

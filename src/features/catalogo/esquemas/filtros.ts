@@ -3,17 +3,47 @@
 // pasa acá, porque `createSearchParamsCache` en `vehiculos/page.tsx` importa
 // este mismo objeto). El hook `useQueryStates` del componente cliente sí sigue
 // saliendo de `nuqs` — los parsers en sí son isomórficos.
-import { parseAsInteger, parseAsString, parseAsStringLiteral } from 'nuqs/server'
+import {
+  parseAsArrayOf,
+  parseAsBoolean,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  type inferParserType,
+} from 'nuqs/server'
+import { ORDENES_CATALOGO } from '@/entities/vehiculo/orden'
 import { ORIGENES_VEHICULO } from '@/shared/tipos/dominio'
 
-/** Parsers isomórficos: los mismos en el servidor (nuqs/server) y en el cliente (useQueryStates). */
+/** Parsers isomórficos: los mismos en el servidor (nuqs/server) y en el cliente (useQueryStates).
+ * `parseAsArrayOf` resuelve gratis la compatibilidad con una URL vieja de un
+ * solo valor (`?marca=Toyota`): sin separador en el valor, `split(',')` da un
+ * array de uno. `anio`, `combustible` y `transmision` ya no tienen control en
+ * el panel (docs/DECISIONES.md) pero el parser sigue vivo para esas URLs. */
+/** Las tres vistas de los mismos datos ya paginados/ordenados
+ * (`design/direccion-de-arte.md`, `/vehiculos`). Puramente de presentación: a
+ * diferencia de `orden`, nunca cambia la consulta al repositorio. */
+export const VISTAS_CATALOGO = ['tabla', 'rejilla', 'lista'] as const
+export type VistaCatalogo = (typeof VISTAS_CATALOGO)[number]
+
 export const parsersFiltrosCatalogo = {
-  origen: parseAsStringLiteral(ORIGENES_VEHICULO),
-  marca: parseAsString,
+  origen: parseAsArrayOf(parseAsStringLiteral(ORIGENES_VEHICULO)),
+  marca: parseAsArrayOf(parseAsString),
+  carroceria: parseAsArrayOf(parseAsString),
+  dano: parseAsArrayOf(parseAsString),
+  codigoTitulo: parseAsArrayOf(parseAsString),
+  enciendeYAnda: parseAsBoolean,
+  tieneLlave: parseAsBoolean,
   anio: parseAsInteger,
-  carroceria: parseAsString,
   combustible: parseAsString,
   transmision: parseAsString,
   precioMin: parseAsInteger,
   precioMax: parseAsInteger,
+  pagina: parseAsInteger.withDefault(1),
+  orden: parseAsStringLiteral(ORDENES_CATALOGO).withDefault('cierre'),
+  comparar: parseAsArrayOf(parseAsString),
+  vista: parseAsStringLiteral(VISTAS_CATALOGO).withDefault('tabla'),
 }
+
+/** El estado completo parseado de la URL del catálogo — filtros, orden,
+ * paginación y comparación — para armar hrefs con `createSerializer`. */
+export type EstadoUrlCatalogo = inferParserType<typeof parsersFiltrosCatalogo>

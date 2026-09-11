@@ -834,3 +834,156 @@ en 0 — descartado porque deja un grid de dos o una tarjeta suelta sin ninguna 
 **Consecuencia:** ninguna de las tres es reversible sin tocar código — si se prefiere otro criterio
 (perfiles individuales en Equipo, u ocultar un origen en 0), es un cambio de una línea en cada
 componente (`secciones/home/equipo.tsx`, `secciones/home/tres-origenes.tsx`), no una reescritura.
+
+## 2026-09-11 — Paneles pegajosos a `top: 24px`, no 72px
+
+**Contexto:** `design/direccion-de-arte.md` describía el panel de filtros del catálogo, el panel de
+la ficha y los TOC de `/preguntas` y `/legales` como pegajosos a `top: 72px`. Ese número salió de una
+maqueta que tenía su propia barra fija arriba; este sitio no tiene ninguna — la cabecera dejó de ser
+`sticky` (ver la entrada del 2026-09-10/11 sobre el chrome global).
+**Decisión:** los cuatro paneles quedan pegajosos a `top: 24px`, el margen de página
+(`--spacing-margen` en su valor mínimo), no a 72px.
+**Alternativas:** dejar 72px y aceptar el hueco vacío arriba de cada panel — descartado, es un
+defecto visual sin ninguna razón funcional detrás una vez que la cabecera no reserva esa altura.
+**Consecuencia:** si el chrome global vuelve a tener una barra fija algún día, hay que revisar estas
+cuatro menciones otra vez — no se corrigen solas.
+
+## 2026-09-11 — Catálogo nuevo: `anio`, `combustible` y `transmision` salen del panel pero no del código
+
+**Contexto:** el documento de diseño («Casa de remate») lista exactamente seis facetas para el panel
+de `/vehiculos` — Origen, Marca, Daño principal, Código de título, Condición, Carrocería — y no
+incluye `anio`, que sí tenía control en el panel viejo («Hoja técnica»), ni `combustible`/
+`transmision`, que tampoco lo tuvieron nunca en el documento nuevo.
+**Decisión:** los tres pierden su control visible en `<FiltrosCatalogo>`, pero el parser en
+`parsersFiltrosCatalogo` y el filtrado en `construirConsulta` (`infra/repositorios/vehiculos.ts`)
+siguen intactos — una URL vieja o marketing con `?anio=2020`, `?combustible=...` o
+`?transmision=...` sigue filtrando igual, solo que ya no hay forma de originarla desde el panel.
+**Alternativas:** mantener `anio` en el panel por ser un dato que sí importa a un comprador —
+descartado tras confirmar con el usuario que la lectura más fiel al documento es sacarlo, igual que
+combustible/transmisión.
+**Consecuencia:** deuda visible, no un olvido. Si el documento de diseño vuelve a sumar estas tres
+facetas al panel, es agregar de nuevo el control en `filtros-catalogo.tsx`, no reconstruir el parser
+ni el filtrado.
+
+## 2026-09-11 — Catálogo nuevo: `origen` pasa a selección múltiple
+
+**Contexto:** el documento de diseño agrupa las seis facetas del panel bajo «con casilla y contador
+por opción», incluyendo Origen junto a Marca/Daño/Código de título/Condición/Carrocería — todas
+tratadas igual, ninguna como excluyente.
+**Decisión:** `FiltrosVehiculo.origen` pasa de `OrigenVehiculo | null` a `OrigenVehiculo[] | null`,
+con checkbox + contador como las demás facetas, en vez del `<select>` de valor único que tenía antes.
+**Alternativas:** dejarlo excluyente (un único origen a la vez) — es la lectura literal de "no
+excluyente vs. excluyente" que dejaba abierta la tarea; se descartó porque el documento no distingue
+a Origen del resto de las seis facetas con casilla.
+**Consecuencia:** `?origen=usa` suelto sigue funcionando (mismo mecanismo de compatibilidad de
+`parseAsArrayOf` que `marca`/`carroceria`), pero ahora también es válido `?origen=usa,china` para ver
+dos orígenes a la vez — antes era imposible.
+
+## 2026-09-11 — Catálogo nuevo: orden, paginación y chips son enlaces server-rendered, no un `<select>` cliente
+
+**Contexto:** el documento de diseño describe un `<select>` de seis criterios de orden y paginación
+numérica, pero también dice explícitamente que «la bandeja de comparación y el selector de vista son
+los únicos componentes cliente nuevos» del catálogo completo (5a+5b combinados).
+**Decisión:** `SelectorOrden`, `PaginacionCatalogo` y `ChipsFiltroActivo` son Server Components que
+arman sus hrefs con `createSerializer(parsersFiltrosCatalogo)` de `nuqs/server` — enlaces `<a>`, cero
+JavaScript nuevo. Confirmado con el usuario antes de construir.
+**Alternativas:** un `<select onChange>` real, más fiel al texto literal del documento — descartado
+por sumar un Client Component fuera de los dos que el documento reserva explícitamente, y porque el
+patrón de enlaces ya lo usaban los chips de filtro activo de cualquier forma.
+**Consecuencia:** `/vehiculos` se queda en 67 KB de JS (medido con `pnpm presupuesto`), muy por debajo
+del techo de 180 KB, sin sumar nada al único Client Component que ya existía (`FiltrosCatalogo`). Si
+alguna vez se prefiere un `<select>` real, es un componente nuevo, no un cambio de los tres actuales.
+
+## 2026-09-11 — Catálogo nuevo: `opcionesDisponibles()` y `contadoresFaceta()` comparten una sola proyección cacheada
+
+**Contexto:** el panel nuevo necesita, además de la lista de valores por faceta (para no esconder
+opciones en contador 0), el conteo por opción con los demás filtros aplicados — dos lecturas
+distintas de las mismas columnas mínimas del inventario.
+**Decisión:** una función privada `proyeccionFaceta()` en `infra/repositorios/vehiculos.ts`
+(`'use cache'`, `cacheTag('catalogo')`, `cacheLife('hours')`) trae una sola vez las columnas de
+faceta de todo el inventario visible (26 filas en el seed local); `opcionesDisponibles()` y el nuevo
+`contadoresFaceta(filtros)` derivan sus resultados de esa misma proyección en memoria, sin repetir la
+consulta. El conteo en sí (`calcularContadoresFaceta`, `entities/vehiculo/facetas.ts`) es una función
+pura y testeada: cuenta cada faceta con los demás filtros aplicados y sin el de la propia faceta.
+**Alternativas:** una consulta por opción de faceta — descartada explícitamente por la tarea (N+1
+sobre un inventario de ~150 filas). Fusionar `opcionesDisponibles()` y `contadoresFaceta()` en un
+solo método con forma de retorno doble — descartada porque son dos preguntas distintas (qué opciones
+existen vs. cuántas hay ahora) con ciclos de vida de caché distintos (`contadoresFaceta` varía por
+`filtros`, `opcionesDisponibles` no).
+**Consecuencia:** quedan dos métodos en la interfaz de `VehiculoRepositorio`, cada uno con su propia
+forma, en vez de uno que devuelva ambas cosas — más fácil de cachear y de testear por separado.
+
+## 2026-09-11 — `vehiculoRepositorio.listar()` pagina solo cuando se le pide
+
+**Contexto:** `listar()` cambia de firma (`FiltrosVehiculo[]` multi-valor, `{ datos, total }`,
+`opciones.pagina`/`opciones.orden`) para el catálogo nuevo, pero `sitemap.ts` y
+`lotes-destacados.tsx` (home) siguen necesitando "traer todo" — el primero para generar todas las
+URLs del catálogo, el segundo para poder excluir el vehículo del hero antes de recortar a 6.
+**Decisión:** sin `opciones.pagina`, `listar()` no aplica `.range()` y devuelve todas las filas que
+matchean los filtros (con `total` igual a la cantidad devuelta) — el mismo comportamiento de siempre,
+solo expuesto bajo la forma nueva `{ datos, total }`. Sin `opciones.orden`, ordena igual que siempre
+(`destacado` desc, `publicado_en` desc): el default de "cierre más próximo" es una decisión del
+catálogo (vive en el parser `orden.withDefault('cierre')`), no del repositorio.
+**Alternativas:** forzar paginación siempre, con la home y el sitemap pidiendo página tras página
+hasta agotar el catálogo — descartado, es más código y más consultas para un catálogo de ~150 filas
+que hoy cabe entero en una sola lectura.
+**Consecuencia:** la deuda de "`listar()` sin límite" que registraba `docs/ESTADO.md` (Deuda
+aceptada) queda resuelta con la firma nueva, sin que la home ni el sitemap tuvieran que cambiar de
+comportamiento — solo de forma de retorno (`{ datos: [...] }` en vez de `[...]`).
+
+## 2026-09-11 — Catálogo nuevo: la columna «Lote» de la tabla ordena por `recientes`
+
+**Contexto:** el documento de diseño pide cinco columnas ordenables en la tabla —Lote, Año, Km,
+Cierra, Precio— pero también fija el orden en exactamente seis criterios
+(`entities/vehiculo/orden.ts`, ya construido en la sesión anterior): `cierre`, `precio_asc`,
+`precio_desc`, `anio`, `km`, `recientes`. No hay un criterio de orden llamado ni parecido a "lote".
+**Decisión:** Año↔`anio`, Km↔`km`, Cierra↔`cierre`, Precio↔`precio_asc`/`precio_desc` (alternando en
+el mismo enlace) agotan cinco de los seis criterios sin ambigüedad; a «Lote» le queda el único que
+sobra, `recientes` («Recién publicados»). No se tocó `entities/vehiculo/orden.ts` ni se agregó un
+séptimo criterio.
+**Alternativas:** agregar `orden: 'lote'` que ordene por la columna `lote` de la vista — descartado
+sin consultarlo porque tocaba la capa de datos de la sesión anterior (fuera del alcance explícito de
+esta tarea) para un criterio que además no aplica a `china`/`oficina` (`lote` es `null` ahí), y
+porque el documento fija "seis criterios" para el `<select>` de orden: un séptimo lo contradice.
+**Consecuencia:** clickear el encabezado «Lote» deja la URL en `?orden=recientes`, igual que elegir
+«Recién publicados» en el selector de orden — es el mismo criterio con dos entradas, no dos cosas
+distintas. Si el negocio pide más adelante ordenar la tabla realmente por número de lote, es sumar
+un criterio nuevo a `orden.ts` (aditivo), no cambiar esta decisión.
+
+## 2026-09-11 — Catálogo nuevo: el id de un lote para comparar es `origen:slug`, no el UUID
+
+**Contexto:** la bandeja de comparación necesita mostrar una etiqueta legible por lote — y no solo
+para los lotes de la página actual: `?comparar=` puede acumular selecciones de varias páginas del
+catálogo, y la bandeja no tiene forma de re-consultar el repositorio salvo que se le agregue un
+método nuevo (`porIds`/`porLotes`), algo que la tarea pide evitar salvo necesidad real.
+**Decisión:** el id que viaja en `?comparar=` es `` `${origen}:${slug}` `` — autodescriptivo, ya
+sigue el formato de ejemplo que traía `comparacion.test.ts` de la sesión anterior (`'usa:a'`). Dos
+funciones puras nuevas en `entities/vehiculo/comparacion.ts` (`construirIdComparacion`,
+`formatearIdComparacion`) lo arman y le dan una etiqueta de respaldo. La bandeja intenta primero el
+título real (si el vehículo está en la página que se está mostrando) y solo cae al slug legible para
+ids de otra página.
+**Alternativas:** el UUID solo (`vehiculo.id`) — descartado porque una bandeja que solo puede
+mostrar "sin nombre" para cualquier lote fuera de la página actual es peor UX sin ahorrar nada; un
+método nuevo de repositorio (`porIds`) que resuelva todos los ids reales — descartado para esta
+tarea porque `/comparar` (fase 7) puede resolver cada id con el `porSlug(origen, slug)` que **ya
+existe**, en paralelo, sin necesitar ese método nuevo tampoco.
+**Consecuencia:** cero cambios a `entities/vehiculo/repositorio.ts` ni a `infra/repositorios/
+vehiculos.ts` en esta tarea. `/comparar` puede construirse con lo que ya existe.
+
+## 2026-09-11 — Catálogo nuevo: la tarjeta de Rejilla se extrae a `shared/ui/`, no se duplica
+
+**Contexto:** el documento pide que la vista Rejilla de `/vehiculos` reuse "la tarjeta de la home"
+tal cual. La tarjeta vivía inline dentro de `secciones/home/lotes-destacados.tsx`, y el lint de
+capas (`boundaries/dependencies`, `eslint.config.mjs`) solo deja que `secciones` importe
+`entities`/`shared` — nunca a otro `secciones/*`, ni siquiera a una carpeta hermana como
+`secciones/home`.
+**Decisión:** la tarjeta (y `BadgeCierre`, su única dependencia no trivial) se mudan a
+`shared/ui/tarjeta-vehiculo.tsx` y `shared/ui/badge-cierre.tsx`. `secciones/home/lotes-destacados.tsx`
+y la nueva `secciones/catalogo/rejilla-vehiculos.tsx` importan la misma implementación.
+`ETIQUETAS_ORIGEN` se queda duplicado localmente en cada archivo que lo necesita (patrón ya
+establecido en este repositorio: es copy de sección, no contrato de dominio).
+**Alternativas:** duplicar el JSX de la tarjeta en `secciones/catalogo/` (lo que ya existía,
+`tarjeta-vehiculo.tsx` con `border-(--regla)`, un token muerto) — es exactamente lo que la tarea pide
+evitar ("no lo dupliques"), y hereda deuda visual de la dirección de arte anterior.
+**Consecuencia:** un solo lugar define cómo se ve una tarjeta de lote en todo el sitio.
+`secciones/catalogo/tarjeta-vehiculo.tsx` (la vieja) se borró.

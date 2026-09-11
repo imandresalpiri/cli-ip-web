@@ -1,22 +1,63 @@
 import { cacheLife, cacheTag } from 'next/cache'
-import { mapearFilaVehiculo } from '@/entities/vehiculo/mapper'
+import { calcularContadoresFaceta } from '@/entities/vehiculo/facetas'
+import { mapearFilaFaceta, mapearFilaVehiculo } from '@/entities/vehiculo/mapper'
+import { criterioDeOrden } from '@/entities/vehiculo/orden'
+import { paginaValida, TAMANO_PAGINA_CATALOGO } from '@/entities/vehiculo/paginacion'
 import type {
   ConteoPorOrigen,
   FiltrosVehiculo,
+  ListaVehiculos,
   OpcionesFiltro,
+  OpcionesListado,
   VehiculoRepositorio,
 } from '@/entities/vehiculo/repositorio'
 import { ORIGENES_VEHICULO } from '@/entities/vehiculo/tipos'
 import { supabasePublico } from '@/infra/supabase/publico'
 
+function baseConsulta() {
+  return supabasePublico.from('vehiculos').select('*', { count: 'exact' })
+}
+
+type Consulta = ReturnType<typeof baseConsulta>
+
+// Facetas de selección múltiple: `.in()` solo cuando el array trae algo.
+const FACETAS_MULTIPLES: { clave: keyof FiltrosVehiculo; columna: string }[] = [
+  { clave: 'origen', columna: 'origen' },
+  { clave: 'marca', columna: 'marca' },
+  { clave: 'carroceria', columna: 'carroceria' },
+  { clave: 'dano', columna: 'dano_principal' },
+  { clave: 'codigoTitulo', columna: 'codigo_titulo' },
+]
+
+// Casillas de condición: un checkbox desmarcado no filtra por `false`, solo
+// `true` restringe.
+const FACETAS_BOOLEANAS: { clave: keyof FiltrosVehiculo; columna: string }[] = [
+  { clave: 'enciendeYAnda', columna: 'enciende_y_anda' },
+  { clave: 'tieneLlave', columna: 'tiene_llave' },
+]
+
+// Campos de un solo valor que ya no tienen control en el panel (deuda en
+// docs/DECISIONES.md) pero el filtrado sigue vivo para las URLs viejas.
+const CAMPOS_UNICOS: { clave: keyof FiltrosVehiculo; columna: string }[] = [
+  { clave: 'anio', columna: 'anio' },
+  { clave: 'combustible', columna: 'combustible' },
+  { clave: 'transmision', columna: 'transmision' },
+]
+
 function construirConsulta(filtros: FiltrosVehiculo) {
-  let consulta = supabasePublico.from('vehiculos').select('*')
-  if (filtros.origen) consulta = consulta.eq('origen', filtros.origen)
-  if (filtros.marca) consulta = consulta.eq('marca', filtros.marca)
-  if (filtros.anio) consulta = consulta.eq('anio', filtros.anio)
-  if (filtros.carroceria) consulta = consulta.eq('carroceria', filtros.carroceria)
-  if (filtros.combustible) consulta = consulta.eq('combustible', filtros.combustible)
-  if (filtros.transmision) consulta = consulta.eq('transmision', filtros.transmision)
+  let consulta: Consulta = baseConsulta()
+
+  for (const { clave, columna } of FACETAS_MULTIPLES) {
+    const valor = filtros[clave]
+    if (Array.isArray(valor) && valor.length > 0) consulta = consulta.in(columna, valor)
+  }
+  for (const { clave, columna } of FACETAS_BOOLEANAS) {
+    if (filtros[clave]) consulta = consulta.eq(columna, true)
+  }
+  for (const { clave, columna } of CAMPOS_UNICOS) {
+    const valor = filtros[clave]
+    if (valor != null) consulta = consulta.eq(columna, valor as string | number)
+  }
 
   // Un vehículo con precio_usd NULL ("Consultar precio") nunca se oculta por el
   // filtro de rango: gte/lte puro excluiría los NULL, así que se agrega con un
@@ -38,6 +79,8 @@ function construirOpciones(
     carroceria: string | null
     combustible: string | null
     transmision: string | null
+    dano_principal: string | null
+    codigo_titulo: string | null
   }[],
 ): OpcionesFiltro {
   const unicos = <T>(valores: (T | null)[]) => [
@@ -49,21 +92,63 @@ function construirOpciones(
     carrocerias: unicos(filas.map((f) => f.carroceria)).sort(),
     combustibles: unicos(filas.map((f) => f.combustible)).sort(),
     transmisiones: unicos(filas.map((f) => f.transmision)).sort(),
+    danos: unicos(filas.map((f) => f.dano_principal)).sort(),
+    codigosTitulo: unicos(filas.map((f) => f.codigo_titulo)).sort(),
   }
 }
 
+async function proyeccionFaceta() {
+  'use cache'
+  cacheTag('catalogo')
+  cacheLife('hours')
+  // Una sola lectura de las columnas de faceta para TODO el inventario
+  // visible, sin filtrar: `opcionesDisponibles()` y `contadoresFaceta()`
+  // arman sus listas y sus conteos en memoria a partir de esta misma
+  // proyección, sin repetir la consulta ni traer las columnas completas
+  // (imágenes, descripción...).
+  const { data } = await supabasePublico
+    .from('vehiculos')
+    .select(
+      'origen, marca, anio, carroceria, combustible, transmision, dano_principal, codigo_titulo, enciende_y_anda, tiene_llave',
+    )
+  return data ?? []
+}
+
 export const vehiculoRepositorio: VehiculoRepositorio = {
-  async listar(filtros = {}) {
+  async listar(filtros = {}, opciones: OpcionesListado = {}) {
     'use cache'
     cacheTag('catalogo')
     cacheLife('hours')
-    const { data, error } = await construirConsulta(filtros)
-      .order('destacado', { ascending: false })
-      .order('publicado_en', { ascending: false })
-    // Catálogo vacío no es un error de UI (ver docs/CONVERSION.md): una falla de
-    // consulta se trata igual que cero resultados, no se propaga como excepción.
-    if (error) return []
-    return data.map(mapearFilaVehiculo)
+
+    async function ejecutar(pagina?: number): Promise<ListaVehiculos> {
+      let consulta = construirConsulta(filtros)
+      const criterio = opciones.orden ? criterioDeOrden(opciones.orden) : null
+      consulta = criterio
+        ? consulta.order(criterio.columna, {
+            ascending: criterio.ascending,
+            nullsFirst: criterio.nullsFirst,
+          })
+        : consulta.order('destacado', { ascending: false }).order('publicado_en', {
+            ascending: false,
+          })
+      if (pagina != null) {
+        const desde = (pagina - 1) * TAMANO_PAGINA_CATALOGO
+        consulta = consulta.range(desde, desde + TAMANO_PAGINA_CATALOGO - 1)
+      }
+      const { data, count, error } = await consulta
+      // Catálogo vacío no es un error de UI (ver docs/CONVERSION.md): una falla
+      // de consulta se trata igual que cero resultados, no se propaga como
+      // excepción.
+      if (error) return { datos: [], total: 0 }
+      return { datos: data.map(mapearFilaVehiculo), total: count ?? 0 }
+    }
+
+    const resultado = await ejecutar(opciones.pagina)
+    if (opciones.pagina != null) {
+      const corregida = paginaValida(opciones.pagina, resultado.total, TAMANO_PAGINA_CATALOGO)
+      if (corregida !== opciones.pagina) return ejecutar(corregida)
+    }
+    return resultado
   },
 
   async porSlug(origen, slug) {
@@ -126,13 +211,16 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
     'use cache'
     cacheTag('catalogo')
     cacheLife('hours')
-    // Solo las cinco columnas que alimentan los <select> de filtro, no la vista
-    // entera con imágenes y descripciones — es la única lectura del catálogo
-    // que no necesita ninguna otra columna.
-    const { data } = await supabasePublico
-      .from('vehiculos')
-      .select('marca, anio, carroceria, combustible, transmision')
-    return construirOpciones(data ?? [])
+    const filas = await proyeccionFaceta()
+    return construirOpciones(filas)
+  },
+
+  async contadoresFaceta(filtros = {}) {
+    'use cache'
+    cacheTag('catalogo')
+    cacheLife('hours')
+    const filas = await proyeccionFaceta()
+    return calcularContadoresFaceta(filas.map(mapearFilaFaceta), filtros)
   },
 
   async conteoPorOrigen() {

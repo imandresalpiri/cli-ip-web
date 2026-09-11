@@ -31,7 +31,7 @@ export function PantallaConfirmacion({ resultado, onCerrar }: Props) {
       ref={dialogRef}
       aria-label="Contacto confirmado"
       onClose={onCerrar}
-      className="fixed inset-0 m-auto h-fit w-full max-w-md border border-[color:var(--regla)] bg-[color:var(--color-papel)] p-8 backdrop:bg-[color:var(--color-carbon)]/60"
+      className="fixed inset-0 m-auto h-fit w-full max-w-md border border-(--linea) bg-[color:var(--color-papel)] p-8 backdrop:bg-[color:var(--color-carbon)]/60"
     >
       {/* El RPC devuelve el código sin "#" (p. ej. "WEB-684A"); el
           "#WEB-XXXX" de .claude/rules/acciones.md es de presentación. */}
@@ -75,7 +75,7 @@ export function PantallaConfirmacion({ resultado, onCerrar }: Props) {
       <button
         type="button"
         onClick={() => dialogRef.current?.close()}
-        className="etiqueta mt-3 flex h-12 w-full items-center justify-center border border-(--control)"
+        className="etiqueta mt-3 flex h-12 w-full items-center justify-center border border-(--cota)"
       >
         Cerrar
       </button>

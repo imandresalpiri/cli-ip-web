@@ -18,8 +18,8 @@ export async function LotesDestacadosConectada({
   await connection()
   const ahora = new Date()
 
-  const listado = await vehiculoRepositorio.listar()
-  const seleccion = listado.filter((vehiculo) => vehiculo.id !== vehiculoHeroId).slice(0, LIMITE)
+  const { datos } = await vehiculoRepositorio.listar()
+  const seleccion = datos.filter((vehiculo) => vehiculo.id !== vehiculoHeroId).slice(0, LIMITE)
 
   if (seleccion.length === 0) return null
 

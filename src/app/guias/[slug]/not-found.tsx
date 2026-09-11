@@ -11,7 +11,7 @@ export default function NoEncontrado() {
       </p>
       <Link
         href="/guias"
-        className="etiqueta border-(--control) mt-6 inline-flex h-12 items-center border px-6"
+        className="etiqueta border-(--cota) mt-6 inline-flex h-12 items-center border px-6"
       >
         Ver todas las guías
       </Link>

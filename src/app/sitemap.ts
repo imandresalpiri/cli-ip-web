@@ -6,7 +6,7 @@ import { urlSitio } from '@/shared/config'
 import { PAGINAS_LEGALES } from '@/shared/paginas-legales'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [vehiculos, asesores, guias] = await Promise.all([
+  const [{ datos: vehiculos }, asesores, guias] = await Promise.all([
     vehiculoRepositorio.listar(),
     asesorRepositorio.listar(),
     guiaRepositorio.listar(),

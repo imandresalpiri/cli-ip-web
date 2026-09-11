@@ -6,9 +6,61 @@
 
 **Última actualización:** 2026-09-11
 
-**Home reconstruida en la dirección «Casa de remate», y candado por test contra la reaparición de
-`picsum.photos` (esta sesión).** Segunda sección de `src/secciones/` migrada después del chrome
-global; catálogo y ficha siguen en «Hoja técnica», pendiente sección por sección.
+**Catálogo (`/vehiculos`), segunda mitad — tres vistas y la bandeja de comparación, en «Casa de
+remate» (esta sesión).** Cierra el catálogo completo salvo `/comparar` (fase 7) y la ficha.
+`?vista=tabla|rejilla|lista` (default `tabla`) en `nuqs`, las tres muestran los mismos datos ya
+paginados/ordenados de la primera mitad, sin tocar esa capa. **Cero Client Components nuevos**: el
+selector de vista, la casilla de comparar de la tabla y la bandeja son los tres enlaces
+server-rendered (`createSerializer`), igual que `SelectorOrden`/`PaginacionCatalogo`/
+`ChipsFiltroActivo` — `/vehiculos` se queda en **67 KB de JS**, igual que antes de esta sesión.
+
+- **`TablaVehiculos`** (nuevo, `features/catalogo/componentes/` — no `secciones/`, ver «Descubierto
+  sobre la marcha») — doce columnas, `thead` pegajoso, scroll horizontal propio
+  (`overflow-x-auto`, `tabIndex={0}`, `min-width: 1080px` por dentro) que no se propaga al layout:
+  fila navegable con el patrón "stretched link" (`after:absolute after:inset-0` en el título,
+  casilla de comparar y enlace de lote como hermanos con `z-10`, ninguno anidado dentro del otro).
+  Las cinco columnas ordenables mapean a los seis `ORDENES_CATALOGO` que ya existían (no se tocó
+  `entities/vehiculo/orden.ts`): Lote no tenía criterio propio, así que usa el único que sobraba
+  (`recientes`); Precio alterna entre sus dos. El punto que late de `--color-rojo`
+  (`motion-safe:animate-[latir_1.9s_infinite]`, ya usado en cabecera/barra-venta/cuenta regresiva)
+  se reusa tal cual para "cierra hoy" en la columna Cierra.
+- **`RejillaVehiculos`** (reescrito) y **`ListaVehiculos`** (nuevo) — mismos `Vehiculo[]`, sin
+  casilla de comparar (el documento solo la pide en la tabla; Lista es explícitamente "para leer,
+  no para comparar"). La tarjeta de Rejilla se extrajo a `shared/ui/tarjeta-vehiculo.tsx` (junto con
+  `BadgeCierre`, mudado de `secciones/home/`) porque `secciones/catalogo` no puede importar
+  `secciones/home` (el lint de capas no distingue subcarpetas dentro de un mismo tipo) — la reusan
+  home y `/vehiculos` sin duplicar el JSX. `secciones/catalogo/tarjeta-vehiculo.tsx` (la vieja, con
+  el token muerto `border-(--regla)`) se borró.
+- **`BandejaComparacion`, `CasillaComparar`, `SelectorVista`** (nuevos,
+  `features/catalogo/componentes/`) — los tres Server Components, enlaces sobre
+  `alternarComparacion`/`construirIdComparacion`/`formatearIdComparacion` (dos funciones puras
+  nuevas en `entities/vehiculo/comparacion.ts`, con test — único touch a esa capa, aditivo). El id
+  de un lote para comparar es `` `${origen}:${slug}` ``, no el UUID solo: la bandeja puede mostrar
+  una etiqueta legible (el título real si el lote está en la página actual, si no una versión
+  legible del slug) sin ningún método nuevo de repositorio — `/comparar` (fase 7) va a poder
+  resolver cada id con el `porSlug(origen, slug)` que ya existe.
+- **`CatalogoVacio`** (reescrito, misma firma de props) — la lámina de «Vacíos y 404»: borde
+  punteado en `--velo`, el `0` en mono 46px `--cota`, «Quitar filtros» + el botón de contacto
+  («Buscalo por mí» en `/vehiculos`).
+- `src/app/vehiculos/page.tsx` y `src/app/a/[handle]/page.tsx` suman `vista` a la desestructuración
+  que ya sacaba `pagina`/`orden`/`comparar` antes de `filtrosActivos` — mecánico, obligatorio en los
+  dos porque comparten `parsersFiltrosCatalogo`. `/a/[handle]` no gana selector de vista ni tabla
+  (fuera de alcance), pero hereda gratis la tarjeta nueva de Rejilla.
+- El botón "Ver comparación" hacia `/comparar` es un `<a href>` plano, no `next/link` — con
+  `typedRoutes: true` alcanzaba para temer que rompiera `pnpm build`, pero no rompió nada (`<Link>`
+  es lo único que ese plugin tipa): **no hizo falta el stub de `/comparar`**, no existe esa ruta.
+- `pnpm lint && typecheck && test (163 tests) && build && presupuesto && superficie` en verde
+  (`superficie` sin las verificaciones contra la base, `SUPABASE_DB_URL` no estaba en el entorno).
+  Verificado con capturas de Playwright contra `pnpm start` (no `pnpm dev`: `next/image` sobre
+  `picsum.photos` del seed local dispara el overlay de error de Next en dev, ver `docs/ESTADO.md`
+  sesión anterior; en producción son 400 sueltos por imagen, la página sigue sirviendo) en
+  escritorio y 390px, las tres vistas, el vacío filtrado, y a mano: `tabIndex` del contenedor de
+  scroll alcanzable por teclado, `Enter` en una casilla de comparar marca/desmarca y actualiza la
+  bandeja, casilla de comparar en 24×24 exactos dentro de la fila de 66px, `aria-pressed` del
+  selector de vista y `aria-sort` de los `th` correctos.
+
+**La primera mitad del catálogo — datos, filtros y URL (sesión anterior, mismo día)** dejó lo que
+sigue, más el resto del chrome/home de esa sesión:
 
 - **`next.config.test.ts`** (nuevo, raíz del repo) — lee `next.config.ts` como texto (mismo patrón
   que `src/shared/contraste-tokens.test.ts` con `design/tokens.css`) y falla si `picsum.photos`
@@ -271,9 +323,15 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   destacado (o, si no hay ninguno con `destacado=true`, el más reciente de cualquier origen —
   decisión tomada con el usuario, sigue vigente), tira «Cierran hoy», rejilla de lotes destacados,
   «Cómo funciona» en 4 etapas, «Tres orígenes» con conteo real, «Equipo».
-- **`/vehiculos`** — catálogo unificado de los tres orígenes, filtros por origen/marca/año/
-  carrocería/combustible/transmisión/precio en la URL (`nuqs`), estado vacío que ofrece quitar
-  filtros o contactar a un asesor.
+- **`/vehiculos`** — catálogo unificado de los tres orígenes, completo salvo `/comparar` (fase 7) y
+  la ficha. Panel de seis facetas con casilla y contador (Origen, Marca, Daño principal, Código de
+  título, Condición, Carrocería — las tres últimas solo para `usa`), multi-valor vía
+  `parseAsArrayOf` (compatible con una URL vieja de un solo valor), chips de filtro activo y «QUITAR
+  TODOS», orden de seis criterios, paginación real de 12 en 12, **tres vistas** (`?vista=`, default
+  tabla) de los mismos datos, y bandeja de comparación (2-3 lotes) — todo como enlaces
+  server-rendered (`createSerializer`), sin ningún Client Component nuevo (esta sesión). Estado
+  vacío filtrado a cero con la lámina de «Vacíos y 404» (borde punteado, `0` grande, quitar filtros o
+  contactar a un asesor).
 - **`/vehiculos/[origen]/[slug]`** — ficha con galería, tabla técnica por origen, bloque de subasta
   con la cuenta regresiva trazada (SVG, `stroke-dashoffset`, un solo lugar del sitio), rango de
   precio, botón de contacto. 404 propio que lleva de vuelta al catálogo.
@@ -581,6 +639,28 @@ funciona`/`Inventario reciente` pasan de `<p>` a `<h2>`), el área táctil de lo
 _(esta sección es la más valiosa del archivo: es lo que evita que el próximo prompt repita un
 supuesto que ya sabemos falso.)_
 
+- **`FiltrosCatalogo` (`features/catalogo/componentes/filtros-catalogo.tsx`) desborda el ancho a
+  390px — bug real de la sesión anterior (5a), no de esta.** Al construir la vista Tabla y verificar
+  las tres vistas a 390px con Playwright, `document.body.scrollWidth` daba 460px contra un viewport
+  de 390: el `<form>` del panel de filtros (y sus `fieldset`/`label` internos) mide ~440px fijos,
+  más ancho que el propio viewport, sin relación con `?vista=`. Se reporta sin tocar — no es la capa
+  de datos de 5a en sentido estricto (es un Client Component de presentación), pero tampoco es
+  archivo de esta tarea ni de sus tres vistas nuevas. **Sí se corrigió** en el mismo hallazgo el
+  contenedor que sí tocaba esta sesión: `src/app/vehiculos/page.tsx` y `src/app/a/[handle]/page.tsx`
+  tenían `flex` sin `flex-wrap` en la fila que reparte panel de filtros y resultados — a 390px, antes
+  de agregar la tabla (`min-width: 1080px`), el desborde apenas se notaba porque la rejilla vieja
+  podía angostarse; con la tabla, esa misma falta de `flex-wrap` sacaba TODA la página de su ancho,
+  no solo el panel. Se agregó `flex-wrap` a la fila y `min-w-0` a la columna de resultados
+  (`design/direccion-de-arte.md` ya pedía `flex-wrap` para este layout de dos zonas) — con eso el
+  panel de filtros stackea arriba a 390px y solo le queda su propio desborde interno, el de arriba.
+- **La vista Lista no entra en 390px con foto fija de 150px y precio sin envolver.** Con las tres
+  zonas a ancho fijo (foto 150px + bloque de precio `shrink-0`), la zona central (título) quedaba en
+  0px de ancho — el título directamente no se veía, no solo se truncaba de más. Se resolvió con
+  tamaños responsivos: foto `w-20` (80px) bajo `sm:`, `sm:w-37.5` (150px) desde ahí; bloque de precio
+  `w-24` (96px) bajo `sm:`, `sm:w-32` (128px) desde ahí, dejando que el precio envuelva a dos líneas
+  cuando hace falta (columna angosta, mono, se lee bien en dos líneas). El foto/precio 150px del
+  documento de diseño es la lectura de escritorio; a 390px, sin este ajuste, la vista es directamente
+  inutilizable, no solo apretada.
 - **Con `cacheComponents: true`, un `generateStaticParams` que devuelve `[]` rompe el build
   entero**, no solo esa ruta: «When using Cache Components, all `generateStaticParams` functions
   must return at least one result» (`E898`, ver
@@ -802,10 +882,14 @@ supuesto que ya sabemos falso.)_
 - **`ALTER DEFAULT PRIVILEGES` del esquema `web`** quedaba dando `SELECT` automático a `anon` sobre
   cualquier tabla futura. La migración `20260902020000` lo revoca y pasa a grants explícitos por
   vista. Cada vista nueva necesita su `GRANT` a mano, a propósito.
-- **`vehiculoRepositorio.listar()` sin límite** se usa en la home para armar la tira de «inventario
-  reciente» (se trae todo el catálogo filtrable y se recorta a 6 en JS). Sin urgencia hoy —el
-  catálogo es chico—, pero no escala. Se resuelve agregando paginación real a `listar()`, tarea de
-  una sesión futura y no de esta.
+- **Resuelta (2026-09-11):** `vehiculoRepositorio.listar()` sin límite. Ahora pagina de verdad
+  (`opciones.pagina`, `{ datos, total }`, `count: 'exact'` + `.range()`), pero solo cuando se le pasa
+  `pagina` — sin ella trae todo, así que la home (`lotes-destacados.tsx`) y `sitemap.ts` no cambiaron
+  de comportamiento, solo de forma de retorno.
+- **Nueva (2026-09-11):** `anio`, `combustible` y `transmision` salen del panel de filtros del
+  catálogo (el documento de diseño solo lista seis facetas y ninguna es esta), pero el parser y el
+  filtrado en `construirConsulta` siguen intactos — hay URLs marcadas que los usan. Ver
+  `docs/DECISIONES.md`.
 - **`Asesor.whatsapp` viaja completo hasta `LaminaAsesor`, `IdentidadAsesor`, `ContactoAsesor` y
   `BandaAsesor`**, que reciben la entidad entera aunque solo usan nombre/handle/avatar/cargo/bio/
   especialidades/desde y nunca lo imprimen. Hoy no filtra nada (las cuatro son Server Components, y

@@ -1,0 +1,207 @@
+import Image from 'next/image'
+import type { Vehiculo } from '@/entities/vehiculo/tipos'
+import { calcularBadgeCierre, finDeHoyEnLaPaz } from '@/shared/fecha'
+import { formatearPrecioUsd } from '@/shared/precio'
+import type { OrigenVehiculo } from '@/shared/tipos/dominio'
+import { BadgeCondicion } from '@/shared/ui/badge-condicion'
+import { CasillaComparar } from './casilla-comparar'
+import { columnasOrden, EncabezadoTabla } from './tabla-vehiculos-encabezado'
+import { type EstadoUrlCatalogo } from '../esquemas/filtros'
+
+// Copy de esta vista, no contrato de dominio (ver la misma nota en
+// `shared/ui/tarjeta-vehiculo.tsx`).
+const ETIQUETAS_ORIGEN: Record<OrigenVehiculo, string> = {
+  usa: 'Subasta EE. UU.',
+  china: 'Catálogo China',
+  oficina: 'Oficina',
+}
+
+type Props = { vehiculos: Vehiculo[]; estado: EstadoUrlCatalogo; basePath: string }
+
+function CeldaCierra({
+  finSubastaUtc,
+  origen,
+  ahoraMs,
+  finDeHoyUtc,
+}: {
+  finSubastaUtc: string | null
+  origen: OrigenVehiculo
+  ahoraMs: number
+  finDeHoyUtc: string
+}) {
+  const badge = calcularBadgeCierre(finSubastaUtc, origen, ahoraMs)
+  if (!badge) return <span className="text-tenue">—</span>
+
+  const cierraHoy = finSubastaUtc != null && finSubastaUtc <= finDeHoyUtc && badge.urgente
+  if (!cierraHoy) return <span className="text-tenue">{badge.texto}</span>
+
+  return (
+    <span className="text-rojo flex items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        className="bg-rojo motion-safe:animate-[latir_1.9s_infinite] inline-block size-[7px] shrink-0 rounded-full"
+      />
+      {badge.texto}
+    </span>
+  )
+}
+
+function CeldaFoto({ vehiculo }: { vehiculo: Vehiculo }) {
+  return (
+    <div className="bg-papel-hondo rounded-chico relative h-12 w-17.5 overflow-hidden">
+      {vehiculo.imagen ? (
+        <Image
+          src={vehiculo.imagen}
+          alt={vehiculo.titulo}
+          fill
+          sizes="70px"
+          className="object-cover"
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function CeldaTituloVehiculo({ vehiculo, ficha }: { vehiculo: Vehiculo; ficha: string }) {
+  return (
+    <>
+      <a href={ficha} className="after:absolute after:inset-0 font-semibold text-carbon">
+        {vehiculo.titulo}
+      </a>
+      <div className="dato text-tenue">{ETIQUETAS_ORIGEN[vehiculo.origen]}</div>
+    </>
+  )
+}
+
+function CeldaCodigoTitulo({ codigoTitulo }: { codigoTitulo: string | null }) {
+  if (!codigoTitulo) return <span className="dato text-tenue">—</span>
+  return (
+    <span
+      className="etiqueta rounded-chico px-1.5 py-0.5"
+      style={{ background: '#FDF7EE', color: 'var(--color-aviso)' }}
+    >
+      {codigoTitulo}
+    </span>
+  )
+}
+
+function FilaTabla({
+  vehiculo,
+  comparar,
+  estado,
+  basePath,
+  ahoraMs,
+  finDeHoyUtc,
+}: {
+  vehiculo: Vehiculo
+  comparar: string[]
+  estado: EstadoUrlCatalogo
+  basePath: string
+  ahoraMs: number
+  finDeHoyUtc: string
+}) {
+  const ficha = `/vehiculos/${vehiculo.origen}/${vehiculo.slug}`
+  const idComparacion = `${vehiculo.origen}:${vehiculo.slug}`
+
+  return (
+    <tr className="hover:bg-[#F6F9FC] relative h-16.5 border-t border-(--linea-2) transition-colors duration-120">
+      <td className="px-3 py-2">
+        <CasillaComparar
+          id={idComparacion}
+          comparar={comparar}
+          estado={estado}
+          basePath={basePath}
+          etiqueta={vehiculo.titulo}
+        />
+      </td>
+      <td className="dato relative z-10 px-3 py-2">
+        {vehiculo.lote ? (
+          <a href={ficha} className="text-tinta hover:text-tinta-oscura">
+            {vehiculo.lote}
+          </a>
+        ) : (
+          <span className="text-tenue">—</span>
+        )}
+      </td>
+      <td className="px-3 py-2">
+        <CeldaFoto vehiculo={vehiculo} />
+      </td>
+      <td className="px-3 py-2">
+        <CeldaTituloVehiculo vehiculo={vehiculo} ficha={ficha} />
+      </td>
+      <td className="dato px-3 py-2">{vehiculo.anio ?? <span className="text-tenue">—</span>}</td>
+      <td className="dato px-3 py-2 text-right">
+        {vehiculo.km != null ? (
+          vehiculo.km.toLocaleString('es-BO')
+        ) : (
+          <span className="text-tenue">—</span>
+        )}
+      </td>
+      <td className="dato px-3 py-2">
+        {vehiculo.danoPrincipal ?? <span className="text-tenue">—</span>}
+      </td>
+      <td className="px-3 py-2">
+        <CeldaCodigoTitulo codigoTitulo={vehiculo.codigoTitulo} />
+      </td>
+      <td className="px-3 py-2">
+        <BadgeCondicion valor={vehiculo.enciendeYAnda} />
+      </td>
+      <td className="px-3 py-2">
+        <BadgeCondicion valor={vehiculo.tieneLlave} />
+      </td>
+      <td className="dato px-3 py-2">
+        {vehiculo.ubicacion ?? <span className="text-tenue">—</span>}
+      </td>
+      <td className="dato px-3 py-2">
+        <CeldaCierra
+          finSubastaUtc={vehiculo.finSubastaUtc}
+          origen={vehiculo.origen}
+          ahoraMs={ahoraMs}
+          finDeHoyUtc={finDeHoyUtc}
+        />
+      </td>
+      <td className="dato px-3 py-2 text-right font-bold">
+        {formatearPrecioUsd(vehiculo.precioUsd)}
+      </td>
+    </tr>
+  )
+}
+
+/** Vista Tabla, default del catálogo y la más densa del sitio
+ * (`design/direccion-de-arte.md`, `/vehiculos`). Vive en `features/` y no en
+ * `secciones/` porque depende del estado de URL (orden, comparar) — el lint
+ * de capas no deja que `secciones` importe `features`. `new Date()` en vez
+ * de `Date.now()`: dispara `react-hooks/purity`, ver `rejilla-vehiculos.tsx`
+ * en `secciones/catalogo/`. */
+export function TablaVehiculos({ vehiculos, estado, basePath }: Props) {
+  const ahora = new Date()
+  const ahoraMs = ahora.getTime()
+  const finDeHoyUtc = finDeHoyEnLaPaz(ahora).toISOString()
+  const comparar = estado.comparar ?? []
+  const columnas = columnasOrden(estado, basePath)
+
+  return (
+    <div
+      tabIndex={0}
+      aria-label="Tabla de vehículos, desplazable horizontalmente"
+      className="rounded-(--radius-panel) border-(--linea) overflow-x-auto border"
+    >
+      <table className="w-full min-w-270 border-collapse">
+        <EncabezadoTabla columnas={columnas} />
+        <tbody>
+          {vehiculos.map((vehiculo) => (
+            <FilaTabla
+              key={`${vehiculo.origen}-${vehiculo.id}`}
+              vehiculo={vehiculo}
+              comparar={comparar}
+              estado={estado}
+              basePath={basePath}
+              ahoraMs={ahoraMs}
+              finDeHoyUtc={finDeHoyUtc}
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

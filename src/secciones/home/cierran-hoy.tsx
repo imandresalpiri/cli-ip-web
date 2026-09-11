@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
 import type { BadgeCierre as BadgeCierreValor } from '@/shared/fecha'
 import { formatearPrecioUsd } from '@/shared/precio'
-import { BadgeCierre } from './badge-cierre'
+import { BadgeCierre } from '@/shared/ui/badge-cierre'
 
 export type LoteCierraHoy = {
   id: string

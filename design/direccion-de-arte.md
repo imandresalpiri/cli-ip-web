@@ -235,7 +235,7 @@ con el año y, mientras `web.ajustes` no traiga los datos, «Razón social y NIT
 - **Lista** — fila de tres zonas: foto 150px, identidad con badges y detalle en mono, y bloque
   derecho con cierre y precio. Es la vista para leer, no para comparar.
 
-**Panel de filtros lateral, pegajoso a 72px**, `flex: 1 1 250px`. Cabecera en
+**Panel de filtros lateral, pegajoso a 24px**, `flex: 1 1 250px`. Cabecera en
 `--color-noche-media` con «LIMPIAR». Seis facetas con casilla y **contador por opción** en `--tenue`: Origen,
 Marca, Daño principal, Código de título, Condición (enciende y anda / tiene llave / sin llave),
 Carrocería. Al final, precio desde/hasta, con el borde de `input` en `--cota`. Todo en la URL, como hoy.
@@ -251,7 +251,7 @@ marcados. Máximo 3 — el cuarto empuja al primero.
 
 ### `/vehiculos/[origen]/[slug]` — Ficha
 
-Dos zonas con `flex-wrap`: contenido `flex: 5 1 480px`, panel `flex: 2 1 310px` pegajoso a 72px.
+Dos zonas con `flex-wrap`: contenido `flex: 5 1 480px`, panel `flex: 2 1 310px` pegajoso a 24px.
 
 - **Galería grande** 16:10 con radio 12px, badge de lote y foto N/M arriba a la izquierda, badge
   rojo de cierre arriba a la derecha, y **tira de miniaturas de 76×54** con borde de 2px en tinta
@@ -306,7 +306,7 @@ P-11 de `docs/LEGALES-BRIEF.md` siguen abiertas.
 
 ### `/preguntas`
 
-TOC pegajoso de categorías a la izquierda (`flex: 1 1 200px`, activa en `#E8F1F8`), lista a la
+TOC pegajoso a 24px de categorías a la izquierda (`flex: 1 1 200px`, activa en `#E8F1F8`), lista a la
 derecha. Cada pregunta lleva su ordinal en mono en `--tenue`, la pregunta en Archivo 600 18px y la
 respuesta en 16px sobre `--tenue`. **Sin acordeón**, como hoy: todo en el HTML servido.
 
@@ -321,7 +321,7 @@ respuesta en 16px sobre `--tenue`. **Sin acordeón**, como hoy: todo en el HTML 
 
 ### `/legales/*`
 
-TOC pegajoso + artículo de 760px. La identidad legal pasa a la cabecera, en una sola línea mono:
+TOC pegajoso a 24px + artículo de 760px. La identidad legal pasa a la cabecera, en una sola línea mono:
 «Razón social · NIT · Actualizado el …». El aviso de dato faltante y el de «sin revisión de
 abogado» van en una caja con borde `--color-aviso` sobre `#FDF7EE`. Tabla de datos reales con
 `thead` en `--color-papel-hondo`.

@@ -54,7 +54,8 @@ política de cookies **en el mismo commit**.
 - Sin muro: el sitio se usa entero sin aceptar nada.
 - La decisión se guarda en `ipv_consentimiento` (6 meses) y se puede cambiar desde el pie, siempre.
 - No tapa el contenido en móvil ni bloquea el primer scroll. Es lo primero que ve el visitante y la
-  dirección de arte también aplica acá: mismos tokens, radio 0, sin sombra.
+  dirección de arte también aplica acá: mismos tokens de color, radios y sombras que el resto del
+  sitio — nada propio.
 - No cuenta para el presupuesto de JS como excusa: si el banner pesa 40 KB, algo se hizo mal.
 
 ## Lo que no se mide

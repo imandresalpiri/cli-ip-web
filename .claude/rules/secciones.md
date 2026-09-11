@@ -14,18 +14,23 @@ diseño genérico en la primera sesión tira a la basura todo el trabajo de dire
 
 ## Reglas duras de esta dirección
 
-- **Radio 0 en todo.** Un `border-radius` es una ruptura del lenguaje, no un detalle. Única
-  excepción: el avatar del asesor, circular.
-- **Cero sombras.** La profundidad se hace con líneas de 1px en `--color-tinta` y con las marcas de
-  esquina de 9px. Una sombra suave rompe el lenguaje entero. La **única excepción declarada** es el
-  anillo de foco de `design/tokens.css`, que usa `box-shadow` y 2px de radio por accesibilidad: no
-  lo marques como infracción ni lo "corrijas".
+- **Radios de la escala de cuatro, nada fuera de ella.** `--radius-chico` (5px, badges/inputs/
+  botones de barra), `--radius` (7px, botones de acción/miniaturas), `--radius-panel` (12px,
+  tarjetas/paneles/tablas), `--radius-pildora` (999px, chips/banderas). El avatar ya no es una
+  excepción: usa la escala de diámetros de `design/direccion-de-arte.md`, no un radio propio.
+- **Dos sombras y ninguna más.** `--sombra-carta` (reposo de tarjeta) y `--sombra-alzada` (hover de
+  tarjeta y panel pegajoso). Ninguna otra sombra se inventa. El anillo de foco de
+  `design/tokens.css`, que usa `box-shadow` y 2px de radio por accesibilidad, sigue siendo
+  intocable: no lo marques como infracción ni lo "corrijas".
 - **El rojo (`--color-rojo`) solo para lo que está vivo**: subasta en curso, cuenta regresiva, el
-  botón de contacto, las cotas del plano. Nunca como fondo de sección.
+  botón de contacto. Nunca como fondo de sección. Sobre fondo oscuro (`--color-noche*`,
+  `--color-tinta`) va **solo como bloque o como fondo de badge**, nunca como glifo ni como texto —
+  `--color-rojo` sobre `--color-tinta` da 1.43:1, muy por debajo de cualquier mínimo de contraste.
 - **Los datos van en `--font-mono` con `tabular-nums`.** Es un sitio de números que se comparan en
   columna.
-- **La retícula se dibuja** (`.guias` de `design/tokens.css`), en la home y en la ficha. Bajo 760px
-  se apaga sola: doce líneas en un teléfono son ruido.
+- **Los tres badges de condición (`SÍ`/`NO`/`—`) tienen la misma presencia visual.** `true`, `false`
+  y `null` son tres estados con el mismo peso de fondo y texto — ninguna condición se comunica
+  bajando el contraste. Ver la tabla de `design/direccion-de-arte.md`.
 - **Sin signos de exclamación** en la interfaz. Ni uno. La voz está en `design/marca.md`.
 
 ## Server Components y movimiento
@@ -35,13 +40,15 @@ filtros del catálogo, la galería, el botón de contacto, el banner de consenti
 dentro de un componente cliente es texto que llega más tarde y pesa más.
 
 La animación **solo mueve `transform` y `opacity`** sobre HTML que ya está en la respuesta. Animar
-`width`, `height`, `top`, `box-shadow` o `border-radius` dispara layout o paint y además cuenta como
-CLS.
+`width`, `height`, `top` o `border-radius` dispara layout o paint y además cuenta como CLS.
 
-Todo revelado usa la clase `.revelar` de `design/tokens.css`: estado base `opacity: 1`, y la
-animación solo esconde dentro de `@supports (animation-timeline: view())`. **Nunca escribas
-`opacity: 0` como estado base.** Es el bug que deja media página en blanco en Firefox y arruina el
-LCP en todos lados si el JS tarda.
+**Excepción: `box-shadow` puede transicionar en `:hover` y `:focus`, 160 ms, y en ningún otro
+caso** — nunca scroll-driven, nunca en bucle, nunca de entrada. El motivo de la regla de arriba es
+CLS y jank continuo; un hover no los causa. Si aparece un `transition: box-shadow` fuera de
+`:hover`/`:focus`, es infracción.
+
+**Nunca escribas `opacity: 0` como estado base** de un elemento que nace en el HTML servido. Es el
+bug que deja media página en blanco en Firefox y arruina el LCP en todos lados si el JS tarda.
 
 ## El hero
 
@@ -49,7 +56,6 @@ LCP en todos lados si el JS tarda.
 - El elemento LCP nunca nace con `opacity: 0` ni espera a que hidrate nada.
 - Si hay texto sobre una foto, va con velo sólido debajo (`linear-gradient` opaco), no con
   `text-shadow`, que no cumple contraste. Medí contra el píxel **más claro** del área del texto.
-- La lámina técnica es **SVG inline**, no imagen: pesa menos de 3 KB y escala sin pérdida.
 
 ## Accesibilidad — es donde este sitio puede ser mejor que la competencia
 

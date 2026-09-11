@@ -1,3 +1,4 @@
+import type { FilaFaceta } from './facetas'
 import { ORIGENES_VEHICULO, type OrigenVehiculo, type Vehiculo } from './tipos'
 
 /**
@@ -173,5 +174,32 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
         notaSubasta: null,
         vinParcial: fila.vin_parcial,
       }
+  }
+}
+
+/** Forma cruda de la proyección mínima de columnas de faceta (ver
+ * `infra/repositorios/vehiculos.ts#proyeccionFaceta`). */
+export type FilaProyeccionFaceta = {
+  origen: string | null
+  marca: string | null
+  carroceria: string | null
+  dano_principal: string | null
+  codigo_titulo: string | null
+  enciende_y_anda: boolean | null
+  tiene_llave: boolean | null
+}
+
+export function mapearFilaFaceta(fila: FilaProyeccionFaceta): FilaFaceta {
+  if (fila.origen == null || !esOrigenVehiculo(fila.origen)) {
+    throw new Error(`origen de vehículo desconocido: ${fila.origen}`)
+  }
+  return {
+    origen: fila.origen,
+    marca: fila.marca,
+    carroceria: fila.carroceria,
+    danoPrincipal: fila.dano_principal,
+    codigoTitulo: fila.codigo_titulo,
+    enciendeYAnda: fila.enciende_y_anda,
+    tieneLlave: fila.tiene_llave,
   }
 }

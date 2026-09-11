@@ -6,7 +6,10 @@ import { createSearchParamsCache } from 'nuqs/server'
 import { construirPersonJsonLd } from '@/entities/asesor/jsonld'
 import type { Asesor } from '@/entities/asesor/tipos'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
+import { ChipsFiltroActivo } from '@/features/catalogo/componentes/chips-filtro-activo'
 import { FiltrosCatalogo } from '@/features/catalogo/componentes/filtros-catalogo'
+import { PaginacionCatalogo } from '@/features/catalogo/componentes/paginacion-catalogo'
+import { SelectorOrden } from '@/features/catalogo/componentes/selector-orden'
 import { parsersFiltrosCatalogo } from '@/features/catalogo/esquemas/filtros'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { asesorRepositorio } from '@/infra/repositorios/asesores'
@@ -63,14 +66,20 @@ async function ResultadoInventario({
   asesor: Asesor
   searchParams: Promise<SearchParams>
 }) {
-  const filtros = cacheDeFiltros.parse(await searchParams)
-  const vehiculos = await vehiculoRepositorio.listar(filtros)
+  const rutaOrigen = `/a/${asesor.handle}`
+  const estado = cacheDeFiltros.parse(await searchParams)
+  // `pagina`, `orden`, `comparar` y `vista` no son facetas: se sacan antes de
+  // calcular `filtrosActivos`, si no sus valores por defecto (nunca `null`)
+  // lo dejarían siempre en `true`. Este perfil no tiene selector de vista —
+  // `vista` solo se descarta acá para no romper ese cálculo.
+  const { pagina, orden, comparar: _comparar, vista: _vista, ...filtros } = estado
+  const { datos, total } = await vehiculoRepositorio.listar(filtros, { pagina, orden })
   const filtrosActivos = Object.values(filtros).some((valor) => valor != null)
 
-  if (vehiculos.length === 0) {
+  if (datos.length === 0) {
     const accionContacto = solicitarAsesor.bind(null, {
       fuente: 'perfil_asesor',
-      rutaOrigen: `/a/${asesor.handle}`,
+      rutaOrigen,
       asesorHandle: asesor.handle,
     })
     return (
@@ -84,12 +93,44 @@ async function ResultadoInventario({
     )
   }
 
-  return <RejillaVehiculos vehiculos={vehiculos} />
+  return (
+    <>
+      <RejillaVehiculos vehiculos={datos} />
+      <PaginacionCatalogo estado={estado} total={total} basePath={rutaOrigen} />
+    </>
+  )
 }
 
-async function FiltrosConOpciones() {
-  const opciones = await vehiculoRepositorio.opcionesDisponibles()
-  return <FiltrosCatalogo opciones={opciones} />
+async function ControlesInventario({
+  handle,
+  searchParams,
+}: {
+  handle: string
+  searchParams: Promise<SearchParams>
+}) {
+  const estado = cacheDeFiltros.parse(await searchParams)
+  const rutaOrigen = `/a/${handle}`
+  return (
+    <div className="flex flex-col gap-3">
+      <ChipsFiltroActivo estado={estado} basePath={rutaOrigen} />
+      <SelectorOrden estado={estado} basePath={rutaOrigen} />
+    </div>
+  )
+}
+
+async function FiltrosConOpciones({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const {
+    pagina: _pagina,
+    orden: _orden,
+    comparar: _comparar,
+    vista: _vista,
+    ...filtros
+  } = cacheDeFiltros.parse(await searchParams)
+  const [opciones, contadores] = await Promise.all([
+    vehiculoRepositorio.opcionesDisponibles(),
+    vehiculoRepositorio.contadoresFaceta(filtros),
+  ])
+  return <FiltrosCatalogo opciones={opciones} contadores={contadores} />
 }
 
 // Un handle que no está en `generateStaticParams` (recién publicado, o
@@ -151,16 +192,23 @@ async function PerfilAsesor({ params, searchParams }: Props) {
           <ContactoAsesor asesor={asesor} botonContacto={botonContacto} />
         </div>
       </div>
-      <div className="border-(--regla) border-t">
+      <div className="border-(--linea) border-t">
         <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
           <CabeceraInventarioAsesor nombre={asesor.nombre} />
-          {/* useQueryStates usa useSearchParams(), que siempre necesita Suspense. */}
-          <Suspense>
-            <FiltrosConOpciones />
-          </Suspense>
-          <Suspense fallback={<RejillaVehiculosCargando />}>
-            <ResultadoInventario asesor={asesor} searchParams={searchParams} />
-          </Suspense>
+          <div className="flex flex-wrap gap-8">
+            {/* useQueryStates usa useSearchParams(), que siempre necesita Suspense. */}
+            <Suspense>
+              <FiltrosConOpciones searchParams={searchParams} />
+            </Suspense>
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
+              <Suspense>
+                <ControlesInventario handle={asesor.handle} searchParams={searchParams} />
+              </Suspense>
+              <Suspense fallback={<RejillaVehiculosCargando />}>
+                <ResultadoInventario asesor={asesor} searchParams={searchParams} />
+              </Suspense>
+            </div>
+          </div>
         </div>
       </div>
     </>

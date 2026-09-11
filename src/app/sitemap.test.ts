@@ -13,7 +13,7 @@ import { describe, expect, it, vi } from 'vitest'
 // nunca `generateStaticParams` — estos tests fijan que esa separación se
 // mantenga.
 vi.mock('@/infra/repositorios/vehiculos', () => ({
-  vehiculoRepositorio: { listar: vi.fn(() => []) },
+  vehiculoRepositorio: { listar: vi.fn(() => ({ datos: [], total: 0 })) },
 }))
 vi.mock('@/infra/repositorios/asesores', () => ({ asesorRepositorio: { listar: vi.fn(() => []) } }))
 vi.mock('@/infra/repositorios/guias', () => ({
