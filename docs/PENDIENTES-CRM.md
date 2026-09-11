@@ -198,6 +198,20 @@ conservación que exige el Código de Comercio boliviano para registros comercia
 **Terminado cuando:** existen ambos jobs, corren, y `docs/LEGALES-BRIEF.md` §Privacidad puede citar
 un mecanismo real en vez de una promesa sin implementar.
 
+## 9. Volver a mencionar el acceso de solo lectura en la etapa 04 de «Cómo funciona»
+
+**Dónde:** `src/shared/etapas-proceso.ts`, etapa `04`, en el repositorio de la web — no hay nada que
+construir acá en el CRM salvo el punto 4 de este mismo documento.
+
+**Qué:** la etapa 04 decía «Acceso de solo lectura al estado de tu vehículo» y se retiró
+(`docs/DECISIONES.md`, 2026-09-10) porque hoy ese acceso lo reciben solo algunos clientes
+(el punto 4 de este documento) y la home lo prometía a todos. Cuando `grant_lead_portal_access` se
+use de forma sistemática — es decir, cuando darlo sea el paso normal al cerrar una venta y no una
+excepción — la etapa puede volver a mencionarlo.
+
+**Terminado cuando:** alguien decida en el CRM que el acceso de cliente se otorga a todo comprador
+por defecto, y entonces se edite `src/shared/etapas-proceso.ts` en la web para agregarlo de vuelta.
+
 ---
 
 ## Lo que este repositorio sí aporta al CRM

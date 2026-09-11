@@ -578,3 +578,31 @@ falso positivo ahí; documentado en `docs/ACCESIBILIDAD.md` para que no se lea c
 P-25 del brief legal se reafirmó sin cambiar de respuesta: cerrar estas tres cosas no acerca a una
 declaración de conformidad, porque lo que falta (cobertura más allá de axe-core, una auditoría
 independiente) no se resuelve arreglando hallazgos uno por uno.
+
+## 2026-09-10 — Corregir tres afirmaciones de «Cómo funciona» que no se sostenían
+
+**Contexto:** `docs/LEGALES-BRIEF.md` §10 señalaba tres frases publicadas en
+`como-funciona.tsx` sin validar contra el dueño ni contra el estado real del producto: un plazo de
+entrega ofertado sin salvedad, una condición de pago sin definir, y una promesa de acceso de
+cliente que no existe para todos.
+**Decisión:** las tres se reemplazan por texto validado con el dueño, uno por uno. «Entre 45 y 70
+días desde el remate hasta tu garaje» pasa de plazo ofertado a lo típico: «La mayoría de las
+unidades llega entre 45 y 70 días desde el remate», y se agrega que el plazo y el pago de cada
+operación se acuerdan por escrito antes de ofertar. «Si no se gana la subasta, no pagás nada» se
+retira completo: es falso — el anticipo depende del vehículo (P-03) — y no se reemplaza por una
+condición equivalente, sino por la mención al contrato escrito, que sí es universal. «Acceso de
+solo lectura al estado de tu vehículo» (etapa 04) se retira: hoy solo algunos clientes lo reciben
+(`docs/PENDIENTES-CRM.md`, punto 4), no todos como decía la home. La etapa 04 queda descrita por lo
+que el asesor sí hace siempre: informar en qué etapa está el vehículo sin que el cliente tenga que
+preguntar.
+**Alternativas:** acotar el plazo con salvedades legales en vez de bajarlo a «lo típico» —
+descartado porque el dueño no validó causales de prórroga (P-01, P-02 siguen abiertas) y una
+salvedad inventada es tan arriesgada como la promesa original. Reemplazar «no pagás nada» por una
+frase sobre el monto exacto del anticipo — descartado porque el anticipo varía por vehículo y no
+hay una cifra única que publicar en la home.
+**Consecuencia:** las tres frases de `docs/LEGALES-BRIEF.md` §10 quedan resueltas: esa sección pasa
+de recomendación a hecho. El array de las cuatro etapas se movió de estar escrito a mano dentro de
+`como-funciona.tsx` a `src/shared/etapas-proceso.ts`, para que la futura página `/como-funciona`
+describa el mismo proceso sin poder desincronizarse — mismo patrón que `PAGINAS_LEGALES`. Cuando el
+acceso de cliente se otorgue a todo comprador por defecto, la etapa 04 puede volver a mencionarlo
+(`docs/PENDIENTES-CRM.md`, punto 9).

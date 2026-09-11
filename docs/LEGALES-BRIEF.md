@@ -718,19 +718,22 @@ asesores.
 
 ## 10. Copy publicado que conviene cambiar
 
-Esto **no se aplica en este trabajo** y no está en el alcance de la fase 3. Se anota porque
-redactar los Términos sin tocar el copy deja al sitio diciendo dos cosas distintas, y de las dos la
-que obliga es la de la home: Ley 453 art. 18 mira lo ofertado, no el pie de página.
+Las tres primeras filas ya están aplicadas (2026-09-10, `docs/DECISIONES.md`): el texto de
+`como-funciona.tsx` salió de este documento y se validó con el dueño antes de escribirse, y el
+array que lo respalda vive ahora en `src/shared/etapas-proceso.ts`. Lo que sigue **no se aplica en
+este trabajo** y no está en el alcance de la fase 3. Se anota porque redactar los Términos sin
+tocar el copy deja al sitio diciendo dos cosas distintas, y de las dos la que obliga es la de la
+home: Ley 453 art. 18 mira lo ofertado, no el pie de página.
 
-| Dónde                               | Hoy                                                          | Por qué conviene revisarlo                                                                                                                                                    |
-| ----------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `como-funciona.tsx:18`              | «Entre 45 y 70 días desde el remate hasta tu garaje.»        | Es una condición ofertada sin salvedad (art. 18). Basta con nombrar el hito y remitir a Términos: el número es el argumento del sitio y no hay que perderlo, hay que acotarlo |
-| `como-funciona.tsx:18`              | «Si no se gana la subasta, no pagás nada.»                   | Obligación abierta hasta que P-03 y P-04 la definan. Si la respuesta confirma la frase, queda como está y **gana fuerza** por estar respaldada                                |
-| `como-funciona.tsx:24`              | «Acceso de solo lectura al estado de tu vehículo»            | Describe en presente algo que no existe hasta la fase 4                                                                                                                       |
-| `bloque-precio.tsx:16`              | «Puesto en Bolivia», sin desglose                            | Art. 25 castiga la omisión sobre el precio. Con P-08 resuelto, alcanza con enlazar «qué incluye» a Términos                                                                   |
-| Tarjeta, hero e inventario reciente | El rango va **sin ningún rótulo**                            | Peor que en la ficha: el número aparece sin decir siquiera que es puesto en Bolivia                                                                                           |
-| `bloque-precio.tsx:12,18`           | D-3 resuelta: ya exige `mostrarBob`, no solo `precioBob`     | Cuando se prenda `mostrar_bob`, el Bs que se muestre roza el art. 14 d, que pide el precio total en moneda nacional — revisarlo en ese momento, no antes                      |
-| `tabla-tecnica.tsx:30`              | `Código de título` con el valor crudo (`Salvage`, `Rebuilt`) | La transparencia es el argumento del sitio; un término que el visitante no entiende no informa. Un glosario en `/como-funciona` lo resuelve sin tocar la ficha                |
+| Dónde                                        | Hoy                                                                                                                                                                   | Por qué conviene revisarlo                                                                                                                                     |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `etapas-proceso.ts`, etapa 03 — **aplicado** | «La mayoría de las unidades llega entre 45 y 70 días desde el remate. El plazo y las condiciones de pago de cada operación se acuerdan por escrito antes de ofertar.» | Ya no es una condición ofertada sin salvedad: describe lo típico y remite al contrato escrito de cada operación                                                |
+| `etapas-proceso.ts`, etapa 03 — **aplicado** | Se retiró «Si no se gana la subasta, no pagás nada.»                                                                                                                  | Era falso — el anticipo depende del vehículo (P-03) — y se reemplazó por la mención al contrato escrito, que sí es universal                                   |
+| `etapas-proceso.ts`, etapa 04 — **aplicado** | Se retiró «Acceso de solo lectura al estado de tu vehículo»                                                                                                           | Describía en presente algo que hoy reciben solo algunos clientes, no todos (`docs/PENDIENTES-CRM.md`, punto 9, para cuando vuelva a mencionarse)               |
+| `bloque-precio.tsx:16`                       | «Puesto en Bolivia», sin desglose                                                                                                                                     | Art. 25 castiga la omisión sobre el precio. Con P-08 resuelto, alcanza con enlazar «qué incluye» a Términos                                                    |
+| Tarjeta, hero e inventario reciente          | El rango va **sin ningún rótulo**                                                                                                                                     | Peor que en la ficha: el número aparece sin decir siquiera que es puesto en Bolivia                                                                            |
+| `bloque-precio.tsx:12,18`                    | D-3 resuelta: ya exige `mostrarBob`, no solo `precioBob`                                                                                                              | Cuando se prenda `mostrar_bob`, el Bs que se muestre roza el art. 14 d, que pide el precio total en moneda nacional — revisarlo en ese momento, no antes       |
+| `tabla-tecnica.tsx:30`                       | `Código de título` con el valor crudo (`Salvage`, `Rebuilt`)                                                                                                          | La transparencia es el argumento del sitio; un término que el visitante no entiende no informa. Un glosario en `/como-funciona` lo resuelve sin tocar la ficha |
 
 ## 11. Índice de preguntas
 

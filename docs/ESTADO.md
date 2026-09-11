@@ -457,3 +457,9 @@ supuesto que ya sabemos falso.)_
    `web.asesores.facebook`/`.tiktok` no está confirmado como URL.
 9. **(2026-09-10)** `Organization` y `Person` se enlazan por `@id` en `<script>` separados, no se
    anidan ni se duplican.
+10. **(2026-09-10)** Se corrigieron las tres afirmaciones de «Cómo funciona» que
+    `docs/LEGALES-BRIEF.md` §10 señalaba sin validar: el plazo de 45-70 días pasó de ofertado a
+    típico, «si no se gana la subasta no pagás nada» se retiró (era falso, P-03) y se reemplazó por
+    la mención al contrato escrito, y «acceso de solo lectura al estado» se retiró porque hoy no lo
+    reciben todos los clientes (`docs/PENDIENTES-CRM.md`, punto 9). El array de las cuatro etapas se
+    movió a `src/shared/etapas-proceso.ts` para que la futura página `/como-funciona` lo comparta.
