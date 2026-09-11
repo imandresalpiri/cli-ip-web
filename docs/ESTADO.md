@@ -6,6 +6,63 @@
 
 **Última actualización:** 2026-09-11
 
+**Chrome global reconstruido en la dirección «Casa de remate»: cabecera de tres bandas, pie de tres
+columnas y barra de venta nueva (esta sesión).** Es la primera tarea que toca `src/secciones/` desde
+que se reemplazó la dirección de arte — el resto de esa carpeta (home, catálogo, ficha) sigue en
+«Hoja técnica» a propósito, migración pendiente sección por sección.
+
+- **`secciones/global/cabecera.tsx`** — tres bandas: tira de utilidades (`--color-noche-honda`, los
+  tres orígenes a la izquierda enlazando a `/vehiculos?origen=...`, «Cómo funciona · Guías ·
+  Preguntas» a la derecha; oculta bajo `sm:` porque seis enlaces cortos no entran en 34px de alto a
+  390px sin partir palabras — todos siguen alcanzables desde el pie), banda principal
+  (`--color-noche`, logo sobre placa de papel, nav con ruta activa subrayada en rojo, botón de
+  contacto con un punto que late superpuesto). Dejó de ser `sticky` (instrucción explícita; los
+  paneles pegajosos a `top: 72px` de catálogo/ficha, fase futura, cuentan con esto). El nav vive en
+  `nav-principal.tsx` (`'use client'`, `usePathname()`) porque es la única pieza que necesita saber
+  la ruta activa — el resto de la cabecera sigue siendo Server Component. El botón de contacto
+  **no tocó** `features/contacto/boton-contactar.tsx`: el punto que late se superpone desde afuera,
+  en un contenedor `relative` en `cabecera.tsx`, así que home/catálogo/ficha/asesores no cambiaron
+  su botón. `<div className="guias">` (huérfano, la clase ya no existe en ningún CSS) se borró del
+  único archivo de `secciones/global/` que lo tenía.
+- **`secciones/global/pie.tsx`** — misma placa de logo que la cabecera, párrafo de `ajustes.lema`
+  (se omite si es `null`), redes de `ajustes.facebook`/`ajustes.tiktok` en mono, tres columnas
+  (Inventario, La empresa, Legal — esta última sigue leyendo `PAGINAS_LEGALES` como fuente única) y
+  una barra final con año e identidad legal (`razonSocial`/`nit` o «Razón social y NIT pendientes de
+  carga» si falta alguno, mismo criterio de dato faltante que `secciones/legales/identidad-legal.tsx`
+  pero como una línea, no una caja de aviso). Recibe `ajustes: Ajustes | null` completo en vez de
+  solo `nombre` — la firma de la prop cambió, `layout.tsx` se actualizó junto con ella.
+- **Barra de venta (`secciones/global/barra-venta.tsx` + `app/_composicion/barra-venta.tsx`,
+  componente nuevo)** — el primer patrón de dato "vivo" del sitio: `finSubastaUtc` cacheado por
+  horas (`cacheTag('catalogo')`, `cacheLife('hours')`, nunca se baja de perfil) pero mostrado con
+  precisión de segundo. `VehiculoRepositorio.proximosCierres(limite = 5)` (nuevo método) trae los
+  próximos cierres; `app/_composicion/barra-venta.tsx` los lee detrás de `await connection()` (mismo
+  patrón que `AnioActual`, para poder tocar `new Date()` sin romper el shell prerenderizado) y
+  resuelve ahí mismo, ya del lado del servidor, el límite de "hoy" en `America/La_Paz` (offset UTC−4
+  fijo, sin horario de verano — `shared/fecha.ts:finDeHoyEnLaPaz`) y el conteo de "cierran hoy": el
+  cliente nunca recalcula zona horaria. La barra completa (punto, «REMATE EN CURSO», sede/hora,
+  cuenta y enlace) es un único Client Component que arranca en `null` — sin esto, "si al montar no
+  queda ninguno vigente, la barra no se renderiza" no se puede cumplir para sede/hora también, solo
+  para el número (ver `docs/DECISIONES.md`). `shared/fecha.ts` ganó tres funciones puras y testeadas
+  (`finDeHoyEnLaPaz`, `formatearTiempoRestante`, `seleccionarCierreVigente`); la cuenta regresiva de
+  la ficha (`cuenta-regresiva-subasta.tsx`) se refactorizó para reusar `formatearTiempoRestante` en
+  vez de duplicar el cálculo de d/h/m, sin cambio de texto. Insertada solo en home, `/vehiculos` y la
+  ficha (no en el layout), cada una detrás de su propio `<Suspense fallback={null}>` — el resto de
+  esas tres páginas no se tocó. El enlace «N lotes cierran hoy» va a `/vehiculos` sin parámetro de
+  orden: el catálogo todavía no tiene una vista ordenable por columna "Cierra" (es del catálogo
+  nuevo, no construido). Nuevo token `--color-rojo-claro` (`#ff9a9f`) en `design/tokens.css`, el
+  único rojizo válido como texto sobre fondo oscuro, con su fila en
+  `src/shared/contraste-tokens.test.ts`.
+- Verificado a mano contra `pnpm start` con datos reales de la base local (`web.vehiculos_usa` tiene
+  filas con `fin_subasta_utc` futuro en este entorno, así que la barra sí se pudo ver funcionando,
+  con conteo de "cierran hoy" y cuenta regresiva reales) en escritorio y 390px, y con
+  `prefers-reduced-motion` (el punto deja de latir, verificado con Playwright:
+  `animation-name: none`). `pnpm lint && typecheck && test && build && presupuesto && superficie` en
+  verde (130 tests, 3 nuevos en `fecha.test.ts` para el criterio de "hoy" y de cierre vigente, 1
+  nuevo en `contraste-tokens.test.ts`).
+- **Pendiente, no de esta tarea:** el resto de los ~40 usos de `var(--regla)` en `src/secciones/`
+  fuera de `global/` (home, catálogo, ficha) sigue sin migrar, sección por sección, como ya
+  documentaba la entrada de abajo.
+
 **El CRM cerró dos deudas que este repositorio venía declarando (esta sesión):**
 `/legales/privacidad` ya no dice que el mecanismo de retención está sin construir — existen dos
 `pg_cron` en el CRM (uno borra `web_events` a los 12 meses, otro anonimiza el `visitor_token` de las
@@ -32,6 +89,49 @@ con los cuatro casos de ataque (`<script>`, `onerror=` en una imagen, un `href` 
 `sin-guias-publicadas` (el que `generateStaticParams` inventa cuando `web.guias` está vacía) nunca
 aparece en `sitemap.ts` ni en ningún enlace del sitio, y que da el mismo 404 que cualquier slug
 inventado (`sitemap.test.ts`, `e2e/guias.spec.ts`).
+
+**Las reglas de `.claude/rules/secciones.md` y `.claude/rules/medicion.md` se pusieron al día con
+«Casa de remate», y se cerró el barrido de tokens retirados fuera de `src/secciones/` (esta
+sesión).** `secciones.md` decía literalmente lo contrario de lo aprobado — radio 0, cero sombras,
+retícula dibujada, `.revelar` — así que «Reglas duras de esta dirección» se reescribió entera: la
+escala de cuatro radios (el avatar deja de ser excepción), las dos sombras (`--sombra-carta`/
+`--sombra-alzada`, con el anillo de foco intocable como ya estaba), la retícula dibujada se retira
+sin reemplazo (la densidad la da la tabla), el rojo pierde «las cotas del plano» de su lista de usos
+y gana la regla de fondo oscuro (`--color-rojo` sobre `--color-tinta` da 1.43:1: solo bloque o fondo
+de badge, nunca glifo ni texto), y los tres badges de condición (`SÍ`/`NO`/`—`) quedan como regla
+dura de igual presencia. `.revelar` se retira con la clase; el párrafo de nunca `opacity: 0` como
+estado base se queda, ya no atado a esa clase. La lámina técnica SVG sale de «El hero» — no existe
+en la dirección vigente. Se agregó la excepción de movimiento que faltaba: `box-shadow` puede
+transicionar en `:hover`/`:focus`, 160 ms, nunca en scroll, bucle o entrada — «Server Components y
+movimiento» ya no prohíbe categóricamente animar `box-shadow`, la excepción queda acotada.
+`medicion.md` repetía el mismo «radio 0, sin sombra» en la regla del banner de consentimiento; se
+corrigió a «mismos tokens... que el resto del sitio». `.claude/skills/seccion/SKILL.md` no repetía
+ninguna de las cuatro reglas retiradas — no necesitó cambios.
+
+El barrido de tokens fuera de `src/secciones/`: **`var(--control)` desaparece del código** — 9 usos
+en 7 archivos (`galeria.tsx` y `catalogo-vacio.tsx` de `secciones/`, las tres páginas
+`not-found.tsx`, `pantalla-confirmacion.tsx` y los tres controles de `filtros-catalogo.tsx`) pasaron
+a `var(--cota)`, un rename puro sin cambio visual, y el alias transicional de `design/tokens.css` se
+borró junto con el comentario que lo justificaba. **`var(--regla)` fuera de `secciones/` tenía solo
+5 call sites, no docenas**: el borde del `<dialog>` de confirmación de contacto y los dos
+separadores de sección (`app/guias/[slug]/page.tsx` antes del botón final, `app/a/[handle]/page.tsx`
+antes del inventario) pasaron a `--linea`; los dos anillos de `AvatarPersona` (imagen e iniciales de
+respaldo) pasaron a `--velo` — es el uso que `design/direccion-de-arte.md` nombra explícito («anillo
+de avatar»), no uno de los tres baldes genéricos del pedido (tarjeta/sección, fila interna, control).
+**`--guia` no tenía ningún uso vivo** en `src/` — el token y la clase `.guias` ya habían quedado sin
+referencias, nada que migrar. Ningún reemplazo cambió algo visible más allá del color de la línea:
+los tres son azules grisáceos vecinos. El comentario de `--cota` en `design/tokens.css` ahora deja
+escrito que cualquier ajuste futuro va más oscuro, nunca más claro (0.21 de margen sobre el piso de
+3:1). **`src/secciones/` no se tocó**: sus ~40 usos de `var(--regla)` y la instancia de
+`<LaminaTecnica/>` siguen para la migración sección por sección (ver "Descubierto sobre la marcha").
+`pnpm lint && typecheck && test && build && presupuesto && superficie` en verde (`superficie` sin
+las verificaciones contra la base — `SUPABASE_DB_URL` no estaba en el entorno de esta corrida, igual
+que ya documentaba una sesión anterior).
+
+**Se reemplazó la dirección de arte y sus tokens, «Hoja técnica» → «Casa de remate»** (sesión
+anterior, ver `docs/DECISIONES.md` 2026-09-11): `design/direccion-de-arte.md`, `design/tokens.css` y
+las fuentes de `src/app/layout.tsx` (Archivo + JetBrains Mono, en vez de IBM Plex) ya están en la
+dirección nueva.
 
 **Cerrados los dos defectos de lanzamiento que destapó `docs/LANZAMIENTO.md` (esta sesión):**
 `/a/[handle]` tenía el mismo bug que ya se había resuelto en `/guias/[slug]` — con `web.asesores`
@@ -621,6 +721,25 @@ supuesto que ya sabemos falso.)_
   `infra/repositorios/ajustes.ts`, y los tres constructores de JSON-LD (`Organization`, `Person`,
   `BreadcrumbList`) como funciones puras testeadas. Detalle de las decisiones no obvias en
   `docs/DECISIONES.md`.
+- **`design/direccion-de-arte-v2.md` existía como borrador separado del canónico**, con su propio
+  encabezado diciendo que lo reemplazaba — no era un simple "léelo antes de tocar nada" como asumía
+  el pedido de la tarea de tokens. Quedó resuelto (promovido y borrado) en esa misma tarea.
+- **`--regla` tenía mucho más blast radius del que parecía al planear la migración de tokens**: no
+  eran solo los usos de `src/secciones/` — había 5 call sites también en `src/app/` (páginas de
+  ficha y guía) y `src/shared/ui/avatar-persona.tsx`. **Resuelto fuera de `secciones/` el
+  2026-09-11** (ver el barrido de tokens al principio de este archivo): esos 5 ya están en
+  `--linea`/`--velo`. Dentro de `src/secciones/` siguen los ~40 usos, sección por sección.
+- **`--control` (borde de botones e inputs) quedó como alias transicional a `--cota`** — ver
+  `docs/DECISIONES.md` 2026-09-11 para el detalle y por qué se desvió del plan aprobado en ese
+  momento. **El alias se retiró el 2026-09-11**: los 9 usos ya dicen `var(--cota)` directamente, en
+  `secciones/`, `features/` y `app/` por igual — a diferencia de `--regla`, no era una migración por
+  sección, era un rename puro sin cambio visual.
+- **`.claude/rules/secciones.md` quedó desactualizado, corregido el 2026-09-11**: documentaba "radio
+  0 en todo", "cero sombras" y la retícula dibujada como reglas duras, que «Casa de remate» retira
+  explícitamente. Ver el barrido de reglas al principio de este archivo.
+- **La contingencia de `.guias` en `pnpm build` no hizo falta**: una clase sin regla CSS no rompe
+  `next build` (el div huérfano solo queda sin estilo, no genera error), así que no se agregó el
+  `display: none` que preveía el pedido — la clase simplemente se borró de `tokens.css`.
 
 ## Deuda aceptada
 

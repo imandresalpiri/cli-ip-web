@@ -23,41 +23,6 @@ function extraerHex(token: string): Rgb {
   ]
 }
 
-/** `--control: var(--color-tinta)`: sigue la referencia en vez de asumir a cuál color apunta hoy. */
-function extraerReferenciaDirecta(token: string): string {
-  const patron = new RegExp(`--${token}:\\s*var\\(--([a-z0-9-]+)\\)`)
-  const match = TOKENS_CSS.match(patron)
-  if (!match?.[1]) throw new Error(`--${token} no es un var(--otro-token) directo`)
-  return match[1]
-}
-
-function extraerAlfaDeMezcla(token: string, colorBase: string): number {
-  const patron = new RegExp(
-    `--${token}:\\s*color-mix\\(in oklab, var\\(--${colorBase}\\) (\\d+)%, transparent\\)`,
-  )
-  const match = TOKENS_CSS.match(patron)
-  if (!match?.[1]) throw new Error(`No se encontró --${token} como color-mix de --${colorBase}`)
-  return Number(match[1]) / 100
-}
-
-/**
- * `color-mix(in oklab, X %, transparent)` no reescala el color: solo le pone
- * alfa (confirmado leyendo el valor que resuelve Chromium en la auditoría —
- * el mismo L/a/b que el color de origen). Componer ese color translúcido
- * sobre el fondo es un alpha-blend estándar en sRGB, el mismo que pinta un
- * navegador. Esto es una aproximación en JS puro, sin motor de render: puede
- * diferir en centésimas del valor medido con Chromium en
- * docs/ACCESIBILIDAD.md por redondeo de 8 bits — no lo bastante como para
- * cruzar ningún umbral que este archivo verifique.
- */
-function componerSobreFondo([cr, cg, cb]: Rgb, alfa: number, [fr, fg, fb]: Rgb): Rgb {
-  return [
-    Math.round(cr * alfa + fr * (1 - alfa)),
-    Math.round(cg * alfa + fg * (1 - alfa)),
-    Math.round(cb * alfa + fb * (1 - alfa)),
-  ]
-}
-
 function luminanciaRelativa([r, g, b]: Rgb): number {
   const linealizar = (canal: number) => {
     const n = canal / 255
@@ -80,15 +45,31 @@ describe('contraste real de los tokens derivados', () => {
 
   it('--tenue cumple 4.5:1 contra --color-papel (1.4.3 Contrast Minimum)', () => {
     const papel = extraerHex('color-papel')
-    const carbon = extraerHex('color-carbon')
-    const alfa = extraerAlfaDeMezcla('tenue', 'color-carbon')
-    const compuesto = componerSobreFondo(carbon, alfa, papel)
-    expect(contraste(compuesto, papel)).toBeGreaterThanOrEqual(4.5)
+    const tenue = extraerHex('tenue')
+    expect(contraste(tenue, papel)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('--control cumple 3:1 contra --color-papel (1.4.11 Non-text Contrast)', () => {
+  it('--cota cumple 3:1 contra --color-papel (1.4.11 Non-text Contrast)', () => {
     const papel = extraerHex('color-papel')
-    const colorDeControl = extraerHex(extraerReferenciaDirecta('control'))
-    expect(contraste(colorDeControl, papel)).toBeGreaterThanOrEqual(3)
+    const cota = extraerHex('cota')
+    expect(contraste(cota, papel)).toBeGreaterThanOrEqual(3)
+  })
+
+  it('--color-papel cumple 4.5:1 contra --color-noche (chrome oscuro)', () => {
+    const papel = extraerHex('color-papel')
+    const noche = extraerHex('color-noche')
+    expect(contraste(papel, noche)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('--color-papel cumple 4.5:1 contra --color-tinta (bandas y botones sólidos)', () => {
+    const papel = extraerHex('color-papel')
+    const tinta = extraerHex('color-tinta')
+    expect(contraste(papel, tinta)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('--color-rojo-claro cumple 4.5:1 contra --color-noche-media (único rojizo como texto sobre fondo oscuro)', () => {
+    const rojoClaro = extraerHex('color-rojo-claro')
+    const nocheMedia = extraerHex('color-noche-media')
+    expect(contraste(rojoClaro, nocheMedia)).toBeGreaterThanOrEqual(4.5)
   })
 })

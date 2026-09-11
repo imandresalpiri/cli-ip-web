@@ -1,20 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { formatearTiempoRestante } from '@/shared/fecha'
 
 const CIRCUNFERENCIA = 138
 const UN_DIA_EN_MS = 86_400_000
-const UNA_HORA_EN_MS = 3_600_000
-const UN_MINUTO_EN_MS = 60_000
 
 function formatearRestante(restanteMs: number): string {
-  if (restanteMs <= 0) return 'Subasta cerrada'
-  const dias = Math.floor(restanteMs / UN_DIA_EN_MS)
-  const horas = Math.floor((restanteMs % UN_DIA_EN_MS) / UNA_HORA_EN_MS)
-  const minutos = Math.floor((restanteMs % UNA_HORA_EN_MS) / UN_MINUTO_EN_MS)
-  if (dias > 0) return `${dias.toString()}d ${horas.toString()}h para el cierre`
-  if (horas > 0) return `${horas.toString()}h ${minutos.toString()}m para el cierre`
-  return `${minutos.toString()}m para el cierre`
+  const formato = formatearTiempoRestante(restanteMs)
+  return formato ? `${formato} para el cierre` : 'Subasta cerrada'
 }
 
 function Arco({ proporcionRestante, trazado }: { proporcionRestante: number; trazado: boolean }) {

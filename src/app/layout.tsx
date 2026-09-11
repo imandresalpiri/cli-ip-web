@@ -1,25 +1,27 @@
 import type { Metadata } from 'next'
-import { IBM_Plex_Mono, IBM_Plex_Sans_Condensed } from 'next/font/google'
+import { Archivo, JetBrains_Mono } from 'next/font/google'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { construirOrganizationJsonLd } from '@/entities/ajustes/jsonld'
+import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { ajustesRepositorio } from '@/infra/repositorios/ajustes'
 import { Cabecera } from '@/secciones/global/cabecera'
 import { Pie } from '@/secciones/global/pie'
 import { urlSitio } from '@/shared/config'
 import { JsonLd } from '@/shared/ui/jsonld'
+import { solicitarAsesor } from './_composicion/acciones'
 import './globals.css'
 
-const fuenteCondensada = IBM_Plex_Sans_Condensed({
-  variable: '--fuente-condensada',
+const fuenteDisplay = Archivo({
+  variable: '--fuente-display',
   subsets: ['latin'],
-  weight: ['600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
 })
 
-const fuenteMono = IBM_Plex_Mono({
+const fuenteMono = JetBrains_Mono({
   variable: '--fuente-mono',
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '700'],
   display: 'swap',
 })
 
@@ -36,9 +38,18 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const ajustes = await ajustesRepositorio.obtener()
   const organizacion = ajustes ? construirOrganizationJsonLd(ajustes, urlSitio) : null
+  // La cabecera es global: vive en el layout raíz, sin acceso a la ruta actual
+  // (este sitio no tiene proxy.ts que la exponga). 'boton_general' ya es el
+  // valor que usan otros botones sin contexto de página específico;
+  // 'cabecera' como rutaOrigen distingue en la analítica que salió del
+  // chrome, no de una página puntual. Ver docs/DECISIONES.md.
+  const accionContactoCabecera = solicitarAsesor.bind(null, {
+    fuente: 'boton_general',
+    rutaOrigen: 'cabecera',
+  })
 
   return (
-    <html lang="es" className={`${fuenteCondensada.variable} ${fuenteMono.variable}`}>
+    <html lang="es" className={`${fuenteDisplay.variable} ${fuenteMono.variable}`}>
       <body className="min-h-dvh">
         {organizacion && <JsonLd data={organizacion} />}
         {/* --color-carbon, no --color-rojo: el rojo es del anillo de foco del sitio
@@ -51,9 +62,13 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
           Saltar al contenido
         </a>
         <NuqsAdapter>
-          <Cabecera />
+          <Cabecera
+            botonContacto={
+              <BotonContactar accion={accionContactoCabecera} etiqueta="Contactar asesor" />
+            }
+          />
           <main id="contenido">{children}</main>
-          <Pie nombre={ajustes?.nombre ?? 'El Importador de vehículos'} />
+          <Pie ajustes={ajustes} />
         </NuqsAdapter>
       </body>
     </html>

@@ -13,6 +13,7 @@ import { RejillaVehiculosCargando } from '@/secciones/catalogo/rejilla-vehiculos
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { urlSitio } from '@/shared/config'
 import { JsonLd } from '@/shared/ui/jsonld'
+import { BarraVentaConectada } from '../_composicion/barra-venta'
 import { registrarEvento, solicitarAsesor } from '../_composicion/acciones'
 
 const breadcrumb = construirBreadcrumbListJsonLd([
@@ -50,6 +51,9 @@ export default function Page({ searchParams }: Props) {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <BarraVentaConectada />
+      </Suspense>
       <RegistradorEvento accion={accionEvento} />
       <JsonLd data={breadcrumb} />
       <CabeceraCatalogo />

@@ -1,9 +1,11 @@
+import { Suspense } from 'react'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { ComoFunciona } from '@/secciones/home/como-funciona'
 import { HeroHojaTecnica } from '@/secciones/home/hero-hoja-tecnica'
 import { InventarioReciente } from '@/secciones/home/inventario-reciente'
+import { BarraVentaConectada } from './_composicion/barra-venta'
 import { registrarEvento, solicitarAsesor } from './_composicion/acciones'
 
 export default async function Home() {
@@ -24,6 +26,9 @@ export default async function Home() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <BarraVentaConectada />
+      </Suspense>
       <RegistradorEvento accion={accionEvento} />
       <HeroHojaTecnica
         vehiculo={vehiculoHero}

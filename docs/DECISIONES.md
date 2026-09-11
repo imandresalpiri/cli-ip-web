@@ -661,3 +661,134 @@ a propósito, y hoy ninguna guía lo necesita. `AvatarAsesor` (`shared/ui/`) se 
 `AvatarPersona` al ganar este tercer consumidor que no es un asesor (la firma de una guía): mismo
 componente, mismo criterio de "mover/renombrar recién en el segundo consumidor real" que ya dejó
 `docs/ESTADO.md` sobre `LaminaTecnica`.
+
+## 2026-09-11 — Reemplazar la dirección de arte y sus tokens: «Hoja técnica» → «Casa de remate»
+
+**Contexto:** `design/direccion-de-arte-v2.md` existía como borrador separado del archivo canónico
+`design/direccion-de-arte.md` (que seguía con la dirección vieja), con su propio encabezado
+diciendo "reemplaza por completo" al canónico. Además, el pedido original de esta tarea nombraba
+tokens `--control`, `--apagado` y `--hueco` que ese documento ya no tiene: los dos últimos fueron
+una primera versión de la tabla de derivados con un error de contraste medible (`#7C90A2` da
+3.21:1, `#B5C3CF` da 1.80:1, ninguno cumple 4.5:1 como texto — y `#B5C3CF` pintaba casi invisible el
+"NO" de una condición mientras el "SÍ" llevaba badge verde a contraste pleno), y el documento
+vigente los reemplaza por `--cota` y `--velo`.
+**Decisión:** se promovió `direccion-de-arte-v2.md` a `design/direccion-de-arte.md` (y se borró el
+archivo v2) y se aplicaron sus tokens de color, tipografía, radios y sombras a
+`design/tokens.css` y `src/app/layout.tsx`. Mapeo de qué reemplaza a cada token retirado:
+
+- `--regla` (separador de contenido) → `--linea` (separador visible: borde de tarjeta, sección) o
+  `--linea-2` (separador interno tenue: fila de tabla, fila de `dl`), según el caso.
+- `--guia` (retícula dibujada) → sin reemplazo, la retícula se elimina junto con `.guias`.
+- `--control` (borde de componente interactivo) **no se eliminó**, a diferencia de `--regla` y
+  `--guia`: tiene 9 usos ya en producción (`galeria.tsx` de la ficha, `filtros-catalogo.tsx`,
+  `catalogo-vacio.tsx`, `pantalla-confirmacion.tsx` y las tres páginas `not-found.tsx`) fuera de
+  `src/secciones/`/`src/features/`, en botones e inputs muy visibles — borrarlo les hubiera quitado
+  el borde hasta la próxima migración. Queda como alias transicional, `--control: var(--cota)`, con
+  el valor corregido (3.21:1) en vez del viejo `--color-tinta` sólido.
+  **Alternativas:** usar los nombres literales `--control`/`--apagado`/`--hueco` del pedido original
+  tal cual — descartado porque el documento fuente los declara una versión rota. Eliminar `--control`
+  igual que `--regla` y `--guia`, siguiendo el plan aprobado al pie de la letra — descartado al
+  descubrir en la implementación que tiene un blast radius mayor y más visible (botones, no
+  separadores decorativos) del que se había estimado al planear.
+  **Consecuencia:** queda fácil construir componentes nuevos con radios, sombras y chrome oscuro ya
+  definidos. Queda pendiente, para una tarea de migración por sección: los ~40 usos de
+  `var(--regla)`/`border-(--regla)` en `src/secciones/`, `src/features/`, `src/app/` y
+  `src/shared/ui/` (más amplio de lo que parecía al planear — no se limita a secciones/features)
+  quedan sin resolver (borde `currentColor` por defecto) hasta que se migren; y los 9 usos de
+  `border-(--control)` quedan funcionando vía el alias, pero hay que migrarlos a `--cota` y borrar el
+  alias cuando se haga.
+
+## 2026-09-11 — Barrido de tokens retirados fuera de `src/secciones/`: `--regla` no siempre es `--linea`
+
+**Contexto:** al migrar los 5 usos de `var(--regla)` que quedaban fuera de `src/secciones/`, el
+pedido daba tres baldes genéricos —borde de tarjeta o separador de sección → `--linea`; separador
+interno de fila → `--linea-2`; borde de control interactivo → `--cota`— pero dos de los cinco no
+encajaban en ninguno de los tres: los dos `ring-(--regla)` de `shared/ui/avatar-persona.tsx` (imagen
+y respaldo de iniciales) son el anillo alrededor de un avatar circular, no un borde de tarjeta ni un
+separador.
+**Decisión:** `avatar-persona.tsx` pasa a `--velo`, no a `--linea`. `design/direccion-de-arte.md`
+nombra ese uso explícito en la fila de `--velo` («borde punteado de lámina vacía, **anillo de
+avatar**, píldora de bandera») — no hacía falta inventar un cuarto balde, el documento ya lo había
+decidido. Los otros tres call sites sí entraron en el balde previsto: el borde del `<dialog>` de
+`pantalla-confirmacion.tsx` (panel de una tarjeta, no un separador) y los dos `border-t` de
+`app/guias/[slug]/page.tsx` (antes del botón final) y `app/a/[handle]/page.tsx` (antes del
+inventario) —ambos separadores de sección— pasaron a `--linea`. Ninguno cayó en `--linea-2`
+(separador interno de fila) ni necesitaba `--cota` (ninguno es un control interactivo).
+**Alternativas:** forzar los anillos de avatar a `--linea` por ser el balde "por defecto" del
+pedido — descartado: el documento de dirección de arte ya asigna ese uso a un token distinto y
+puntual, y seguir el balde genérico habría sido ignorar una decisión de diseño ya tomada, por
+conveniencia de categorización.
+**Consecuencia:** de los 5 call sites fuera de `secciones/`, 3 fueron a `--linea` y 2 a `--velo`;
+ninguno a `--linea-2` ni a `--cota`. `--guia` no tenía ningún uso vivo en `src/` — no hubo nada que
+migrar para ese token. `var(--control)` se resolvió aparte, como rename puro a `var(--cota)` en los
+9 usos que tenía (dentro y fuera de `secciones/`, sin distinción: no era una decisión de diseño por
+sección, era corregir un nombre), y el alias transicional de `design/tokens.css` se borró. Dentro de
+`src/secciones/` los ~40 usos de `--regla` siguen sin tocar, sección por sección — mismo criterio de
+tres baldes aplica ahí, más `--velo` si aparece otro anillo o borde punteado.
+
+## 2026-09-11 — La barra de venta es un único Client Component, no solo su contador
+
+**Contexto:** el próximo cierre de subasta se lee cacheado por horas (`cacheLife('hours')`, y el
+perfil no se puede bajar sin sacar la ruta del prerender). El pedido de la barra de venta decía dos
+cosas a la vez: "el servidor manda los cinco próximos y el cliente elige el primero que siga en el
+futuro. Si al montar no queda ninguno vigente, la barra no se renderiza" y, por separado, "solo el
+contador es Client Component". Tomadas literalmente, son incompatibles: si únicamente el número
+ticking es cliente, un componente hijo no puede ocultar a sus hermanos servidos (sede, hora, el
+enlace "N lotes cierran hoy") cuando a esos cinco candidatos se les venció el margen de una hora de
+caché antes de que el visitante real cargara la página.
+**Decisión:** `secciones/global/barra-venta.tsx` es un único `'use client'` que recibe los cinco
+candidatos (`finSubastaUtc`/`ubicacion`/`fechaSubasta`) y el conteo de "cierran hoy" ya resuelto por
+el servidor. Arranca en `null` — nada visible, ni siquiera un "Calculando…" — y un `useEffect` con
+`setInterval` decide cada segundo, vía `seleccionarCierreVigente` (`shared/fecha.ts`, testeada por
+separado), cuál mostrar; si ninguno sigue en el futuro, se queda en `null` y la barra entera
+desaparece. "Solo el contador es cliente" se interpretó como "la única pieza que necesita el reloj
+del visitante es esta, y por eso es la única marcada `'use client'`" — no como "el resto del bloque
+tiene que venir servido y el número solo se inserta al lado".
+**Alternativas:** dividir en un Server Component que sirve sede/hora/enlace con el candidato
+`[0]` (asumiendo que la consulta ya filtró "futuro" al momento de generarse) y un Client Component
+chico solo para el número — descartado porque no puede cumplir "si al montar no queda ninguno
+vigente, la barra no se renderiza": para cuando el visitante carga una página con hasta una hora de
+antigüedad de caché, el candidato `[0]` puede haber cerrado ya, y un hijo cliente no puede esconder
+marcado que ya generó y sirvió su padre servidor.
+**Consecuencia:** sin JS (o antes de hidratar), la barra nunca aparece — es una pérdida aceptada
+porque es contenido efímero (un cierre de subasta) que de cualquier forma no tendría sentido indexar
+con una antigüedad de hasta una hora. El conteo de "cierran hoy" y el límite de "hoy" en
+`America/La_Paz` sí viajan ya resueltos desde el servidor (`finDeHoyEnLaPaz`, offset UTC−4 fijo): el
+cliente nunca vuelve a calcular una zona horaria, solo compara timestamps ya resueltos.
+
+## 2026-09-11 — El botón de contacto de la cabecera no toca `features/contacto/`, y usa `rutaOrigen: 'cabecera'`
+
+**Contexto:** la cabecera es chrome global — vive en `layout.tsx`, se renderiza en cada ruta, y este
+sitio no tiene `proxy.ts` que le exponga la ruta actual del lado del servidor. `.claude/rules/acciones.md`
+prohíbe que el cliente elija `rutaOrigen`: "lo pone el servidor". Además, la tarea prohibía tocar
+home/catálogo/ficha más allá de insertar la barra de venta, y esas tres páginas comparten
+`features/contacto/componentes/boton-contactar.tsx`.
+**Decisión:** el botón de la cabecera reusa `BotonContactar` tal cual, con
+`solicitarAsesor.bind(null, { fuente: 'boton_general', rutaOrigen: 'cabecera' })` compuesto en
+`layout.tsx` — mismo patrón que ya usa `app/page.tsx`. `'boton_general'` ya es el valor para botones
+sin contexto de página específico (lo reusa también `CatalogoVacio` en `/a/[handle]` cuando no hay
+asesores). El punto que late no se agregó dentro de `BotonContactar`: se superpone desde
+`cabecera.tsx`, envolviendo `{botonContacto}` en un contenedor `relative` con un `<span>` absoluto —
+cero cambios en `features/contacto/`.
+**Alternativas:** exponer la ruta actual vía un Client Component con `usePathname()` que arme el
+contexto y lo mande al invocar la acción — descartado porque el cliente terminaría decidiendo
+`rutaOrigen`, justo lo que la regla prohíbe (aunque el dato en sí no sea sensible, la regla no hace
+esa excepción). Agregar un prop `conPunto` a `BotonContactar` para que dibuje su propio punto —
+descartado porque hubiera exigido tocar un componente compartido por cuatro páginas para un detalle
+visual que solo pide la cabecera.
+**Consecuencia:** la analítica de la cabecera queda agrupada bajo un solo `rutaOrigen` fijo
+("cabecera"), no por página — es correcto porque la cabecera es la misma en todas, pero significa
+que no se puede saber desde qué ruta exacta se abrió el botón del chrome, solo que salió del chrome.
+
+## 2026-09-11 — El enlace "N lotes cierran hoy" va a `/vehiculos` sin ordenar por cierre
+
+**Contexto:** la dirección de arte nueva describe una columna "Cierra" ordenable en la tabla del
+catálogo — pero esa tabla es parte del catálogo nuevo (`/vehiculos` con vista tabla/rejilla/lista),
+que todavía no está construido. El catálogo de hoy sigue en la dirección "Hoja técnica" y no tiene
+ningún mecanismo de orden.
+**Decisión:** el enlace de la barra de venta apunta a `/vehiculos` sin ningún query param de orden.
+**Alternativas:** inventar un query param (`?orden=cierre`) que el catálogo actual ignoraría en
+silencio — descartado por ser un enlace que promete un comportamiento que el destino no cumple.
+**Consecuencia:** cuando se construya el catálogo nuevo con su columna "Cierra" ordenable, hay que
+volver a este enlace y sumarle el parámetro correspondiente — queda anotado acá para que esa tarea
+no lo pase por alto.

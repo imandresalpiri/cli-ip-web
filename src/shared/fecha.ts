@@ -31,3 +31,62 @@ const FORMATEADOR_LEGAL = new Intl.DateTimeFormat('es-BO', {
 export function formatearFechaLegal(fecha: string): string {
   return FORMATEADOR_LEGAL.format(new Date(fecha))
 }
+
+// UTC−4 fijo, sin horario de verano (Bolivia no lo usa). No usar `Intl` con
+// `timeZone: 'America/La_Paz'` ni la zona del runtime: el resultado tiene que
+// ser el mismo sin importar dónde corra el proceso que llama a esta función.
+const OFFSET_LA_PAZ_MS = 4 * 60 * 60 * 1000
+
+/**
+ * El instante (en UTC) que marca las 23:59:59.999 de "hoy" en La Paz, dado un
+ * `ahora` en UTC. Pura: quien la llama decide qué es "ahora" — así se puede
+ * usar de forma segura del lado del servidor, detrás de `'use cache'` o de
+ * `await connection()`, sin que esta función misma toque `new Date()`.
+ */
+export function finDeHoyEnLaPaz(ahora: Date): Date {
+  const local = new Date(ahora.getTime() - OFFSET_LA_PAZ_MS)
+  const finLocalMs = Date.UTC(
+    local.getUTCFullYear(),
+    local.getUTCMonth(),
+    local.getUTCDate(),
+    23,
+    59,
+    59,
+    999,
+  )
+  return new Date(finLocalMs + OFFSET_LA_PAZ_MS)
+}
+
+const UN_DIA_EN_MS = 86_400_000
+const UNA_HORA_EN_MS = 3_600_000
+const UN_MINUTO_EN_MS = 60_000
+
+/**
+ * El desglose d/h/m de un tiempo restante, sin sufijo — cada pantalla que lo
+ * usa (cuenta regresiva de la ficha, barra de venta) le agrega el suyo.
+ * `null` cuando ya venció: cada pantalla decide qué mostrar en ese caso, esta
+ * función no inventa un texto genérico de "vencido".
+ */
+export function formatearTiempoRestante(restanteMs: number): string | null {
+  if (restanteMs <= 0) return null
+  const dias = Math.floor(restanteMs / UN_DIA_EN_MS)
+  const horas = Math.floor((restanteMs % UN_DIA_EN_MS) / UNA_HORA_EN_MS)
+  const minutos = Math.floor((restanteMs % UNA_HORA_EN_MS) / UN_MINUTO_EN_MS)
+  if (dias > 0) return `${dias.toString()}d ${horas.toString()}h`
+  if (horas > 0) return `${horas.toString()}h ${minutos.toString()}m`
+  return `${minutos.toString()}m`
+}
+
+/**
+ * El primero de una lista ordenada ascendente cuyo cierre sigue en el futuro,
+ * o `null` si ya vencieron todos. Recibe `ahoraMs` en vez de calcularlo: el
+ * servidor manda varios candidatos porque su propia lectura puede tener hasta
+ * una hora de antigüedad (`cacheLife('hours')`), y es el cliente quien sabe
+ * qué hora es de verdad al momento de montar.
+ */
+export function seleccionarCierreVigente<T extends { finSubastaUtc: string }>(
+  cierres: T[],
+  ahoraMs: number,
+): T | null {
+  return cierres.find((cierre) => new Date(cierre.finSubastaUtc).getTime() > ahoraMs) ?? null
+}

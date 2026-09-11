@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { ajustesRepositorio } from '@/infra/repositorios/ajustes'
@@ -12,6 +13,7 @@ import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { urlSitio } from '@/shared/config'
 import { ORIGENES_VEHICULO, type OrigenVehiculo } from '@/shared/tipos/dominio'
 import { JsonLd } from '@/shared/ui/jsonld'
+import { BarraVentaConectada } from '../../../_composicion/barra-venta'
 import { registrarEvento, solicitarAsesor } from '../../../_composicion/acciones'
 
 // Sin generateStaticParams (el inventario cambia seguido y hoy puede estar
@@ -66,23 +68,28 @@ export default async function Page({ params }: Props) {
   ])
 
   return (
-    <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
-      <RegistradorEvento accion={accionEvento} />
-      <JsonLd data={breadcrumb} />
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Galeria imagenes={vehiculo.imagenes} titulo={vehiculo.titulo} />
-        <div>
-          <p className="etiqueta">{vehiculo.marca ?? vehiculo.titulo}</p>
-          <h1 className="display text-carbon mt-1 text-4xl">{vehiculo.titulo}</h1>
-          <TablaTecnica vehiculo={vehiculo} />
-          {vehiculo.origen === 'usa' ? <BloqueSubasta vehiculo={vehiculo} /> : null}
-          <BloquePrecio
-            vehiculo={vehiculo}
-            mostrarBob={ajustes?.mostrarBob ?? false}
-            botonContacto={<BotonContactar accion={accionContacto} />}
-          />
+    <>
+      <Suspense fallback={null}>
+        <BarraVentaConectada />
+      </Suspense>
+      <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
+        <RegistradorEvento accion={accionEvento} />
+        <JsonLd data={breadcrumb} />
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Galeria imagenes={vehiculo.imagenes} titulo={vehiculo.titulo} />
+          <div>
+            <p className="etiqueta">{vehiculo.marca ?? vehiculo.titulo}</p>
+            <h1 className="display text-carbon mt-1 text-4xl">{vehiculo.titulo}</h1>
+            <TablaTecnica vehiculo={vehiculo} />
+            {vehiculo.origen === 'usa' ? <BloqueSubasta vehiculo={vehiculo} /> : null}
+            <BloquePrecio
+              vehiculo={vehiculo}
+              mostrarBob={ajustes?.mostrarBob ?? false}
+              botonContacto={<BotonContactar accion={accionContacto} />}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }

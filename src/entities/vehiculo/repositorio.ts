@@ -27,4 +27,7 @@ export interface VehiculoRepositorio {
   destacados(limite?: number): Promise<Vehiculo[]>
   masReciente(): Promise<Vehiculo | null>
   opcionesDisponibles(): Promise<OpcionesFiltro>
+  /** Los próximos cierres de subasta, ascendente por `finSubastaUtc`. Solo trae
+   * vehículos con `finSubastaUtc` no nulo y futuro — en la práctica, solo `usa`. */
+  proximosCierres(limite?: number): Promise<Vehiculo[]>
 }

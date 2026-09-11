@@ -103,6 +103,23 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
     return data ? mapearFilaVehiculo(data) : null
   },
 
+  async proximosCierres(limite = 5) {
+    'use cache'
+    cacheTag('catalogo')
+    cacheLife('hours')
+    // `new Date()` es seguro acá: toda la función está detrás de 'use cache',
+    // así que el "ahora" que usa el filtro queda fijo en el resultado cacheado
+    // hasta la próxima revalidación, no se recalcula por request.
+    const { data } = await supabasePublico
+      .from('vehiculos')
+      .select('*')
+      .not('fin_subasta_utc', 'is', null)
+      .gt('fin_subasta_utc', new Date().toISOString())
+      .order('fin_subasta_utc', { ascending: true })
+      .limit(limite)
+    return (data ?? []).map(mapearFilaVehiculo)
+  },
+
   async opcionesDisponibles() {
     'use cache'
     cacheTag('catalogo')

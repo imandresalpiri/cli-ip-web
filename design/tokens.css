@@ -1,4 +1,4 @@
-/* Tokens de la dirección de arte «Hoja técnica».
+/* Tokens de la dirección de arte «Casa de remate».
  * Se importa desde src/app/globals.css DESPUÉS de `@import "tailwindcss"`.
  *
  * Regla de Tailwind 4: `@theme` para lo que debe generar utilidades (bg-tinta, text-carbon);
@@ -9,23 +9,20 @@
 
 @theme {
   /* ── Color ─────────────────────────────────────────────────────────────
-   * Colores medidos del archivo del logotipo, no aproximados. Los CONTRASTES
-   * de abajo son otra cosa: hasta la auditoría de accesibilidad de
-   * 2026-09-10 (docs/ACCESIBILIDAD.md) decían 15.4:1 / 7.1:1 / 5.9:1 / 5.5:1 /
-   * 5.3:1, y ninguno de los cinco coincidía con lo que un navegador real
-   * pinta — se verificó con una sanidad de control (negro sobre blanco da
-   * 21:1 exacto con la misma fórmula) antes de asumir que el número viejo,
-   * no el cálculo, era el que estaba mal. Recalculados componiendo el píxel
-   * real (Playwright + Chromium, no a mano):
+   * Tinta y rojo son los colores medidos del archivo del logotipo
+   * (design/marca.md), no se tocan. El resto de la paleta (chrome de noche,
+   * papel, semánticos) es nuevo con esta dirección.
    *
-   *   carbon/papel 16.12:1 · tinta/papel 8.07:1 · tenue/papel 4.66:1 · rojo/papel 5.66:1
+   * Contrastes recalculados a mano con la fórmula de contraste relativo de
+   * WCAG (no de memoria — es el error que este archivo ya documentó una vez
+   * en su versión anterior, cuando el comentario traía tres números que no
+   * coincidían con lo que pintaba un navegador real):
    *
-   * «rojo/papel» y el viejo «blanco/rojo» son el mismo par de colores — acá
-   * no hay un token de blanco puro, todo el sitio usa --color-papel — así
-   * que un contraste no puede dar dos números distintos según a cuál lado se
-   * llame fondo; que el comentario anterior trajera 5.5:1 y 5.3:1 para el
-   * mismo par ya era la pista de que no se habían medido de verdad.
-   * `src/shared/contraste-tokens.test.ts` recalcula tenue y --control (más
+   *   carbon/papel 16.12:1 · tinta/papel 8.07:1 (mismo par que papel/tinta,
+   *   un contraste no puede dar dos números según a cuál lado se llame
+   *   fondo) · papel/noche 17.93:1 · tenue/papel 5.57:1 · cota/papel 3.21:1
+   *
+   * `src/shared/contraste-tokens.test.ts` recalcula --tenue y --cota (más
    * abajo) desde estos mismos tokens en cada corrida — si alguno baja de su
    * mínimo, el test falla antes que el comentario vuelva a mentir.
    */
@@ -33,19 +30,41 @@
   --color-tinta-oscura: #0d3f63; /* hover de superficies en tinta */
   --color-rojo: #c22630;
   --color-rojo-oscuro: #a11d26;
+  /* El único rojizo que puede ir como TEXTO sobre fondo oscuro (7.91:1 contra
+   * --color-noche-media): --color-rojo ahí da 1.43:1 contra --color-tinta, muy
+   * por debajo de cualquier mínimo. --color-rojo sigue siendo el único rojo
+   * como bloque o fondo de badge. */
+  --color-rojo-claro: #ff9a9f;
   --color-papel: #fbfcfd;
-  --color-papel-hondo: #f2f5f8; /* hover de fila, fondo de lámina */
+  --color-papel-hondo: #f1f5f9; /* bandas alternas, hover de fila, chips neutros */
   --color-carbon: #0b2033;
 
-  --color-ok: #1b7a4b;
-  --color-aviso: #9a6206;
+  /* Chrome oscuro: cabecera, pie, barra de venta, thead de tabla, panel de lote. */
+  --color-noche: #061524;
+  --color-noche-media: #0c2337;
+  --color-noche-borde: #16354f;
+  --color-noche-honda: #04101c;
 
-  /* ── Espaciado y retícula ──────────────────────────────────────────────*/
+  --color-ok: #16704a; /* 5.4:1 sobre #E7F3ED, el fondo del badge afirmativo */
+  --color-aviso: #8a5806; /* badge de código de título, avisos de dato faltante */
+
+  /* ── Espaciado y retícula ──────────────────────────────────────────────
+   * Sin cambios en esta tarea: la dirección nueva pide márgenes fijos de
+   * 24px, pero --spacing-margen ya alimenta la utilidad `px-margen` que usan
+   * las secciones existentes, y tocarlo hoy les movería el layout antes de
+   * que se migren. Queda para la tarea de chrome global.
+   */
   --spacing-margen: clamp(1.1rem, 4vw, 3.2rem);
   --spacing-seccion: clamp(2.6rem, 6vw, 5.6rem);
 
-  /* ── Radios: cero, y es una decisión ───────────────────────────────────*/
-  --radius-nada: 0px;
+  /* ── Radios y sombras: la regla de "radio 0, cero sombras" se retira ────*/
+  --radius-chico: 5px; /* badges, inputs, botones de barra */
+  --radius: 7px; /* botones de acción, miniaturas */
+  --radius-panel: 12px; /* tarjetas, paneles, tablas */
+  --radius-pildora: 999px; /* chips de filtro activo, banderas de subasta */
+
+  --shadow-carta: 0 1px 2px rgba(11, 32, 51, 0.04); /* reposo de una tarjeta */
+  --shadow-alzada: 0 20px 42px -24px rgba(11, 32, 51, 0.55); /* hover de tarjeta/panel pegajoso */
 }
 
 /* ── Tipografía ────────────────────────────────────────────────────────────
@@ -53,44 +72,49 @@
  * variables — las que inyecta next/font. Sin `inline`, Tailwind copia el texto
  * `var(--fuente-mono)` en vez de resolverlo, y la utilidad queda rota.
  *
- * Dos familias descargadas. La tercera voz es la pila del sistema y no cuesta
- * un byte: es lo que mantiene el presupuesto de fuentes en dos.
+ * Dos familias, Archivo y JetBrains Mono. La pila del sistema (tercera voz de
+ * la dirección anterior) se retira: Archivo lee bien a 17px, así que el
+ * presupuesto de fuentes baja en vez de subir.
  */
 @theme inline {
-  --font-display: var(--fuente-condensada), 'Archivo Narrow', 'Arial Narrow', sans-serif;
+  --font-display: var(--fuente-display), Arial, sans-serif;
   --font-mono: var(--fuente-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-lectura: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 :root {
-  /* Derivados. No inventes grises: todo sale de la tinta o del carbón. */
-  --guia: color-mix(in oklab, var(--color-tinta) 18%, transparent);
-
-  /* --regla es un separador, no un control. Divide dos bandas de contenido
-   * (una fila de otra, una sección de otra) donde el espaciado ya comunica
-   * la agrupación — WCAG 1.4.11 no exige contraste ahí, y por eso mide solo
-   * 1.80:1 contra --color-papel (docs/ACCESIBILIDAD.md, auditoría de
-   * 2026-09-10): nunca fue un requisito que --regla incumpliera, es un
-   * separador decorativo que no necesita competir con el fondo.
+  /* Derivados de texto y borde. Valores planos, medidos contra --color-papel
+   * (ver la tabla de arriba) — ya no `color-mix()`: la versión anterior de
+   * esta sección mezclaba tinta/carbón con transparencia para --guia/--regla/
+   * --control, y --control terminaba coincidiendo por casualidad con
+   * --color-tinta sólido. Acá cada uno tiene su propio valor medido.
    */
-  --regla: color-mix(in oklab, var(--color-tinta) 34%, transparent);
+  --tenue: #52697c; /* 5.57:1 — el único token de texto secundario, mono o corrido */
 
-  /* --control es el borde de un elemento con el que se interactúa: un
-   * <select>, un <input>, un botón de solo borde. Ahí el borde SÍ es el
-   * límite de un componente de interfaz y WCAG 1.4.11 exige 3:1 contra el
-   * fondo. Es --color-tinta sólido (8.07:1 contra --color-papel, ya
-   * verificado arriba), no un color-mix nuevo: reusa la relación que ya
-   * está medida en vez de inventar una intermedia.
+  /* --cota es el borde de un elemento con el que se interactúa: un <select>,
+   * un <input>, un botón de solo borde, un chip, la paginación — ahí WCAG
+   * 1.4.11 exige 3:1 contra el fondo, y da 3.21:1: al límite, documentado
+   * como tal. También sirve para una cifra decorativa de 24px o más.
    *
-   * NO fusiones esto con --regla. Los dos se ven parecidos —el mismo tono,
-   * distinta intensidad— y por eso es tentador unificarlos la próxima vez
-   * que se retoque esta sección; son dos criterios distintos (decoración vs.
-   * componente de interfaz) que llegan al mismo tono por coincidencia, no
-   * porque sea el mismo borde con dos nombres.
+   * NO la uses como separador de contenido — para eso están --linea y
+   * --linea-2, que son decorativos y no necesitan cumplir 3:1. Los dos
+   * grupos parecen el mismo azul grisáceo pero responden a criterios
+   * distintos (componente de interfaz vs. decoración).
+   *
+   * Cualquier ajuste futuro de este valor va más oscuro, nunca más claro:
+   * 3.21:1 tiene apenas 0.21 de margen sobre el piso de 3:1 que exige WCAG
+   * 1.4.11, así que aclararlo lo manda directo bajo el mínimo.
    */
-  --control: var(--color-tinta);
+  --cota: #7c90a2; /* 3.21:1 */
 
-  --tenue: color-mix(in oklab, var(--color-carbon) 62%, transparent);
+  --linea: #dbe4ec; /* 1.32:1, decorativo — borde de tarjeta, separador de sección */
+  --linea-2: #edf2f7; /* 1.11:1, decorativo — separador interno: fila de tabla, fila de dl */
+  --velo: #c3d2df; /* 1.50:1, decorativo — borde punteado de lámina vacía, anillo de avatar */
+  --sobre-tinta: rgba(
+    251,
+    252,
+    253,
+    0.86
+  ); /* 6.9:1 sobre --color-tinta — texto corrido sobre banda de tinta */
 
   /* Escala tipográfica fluida. El cuerpo NO se toca: 17px es el piso de lectura. */
   --paso--2: clamp(0.66rem, 0.63rem + 0.14vw, 0.75rem);
@@ -99,9 +123,9 @@
   --paso-1: clamp(1.18rem, 1.09rem + 0.46vw, 1.5rem);
   --paso-2: clamp(1.4rem, 1.24rem + 0.78vw, 1.95rem);
   --paso-3: clamp(1.66rem, 1.4rem + 1.3vw, 2.6rem);
-  --display: clamp(2.4rem, 7.6vw, 6.6rem);
+  --display: clamp(1.7rem, 3.4vw, 2.9rem);
 
-  --ancho-max: 1320px;
+  --ancho-max: 1440px;
   --alto-header: 4.25rem;
 
   color-scheme: light;
@@ -115,21 +139,21 @@ html {
 body {
   background: var(--color-papel);
   color: var(--color-carbon);
-  font-family: var(--font-lectura);
+  font-family: var(--font-display);
   font-size: var(--paso-0);
-  line-height: 1.6;
+  line-height: 1.7;
   font-synthesis-weight: none;
 }
 
-/* Titular: line-height < 1 y tracking negativo solo funcionan en tamaño grande.
- * Es lo que hace que se lea como una decisión y no como un font-size subido. */
+/* Titular: line-height 1 y tracking negativo solo funcionan en tamaño grande.
+ * Sin versales — en una página densa el h1 compite con la tabla, y las
+ * versales rompen los nombres de vehículo. */
 .display {
   font-family: var(--font-display);
   font-size: var(--display);
   font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.028em;
-  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -190,7 +214,7 @@ p {
   list-style: decimal;
 }
 .cuerpo-guia blockquote {
-  border-left: 2px solid var(--regla);
+  border-left: 2px solid var(--linea);
   padding-left: 1rem;
   color: var(--tenue);
   max-width: 68ch;
@@ -220,37 +244,14 @@ p {
 }
 .cuerpo-guia hr {
   border: none;
-  border-top: 1px solid var(--regla);
-}
-
-/* ── La retícula dibujada: el recurso central de la dirección ────────────
- * pointer-events:none y aria-hidden. Bajo 760px se apaga: doce líneas en un
- * teléfono son ruido, no estructura.
- */
-.guias {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to right,
-    var(--guia) 0 1px,
-    transparent 1px calc(100% / 12)
-  );
-  background-size: calc(100% - 2 * var(--spacing-margen)) 100%;
-  background-position: var(--spacing-margen) 0;
-  background-repeat: no-repeat;
-}
-@media (max-width: 760px) {
-  .guias {
-    display: none;
-  }
+  border-top: 1px solid var(--linea);
 }
 
 /* ── Foco que sobrevive a cualquier fondo del sitio ──────────────────────
- * Única excepción declarada al «radio 0, cero sombras» de la dirección de arte:
- * el box-shadow acá NO es una sombra, es el anillo exterior que garantiza 3:1
- * sobre cualquier fondo, y los 2px de radio evitan que las esquinas del anillo
- * se coman el glifo. Es un requisito de accesibilidad y manda sobre el estilo.
+ * El box-shadow acá NO es una sombra decorativa, es el anillo exterior que
+ * garantiza 3:1 sobre cualquier fondo, y los 2px de radio evitan que las
+ * esquinas del anillo se coman el glifo. Es un requisito de accesibilidad y
+ * manda sobre el estilo — no lo pises con `outline: none`.
  */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--color-rojo);
@@ -259,32 +260,10 @@ p {
   border-radius: 2px;
 }
 
-/* ── Revelado: estado base LEGIBLE, la animación solo esconde ────────────
- * Al revés (opacity:0 de base) es el bug que deja media página en blanco en
- * Firefox y arruina el LCP en todos lados si el JS tarda.
- * `animation-timeline` va DESPUÉS del atajo `animation` o no aplica.
- */
-.revelar {
-  opacity: 1;
-}
-@supports (animation-timeline: view()) {
-  @media not (prefers-reduced-motion: reduce) {
-    .revelar {
-      animation: revelar linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 26%;
-    }
-  }
-}
-@keyframes revelar {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-}
-
-/* El punto de «subasta en curso»: el único bucle del sitio (ver
- * design/direccion-de-arte.md). Vive en la cuenta regresiva de la ficha. */
+/* El punto de «subasta en curso»: uno de los bucles del sitio (ver
+ * design/direccion-de-arte.md). Vive en la cuenta regresiva de la ficha y,
+ * con esta dirección, también en la barra de venta y otros lugares donde
+ * algo cierra hoy. */
 @keyframes latir {
   0%,
   100% {
