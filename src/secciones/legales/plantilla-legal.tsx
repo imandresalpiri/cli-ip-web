@@ -15,7 +15,7 @@ type Props = {
   children: ReactNode
 }
 
-/** La plantilla compartida de las cinco páginas legales — hoy solo la usa `/legales/cookies`. */
+/** La plantilla compartida de las cinco páginas legales. */
 export function PlantillaLegal({
   titulo,
   bajada,

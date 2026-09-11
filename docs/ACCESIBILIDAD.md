@@ -1,9 +1,8 @@
 # Auditoría de accesibilidad
 
-> Este documento es el insumo real de `/legales/accesibilidad` (todavía no escrita — bloqueada por
-> P-25/P-26 del brief legal, ambas respondidas en esta sesión). No declara conformidad: reporta lo
-> que se auditó, con qué método, qué se corrigió y qué sigue incumplido, con su criterio y su
-> medición. Quien redacte esa página parte de acá, no audita de nuevo.
+> Este documento es el insumo real de `/legales/accesibilidad` (construida y publicada). No declara
+> conformidad: reporta lo que se auditó, con qué método, qué se corrigió y qué sigue incumplido, con
+> su criterio y su medición. Quien redacte esa página parte de acá, no audita de nuevo.
 >
 > **2026-09-10, segunda vuelta:** las tres escaladas que dejó abiertas la primera auditoría —el
 > contraste de los bordes de control, el comentario falso de `--tenue`, y el modal sin trampa de

@@ -5,12 +5,11 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-10
-**Fase actual:** 3 — Legales, **en curso**. `/legales/cookies` y `/legales/privacidad` y la
-plantilla compartida de las cinco páginas legales ya están construidas y verificadas (`pnpm lint &&
-typecheck && test && build && presupuesto && superficie` en verde); las otras tres siguen sin
-escribir, y dos —Términos y Aviso legal— siguen bloqueadas por preguntas del brief sin responder
-(Accesibilidad ya no tiene preguntas abiertas, pero su página tampoco se escribió todavía) — ver «En
-curso» más abajo. Fase 2 — Asesores,
+**Fase actual:** 3 — Legales, **en curso**. `/legales/cookies`, `/legales/privacidad` y
+`/legales/accesibilidad` (tercera, esta sesión) y la plantilla compartida de las cinco páginas
+legales ya están construidas y verificadas (`pnpm lint && typecheck && test && build && presupuesto
+&& superficie` en verde); las otras dos —Términos y Aviso legal— siguen sin escribir, bloqueadas por
+preguntas del brief sin responder — ver «En curso» más abajo. Fase 2 — Asesores,
 **cerrada y verificada**. `/asesores`
 (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
@@ -175,10 +174,20 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   bloqueaban la página, pero sin ellas no había plazo de respuesta ni responsable que declarar) y
   verificó P-20 (sigue abierta — ver la entrada de `/legales/privacidad` en «Funcionando»). P-18
   sigue bloqueando **la lectura de testimonios**, no la página de privacidad: esta no los menciona.
-- **Las otras tres páginas legales siguen sin escribir**, aunque Accesibilidad ya no tiene preguntas
-  abiertas (P-25 y P-26 se respondieron esta sesión, ver el bullet de la auditoría más abajo):
-  Términos (P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31) y Aviso legal (P-27 a P-32) siguen
-  bloqueadas por el resto del brief. **Ninguna de las cinco pasó por abogado todavía**, como exige
+- **`/legales/accesibilidad` está construida y publicada** (esta sesión), tercera página sobre la
+  plantilla compartida, sin variantes nuevas. Contenido redactado para un visitante a partir de
+  `docs/ACCESIBILIDAD.md` (ese documento no se enlaza desde la página — es el insumo interno): el
+  objetivo WCAG 2.2 AA, por qué no se declara conformidad, el canal de reporte (mismo WhatsApp y
+  mismo plazo de 15 días hábiles para responder, no para resolver, que ya usa `/legales/privacidad`)
+  arriba y no al final, la fecha y el método de la última revisión, qué se corrigió sin listarlo como
+  logro, y qué sigue sin poder evaluarse de forma automática. La fecha de la revisión sale de una
+  sola constante en `src/app/legales/accesibilidad/page.tsx` (`FECHA_ACTUALIZACION`), pasada tanto al
+  sello «Actualizado el» de la plantilla como al cuerpo del texto — no está escrita a mano dos veces.
+  `EnlacesLegales` ahora cruza en los tres sentidos (test actualizado), y el pie y `sitemap.ts` la
+  suman solos porque los dos leen `PAGINAS_LEGALES`.
+- **Las otras dos páginas legales siguen sin escribir**: Términos (P-01, P-02, P-04, P-08, P-09,
+  P-27, P-28, P-29, P-31) y Aviso legal (P-27 a P-32) siguen bloqueadas por el resto del brief.
+  **Ninguna de las tres construidas pasó por abogado todavía**, como exige
   `.claude/rules/legales.md:73-76` — y dentro de `/legales/privacidad` quedan además dos afirmaciones
   marcadas `[sin verificar]` en el propio texto, a la espera de esa revisión.
 - **Primera auditoría de accesibilidad real, `docs/ACCESIBILIDAD.md`** (esta sesión): axe-core +

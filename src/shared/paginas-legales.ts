@@ -13,4 +13,5 @@ export type PaginaLegal = {
 export const PAGINAS_LEGALES: PaginaLegal[] = [
   { slug: 'cookies', titulo: 'Política de cookies' },
   { slug: 'privacidad', titulo: 'Política de privacidad' },
+  { slug: 'accesibilidad', titulo: 'Accesibilidad' },
 ]
