@@ -26,7 +26,7 @@ export function CatalogoVacio({ filtrosActivos, botonContacto, asesor }: Props) 
         {filtrosActivos ? (
           <Link
             href={asesor ? `/a/${asesor.handle}` : '/vehiculos'}
-            className="etiqueta border-(--regla) flex h-12 items-center border px-6"
+            className="etiqueta border-(--control) flex h-12 items-center border px-6"
           >
             {asesor ? 'Ver todo el inventario' : 'Ver todo el catálogo'}
           </Link>

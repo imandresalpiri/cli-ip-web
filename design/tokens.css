@@ -9,9 +9,25 @@
 
 @theme {
   /* ── Color ─────────────────────────────────────────────────────────────
-   * Medidos del archivo del logotipo, no aproximados.
-   * Contrastes verificados: carbon/papel 15.4:1 · tinta/papel 7.1:1
-   *                         tenue/papel 5.9:1 · rojo/papel 5.5:1 · blanco/rojo 5.3:1
+   * Colores medidos del archivo del logotipo, no aproximados. Los CONTRASTES
+   * de abajo son otra cosa: hasta la auditoría de accesibilidad de
+   * 2026-09-10 (docs/ACCESIBILIDAD.md) decían 15.4:1 / 7.1:1 / 5.9:1 / 5.5:1 /
+   * 5.3:1, y ninguno de los cinco coincidía con lo que un navegador real
+   * pinta — se verificó con una sanidad de control (negro sobre blanco da
+   * 21:1 exacto con la misma fórmula) antes de asumir que el número viejo,
+   * no el cálculo, era el que estaba mal. Recalculados componiendo el píxel
+   * real (Playwright + Chromium, no a mano):
+   *
+   *   carbon/papel 16.12:1 · tinta/papel 8.07:1 · tenue/papel 4.66:1 · rojo/papel 5.66:1
+   *
+   * «rojo/papel» y el viejo «blanco/rojo» son el mismo par de colores — acá
+   * no hay un token de blanco puro, todo el sitio usa --color-papel — así
+   * que un contraste no puede dar dos números distintos según a cuál lado se
+   * llame fondo; que el comentario anterior trajera 5.5:1 y 5.3:1 para el
+   * mismo par ya era la pista de que no se habían medido de verdad.
+   * `src/shared/contraste-tokens.test.ts` recalcula tenue y --control (más
+   * abajo) desde estos mismos tokens en cada corrida — si alguno baja de su
+   * mínimo, el test falla antes que el comentario vuelva a mentir.
    */
   --color-tinta: #12527e;
   --color-tinta-oscura: #0d3f63; /* hover de superficies en tinta */
@@ -49,7 +65,31 @@
 :root {
   /* Derivados. No inventes grises: todo sale de la tinta o del carbón. */
   --guia: color-mix(in oklab, var(--color-tinta) 18%, transparent);
+
+  /* --regla es un separador, no un control. Divide dos bandas de contenido
+   * (una fila de otra, una sección de otra) donde el espaciado ya comunica
+   * la agrupación — WCAG 1.4.11 no exige contraste ahí, y por eso mide solo
+   * 1.80:1 contra --color-papel (docs/ACCESIBILIDAD.md, auditoría de
+   * 2026-09-10): nunca fue un requisito que --regla incumpliera, es un
+   * separador decorativo que no necesita competir con el fondo.
+   */
   --regla: color-mix(in oklab, var(--color-tinta) 34%, transparent);
+
+  /* --control es el borde de un elemento con el que se interactúa: un
+   * <select>, un <input>, un botón de solo borde. Ahí el borde SÍ es el
+   * límite de un componente de interfaz y WCAG 1.4.11 exige 3:1 contra el
+   * fondo. Es --color-tinta sólido (8.07:1 contra --color-papel, ya
+   * verificado arriba), no un color-mix nuevo: reusa la relación que ya
+   * está medida en vez de inventar una intermedia.
+   *
+   * NO fusiones esto con --regla. Los dos se ven parecidos —el mismo tono,
+   * distinta intensidad— y por eso es tentador unificarlos la próxima vez
+   * que se retoque esta sección; son dos criterios distintos (decoración vs.
+   * componente de interfaz) que llegan al mismo tono por coincidencia, no
+   * porque sea el mismo borde con dos nombres.
+   */
+  --control: var(--color-tinta);
+
   --tenue: color-mix(in oklab, var(--color-carbon) 62%, transparent);
 
   /* Escala tipográfica fluida. El cuerpo NO se toca: 17px es el piso de lectura. */

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import type { ResultadoSolicitud } from '@/entities/solicitud/tipos'
 import { leerOCrearVisitorToken } from '@/shared/visitante'
 import { PantallaConfirmacion } from './pantalla-confirmacion'
@@ -14,6 +14,7 @@ export function BotonContactar({ accion, etiqueta = 'Contactar asesor disponible
   const [resultado, setResultado] = useState<ResultadoSolicitud | null>(null)
   const [hayError, setHayError] = useState(false)
   const [pendiente, iniciarTransicion] = useTransition()
+  const botonRef = useRef<HTMLButtonElement>(null)
 
   function contactar() {
     setHayError(false)
@@ -27,9 +28,20 @@ export function BotonContactar({ accion, etiqueta = 'Contactar asesor disponible
     })
   }
 
+  function cerrarConfirmacion() {
+    setResultado(null)
+    // El botón puede haber perdido el foco al deshabilitarse mientras la
+    // acción estaba pendiente (un elemento deshabilitado no es enfocable),
+    // así que <dialog> no siempre tiene a dónde devolverlo por su cuenta —
+    // se hace explícito acá en vez de confiar solo en su comportamiento
+    // nativo al cerrar.
+    botonRef.current?.focus()
+  }
+
   return (
     <>
       <button
+        ref={botonRef}
         type="button"
         onClick={contactar}
         disabled={pendiente}
@@ -42,9 +54,7 @@ export function BotonContactar({ accion, etiqueta = 'Contactar asesor disponible
           No se pudo completar. Probá de nuevo en un momento.
         </p>
       )}
-      {resultado && (
-        <PantallaConfirmacion resultado={resultado} onCerrar={() => setResultado(null)} />
-      )}
+      {resultado && <PantallaConfirmacion resultado={resultado} onCerrar={cerrarConfirmacion} />}
     </>
   )
 }

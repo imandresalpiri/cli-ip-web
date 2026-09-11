@@ -34,6 +34,57 @@ test('un visitante filtra el catálogo, abre una ficha y contacta a un asesor', 
   await expect(enlaceWhatsApp).toHaveAttribute('href', /^https:\/\/wa\.me\//)
 })
 
+test('el mismo recorrido, solo con teclado: abrir, operar, cerrar con Escape y volver', async ({
+  page,
+}) => {
+  await page.goto('/')
+
+  // Sin mouse: tabular hasta que el foco llegue al botón de contacto. Sin un
+  // número fijo de tabs — depende de cuántos enlaces tenga la nav ese día —
+  // con un tope para no colgar el test si el botón desaparece de la página.
+  const botonContacto = page.getByRole('button', { name: 'Contactar asesor disponible' })
+  for (let intentos = 0; intentos < 20; intentos++) {
+    if (await botonContacto.evaluate((el) => el === document.activeElement)) break
+    await page.keyboard.press('Tab')
+  }
+  await expect(botonContacto).toBeFocused()
+
+  await page.keyboard.press('Enter')
+
+  const confirmacion = page.getByRole('dialog', { name: 'Contacto confirmado' })
+  await expect(confirmacion).toBeVisible()
+
+  // Operar los dos controles del modal por teclado, en el orden en que el
+  // propio `<dialog>` los ordena al abrir (el foco entra en el primero).
+  const enlaceWhatsApp = confirmacion.getByRole('link', { name: 'Abrir WhatsApp' })
+  const botonCerrar = confirmacion.getByRole('button', { name: 'Cerrar' })
+  await expect(enlaceWhatsApp).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(botonCerrar).toBeFocused()
+
+  // Trampa de foco: seguir tabulando no puede sacar el foco a contenido de
+  // detrás del modal (cabecera, pie, el resto de la página) — <dialog> con
+  // showModal() puede pasar transitoriamente por <body> al envolver de un
+  // extremo al otro, y eso no cuenta como fuga: lo que importa es que nunca
+  // aterriza en un elemento real de la página.
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab')
+    const fugaAContenido = await page.evaluate(() => {
+      const el = document.activeElement
+      const dentroDelDialogo = document.querySelector('dialog')?.contains(el)
+      const esBody = el === document.body
+      return !dentroDelDialogo && !esBody
+    })
+    expect(fugaAContenido).toBe(false)
+  }
+
+  await page.keyboard.press('Escape')
+  await expect(confirmacion).not.toBeVisible()
+
+  // El foco vuelve al botón que abrió el modal, no se pierde en <body>.
+  await expect(botonContacto).toBeFocused()
+})
+
 test('dos visitantes distintos reciben asesores distintos', async ({ browser }) => {
   const contextoUno = await browser.newContext()
   const contextoDos = await browser.newContext()

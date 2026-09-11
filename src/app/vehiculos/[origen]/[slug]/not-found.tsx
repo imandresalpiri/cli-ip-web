@@ -10,7 +10,7 @@ export default function NoEncontrado() {
       </p>
       <Link
         href="/vehiculos"
-        className="etiqueta border-(--regla) mt-6 inline-flex h-12 items-center border px-6"
+        className="etiqueta border-(--control) mt-6 inline-flex h-12 items-center border px-6"
       >
         Ver el catálogo
       </Link>

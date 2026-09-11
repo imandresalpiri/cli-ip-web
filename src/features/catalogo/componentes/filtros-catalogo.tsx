@@ -43,7 +43,7 @@ function CampoSelect({
       <select
         value={valor}
         onChange={(evento) => onCambiar(evento.target.value)}
-        className="dato h-10 border border-[color:var(--regla)] bg-[color:var(--color-papel)] px-2"
+        className="dato h-10 border border-(--control) bg-[color:var(--color-papel)] px-2"
       >
         <option value="">Todos</option>
         {opciones.map((opcion) => (
@@ -72,7 +72,7 @@ function CampoNumero({ etiqueta, valor, onCambiar }: CampoNumeroProps) {
         min={0}
         value={valor ?? ''}
         onChange={(evento) => onCambiar(evento.target.value ? Number(evento.target.value) : null)}
-        className="dato h-10 border border-[color:var(--regla)] bg-[color:var(--color-papel)] px-2"
+        className="dato h-10 border border-(--control) bg-[color:var(--color-papel)] px-2"
       />
     </label>
   )
@@ -138,7 +138,7 @@ export function FiltrosCatalogo({ opciones }: Props) {
       <button
         type="button"
         onClick={() => void setFiltros(FILTROS_VACIOS)}
-        className="etiqueta col-span-2 h-10 border border-[color:var(--regla)] sm:col-span-4 lg:col-span-8"
+        className="etiqueta col-span-2 h-10 border border-(--control) sm:col-span-4 lg:col-span-8"
       >
         Quitar filtros
       </button>
