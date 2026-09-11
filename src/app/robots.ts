@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
+import { urlSitio } from '@/shared/config'
 
 export default function robots(): MetadataRoute.Robots {
-  const urlSitio = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3000'
   return {
     rules: { userAgent: '*', allow: '/' },
     sitemap: `${urlSitio}/sitemap.xml`,
