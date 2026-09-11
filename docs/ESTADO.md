@@ -5,6 +5,24 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-11
+
+**El CRM cerró dos deudas que este repositorio venía declarando (esta sesión):**
+`/legales/privacidad` ya no dice que el mecanismo de retención está sin construir — existen dos
+`pg_cron` en el CRM (uno borra `web_events` a los 12 meses, otro anonimiza el `visitor_token` de las
+solicitudes nunca vinculadas), y el texto de la página se corrigió para decirlo, sin tocar la
+asimetría que sigue siendo cierta: de las solicitudes de contacto no se borra ninguna fila, solo se
+pierde el identificador (ver `docs/PENDIENTES-CRM.md`, punto 8, cerrado). Y se retiró la guarda de
+CI que fallaba ante cualquier consulta a `testimonios` en `src/` — no porque el pendiente de
+consentimiento se haya resuelto (sigue sin existir la interfaz para cargarlo), sino porque el `WHERE`
+de `web.testimonios` en el CRM ahora exige consentimiento registrado: una cláusula que la base no
+deja saltear vale más que un grep que sí. `docs/LEGALES-BRIEF.md` P-18 quedó marcada **cerrada** con
+esa razón. **La vista sigue devolviendo cero filas** y va a seguir así hasta que exista la interfaz
+del punto 7 de `docs/PENDIENTES-CRM.md` (registro de quién autorizó y cuándo) — nadie debería
+construir la sección de testimonios pensando que hoy muestra algo. `docs/PENDIENTES-CRM.md` suma
+además una verificación para la próxima vez que se toque el CRM: confirmar mirando la base que el
+`visitor_token` centinela que comparten las solicitudes anonimizadas no es presentable ni hace
+matchear muchas filas a la vez en `web.solicitar_asesor`.
+
 **Fase actual:** 3 — Legales, **cierre parcial**. `/legales/cookies`, `/legales/privacidad`,
 `/legales/accesibilidad`, `/como-funciona`, `/preguntas` y `/guias` + `/guias/[slug]` están
 **construidas y verificadas** (`pnpm lint && typecheck && test && build && presupuesto &&
@@ -36,9 +54,11 @@ actualizado con ambos cierres.
 Lo que queda de la fase 3 **no es trabajo de programación pendiente: son insumos que faltan**, y
 nadie los destraba escribiendo código:
 
-- **Testimonios** — bloqueado por P-18: falta confirmar que existe registro de consentimiento de
-  cada cliente antes de leer `web.testimonios` (nombre, ciudad y foto de una persona real). Ese
-  registro lo tiene que crear el CRM, no este repositorio.
+- **Testimonios** — P-18 (consentimiento) ya está **cerrada**: el `WHERE` de `web.testimonios` en
+  el CRM exige consentimiento registrado, así que la vista no puede devolver a un cliente sin
+  permiso. Lo que sigue faltando es la interfaz para cargar ese registro (punto 7 de
+  `docs/PENDIENTES-CRM.md`) — sin ella la vista devuelve **cero filas**, así que la sección no
+  muestra nada aunque se construya. Ese registro lo tiene que crear el CRM, no este repositorio.
 - **Aviso legal** — bloqueado por P-27 a P-31 del brief: razón social, NIT, domicilio legal y
   titular del dominio. Son datos de identidad que solo el dueño puede dar.
 - **Términos y condiciones** — bloqueado por P-34: el contrato de compraventa firmado todavía no
@@ -372,9 +392,11 @@ funciona`/`Inventario reciente` pasan de `<p>` a `<h2>`), el área táctil de lo
   determina); la garantía sigue sin decidir a propósito (P-11). **P-34, nueva**, quedó respondida
   pero sigue bloqueando Términos: el contrato firmado todavía no está disponible como insumo, así
   que esa página no se escribe hasta que la empresa lo entregue.
-- **P-18 bloquea la fase 3 entera, no solo su página:** `web.testimonios` expone nombre, ciudad y
+- **P-18 bloqueaba la fase 3 entera, no solo su página:** `web.testimonios` expone nombre, ciudad y
   foto de clientes reales y ya está abierta a `anon`. Hay que confirmar que existe consentimiento
-  **antes** de que la primera ruta la lea.
+  **antes** de que la primera ruta la lea. **Cerrada 2026-09-11** — ver la entrada al principio de
+  este archivo: el `WHERE` de la vista ya lo exige, así que deja de ser un bloqueo de esta fase para
+  pasar a ser un bloqueo de datos (punto 7 de `docs/PENDIENTES-CRM.md`).
 - **Las siete discrepancias de la sección 4 del brief ya están cerradas o escaladas** (sesión
   anterior). `.claude/rules/legales.md` y `acciones.md` ya coinciden con el código: una cookie,
   `visitante` (D-1, D-2, D-7 — decisión en `docs/DECISIONES.md`). `bloque-precio.tsx` tenía un bug
@@ -383,9 +405,12 @@ funciona`/`Inventario reciente` pasan de `<p>` a `<h2>`), el área táctil de lo
   lleva `noreferrer` (D-6, parcial: el contenido del mensaje lo sigue redactando el CRM, sin
   auditoría posible desde acá). D-4 y D-5 quedan escaladas sin cambio de código, ver P-15 y
   P-13/P-14 del brief.
-- **Guarda nueva en CI:** el job `superficie` falla si aparece una consulta a `testimonios` en
-  `src/`, mientras P-18 (consentimiento) siga abierta — `web.testimonios` ya es legible por `anon`.
-  El grant en sí solo se revoca desde el repositorio del CRM; anotado en `docs/PENDIENTES-CRM.md`.
+- **Guarda que hubo en CI, retirada 2026-09-11:** el job `superficie` falló, mientras P-18
+  (consentimiento) estuvo abierta, si aparecía una consulta a `testimonios` en `src/` —
+  `web.testimonios` ya es legible por `anon`. Se retiró cuando el `WHERE` de la vista pasó a exigir
+  consentimiento registrado (ver la entrada al principio de este archivo), no porque el pendiente de
+  la columna de consentimiento se haya resuelto. El grant en sí solo se revoca desde el repositorio
+  del CRM; anotado en `docs/PENDIENTES-CRM.md`.
 
 ## Pendiente de decidir
 

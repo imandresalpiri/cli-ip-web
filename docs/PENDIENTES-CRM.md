@@ -164,39 +164,46 @@ antes de guardar, y un asesor nuevo no necesita que alguien le retoque la foto a
 
 **Qué:** una columna con quién autorizó, cuándo y por qué canal — hoy el consentimiento existe, pero
 es verbal o por WhatsApp, y eso vale como consentimiento y no como prueba (`docs/LEGALES-BRIEF.md`
-P-18, respondida 2026-09-10). Antes de publicar cualquier testimonio tiene que existir ese registro
+P-18, cerrada 2026-09-11). Antes de publicar cualquier testimonio tiene que existir ese registro
 para ese testimonio en particular.
 
-**Por qué es bloqueante:** `web.testimonios` ya tiene `GRANT SELECT` a `anon`
-(`20260902020000_web_grants_explicitos.sql:47`), y `elimportador-web` se protege con una guarda en
-CI que falla si aparece una consulta a `testimonios` en `src/`. Esa guarda no se retira cuando se
-responda la pregunta de consentimiento (ya está respondida) sino cuando esta columna exista y esté
-llena para el testimonio que se vaya a mostrar — ver la nota más abajo, «Grant abierto».
+**Por qué sigue bloqueante, aunque ya no por CI:** el `WHERE` de `web.testimonios` ahora exige
+consentimiento registrado, así que la vista misma no puede devolver a un cliente sin permiso —
+`elimportador-web` ya retiró la guarda de CI que grepeaba `testimonios` en `src/`, porque la
+protección se mudó a un lugar que no se puede saltear (ver `docs/LEGALES-BRIEF.md` P-18). Pero
+mientras no exista la interfaz de este punto para cargar ese registro, nadie tiene un consentimiento
+guardado que el `WHERE` pueda contar, así que la vista devuelve **cero filas** — no hay ningún
+testimonio que mostrar. El bloqueo dejó de ser de consentimiento legal y pasó a ser de datos — ver
+la nota más abajo, «Grant abierto».
 
 **Terminado cuando:** un testimonio no puede quedar visible desde el CRM sin que alguien haya
 cargado quién autorizó y cuándo.
 
-## 8. Purga de `web_events` y anonimización de `web_contact_requests`
+## 8. Purga de `web_events` y anonimización de `web_contact_requests` ✅ resuelto
 
-**Dónde:** dos `pg_cron` nuevos — hoy el único `pg_cron` documentado es
-`web_expire_stale_requests()` cada 5 minutos, y eso vence solicitudes para reasignarlas, no borra ni
-anonimiza nada (`docs/web-publica.md`). No existe ningún mecanismo de retención en este momento.
+**Cerrado 2026-09-11.** Existen dos `pg_cron` además de `web_expire_stale_requests()`: uno borra
+(fila completa) las filas de `public.web_events` con más de 12 meses, y otro anonimiza —solo el
+`visitor_token`, sin tocar el resto de la fila— las de `public.web_contact_requests` con más de 12
+meses **que nunca se vincularon a un lead**. Las que sí se vincularon (`link_web_contact_to_lead`)
+no se tocan: el trigger `trg_follow_ups_web_contact` las necesita intactas, y además son registro
+comercial. `docs/LEGALES-BRIEF.md` §Conservación (P-13/P-14) y `/legales/privacidad` ya citan el
+mecanismo real.
 
-**Qué:**
+El plazo de conservación que exige el Código de Comercio boliviano para registros comerciales sigue
+`[sin verificar]` en `docs/LEGALES-BRIEF.md` — es criterio del abogado, no de esta lista.
 
-- Un job que borra (fila completa) las de `public.web_events` con más de 12 meses.
-- Un job que anonimiza —solo el `visitor_token`, sin tocar el resto de la fila— las de
-  `public.web_contact_requests` con más de 12 meses **y que nunca se vincularon a un lead**
-  (`lead_id IS NULL`, o el equivalente que use el esquema real). Las que sí se vincularon
-  (`link_web_contact_to_lead`) no se tocan: el trigger `trg_follow_ups_web_contact` las necesita
-  intactas, y además son registro comercial.
-
-**Por qué estos plazos:** `docs/LEGALES-BRIEF.md` P-13 y P-14 (respondidas 2026-09-10). El plazo de
-conservación que exige el Código de Comercio boliviano para registros comerciales queda
-`[sin verificar]` en ese documento — es criterio del abogado, no de esta lista.
-
-**Terminado cuando:** existen ambos jobs, corren, y `docs/LEGALES-BRIEF.md` §Privacidad puede citar
-un mecanismo real en vez de una promesa sin implementar.
+> **Verificación pendiente para la próxima vez que se toque el CRM: el centinela de
+> `visitor_token` anonimizado.** Las solicitudes que este job anonimiza comparten un mismo
+> `visitor_token` centinela fijo (en vez de dejar `NULL` o generar uno nuevo por fila). Ese mismo
+> campo es el que `web.solicitar_asesor` usa para reconocer a un visitante que vuelve dentro de
+> `sticky_days` y para detectar si ya tiene una solicitud abierta. Antes de dar esto por cerrado del
+> todo hay que confirmar dos cosas **mirando la base, no razonando desde el código**: que ese valor
+> centinela no sea presentable ni reconstruible por nadie fuera del CRM, y que `solicitar_asesor` no
+> lo trate como el token de un visitante real — un valor que muchas filas anonimizadas comparten
+> podría hacer que la consulta de "solicitud abierta" o de "asesor pegado" matchee muchas filas a la
+> vez en lugar de ninguna. No es una sospecha de que haya un bug: es la clase de cosa que un cambio
+> futuro en `solicitar_asesor` podría romper sin que nadie lo note, así que queda anotado para
+> revisarse cada vez que se toque esa función o el job de anonimización.
 
 ## 9. Volver a mencionar el acceso de solo lectura en la etapa 04 de «Cómo funciona»
 
@@ -235,12 +242,12 @@ aplicar desde ahí — **el CRM es el dueño del esquema**, esta web solo lo con
 Se aplican **sobre la base de producción**. Revisarlas antes, y correr `supabase db push --dry-run`
 primero.
 
-> **Grant abierto sobre `web.testimonios` mientras falte el registro de consentimiento (punto 7).**
+> **Grant abierto sobre `web.testimonios`, pero ya no depende de una guarda de CI.**
 > `20260902020000_web_grants_explicitos.sql` le da a `anon` `SELECT` sobre `web.testimonios`, que
-> expone nombre, ciudad y foto de clientes reales. `docs/LEGALES-BRIEF.md` P-18 (consentimiento) ya
-> está respondida: hay consentimiento, pero verbal o por WhatsApp, y hace falta un registro guardado
-> y fechado antes de publicar. Mientras ese registro no exista, `elimportador-web` se protege con una
-> guarda en CI (`.github/workflows/ci.yml`, job `superficie`) que falla si aparece una consulta a
-> `testimonios` en `src/` — pero el grant en sí sigue activo en la base, y esta web no puede tocarlo. Revocarlo (o
-> condicionarlo) es una migración nueva **en el repositorio del CRM**, no en este: agregala cuando
-> P-18 se responda que no, o parcialmente.
+> expone nombre, ciudad y foto de clientes reales. `docs/LEGALES-BRIEF.md` P-18 está **cerrada**
+> (2026-09-11): el `WHERE` de la vista ahora exige consentimiento registrado, así que el grant
+> abierto ya no puede devolver a un cliente sin permiso — `elimportador-web` retiró la guarda de CI
+> que grepeaba `testimonios` en `src/` (`.github/workflows/ci.yml`, job `superficie`) porque la
+> protección se mudó a una cláusula que no se puede saltear en vez de a un grep que sí. Lo que
+> sigue faltando es la interfaz del punto 7: sin ella nadie tiene un registro que el `WHERE` pueda
+> contar, así que la vista devuelve cero filas — un bloqueo de datos, no de consentimiento.

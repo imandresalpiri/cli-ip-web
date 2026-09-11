@@ -122,10 +122,11 @@ function SeccionConservacion() {
         llegaron a vincularse con un contacto real.
       </p>
       <p className="mt-2">
-        Estos son los plazos que rigen; el mecanismo automático que los ejecute todavía no está
-        construido, así que hoy son una regla declarada, no un proceso en marcha. [sin verificar] si
-        el Código de Comercio boliviano exige conservar las solicitudes de contacto, que son un
-        registro comercial, por más tiempo del que describe esta página.
+        Estos son los plazos que rigen, y ya corren solos: dos tareas programadas los ejecutan, una
+        que borra los eventos de medición y otra que anonimiza el identificador de las solicitudes
+        que nunca se vincularon a un contacto real. [sin verificar] si el Código de Comercio
+        boliviano exige conservar las solicitudes de contacto, que son un registro comercial, por
+        más tiempo del que describe esta página.
       </p>
     </section>
   )
@@ -213,7 +214,7 @@ function SeccionAnalitica() {
  * Contenido exclusivo de la política de privacidad. Sale de la sección 6.2 del
  * brief legal y de nada más: sin testimonios (P-18 sigue sin registro de
  * consentimiento en el CRM), sin país de alojamiento (P-20 sigue sin
- * verificarse), sin plazos de purga que todavía no corren solos.
+ * verificarse).
  */
 export function ContenidoPrivacidad({ ajustes }: Props) {
   const domicilio = construirDomicilio(ajustes)

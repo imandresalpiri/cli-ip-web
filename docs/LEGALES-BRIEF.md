@@ -451,6 +451,16 @@ cara de neutra.
   > quedan corregidos para decir eso en vez de «cuando P-18 esté contestada» — la condición correcta
   > es «cuando exista registro guardado y fechado del consentimiento», que es un estado del CRM, no
   > de esta pregunta.
+  > **Cerrada 2026-09-11.** El CRM movió la protección de un lugar que se podía saltear a uno que
+  > no: el `WHERE` de `web.testimonios` ahora exige que el consentimiento esté registrado, así que
+  > la propia vista deja de devolver a un cliente que no lo tiene — no importa si quien escribe la
+  > consulta sabía que el problema existía. Por eso se retira la guarda de CI que grepeaba
+  > `.from('testimonios')` en `src/` (`.github/workflows/ci.yml`): no porque el pendiente de la
+  > columna de consentimiento se haya resuelto —sigue sin existir, ver `docs/PENDIENTES-CRM.md`
+  > punto 7—, sino porque esa columna ya no es lo único que impide publicar a alguien sin permiso.
+  > Una cláusula que la base no deja saltear vale más que un grep que sí. La vista sigue devolviendo
+  > cero filas hoy — no hay ningún testimonio con consentimiento registrado — y va a seguir así
+  > hasta que exista la interfaz del punto 7, que es trabajo del CRM, no de este repositorio.
 - **P-19** Si hay consentimiento, ¿cubre foto, nombre y ciudad juntos, y permite retirarlo?
   · respuesta: sí / no / parcial · bloquea: Privacidad §Datos de terceros
   · mientras siga abierta: ídem P-18.
@@ -759,7 +769,7 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 | P-15 | ¿Se puede borrar un `visitor_token`?         | Privacidad    | ●     | respondida |
 | P-16 | Plazo de respuesta a un pedido de derechos   | Privacidad    |       | respondida |
 | P-17 | Quién lo ejecuta                             | Privacidad    |       | respondida |
-| P-18 | Consentimiento de los testimonios            | Privacidad    | ●●    | respondida |
+| P-18 | Consentimiento de los testimonios            | Privacidad    |       | cerrada    |
 | P-19 | Alcance de ese consentimiento                | Privacidad    |       | abierta    |
 | P-20 | Región de Supabase y Vercel                  | Privacidad    |       | abierta    |
 | P-21 | Qué lleva el `mensajePrearmado`              | Privacidad    |       | abierta    |
@@ -778,15 +788,16 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 | P-34 | ¿Está disponible el contrato firmado?        | Términos      | ●     | respondida |
 | P-35 | Qué determina el anticipo en cada operación  | Términos      |       | abierta    |
 
-`●` bloquea su página · `●●` **P-18 bloquea la fase 3 entera**, no solo su página.
+`●` bloquea su página.
 
 **Diez bloqueantes siguen abiertas** — P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31 y P-33.
 Bajó de las doce de la auditoría anterior porque P-03 y P-06 ya se respondieron en esta sesión
-(2026-09-10), sumadas a P-13, P-14 y P-15 respondidas en la sesión previa. **P-18 también se
-respondió, y sigue marcada bloqueante**: la pregunta en sí (¿hay consentimiento?) tiene respuesta,
-pero lo que desbloquea la fase 3 no es la respuesta sino que exista, en el CRM, el registro
-guardado y fechado de ese consentimiento — eso sigue pendiente y la guarda de CI sobre
-`web.testimonios` sigue activa hasta entonces (ver `docs/PENDIENTES-CRM.md`). **P-34, nueva esta
+(2026-09-10), sumadas a P-13, P-14 y P-15 respondidas en la sesión previa. **P-18 está cerrada**
+(2026-09-11): ya no bloquea nada de este documento, porque el `WHERE` de `web.testimonios` en el
+CRM pasó a exigir consentimiento registrado, así que la vista misma no puede devolver a alguien sin
+permiso. Que la sección de testimonios todavía no se pueda construir es un hecho aparte, de datos y
+no de consentimiento — la vista devuelve cero filas hasta que exista la interfaz de carga del punto
+7 de `docs/PENDIENTES-CRM.md`, y eso queda anotado en `docs/ESTADO.md`, no en este índice. **P-34, nueva esta
 sesión, también se respondió y sigue marcada bloqueante**: el contrato firmado es insumo
 obligatorio de Términos y hoy no está disponible — la página no se escribe hasta que la empresa lo
 entregue. Tres de las diez que siguen abiertas —**P-27, P-28 y P-31**— bloquean las cinco páginas a
@@ -804,7 +815,8 @@ que van a llegar días después de escrito esto.
    marcado `[fuera de alcance]` o `[sin verificar]` es exactamente lo que hay que llevarle.
 2. **Cargar `legal_business_name` y `tax_id` en `public.web_settings`** antes de publicar. Hoy están
    en NULL y las cinco páginas mostrarían el aviso de dato faltante.
-3. **P-18 se responde antes de construir los testimonios**, no después.
+3. **P-18 está cerrada, pero los testimonios siguen sin poder construirse**: `web.testimonios`
+   devuelve cero filas hasta que exista la interfaz del punto 7 de `docs/PENDIENTES-CRM.md`.
 4. **Decidir P-15 como producto, no como redacción.** Si no hay forma de borrar, o se construye, o
    la política declara un procedimiento manual con un responsable y un plazo reales.
 5. La política de cookies **se revisa en el mismo commit** que cualquier cambio que ponga, quite o
