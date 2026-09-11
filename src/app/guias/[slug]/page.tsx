@@ -10,6 +10,7 @@ import { PortadaGuia } from '@/secciones/guias/portada-guia'
 import { construirArticleJsonLd } from '@/shared/articulo'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { idOrganizacion, urlSitio } from '@/shared/config'
+import { paramsOValorInexistente } from '@/shared/params-estaticos'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../../_composicion/acciones'
 
@@ -18,18 +19,11 @@ type Props = {
 }
 
 // `web.guias` arranca vacía — es el estado normal de lanzamiento
-// (`docs/SUPERFICIE-PUBLICA.md`). Con `cacheComponents: true`, un
-// `generateStaticParams` que devuelve `[]` rompe el build entero: Next exige
-// al menos un resultado para poder validar la ruta en build time (mensaje
-// «all generateStaticParams functions must return at least one result»). Un
-// slug que no existe de verdad evita el crash sin publicar nada: esa única
-// combinación estática cae directo a `notFound()` dentro de `DetalleGuia`, y
-// ningún enlace real (sitemap, listado) apunta a ese slug. En cuanto haya una
-// guía publicada, este slug deja de usarse solo. Ver docs/ESTADO.md.
+// (`docs/SUPERFICIE-PUBLICA.md`). Ver `paramsOValorInexistente` para por qué
+// hace falta y por qué es seguro (`src/shared/params-estaticos.ts`).
 export async function generateStaticParams() {
   const guias = await guiaRepositorio.listar()
-  if (guias.length === 0) return [{ slug: 'sin-guias-publicadas' }]
-  return guias.map((guia) => ({ slug: guia.slug }))
+  return paramsOValorInexistente(guias, (guia) => guia.slug, 'slug', 'sin-guias-publicadas')
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

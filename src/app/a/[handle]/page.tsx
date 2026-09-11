@@ -20,6 +20,7 @@ import { IdentidadAsesor } from '@/secciones/perfil-asesor/identidad-asesor'
 import { LaminaAsesor } from '@/secciones/perfil-asesor/lamina-asesor'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { idOrganizacion, urlSitio } from '@/shared/config'
+import { paramsOValorInexistente } from '@/shared/params-estaticos'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../../_composicion/acciones'
 
@@ -30,9 +31,19 @@ type Props = {
   searchParams: Promise<SearchParams>
 }
 
+// `asesorRepositorio.listar()` ya excluye a quien no tiene `whatsapp`
+// (docs/DECISIONES.md): un equipo recién publicado, o uno donde a nadie se le
+// cargó todavía el WhatsApp público, deja esta lista en `[]`, que es el mismo
+// estado que `web.guias` vacía. Ver `paramsOValorInexistente` para por qué
+// hace falta y por qué es seguro (`src/shared/params-estaticos.ts`).
 export async function generateStaticParams() {
   const asesores = await asesorRepositorio.listar()
-  return asesores.map((asesor) => ({ handle: asesor.handle }))
+  return paramsOValorInexistente(
+    asesores,
+    (asesor) => asesor.handle,
+    'handle',
+    'sin-asesores-publicados',
+  )
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
