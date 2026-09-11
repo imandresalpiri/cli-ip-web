@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  calcularBadgeCierre,
   finDeHoyEnLaPaz,
   formatearDesde,
   formatearFechaLegal,
@@ -71,6 +72,39 @@ describe('formatearTiempoRestante', () => {
 
   it('formatea solo minutos por debajo de una hora', () => {
     expect(formatearTiempoRestante(9 * 60_000)).toBe('9m')
+  })
+})
+
+describe('calcularBadgeCierre', () => {
+  const ahoraMs = new Date('2026-09-11T12:00:00.000Z').getTime()
+
+  it('dice "Sin fecha" para subasta sin finSubastaUtc', () => {
+    expect(calcularBadgeCierre(null, 'usa', ahoraMs)).toEqual({
+      urgente: false,
+      texto: 'Sin fecha',
+    })
+  })
+
+  it('dice "Stock" para China sin finSubastaUtc', () => {
+    expect(calcularBadgeCierre(null, 'china', ahoraMs)).toEqual({ urgente: false, texto: 'Stock' })
+  })
+
+  it('dice "Stock" para oficina sin finSubastaUtc', () => {
+    expect(calcularBadgeCierre(null, 'oficina', ahoraMs)).toEqual({
+      urgente: false,
+      texto: 'Stock',
+    })
+  })
+
+  it('da el tiempo restante urgente cuando el cierre es futuro', () => {
+    expect(calcularBadgeCierre('2026-09-11T21:12:00.000Z', 'usa', ahoraMs)).toEqual({
+      urgente: true,
+      texto: '9h 12m',
+    })
+  })
+
+  it('da null cuando el cierre ya pasó, nunca un contador en cero', () => {
+    expect(calcularBadgeCierre('2026-09-11T10:00:00.000Z', 'usa', ahoraMs)).toBeNull()
   })
 })
 

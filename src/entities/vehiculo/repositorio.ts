@@ -21,6 +21,11 @@ export type OpcionesFiltro = {
   transmisiones: string[]
 }
 
+export type ConteoPorOrigen = {
+  porOrigen: Record<OrigenVehiculo, number>
+  total: number
+}
+
 export interface VehiculoRepositorio {
   listar(filtros?: FiltrosVehiculo): Promise<Vehiculo[]>
   porSlug(origen: OrigenVehiculo, slug: string): Promise<Vehiculo | null>
@@ -30,4 +35,6 @@ export interface VehiculoRepositorio {
   /** Los próximos cierres de subasta, ascendente por `finSubastaUtc`. Solo trae
    * vehículos con `finSubastaUtc` no nulo y futuro — en la práctica, solo `usa`. */
   proximosCierres(limite?: number): Promise<Vehiculo[]>
+  /** Conteo real por origen y el total, sin traer filas (`count: 'exact', head: true`). */
+  conteoPorOrigen(): Promise<ConteoPorOrigen>
 }

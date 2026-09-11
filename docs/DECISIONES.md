@@ -792,3 +792,45 @@ silencio — descartado por ser un enlace que promete un comportamiento que el d
 **Consecuencia:** cuando se construya el catálogo nuevo con su columna "Cierra" ordenable, hay que
 volver a este enlace y sumarle el parámetro correspondiente — queda anotado acá para que esa tarea
 no lo pase por alto.
+
+## 2026-09-11 — Home «Casa de remate»: qué necesita `connection()` y qué no
+
+**Contexto:** al reconstruir la home con la dirección «Casa de remate», dos bloques nuevos («Cierran
+hoy» y «Lotes destacados») muestran un badge de tiempo restante («9h 12m») que depende de "ahora", lo
+mismo que ya resuelve `barra-venta.tsx` con `await connection()`. El hero también muestra un dato de
+cierre («cierre en rojo» sobre la tarjeta flotante), y hacía falta decidir si también necesitaba ese
+mismo mecanismo.
+**Decisión:** el hero usa `vehiculo.fechaSubasta` tal cual —un string ya formateado que trae la fila
+de la base, igual que ya hace `BarraVenta` con `cierre.fechaSubasta`—, así que no calcula tiempo
+restante y no necesita `connection()`: se resuelve junto con el resto del hero, directo en
+`page.tsx`. «Cierran hoy» y «Lotes destacados» sí lo necesitan, porque su badge es un cálculo de
+diferencia contra "ahora" (`calcularBadgeCierre`, nueva función pura en `shared/fecha.ts`) — cada uno
+tiene su propia composición en `app/_composicion/` (`cierran-hoy.tsx`, `lotes-destacados.tsx`), cada
+una con su propio `await connection()`, en vez de una sola composición combinada.
+**Alternativas:** una única composición conectada que resolviera los tres bloques (hero incluido) de
+una vez — descartada porque hubiera sacado el hero del prerender estático sin necesidad, siendo que
+el elemento LCP de la página vive justo ahí. Combinar «Cierran hoy» y «Lotes destacados» en una sola
+composición — descartada porque cada uno ya tiene su propio `<Suspense>` en `page.tsx`, mismo patrón
+que `BarraVentaConectada`, y así uno puede streamear sin esperar al otro.
+**Consecuencia:** `calcularBadgeCierre` devuelve `null` cuando el cierre ya pasó (nunca un contador
+en cero) y un texto fijo («Sin fecha»/«Stock», sin badge rojo) cuando no hay `finSubastaUtc` — el
+token `--apagado` que nombraba el documento de diseño para ese caso ya no existe, se usa `--tenue`.
+
+## 2026-09-11 — Home: «Equipo» enlaza a `/asesores`, no a `/a/<handle>`; R&A uniforme en los tres orígenes; «Tres orígenes» siempre muestra las tres tarjetas
+
+**Contexto:** tres detalles del bloque de home que el documento de diseño no fija con precisión de
+pixel y que hacía falta decidir para construir.
+**Decisión:** (1) las cuatro tarjetas de `Equipo` son un teaser hacia el listado completo — cada una
+enlaza a `/asesores`, no al perfil individual (`/a/<handle>` que ya usa `BandaAsesor` en esa misma
+página). (2) `BadgeCondicion` (nuevo, `shared/ui/`) se aplica igual sin mirar el origen del vehículo:
+`enciendeYAnda`/`tieneLlave` en `null` da `—` tanto si es "no se sabe" (subasta) como si "no aplica"
+(China/oficina, donde el campo ni existe) — el mismo rótulo cubre honestamente los dos casos, sin
+inventar un cuarto estado. (3) las tres tarjetas de `TresOrigenes` se muestran siempre, incluida una
+con conteo 0: son una terna fija, no una lista de datos variable, así que "lista vacía → no se
+renderiza" no aplica tarjeta por tarjeta — solo al bloque entero, si los tres orígenes dan 0.
+**Alternativas:** enlazar cada tarjeta de equipo a su propio `/a/<handle>` — descartado porque el
+prompt de la tarea pidió explícitamente `/asesores` para este bloque. Ocultar la tarjeta de un origen
+en 0 — descartado porque deja un grid de dos o una tarjeta suelta sin ninguna razón visual.
+**Consecuencia:** ninguna de las tres es reversible sin tocar código — si se prefiere otro criterio
+(perfiles individuales en Equipo, u ocultar un origen en 0), es un cambio de una línea en cada
+componente (`secciones/home/equipo.tsx`, `secciones/home/tres-origenes.tsx`), no una reescritura.

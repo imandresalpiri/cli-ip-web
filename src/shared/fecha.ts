@@ -1,3 +1,5 @@
+import type { OrigenVehiculo } from '@/shared/tipos/dominio'
+
 // `timeZone: 'UTC'` es obligatorio, no cosmético: una fecha pura ("2019-03-01")
 // se ancla a medianoche UTC, y sin fijar la zona del formateador el resultado
 // puede caer en el mes anterior según dónde corra el proceso. Con
@@ -89,4 +91,25 @@ export function seleccionarCierreVigente<T extends { finSubastaUtc: string }>(
   ahoraMs: number,
 ): T | null {
   return cierres.find((cierre) => new Date(cierre.finSubastaUtc).getTime() > ahoraMs) ?? null
+}
+
+export type BadgeCierre = { urgente: boolean; texto: string }
+
+/**
+ * El badge de cierre de la tira "Cierran hoy" y de la rejilla de destacados
+ * («El truco» en design/direccion-de-arte.md): tiempo restante en rojo
+ * cuando hay `finSubastaUtc` futuro, o el texto fijo de "sin remate" según el
+ * origen cuando no lo hay. `null` cuando el cierre ya pasó — nunca un
+ * contador en cero, se omite el badge entero.
+ */
+export function calcularBadgeCierre(
+  finSubastaUtc: string | null,
+  origen: OrigenVehiculo,
+  ahoraMs: number,
+): BadgeCierre | null {
+  if (finSubastaUtc == null) {
+    return { urgente: false, texto: origen === 'usa' ? 'Sin fecha' : 'Stock' }
+  }
+  const texto = formatearTiempoRestante(new Date(finSubastaUtc).getTime() - ahoraMs)
+  return texto ? { urgente: true, texto } : null
 }

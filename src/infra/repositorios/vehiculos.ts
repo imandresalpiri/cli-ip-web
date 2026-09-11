@@ -1,10 +1,12 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import { mapearFilaVehiculo } from '@/entities/vehiculo/mapper'
 import type {
+  ConteoPorOrigen,
   FiltrosVehiculo,
   OpcionesFiltro,
   VehiculoRepositorio,
 } from '@/entities/vehiculo/repositorio'
+import { ORIGENES_VEHICULO } from '@/entities/vehiculo/tipos'
 import { supabasePublico } from '@/infra/supabase/publico'
 
 function construirConsulta(filtros: FiltrosVehiculo) {
@@ -131,5 +133,25 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
       .from('vehiculos')
       .select('marca, anio, carroceria, combustible, transmision')
     return construirOpciones(data ?? [])
+  },
+
+  async conteoPorOrigen() {
+    'use cache'
+    cacheTag('catalogo')
+    cacheLife('hours')
+    // `{ count: 'exact', head: true }` pide solo el conteo, sin traer filas —
+    // el conteo real del hero y de "tres orígenes" no necesita ni una columna.
+    const resultados = await Promise.all(
+      ORIGENES_VEHICULO.map(async (origen) => {
+        const { count } = await supabasePublico
+          .from('vehiculos')
+          .select('*', { count: 'exact', head: true })
+          .eq('origen', origen)
+        return [origen, count ?? 0] as const
+      }),
+    )
+    const porOrigen = Object.fromEntries(resultados) as ConteoPorOrigen['porOrigen']
+    const total = Object.values(porOrigen).reduce((suma, n) => suma + n, 0)
+    return { porOrigen, total }
   },
 }

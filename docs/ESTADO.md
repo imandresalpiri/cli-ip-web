@@ -6,10 +6,62 @@
 
 **Última actualización:** 2026-09-11
 
+**Home reconstruida en la dirección «Casa de remate», y candado por test contra la reaparición de
+`picsum.photos` (esta sesión).** Segunda sección de `src/secciones/` migrada después del chrome
+global; catálogo y ficha siguen en «Hoja técnica», pendiente sección por sección.
+
+- **`next.config.test.ts`** (nuevo, raíz del repo) — lee `next.config.ts` como texto (mismo patrón
+  que `src/shared/contraste-tokens.test.ts` con `design/tokens.css`) y falla si `picsum.photos`
+  aparece en una línea activa de `remotePatterns`; una línea comentada sigue siendo válida — es la
+  documentación de por qué no va ahí. El mensaje de fallo explica el porqué (seed local vs. bucket de
+  Supabase) y qué hacer si hace falta en local. Tercera vez que `picsum.photos` volvía a
+  `remotePatterns` después de revertirse a mano (la anterior, ver «Cierre de fase 2» más abajo); esta
+  vez la defensa es un test en `pnpm test`, no un hook — `bloquear-peligrosos.sh` es `PreToolUse`
+  sobre `Bash` y una edición de archivo le pasa por debajo. No hizo falta tocar `next.config.ts`: ya
+  estaba con el host comentado.
+- **`src/app/page.tsx` y `src/secciones/home/`** — los 6 bloques de `design/direccion-de-arte.md`
+  («`/` — Home»): hero partido (`flex-wrap`, no grid, banda `--color-tinta`, regla roja de 5px, tres
+  promesas con marcador cuadrado de 7px, botón rojo + fantasma con el conteo real de lotes, tarjeta
+  flotante con el vehículo destacado), tira «Cierran hoy» (scroll horizontal, sin librería), rejilla
+  de lotes destacados (`auto-fill minmax(272px,1fr)`, badges de origen y R&A sobre la foto, badge de
+  cierre), «Cómo funciona» (banda de tinta, las 4 `ETAPAS_PROCESO` textuales), «Tres orígenes»
+  (conteo real, enlace prefiltrado) y «Equipo» (4 asesores, avatar 62px, enlazan a `/asesores`).
+  `hero-hoja-tecnica.tsx` e `inventario-reciente.tsx` (dirección vieja, con `border-(--regla)` y
+  `<LaminaTecnica/>` que ya no existen en `design/tokens.css`) se borraron sin reemplazo directo — la
+  home es la home, no hereda nombres de archivo de la dirección anterior.
+- **Dato nuevo:** `VehiculoRepositorio.conteoPorOrigen()` (`entities/vehiculo/repositorio.ts`,
+  `infra/repositorios/vehiculos.ts`) — conteo real por origen y total, con
+  `{ count: 'exact', head: true }` por cada uno de `ORIGENES_VEHICULO` en paralelo, sin traer filas.
+  Mismo perfil de caché que el resto del archivo (`cacheTag('catalogo')`, `cacheLife('hours')`). Sin
+  test directo — ningún método de `vehiculos.ts` lo tiene hoy, y la home no es testeable con Vitest
+  (Server Component async).
+- **Dato nuevo:** `calcularBadgeCierre` (`shared/fecha.ts`, testeada) — el badge «9h 12m»/«Sin
+  fecha»/«Stock» que comparten la tira «Cierran hoy» y la rejilla de destacados («El truco» del
+  documento de diseño). Solo estos dos bloques necesitan `await connection()` (badges nuevas
+  composiciones, `app/_composicion/cierran-hoy.tsx` y `lotes-destacados.tsx`, mismo patrón que
+  `barra-venta.tsx`, cada una con su propio `<Suspense>`): el hero no lo necesita, su «cierre en rojo»
+  usa `vehiculo.fechaSubasta` tal cual, un string ya formateado (razonado en `docs/DECISIONES.md`).
+- **`shared/ui/badge-condicion.tsx`** (nuevo) — los tres badges de condición (`SÍ`/`NO`/`—`) de
+  `design/direccion-de-arte.md`, con la misma presencia visual en los tres estados. Se aplica igual
+  en los tres orígenes de vehículo (ver `docs/DECISIONES.md` sobre por qué `null` cubre "no se sabe"
+  y "no aplica" con el mismo rótulo). La tabla del catálogo nuevo, todavía sin construir, lo va a
+  reusar tal cual.
+- Verificado a mano contra `pnpm start` con datos reales de la base local (algunos vehículos con
+  `fin_subasta_utc` futuro, aunque ninguno cierra "hoy" en este entorno — la tira «Cierran hoy» no se
+  renderizó en la corrida de verificación, comportamiento correcto de lista vacía, no un bug) en
+  escritorio y 390px. Las fotos de vehículos y avatares del seed local salen de `picsum.photos`
+  (`800×600`/`200×200`), que sigue —correctamente— fuera de `remotePatterns`: `next/image` responde
+  400 para esas URLs en local, así que el peso real del hero solo se puede medir en un entorno con
+  fotos del bucket de Supabase, no en este seed. `/` queda en **54 KB** de JS (techo 180 KB), la más
+  liviana de las rutas con contenido real del sitio.
+  `pnpm lint && typecheck && test (138 tests) && build && presupuesto && superficie` en verde
+  (`superficie` sin las verificaciones contra la base, mismo motivo que ya documentaban sesiones
+  anteriores: `SUPABASE_DB_URL` no estaba en el entorno de esta corrida).
+
 **Chrome global reconstruido en la dirección «Casa de remate»: cabecera de tres bandas, pie de tres
-columnas y barra de venta nueva (esta sesión).** Es la primera tarea que toca `src/secciones/` desde
-que se reemplazó la dirección de arte — el resto de esa carpeta (home, catálogo, ficha) sigue en
-«Hoja técnica» a propósito, migración pendiente sección por sección.
+columnas y barra de venta nueva (sesión anterior).** Fue la primera tarea que tocó `src/secciones/`
+desde que se reemplazó la dirección de arte; catálogo y ficha siguen en «Hoja técnica» a propósito,
+migración pendiente sección por sección.
 
 - **`secciones/global/cabecera.tsx`** — tres bandas: tira de utilidades (`--color-noche-honda`, los
   tres orígenes a la izquierda enlazando a `/vehiculos?origen=...`, «Cómo funciona · Guías ·
@@ -215,9 +267,10 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
 - **Fase 0 completa:** estructura de capas, tokens y fuentes montados, `metadataBase`,
   `sitemap.ts`, `robots.ts` y `opengraph-image.tsx` en su sitio, hooks verificados de verdad
   (se provocó un `any` a propósito y `PostToolUse` lo bloqueó).
-- **`/`** — cabecera con retícula, hero en hoja técnica (vehículo destacado o, si no hay ninguno
-  con `destacado=true`, el más reciente de cualquier origen — decisión tomada con el usuario),
-  bloque «cómo funciona» en 4 etapas, tira de inventario reciente.
+- **`/`** — en la dirección «Casa de remate» (ver el bloque de arriba): hero partido con el vehículo
+  destacado (o, si no hay ninguno con `destacado=true`, el más reciente de cualquier origen —
+  decisión tomada con el usuario, sigue vigente), tira «Cierran hoy», rejilla de lotes destacados,
+  «Cómo funciona» en 4 etapas, «Tres orígenes» con conteo real, «Equipo».
 - **`/vehiculos`** — catálogo unificado de los tres orígenes, filtros por origen/marca/año/
   carrocería/combustible/transmisión/precio en la URL (`nuqs`), estado vacío que ofrece quitar
   filtros o contactar a un asesor.
