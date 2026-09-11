@@ -495,3 +495,39 @@ regla de apertura.
 **Consecuencia:** si el abogado determina que la comparación normativa no sostiene, no hay nada que
 corregir en el sitio — la página nunca la afirmó. Si la confirma, se puede agregar como una oración
 más en esa misma sección, en un commit aparte.
+
+## 2026-09-10 — Auditoría de accesibilidad: qué se corrige solo, qué se mide y se para
+
+**Contexto:** primera auditoría real de accesibilidad sobre las siete rutas que existen
+(`docs/ACCESIBILIDAD.md`), pedida con un límite explícito: arreglar solo lo mecánico (etiquetas,
+orden de encabezados, idioma, foco visible, área táctil, salto de contenido, alt) y no mover ningún
+valor de la dirección de arte sin decisión del dueño, incluidos los dos candidatos señalados
+(`--regla` contra 1.4.11, `--tenue` contra 1.4.3).
+**Decisión:** medir los dos tokens contra el píxel real que pinta el navegador, no contra el valor
+de origen del `color-mix()` — se resolvió con Playwright + Chromium: leer el color que Chromium ya
+resuelve (`oklab(L a b / alfa)`, confirmando que mezclar con `transparent` en OKLab solo cambia el
+alfa, no el tono), componerlo sobre el fondo real en un `<canvas>`, y aplicar la fórmula de
+luminancia de WCAG sobre el píxel resultante. Con eso: `--regla`/papel da 1.80:1 (bajo el 3:1 de
+1.4.11) y `--tenue`/papel da 4.66:1 (pasa el 4.5:1 de 1.4.3, pero no coincide con el 5.9:1 que
+documenta `design/tokens.css:14`) — los dos quedaron anotados en `docs/ACCESIBILIDAD.md` con su
+medición y su criterio, sin tocar ningún valor. Aparte, se encontró y se corrigió un bug real que no
+era de diseño: `.etiqueta` (`design/tokens.css`) fija `color` fuera de cualquier `@layer`, así que
+le gana a cualquier utilidad de Tailwind que intente cambiar ese color (`text-[color:...]`) sin
+importar el orden ni la especificidad — el botón de contacto y «Abrir WhatsApp» llevaban meses
+mostrando `--color-tinta` sobre `--color-rojo` (1.42:1) en vez del `--color-papel` que el código
+pedía. Se corrigió con el modificador `!` de Tailwind, que sí compite en el nivel de `!important`.
+El enlace nuevo de «Saltar al contenido» usa `--color-carbon`, no `--color-rojo`: evita introducir
+un uso nuevo del acento reservado a «lo que está vivo» sin que nadie lo haya decidido.
+**Alternativas:** calcular los contrastes a mano con la fórmula de alpha-blending en sRGB —
+descartado antes de usarlo: el resultado coincidió por casualidad con lo que dio Chromium en este
+caso puntual, pero no hay garantía de que `color-mix(in oklab, …)` siempre se reduzca a un blend
+lineal en sRGB, y medir mal exactamente los dos valores que esta tarea pidió medir con cuidado
+habría sido el peor lugar posible para atajar. Reordenar `@import` en `globals.css` para que
+Tailwind cargue después de `tokens.css` — descartado: es un cambio de alcance global que puede
+invertir la cascada en cualquier otro componente que dependa hoy de que `.etiqueta` gane, no un
+arreglo quirúrgico de los dos botones rotos.
+**Consecuencia:** el sitio no declara conformidad WCAG 2.2 AA (responde P-25 en el brief legal como
+«objetivo declarado», no logrado) mientras `--regla` y el resto de lo anotado en
+`docs/ACCESIBILIDAD.md` sigan abiertos. Cualquier otro lugar del código que combine `.etiqueta` con
+una utilidad de color de Tailwind tiene el mismo bug latente si no lleva `!`; vale la pena
+grepear `etiqueta.*text-\[color` antes de dar por buena una combinación nueva.

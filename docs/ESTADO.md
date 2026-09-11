@@ -7,8 +7,10 @@
 **Última actualización:** 2026-09-10
 **Fase actual:** 3 — Legales, **en curso**. `/legales/cookies` y `/legales/privacidad` y la
 plantilla compartida de las cinco páginas legales ya están construidas y verificadas (`pnpm lint &&
-typecheck && test && build && presupuesto && superficie` en verde); las otras tres siguen
-bloqueadas por preguntas del brief sin responder — ver «En curso» más abajo. Fase 2 — Asesores,
+typecheck && test && build && presupuesto && superficie` en verde); las otras tres siguen sin
+escribir, y dos —Términos y Aviso legal— siguen bloqueadas por preguntas del brief sin responder
+(Accesibilidad ya no tiene preguntas abiertas, pero su página tampoco se escribió todavía) — ver «En
+curso» más abajo. Fase 2 — Asesores,
 **cerrada y verificada**. `/asesores`
 (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
@@ -173,11 +175,33 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   bloqueaban la página, pero sin ellas no había plazo de respuesta ni responsable que declarar) y
   verificó P-20 (sigue abierta — ver la entrada de `/legales/privacidad` en «Funcionando»). P-18
   sigue bloqueando **la lectura de testimonios**, no la página de privacidad: esta no los menciona.
-- **Las otras tres páginas legales siguen sin escribir**, bloqueadas por el resto del brief:
-  Términos (P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31), Accesibilidad (P-25, P-26) y
-  Aviso legal (P-27 a P-32). **Ninguna de las cinco pasó por abogado todavía**, como exige
+- **Las otras tres páginas legales siguen sin escribir**, aunque Accesibilidad ya no tiene preguntas
+  abiertas (P-25 y P-26 se respondieron esta sesión, ver el bullet de la auditoría más abajo):
+  Términos (P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31) y Aviso legal (P-27 a P-32) siguen
+  bloqueadas por el resto del brief. **Ninguna de las cinco pasó por abogado todavía**, como exige
   `.claude/rules/legales.md:73-76` — y dentro de `/legales/privacidad` quedan además dos afirmaciones
   marcadas `[sin verificar]` en el propio texto, a la espera de esa revisión.
+- **Primera auditoría de accesibilidad real, `docs/ACCESIBILIDAD.md`** (esta sesión): axe-core +
+  Chromium contra las siete rutas que existen (`/`, `/vehiculos`, una ficha, `/asesores`, un perfil
+  de asesor, `/legales/cookies`, `/legales/privacidad`), con datos reales de la base local, más
+  revisión manual de cada sección. Se corrigió lo mecánico: enlace «Saltar al contenido» + `<main
+id="contenido">` nuevo en el layout raíz, el salto de encabezado `h1→h3` de la home (`Cómo
+funciona`/`Inventario reciente` pasan de `<p>` a `<h2>`), el área táctil de los enlaces de
+  navegación (cabecera, pie, «Ver todo el catálogo», enlaces legales cruzados — medían 15px de alto,
+  ahora ≥24px sin mover nada visualmente), y un bug real de contraste: el botón «Contactar asesor
+  disponible» y «Abrir WhatsApp» mostraban `--color-tinta` sobre `--color-rojo` (1.42:1) en vez del
+  `--color-papel` que el código pedía, por un bug de capas CSS (`.etiqueta` fuera de `@layer` le
+  gana a cualquier utilidad de Tailwind sin `!`) — ver `docs/DECISIONES.md`. **No se tocó ningún
+  valor de la dirección de arte**: `--regla` contra `--papel` mide 1.80:1 (bajo el 3:1 de 1.4.11 en
+  los bordes de controles de interfaz) y `--tenue` contra `--papel` mide 4.66:1 (pasa el 4.5:1 de
+  1.4.3, pero no coincide con el 5.9:1 que documenta `design/tokens.css:14`) — los dos quedan
+  anotados con su medición para que el dueño de la dirección de arte decida. El modal de contacto
+  sigue sin trampa de foco ni cierre con `Escape` (ya estaba en el brief como «qué falta», sigue
+  así). **P-25 y P-26 del brief legal quedaron respondidas**: no se declara conformidad WCAG 2.2 AA
+  mientras haya incumplimientos abiertos (se declara el objetivo), y el plazo de una barrera
+  reportada es 15 días hábiles para responder, mismo canal de WhatsApp que privacidad.
+  `/legales/accesibilidad` **todavía no se escribió** — es la página que va a consumir este
+  documento, y no era parte de esta tarea.
 - **P-06, P-03 y P-11 se respondieron esta sesión** (`docs/LEGALES-BRIEF.md`): siempre hay contrato
   escrito y los Términos remiten a él para lo comercial (P-06); el anticipo antes del remate depende
   del contrato de cada operación, no es un número publicable (P-03, abre P-35 sobre qué lo

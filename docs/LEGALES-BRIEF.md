@@ -563,9 +563,24 @@ el negocio. Las filas de fases 4 y 5 (`ipv_consentimiento`, `ipv_sesion_cliente`
   externa ni automatizada? · respuesta: sí / sí como objetivo declarado / no
   · bloquea: Accesibilidad §Compromiso
   · mientras siga abierta: se describe lo que se hizo, sin nombrar un nivel de conformidad.
+  > R 2026-09-10: **sí como objetivo declarado, no como conformidad alcanzada.** La primera
+  > auditoría real (`docs/ACCESIBILIDAD.md`, esta sesión, axe-core + revisión manual sobre las siete
+  > rutas que existen) encontró incumplimientos que siguen abiertos a propósito —el contraste de
+  > `--regla` contra 1.4.11 en los bordes de controles de interfaz, y la falta de trampa de foco en
+  > el modal de contacto, entre otros— así que declarar conformidad WCAG 2.2 AA hoy sería exactamente
+  > el tipo de certeza inventada que la sección 1 de este documento prohíbe. La página dice el
+  > objetivo (WCAG 2.2 AA), enlaza `docs/ACCESIBILIDAD.md` como la fuente de qué se cumple y qué no
+  > hoy, y no usa la palabra «conforme» en ningún lado. Cuando una auditoría futura cierre lo que
+  > queda abierto, recién ahí se puede declarar conformidad — y con la misma evidencia detrás, no
+  > antes.
 - **P-26** ¿En cuántos días se responde el reporte de una barrera?
   · respuesta: un número · bloquea: Accesibilidad §Cómo reportar
   · mientras siga abierta: se da el canal sin prometer plazo.
+  > R 2026-09-10: 15 días hábiles **para responder, no para resolver** — el mismo plazo y la misma
+  > razón que P-16 ya fija para los pedidos sobre datos personales: un plazo que no se puede cumplir
+  > publicado es peor que uno holgado. El canal es el mismo WhatsApp de `web.ajustes.whatsapp` que
+  > usa privacidad, no uno nuevo: un solo canal para todo pedido legal es más fácil de sostener que
+  > dos, y es el único que la empresa tiene hoy.
 
 Esta página casi no genera preguntas al dueño: **su contenido lo decide el código.** Lo que genera
 son pendientes técnicos, y esos van a `docs/ESTADO.md`, no acá.
@@ -739,8 +754,8 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 | P-22 | Aviso al asesor que se va                    | Privacidad    |       | abierta    |
 | P-23 | ¿Renombrar la cookie o publicar `visitante`? | Cookies       | ●     | respondida |
 | P-24 | ¿Puede la política fijar un número de días?  | Cookies       |       | abierta    |
-| P-25 | ¿Se declara WCAG 2.2 AA?                     | Accesibilidad |       | abierta    |
-| P-26 | Plazo de respuesta a una barrera             | Accesibilidad |       | abierta    |
+| P-25 | ¿Se declara WCAG 2.2 AA?                     | Accesibilidad |       | respondida |
+| P-26 | Plazo de respuesta a una barrera             | Accesibilidad |       | respondida |
 | P-27 | Razón social exacta                          | Aviso legal   | ●     | abierta    |
 | P-28 | NIT                                          | Aviso legal   | ●     | abierta    |
 | P-29 | Domicilio legal                              | Aviso legal   | ●     | abierta    |
