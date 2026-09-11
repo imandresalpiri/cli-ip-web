@@ -307,6 +307,32 @@ de un contenedor `overflow-x-auto` para que una fila larga no rompa el ancho de 
 **Marcado:** `Article` (`shared/articulo.ts` — genérico, no es una entidad de dominio, igual que
 `shared/breadcrumb.ts`) y `BreadcrumbList`. Nunca `FAQPage`.
 
+## `/como-funciona`
+
+No es una página legal, pero no inventa un lenguaje visual tercero: toma prestada la cabecera que
+ya usan `/asesores` y `/vehiculos`, y el cuerpo de lectura de las páginas legales.
+
+**Cabecera:** la misma banda que `CabeceraAsesores`/`CabeceraCatalogo` — borde inferior, `.guias`,
+kicker `.etiqueta` **«Proceso»**, h1 `.display` **«Cómo funciona»**, bajada de una línea en
+`--tenue`.
+
+**El cuerpo apaga la retícula**, mismo criterio que las legales: esto es lectura corrida sobre el
+proceso, no una tabla de datos. Vive en la columna de `p { max-width: 68ch }`.
+
+**Cada etapa es una sección propia**, en el orden de `shared/etapas-proceso.ts` — la fuente única.
+Reusa el idioma numerado que ya tiene la banda de la home (`dato` mono en `--color-tinta` para el
+número, `border-t pt-6` en `--regla`), pero acá el número y el título abren una sección que se
+expande con dos o tres párrafos de prosa real, no una tarjeta de cuatro líneas. La página **no
+reescribe** el texto corto de `ETAPAS_PROCESO`: lo muestra primero, tal cual, y expande debajo. Si
+algo de la expansión contradice esa fuente, se corrige la fuente, nunca la página.
+
+Sin botón de contacto propio: esta página no es una ficha ni una guía, es la explicación del
+proceso, y el llamado a la acción único del sitio ya vive en la home, el catálogo y cada perfil de
+asesor. Los enlaces de esta página son de texto, en línea, al catálogo, a `/asesores` y a
+`/legales/privacidad` donde corresponde (la cookie técnica que sostiene la asignación pegada).
+
+**Marcado:** `Article` y `BreadcrumbList`, mismo criterio que las legales. Nunca `FAQPage`.
+
 ## Rupturas declaradas
 
 **Se respeta:** el logotipo y su aire mínimo; el tono exacto del azul y del rojo; la voz de la

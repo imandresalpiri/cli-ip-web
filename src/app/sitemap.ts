@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: urlSitio, changeFrequency: 'daily', priority: 1 },
     { url: `${urlSitio}/vehiculos`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${urlSitio}/asesores`, changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${urlSitio}/como-funciona`, changeFrequency: 'monthly', priority: 0.5 },
   ]
 
   // Sin `lastModified` inventado con `new Date()`: rompería el shell

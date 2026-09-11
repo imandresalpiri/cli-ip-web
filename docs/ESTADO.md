@@ -5,11 +5,12 @@
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
 **Última actualización:** 2026-09-10
-**Fase actual:** 3 — Legales, **en curso**. `/legales/cookies`, `/legales/privacidad` y
-`/legales/accesibilidad` (tercera, esta sesión) y la plantilla compartida de las cinco páginas
-legales ya están construidas y verificadas (`pnpm lint && typecheck && test && build && presupuesto
-&& superficie` en verde); las otras dos —Términos y Aviso legal— siguen sin escribir, bloqueadas por
-preguntas del brief sin responder — ver «En curso» más abajo. Fase 2 — Asesores,
+**Fase actual:** 3 — Legales, **en curso**. `/legales/cookies`, `/legales/privacidad`,
+`/legales/accesibilidad` y ahora **`/como-funciona`** (esta sesión) ya están construidas y
+verificadas (`pnpm lint && typecheck && test && build && presupuesto && superficie` en verde); las
+dos legales que faltan —Términos y Aviso legal— siguen sin escribir, bloqueadas por preguntas del
+brief sin responder — ver «En curso» más abajo. `/preguntas` sigue sin escribirse a propósito:
+espera al contrato, junto con Términos. Fase 2 — Asesores,
 **cerrada y verificada**. `/asesores`
 (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
@@ -174,6 +175,27 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   bloqueaban la página, pero sin ellas no había plazo de respuesta ni responsable que declarar) y
   verificó P-20 (sigue abierta — ver la entrada de `/legales/privacidad` en «Funcionando»). P-18
   sigue bloqueando **la lectura de testimonios**, no la página de privacidad: esta no los menciona.
+- **`/como-funciona` está construida y publicada** (esta sesión), sin plantilla legal — no es una
+  página legal. Cabecera propia (`CabeceraComoFunciona`, mismo idioma que `CabeceraAsesores`/
+  `CabeceraCatalogo`) y un cuerpo de lectura que reusa el criterio de las legales (retícula apagada,
+  columna de 68ch). Expande las cuatro etapas de `shared/etapas-proceso.ts` —la fuente única, que no
+  se tocó— con material verificado contra `docs/SUPERFICIE-PUBLICA.md` (qué se publica de cada
+  vehículo) y `../ip/docs/web-publica.md` (el reparto de turnos: cola, asignación pegada por un
+  tiempo configurable —sin publicar el número, que es `web_settings` vivo—, vencimiento y reingreso
+  a la cola, y que `/a/<handle>` te escribe directo a esa persona). Ninguna condición comercial
+  nueva: la etapa 03 solo expande el contrato por escrito ya aprobado (P-06) sin tocar anticipo ni
+  garantía, todavía abiertos. No promete el acceso de solo lectura al estado, que se retiró la
+  sesión pasada por no ser universal (fase 4 sin construir). Enlaza a `/vehiculos`, `/asesores` y
+  `/legales/privacidad` en línea, sin sumar el botón de contacto único del sitio: esta página explica
+  el proceso, no es una ficha ni una guía. Diseño documentado primero en
+  `design/direccion-de-arte.md` (sección `/como-funciona`), como exige la skill `seccion`. Sumada al
+  pie (nueva `nav aria-label="Pie de página"`, no a la de «Legal») y a `sitemap.ts`
+  (`changeFrequency: 'monthly'`, prioridad 0.5); **no** al nav de `Cabecera` —el prompt solo pidió
+  pie y sitemap. `Article` + `BreadcrumbList`, pegados en el HTML servido y confirmados a mano junto
+  al `Organization` del layout: los tres separados, ninguno duplicado. 48 KB de JS (techo 180 KB).
+  `pnpm lint`, `typecheck`, `test` (20 archivos, 88 tests, 3 nuevos en
+  `contenido-como-funciona.test.tsx`), `build`, `presupuesto` y `superficie` en verde; verificado a
+  mano contra `pnpm start` en escritorio y móvil (390px), sin errores de consola.
 - **`/legales/accesibilidad` está construida y publicada** (esta sesión), tercera página sobre la
   plantilla compartida, sin variantes nuevas. Contenido redactado para un visitante a partir de
   `docs/ACCESIBILIDAD.md` (ese documento no se enlaza desde la página — es el insumo interno): el
@@ -341,6 +363,13 @@ supuesto que ya sabemos falso.)_
 - **`scripts/presupuesto.mjs` (de la semilla) apuntaba a `.next/app-build-manifest.json`, que
   Turbopack ya no genera.** Se reescribió para leer `page_client-reference-manifest.js` por ruta
   bajo `.next/server/app/**` (el campo `entryJSFiles`), que es el reemplazo real en este Next 16.
+- **Este entorno de sandbox no tiene `psql` en el PATH**, aunque la base local del CRM sí corre (en
+  Docker, contenedor `supabase_db_ip`, puerto host `54342`). `pnpm superficie` con `SUPABASE_DB_URL`
+  fallaba solo en las tres verificaciones que llaman a `psql` directo. `psql` sí existe _dentro_ del
+  contenedor (`docker exec supabase_db_ip which psql`); un shim de una línea en un directorio propio
+  del PATH que reescribe el host:puerto de `SUPABASE_DB_URL` (`127.0.0.1:54342` → `localhost:5432`,
+  el puerto interno del contenedor) y hace `exec docker exec -i supabase_db_ip psql "$@"` destrabó
+  las cuatro verificaciones. No se instaló ningún paquete del sistema.
 - **El backend de la web pública YA EXISTE** en el repositorio del CRM, en migraciones `20260901*`.
   Antes de escribir cualquier consulta nueva, leer `docs/SUPERFICIE-PUBLICA.md`.
 - **`web.vehiculos_usa` devuelve cero filas hasta que alguien marque `is_public_listing = true`.**
