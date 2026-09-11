@@ -86,6 +86,34 @@ Deja fuera a propósito los parámetros de la cola (`contact_ttl_minutes`, `stic
 Solo filas con `is_published`. En `guias` sale el autor (`full_name`, `avatar_url`, `handle`)
 porque la firma es parte del contenido; no sale su email.
 
+### `web.faqs`
+
+```sql
+CREATE VIEW web.faqs AS
+ SELECT question AS pregunta, answer AS respuesta, category AS categoria, sort_order AS orden
+   FROM public.web_faqs
+  WHERE is_published;
+```
+
+Confirmado contra la definición real (`pg_get_viewdef`) en la base local del CRM, no contra la
+migración fuente — `20260901030000_web_contenido.sql` (`../ip`) quedó aplastada en
+`supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio.
+
+| Columna     | De dónde sale | Por qué es pública / nota                                                                                              |
+| ----------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pregunta`  | `question`    | El texto de la pregunta                                                                                                |
+| `respuesta` | `answer`      | El texto de la respuesta                                                                                               |
+| `categoria` | `category`    | `general` \| `usa` \| `china` \| `oficina` \| `pagos` \| `legal`. Organiza la carga en el CRM, no es dato para mostrar |
+| `orden`     | `sort_order`  | Orden de aparición. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                |
+
+**Condición de publicación:** una sola — `web_faqs.is_published`. No hay condición de fecha ni de
+rol: a diferencia de `web.guias` (que exige autor publicado) o `web.testimonios` (bloqueada por
+P-18), una FAQ publicada sale sin más filtro.
+
+La vista corre con los permisos de su dueño, igual que el resto de `web` — ver la nota al principio
+de este documento. `anon` tiene `SELECT` directo, verificado contra `information_schema` en la base
+local.
+
 ---
 
 ## Escritura

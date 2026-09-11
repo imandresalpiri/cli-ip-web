@@ -333,6 +333,39 @@ asesor. Los enlaces de esta página son de texto, en línea, al catálogo, a `/a
 
 **Marcado:** `Article` y `BreadcrumbList`, mismo criterio que las legales. Nunca `FAQPage`.
 
+## `/preguntas`
+
+Mismo préstamo que `/como-funciona`: ninguna pieza visual nueva. Cabecera idéntica a
+`CabeceraAsesores`/`CabeceraComoFunciona` — borde inferior, `.guias`, kicker `.etiqueta`
+**«Preguntas»**, h1 `.display` **«Preguntas frecuentes»**, bajada de una línea en `--tenue`.
+
+**El cuerpo apaga la retícula**, mismo criterio que las legales y `/como-funciona`: una pregunta y
+su respuesta son lectura corrida, no una tabla que se compara en columna. Vive en la columna de
+`p { max-width: 68ch }`.
+
+**Lista plana, ordenada por `orden`.** Cada fila de `web.faqs` es una sección propia, mismo idioma
+que `ContenidoComoFunciona`: `border-t pt-6` en `--regla` separa una pregunta de la siguiente, la
+`pregunta` es el título de la sección en `--font-lectura` (una oración, no un titular — se queda
+en la misma tipografía del cuerpo, un peldaño más chico que el `h2` de etapa de `/como-funciona`
+porque acá no hay un número en mono que le dé jerarquía propia) y la `respuesta` debajo, en
+`--font-lectura` sobre `--tenue`. **Sin acordeón.** No hay `<details>` ni componente cliente: toda
+la respuesta ya está en el HTML servido, que es la forma que deja a Google mostrar el fragmento
+igual sin marcado `FAQPage`, y a este sitio no sumarle ni un byte de JS por una interacción que no
+hace falta.
+
+`categoria` no se muestra: es la misma clase de dato que `orden` en `web.asesores` — organiza la
+carga del contenido en el CRM, no es material para el visitante. Igual que ahí, vive en la fila que
+lee el repositorio y no llega a la entidad de dominio.
+
+**Tabla vacía — la ruta normal, no el caso raro.** Mismo idioma que `AsesoresVacio`: la cabecera se
+queda entera, y en el cuerpo una lámina con marcas de esquina (`LaminaTecnica`) más un texto digno
+— «Todavía no publicamos preguntas frecuentes. Mientras tanto, el botón te asigna al asesor con
+turno disponible.» — y el botón de cola (`fuente: 'boton_general'`, la misma que usa la home: no
+hay un origen de cola dedicado a esta página). Nunca una página en blanco, nunca un 404.
+
+**Marcado:** `Article` y `BreadcrumbList`, mismo criterio que las legales y `/como-funciona`. Nunca
+`FAQPage`: Google lo retiró en mayo de 2026 y la regla del proyecto lo prohíbe de todos modos.
+
 ## Rupturas declaradas
 
 **Se respeta:** el logotipo y su aire mínimo; el tono exacto del azul y del rojo; la voz de la

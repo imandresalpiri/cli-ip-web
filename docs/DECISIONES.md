@@ -606,3 +606,26 @@ de recomendación a hecho. El array de las cuatro etapas se movió de estar escr
 describa el mismo proceso sin poder desincronizarse — mismo patrón que `PAGINAS_LEGALES`. Cuando el
 acceso de cliente se otorgue a todo comprador por defecto, la etapa 04 puede volver a mencionarlo
 (`docs/PENDIENTES-CRM.md`, punto 9).
+
+## 2026-09-11 — El botón de cola de `/preguntas` usa `fuente: 'boton_general'`, no una fuente propia
+
+**Contexto:** `FUENTES_SOLICITUD` (`entities/solicitud/tipos.ts`) y el `CHECK
+web_contact_requests_source_chk` de la base son la misma lista cerrada de seis valores
+(`boton_general`, `ficha_vehiculo`, `perfil_asesor`, `listado`, `guia`, `portal_cliente`), y ninguno
+describe el botón de cola del estado vacío de `/preguntas`. Agregar un séptimo valor exige una
+migración sobre una tabla de `public` que además es del CRM, no de este repositorio —
+`.claude/rules/superficie-publica.md` lo prohíbe fuera de `supabase/migrations/publico/`, y esa
+tabla ni siquiera está en ese árbol.
+**Decisión:** reusar `boton_general`, la misma fuente que ya usa el botón único de la home. Es
+literalmente el mismo caso: un botón de cola sin una página de origen específica en la lista
+cerrada.
+**Alternativas:** pedir la migración al CRM para sumar `'preguntas'` — descartado por
+desproporcionado, una columna de atribución interna no vale bloquear la sección a una migración
+cruzada; usar `'guia'` porque `/preguntas` también es contenido editorial — descartado porque
+`guia` ya identifica una fuente real y distinta (`/guias/[slug]`, sin construir todavía) y
+mezclarlas rompe la métrica el día que esa página exista.
+**Consecuencia:** en `web_queue_status`/`web_funnel_diario` los contactos que salen del estado vacío
+de `/preguntas` se cuentan junto con los de la home bajo `boton_general`. Es una pérdida de
+granularidad aceptada, no un bug: si alguna vez importa distinguirlos, la migración que agregue
+`'preguntas'` a la lista es un cambio de una línea en el `CHECK` y en `FUENTES_SOLICITUD`, no un
+rediseño.

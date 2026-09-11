@@ -4,13 +4,13 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-10
+**Última actualización:** 2026-09-11
 **Fase actual:** 3 — Legales, **en curso**. `/legales/cookies`, `/legales/privacidad`,
-`/legales/accesibilidad` y ahora **`/como-funciona`** (esta sesión) ya están construidas y
-verificadas (`pnpm lint && typecheck && test && build && presupuesto && superficie` en verde); las
-dos legales que faltan —Términos y Aviso legal— siguen sin escribir, bloqueadas por preguntas del
-brief sin responder — ver «En curso» más abajo. `/preguntas` sigue sin escribirse a propósito:
-espera al contrato, junto con Términos. Fase 2 — Asesores,
+`/legales/accesibilidad`, `/como-funciona` y ahora **`/preguntas`** (esta sesión) ya están
+construidas y verificadas (`pnpm lint && typecheck && test && build && presupuesto && superficie`
+en verde); las dos legales que faltan —Términos y Aviso legal— siguen sin escribir, bloqueadas por
+preguntas del brief sin responder — ver «En curso» más abajo. `/api/revalidar` acepta ahora cuatro
+etiquetas (`catalogo`, `asesores`, `ajustes`, `preguntas`) en vez de tres. Fase 2 — Asesores,
 **cerrada y verificada**. `/asesores`
 (listado) y `/a/[handle]`
 (perfil) están construidos y probados a mano contra la base local, todos sus casos límite
@@ -196,6 +196,35 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   `pnpm lint`, `typecheck`, `test` (20 archivos, 88 tests, 3 nuevos en
   `contenido-como-funciona.test.tsx`), `build`, `presupuesto` y `superficie` en verde; verificado a
   mano contra `pnpm start` en escritorio y móvil (390px), sin errores de consola.
+- **`/preguntas` está construida y publicada** (esta sesión). La vista `web.faqs` no estaba
+  documentada en `docs/SUPERFICIE-PUBLICA.md` — se confirmó columna por columna con
+  `pg_get_viewdef('web.faqs'::regclass, true)` contra la base local del CRM (la migración fuente,
+  `20260901030000_web_contenido.sql` de `../ip`, quedó aplastada en el `remote_schema.sql` de ese
+  repositorio) y se documentó ahí: `pregunta`/`respuesta`/`categoria`/`orden`, una sola condición de
+  publicación (`is_published`), sin `ORDER BY` en la vista. `src/shared/tipos/web.ts` ya traía la
+  forma exacta — no hizo falta `pnpm gen:types`. Nuevo `entities/pregunta/` (mapper con
+  `campoRequerido`, mismo patrón que `entities/asesor/`; `categoria` y `orden` se quedan en la fila
+  del repositorio y no llegan al dominio, igual que `orden` en `asesor/mapper.ts`) e
+  `infra/repositorios/preguntas.ts` con `cacheTag('preguntas')` y `cacheLife('days')` (mismo perfil
+  que guías y testimonios). Esa etiqueta se sumó a `/api/revalidar` (`ETIQUETAS`,
+  `PERFIL_POR_ETIQUETA`), que ahora revalida cuatro sin cuerpo, retrocompatible. Diseño documentado
+  primero en `design/direccion-de-arte.md` (sección `/preguntas`, como exige la skill `seccion`):
+  cabecera prestada de `CabeceraAsesores`/`CabeceraComoFunciona`, cuerpo con la retícula apagada
+  (lectura, no ficha), lista plana ordenada por `orden` con cada pregunta como sección propia
+  (`border-t`, idioma de `ContenidoComoFunciona`), sin acordeón ni componente cliente. El estado
+  vacío (`PreguntasVacio`, mismo idioma que `AsesoresVacio`, lámina técnica + botón de cola con
+  `fuente: 'boton_general'`, la misma que usa la home porque no hay un origen de cola dedicado a
+  esta página) se construyó como la ruta normal, no el caso raro — pero **la base local no está
+  vacía de verdad**: trae las diez preguntas sembradas por la propia migración del CRM
+  (`20260901030000_web_contenido.sql`), así que se pudo verificar a mano contra `pnpm start` la
+  lista con datos reales (las diez preguntas, HTML servido, sin `FAQPage`) además del estado vacío
+  (por test unitario del branch `preguntas.length === 0`). No se escribió ninguna pregunta ni
+  respuesta de ejemplo propia, ni siquiera como marcador de posición: todo el texto que aparece es
+  el que ya sembró esa migración. `Article` + `BreadcrumbList`, nunca `FAQPage`. Sumada al pie y a
+  `sitemap.ts` (`changeFrequency: 'weekly'`, prioridad 0.4); no construidas las guías ni los
+  testimonios (fuera de alcance del prompt; testimonios siguen bloqueados por P-18). 52 KB de JS
+  (techo 180 KB). `pnpm lint`, `typecheck`, `test` (21 archivos, 92 tests, 4 nuevos en
+  `pregunta/mapper.test.ts`), `build`, `presupuesto` y `superficie` en verde.
 - **`/legales/accesibilidad` está construida y publicada** (esta sesión), tercera página sobre la
   plantilla compartida, sin variantes nuevas. Contenido redactado para un visitante a partir de
   `docs/ACCESIBILIDAD.md` (ese documento no se enlaza desde la página — es el insumo interno): el

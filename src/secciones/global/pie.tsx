@@ -56,6 +56,14 @@ export function Pie({ nombre }: { nombre: string }) {
                   Cómo funciona
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/preguntas"
+                  className="etiqueta hover:text-tinta-oscura -my-1.75 inline-block py-1.75"
+                >
+                  Preguntas
+                </Link>
+              </li>
             </ul>
           </nav>
           {/* Lista aparte de la navegación de producto: son de otra naturaleza y
