@@ -1270,3 +1270,41 @@ fallo silencioso en producción.
 **Consecuencia:** sin las dos variables, el sitio entero construye y sirve igual; lo único que se cae
 es `/mi-vehiculo`, y lo dice. `docs/LANZAMIENTO.md` quedó corregido: esas dos filas decían que no
 había código que las leyera.
+
+## 2026-09-12 — `Expediente` modela `cliente` y `asesor` como obligatorios, no nullables
+
+**Contexto:** `web.portal_snapshot` arma `cliente` y `asesor` con subconsultas escalares —si el lead
+está borrado o se quedó sin ningún asesor con `revoked_at is null`, esa clave sale en `null` en vez
+de faltar. `.claude/rules/portal.md` pide que el expediente falle fuerte ante una forma inesperada
+en vez de renderizar un dato faltante, y el prompt que armó el mapper solo listó `fase`, `embarque`,
+`aduana` y las cuatro listas como nullables/vacíos válidos — ninguno de los dos objetos.
+**Decisión:** `ClienteExpediente` y `AsesorExpediente` van sin `| null` en `Expediente`. Si la base
+alguna vez devuelve `cliente: null` o `asesor: null` (lead borrado, o revocado su único asesor con la
+sesión ya abierta), `entities/portal/mapper.ts` lanza al parsear en vez de devolver un expediente a
+medias.
+**Alternativas:** modelarlos nullables «por las dudas» — descartado: es exactamente el dato faltante
+que el prompt no pidió cubrir, y agregar un caso no verificado contra la base invita a que la
+pantalla siguiente lo trate como un estado normal en vez de un error real.
+**Consecuencia:** un lead que llegue a esta función sin lead activo o sin asesor asignado hace que
+`obtenerExpediente` lance. Es el comportamiento correcto mientras no exista evidencia de que ese
+estado ocurre con una sesión de portal ya abierta; si aparece, se revisa acá, no en la pantalla.
+
+## 2026-09-12 — El esquema Zod de `portal_snapshot` no usa `.strict()`
+
+**Contexto:** el jsonb de `web.portal_snapshot` no tiene contrato tipado — es la única función del
+repositorio con `Returns: Json` opaco, y su forma cambió dos veces el mismo día en el CRM
+(`20260912100000` y `20260912160000`). Validarlo con Zod es obligatorio (`.claude/rules/portal.md`),
+pero un `.strict()` en cada nivel también fallaría ante una clave **nueva** que el CRM agregue sin
+que este repositorio la use todavía — un `ADD` inocuo se volvería indistinguible de un `RENAME`/`DROP`
+que sí rompe algo.
+**Decisión:** `entities/portal/mapper.ts` usa `z.object({...})` plano, sin `.strict()`, en todos los
+niveles. Cada clave que el mapper sí consume se valida con su tipo exacto (incluida la nulabilidad
+verificada contra `information_schema.columns`), así que un `RENAME`/`DROP` de una clave usada sigue
+haciendo fallar `.parse()` fuerte.
+**Alternativas:** `.strict()` en todo — descartado por lo de arriba. Tolerar además claves faltantes
+con `.optional()` — descartado: la base nunca omite una clave del snapshot (siempre existe, aunque su
+valor sea `null` o `[]`), así que un `.optional()` disimularía justo el tipo de fuga que el prompt
+pidió no disimular.
+**Consecuencia:** el CRM puede sumar campos al snapshot sin avisar y este repositorio sigue sirviendo
+`/mi-vehiculo`; si en cambio renombra o quita una clave que sí se usa, `pnpm test` lo iba a atrapar
+con los fixtures reales antes de llegar a producción, y en producción el propio `.parse()` lanza.

@@ -6,11 +6,36 @@
 
 **Última actualización:** 2026-09-12
 
-**Fase 4, primera parte: la espina de sesión del acceso de cliente, construida y verificada contra
-la base local (esta sesión).** `/mi-vehiculo` entra, sostiene la sesión y obliga a cambiar la clave
-del primer ingreso. **El expediente no está construido**: al entrar hay una pantalla que saluda por
-nombre y avisa que el seguimiento llega en la parte siguiente. Los cinco Playwright que pide
-`.claude/rules/portal.md` son de otro prompt y no se escribieron.
+**Fase 4, segunda parte: el camino del dato del expediente, construido y verificado contra la base
+compartida (esta sesión). Sin pantalla todavía — es el prompt siguiente.**
+`PortalRepositorio.obtenerExpediente(leadId)` llama `web.portal_snapshot` y devuelve un `Expediente`
+tipado (`entities/portal/tipos.ts`), validado con Zod en `entities/portal/mapper.ts` (`aExpediente`,
+sin mocks: puro, cero I/O). Falla fuerte —lanza, no devuelve un `Resultado` con `ok`— ante un jsonb
+con forma inesperada o un error del RPC: acá no aplica la regla de respuestas indistinguibles de
+`ingresar`, la sesión ya está abierta y le pertenece al dueño del expediente.
+
+- **La forma real se sacó de dos fuentes, no de la documentación de este repositorio** (que solo
+  decía «`jsonb` opaco» — `docs/LEGALES-BRIEF.md:912`): el SQL vigente de `web.portal_snapshot` en
+  el repositorio del CRM (`20260912160000_portal_snapshot_trims_embarque_aduana.sql`) y una llamada
+  real a la función contra el Postgres compartido (`supabase_db_ip`, el mismo que usa el CRM) para
+  tres leads reales. `cliente`/`asesor` se modelan obligatorios (no nullables) a propósito —
+  `docs/DECISIONES.md` tiene el porqué— y el Zod del mapper va sin `.strict()` para sobrevivir un
+  `ADD` de columna del CRM sin sobrevivir un `RENAME`/`DROP` (otra entrada de `docs/DECISIONES.md`).
+- **Tres fixtures reales, no fabricados, en `e2e/fixtures/portal/`** (compartidos entre Vitest y los
+  Playwright que faltan): `expediente-completo.json` (lead `IPV-PRUEB` de `docs/ESTADO.md`, dos
+  vehículos — la Ford F-150 con fase «Alistamiento final», diez hitos, tres documentos, una nota; la
+  Chevrolet Silverado con `embarque`/`aduana` en `null`), `expediente-sin-vehiculos.json` (un lead
+  sin ningún vehículo, nominado `IPV-2V3MQ` porque esa fila no existe hoy en `lead_portal_access` —
+  la tabla está vacía en este contenedor, se reinició y no sobrevivió la fila de prueba que ya
+  documentaba esta misma página), y `expediente-fase-oculta.json` (un vehículo real con `fase: null`
+  encontrado en la base — no hizo falta fabricarlo a mano, mejor que el plan B que pedía el prompt).
+  **No se tocó `lead_portal_access`**: fuera de alcance de esta tarea, es una tabla de credenciales.
+- `pnpm lint && typecheck && test (225 tests, 6 nuevos) && build && presupuesto` en verde. El grep de
+  fuga de secretos (`docs/SUPERFICIE-PUBLICA.md` #4) sigue en cero líneas. De paso se revirtió
+  `next.config.ts`: había quedado con `picsum.photos` sin comentar de una verificación manual
+  anterior, sin commitear — exactamente el descuido que `next.config.test.ts` existe para atrapar.
+- **Pendiente, del prompt siguiente:** la pantalla del expediente en `/mi-vehiculo`, y los cinco
+  Playwright que pide `.claude/rules/portal.md` (ninguno se escribió todavía).
 
 - **La fila de prueba no existía y se creó a mano, con autorización explícita del usuario.**
   `public.lead_portal_access` tenía **cero filas** (con 60 leads, 54 vivos): no había `IPV-PRUEB` ni

@@ -1,0 +1,235 @@
+{
+  "asesor": {
+    "cargo": "Asesora de importación",
+    "avatar": "https://picsum.photos/seed/sofia/200/200",
+    "handle": "sofia-ramos",
+    "nombre": "Sofía Ramos",
+    "whatsapp": "+59170034567"
+  },
+  "cliente": {
+    "desde": "2026-02-27T18:36:13.387109+00:00",
+    "ciudad": "Santa Cruz de la Sierra",
+    "nombre": "María Elena Mamani"
+  },
+  "vehiculos": [
+    {
+      "id": "d0000000-0000-0000-0000-000000000005",
+      "anio": 2021,
+      "fase": {
+        "color": "#fb923c",
+        "final": false,
+        "orden": 34,
+        "nombre": "Preparando el envío",
+        "descripcion": "Se completa la documentación y se coordina el embarque."
+      },
+      "lote": "56000685",
+      "color": "Rojo",
+      "notas": [],
+      "pagos": [
+        {
+          "bob": 27880.0,
+          "usd": 4000.0,
+          "fecha": "2026-08-11",
+          "medio": "cash",
+          "concepto": "Cuota 1",
+          "referencia": "BNB-780066"
+        },
+        {
+          "bob": 27880.0,
+          "usd": 4000.0,
+          "fecha": "2026-08-19",
+          "medio": "transfer",
+          "concepto": "Cuota 2",
+          "referencia": "BNB-780067"
+        },
+        {
+          "bob": 45305.0,
+          "usd": 6500.0,
+          "fecha": "2026-08-27",
+          "medio": "check",
+          "concepto": "Saldo final",
+          "referencia": "BNB-780068"
+        }
+      ],
+      "aduana": null,
+      "titulo": "Chevrolet Silverado",
+      "embarque": null,
+      "imagenes": [
+        "https://picsum.photos/seed/veh5a/800/600",
+        "https://picsum.photos/seed/veh5b/800/600",
+        "https://picsum.photos/seed/veh5c/800/600"
+      ],
+      "ubicacion": "AZ - Phoenix",
+      "documentos": [],
+      "vin_parcial": "JT0·····9595",
+      "linea_tiempo": [
+        {
+          "fase": "Vehículo confirmado",
+          "color": "#059669",
+          "fecha": "2026-08-25T18:36:13.47729+00:00",
+          "descripcion": "Tu vehículo quedó asegurado a tu nombre y empieza el proceso de importación."
+        },
+        {
+          "fase": "Preparando el envío",
+          "color": "#fb923c",
+          "fecha": "2026-09-12T18:36:13.47729+00:00",
+          "descripcion": "Se completa la documentación y se coordina el embarque."
+        }
+      ]
+    },
+    {
+      "id": "d0000000-0000-0000-0000-000000000060",
+      "anio": 2020,
+      "fase": {
+        "color": "#8b5cf6",
+        "final": false,
+        "orden": 85,
+        "nombre": "Alistamiento final",
+        "descripcion": "Limpieza, detalles y revisión final antes de entregártelo."
+      },
+      "lote": "56008220",
+      "color": "Azul",
+      "notas": [
+        {
+          "fecha": "2026-09-06T18:36:13.387109+00:00",
+          "detalle": "Registro de gestión sobre la unidad, no sobre el cliente.",
+          "resumen": "Falta un documento para avanzar el trámite de nacionalización."
+        }
+      ],
+      "pagos": [
+        {
+          "bob": 27880.0,
+          "usd": 4000.0,
+          "fecha": "2026-08-11",
+          "medio": "cash",
+          "concepto": "Cuota 1",
+          "referencia": "BNB-780781"
+        },
+        {
+          "bob": 27880.0,
+          "usd": 4000.0,
+          "fecha": "2026-08-19",
+          "medio": "transfer",
+          "concepto": "Cuota 2",
+          "referencia": "BNB-780782"
+        },
+        {
+          "bob": 45305.0,
+          "usd": 6500.0,
+          "fecha": "2026-08-27",
+          "medio": "check",
+          "concepto": "Saldo final",
+          "referencia": "BNB-780783"
+        }
+      ],
+      "aduana": {
+        "dui": "2026-C-104588",
+        "aceptada": "2026-07-16",
+        "vence_impuesto": "2026-07-19"
+      },
+      "titulo": "Ford F-150",
+      "embarque": {
+        "eta": "2026-07-22T18:36:13.47729+00:00",
+        "zarpe": "2026-06-26T18:36:13.47729+00:00",
+        "arribo": "2026-07-24T18:36:13.47729+00:00",
+        "estado": "closed"
+      },
+      "imagenes": [
+        "https://picsum.photos/seed/veh60a/800/600",
+        "https://picsum.photos/seed/veh60b/800/600",
+        "https://picsum.photos/seed/veh60c/800/600"
+      ],
+      "ubicacion": "CA - Los Angeles",
+      "documentos": [
+        {
+          "id": "7330ed81-3198-4ff9-9ff9-ab81db5580e5",
+          "tipo": "Título de propiedad",
+          "estado": "rejected",
+          "nombre": "t-tulo-de-propiedad-0060.pdf",
+          "emitido": "2026-07-24",
+          "recibido": "2026-08-13"
+        },
+        {
+          "id": "6534672b-363d-486b-a50e-73987a9abbfa",
+          "tipo": "Evidencia fotográfica post-reparación",
+          "estado": "rejected",
+          "nombre": "evidencia-fotogr-fica-post-reparaci-n-0060.pdf",
+          "emitido": "2026-07-24",
+          "recibido": "2026-08-13"
+        },
+        {
+          "id": "799097fb-70a9-47f7-bdc0-67f8eb497cd9",
+          "tipo": "RUAT",
+          "estado": "rejected",
+          "nombre": "ruat-0060.pdf",
+          "emitido": "2026-07-24",
+          "recibido": "2026-08-13"
+        }
+      ],
+      "vin_parcial": "JT0·····5140",
+      "linea_tiempo": [
+        {
+          "fase": "Vehículo confirmado",
+          "color": "#059669",
+          "fecha": "2026-07-30T18:36:13.47729+00:00",
+          "descripcion": "Tu vehículo quedó asegurado a tu nombre y empieza el proceso de importación."
+        },
+        {
+          "fase": "Preparando el envío",
+          "color": "#fb923c",
+          "fecha": "2026-08-07T18:36:13.47729+00:00",
+          "descripcion": "Se completa la documentación y se coordina el embarque."
+        },
+        {
+          "fase": "En viaje",
+          "color": "#0ea5e9",
+          "fecha": "2026-08-11T18:36:13.47729+00:00",
+          "descripcion": "Tu vehículo salió de origen y está en tránsito marítimo."
+        },
+        {
+          "fase": "Llegó a puerto",
+          "color": "#38bdf8",
+          "fecha": "2026-08-15T18:36:13.47729+00:00",
+          "descripcion": "Desembarcó y empieza el tramo terrestre."
+        },
+        {
+          "fase": "Control de calidad",
+          "color": "#14b8a6",
+          "fecha": "2026-08-23T18:36:13.47729+00:00",
+          "descripcion": "Tu vehículo pasó la revisión final de condiciones."
+        },
+        {
+          "fase": "En camino a Bolivia",
+          "color": "#f59e0b",
+          "fecha": "2026-08-27T18:36:13.47729+00:00",
+          "descripcion": "Viaja por tierra hacia la frontera."
+        },
+        {
+          "fase": "En nacionalización",
+          "color": "#eab308",
+          "fecha": "2026-08-31T18:36:13.47729+00:00",
+          "descripcion": "Trámites aduaneros de importación en curso."
+        },
+        {
+          "fase": "Placa en trámite",
+          "color": "#6366f1",
+          "fecha": "2026-09-04T18:36:13.47729+00:00",
+          "descripcion": "Empadronamiento y placa en el municipio."
+        },
+        {
+          "fase": "Llegó a nuestro patio",
+          "color": "#0d9488",
+          "fecha": "2026-09-08T18:36:13.47729+00:00",
+          "descripcion": "Tu vehículo ya está en nuestro patio en Bolivia."
+        },
+        {
+          "fase": "Alistamiento final",
+          "color": "#8b5cf6",
+          "fecha": "2026-09-12T18:36:13.47729+00:00",
+          "descripcion": "Limpieza, detalles y revisión final antes de entregártelo."
+        }
+      ]
+    }
+  ],
+  "generado_en": "2026-09-12T18:52:59.011208+00:00"
+}

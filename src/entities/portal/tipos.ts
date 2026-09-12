@@ -27,3 +27,109 @@ export type MotivoCambioRechazado =
   'clave_actual_incorrecta' | 'clave_nueva_invalida' | 'no_coinciden'
 
 export type ResultadoCambioClave = { ok: true } | { ok: false; motivo: MotivoCambioRechazado }
+
+/**
+ * El expediente completo que devuelve `web.portal_snapshot`, ya mapeado a
+ * camelCase (`entities/portal/mapper.ts` es quien conoce las claves crudas).
+ * `cliente` y `asesor` se modelan obligatorios: solo faltarían si el lead se
+ * borrara o se quedara sin asesor activo con la sesión abierta, un estado que
+ * no debería llegar hasta acá — si ocurre, el mapper falla fuerte en vez de
+ * disimularlo, ver `docs/DECISIONES.md`.
+ */
+export type ClienteExpediente = {
+  nombre: string
+  ciudad: string | null
+  desde: string
+}
+
+/** Distinto de `entities/asesor/tipos.ts` — ese es el perfil público, este es el recorte del portal. */
+export type AsesorExpediente = {
+  nombre: string
+  avatar: string | null
+  cargo: string | null
+  whatsapp: string | null
+  handle: string | null
+}
+
+/**
+ * `null` cuando la fase actual del vehículo no tiene `client_label` cargado o
+ * no está marcada `is_client_visible` — nunca cae al nombre interno.
+ */
+export type FaseVehiculo = {
+  nombre: string
+  descripcion: string | null
+  color: string
+  orden: number
+  final: boolean
+}
+
+export type HitoLineaTiempo = {
+  fase: string
+  descripcion: string | null
+  color: string
+  fecha: string
+}
+
+/** `null` sin embarque vigente. Sin referencia ni puertos — son datos de proveedor. */
+export type EmbarqueVehiculo = {
+  estado: string
+  zarpe: string | null
+  eta: string | null
+  arribo: string | null
+}
+
+/** `null` sin declaración de aduana vigente. Sin despachante, canal ni almacén. */
+export type AduanaVehiculo = {
+  dui: string | null
+  aceptada: string | null
+  venceImpuesto: string | null
+}
+
+/** Nunca `url` ni `storage_path` — `.claude/rules/portal.md`. */
+export type DocumentoExpediente = {
+  id: string
+  tipo: string
+  nombre: string | null
+  estado: string
+  emitido: string | null
+  recibido: string | null
+}
+
+export type NotaExpediente = {
+  resumen: string
+  detalle: string | null
+  fecha: string
+}
+
+export type PagoExpediente = {
+  concepto: string
+  usd: number | null
+  bob: number | null
+  fecha: string
+  medio: string
+  referencia: string | null
+}
+
+export type VehiculoExpediente = {
+  id: string
+  titulo: string
+  anio: number | null
+  lote: string
+  color: string | null
+  vinParcial: string | null
+  imagenes: string[]
+  ubicacion: string | null
+  fase: FaseVehiculo | null
+  lineaTiempo: HitoLineaTiempo[]
+  embarque: EmbarqueVehiculo | null
+  aduana: AduanaVehiculo | null
+  documentos: DocumentoExpediente[]
+  notas: NotaExpediente[]
+  pagos: PagoExpediente[]
+}
+
+export type Expediente = {
+  cliente: ClienteExpediente
+  asesor: AsesorExpediente
+  vehiculos: VehiculoExpediente[]
+}

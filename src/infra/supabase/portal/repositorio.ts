@@ -1,5 +1,6 @@
+import { aExpediente } from '@/entities/portal/mapper'
 import type { PortalRepositorio } from '@/entities/portal/repositorio'
-import type { ResultadoCambioClave, ResultadoIngreso } from '@/entities/portal/tipos'
+import type { Expediente, ResultadoCambioClave, ResultadoIngreso } from '@/entities/portal/tipos'
 import { clientePortal } from './cliente'
 
 export const portalRepositorio: PortalRepositorio = {
@@ -60,5 +61,19 @@ export const portalRepositorio: PortalRepositorio = {
     } catch {
       return { ok: false, motivo: 'clave_actual_incorrecta' }
     }
+  },
+
+  /**
+   * Sin `try/catch` que colapse a un valor de fallo: esa regla es específica
+   * de `ingresar`/`cambiarClave` (respuestas indistinguibles ante un intento
+   * ajeno). Acá la sesión ya está abierta y le pertenece al dueño del
+   * expediente, así que un error del RPC o un jsonb con forma inesperada se
+   * propagan como excepción — visibles, no una pantalla que renderiza
+   * `undefined`.
+   */
+  async obtenerExpediente(leadId: string): Promise<Expediente> {
+    const { data, error } = await clientePortal().rpc('portal_snapshot', { p_lead_id: leadId })
+    if (error) throw new Error(`portal_snapshot falló: ${error.message}`)
+    return aExpediente(data)
   },
 }

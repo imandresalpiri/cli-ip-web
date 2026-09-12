@@ -1,0 +1,16 @@
+{
+  "asesor": {
+    "cargo": null,
+    "avatar": "https://picsum.photos/seed/carlos/200/200",
+    "handle": "carlos-mendoza",
+    "nombre": "Carlos Mendoza",
+    "whatsapp": null
+  },
+  "cliente": {
+    "desde": "2026-03-11T18:36:13.387109+00:00",
+    "ciudad": "Sucre",
+    "nombre": "Rosa María Choque"
+  },
+  "vehiculos": [],
+  "generado_en": "2026-09-12T18:52:59.121765+00:00"
+}
