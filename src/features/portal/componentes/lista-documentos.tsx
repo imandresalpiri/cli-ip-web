@@ -9,10 +9,12 @@ function fechaDocumento(documento: DocumentoExpediente): string | null {
 }
 
 /**
- * Constancia, no acción: tipo, nombre, fecha y estado. Ninguna URL ni
- * `storage_path` llega hasta acá (`DocumentoExpediente` no los tiene), y no
- * hay ningún `<a>`/`<button>` — abrir el archivo es la URL firmada de la
- * fase 4c, que no se construye en esta pantalla.
+ * Constancia y descarga: tipo, fecha, estado y un enlace al archivo. Nunca el
+ * `nombre` que eligió quien lo subió (texto libre, a veces el nombre de un
+ * proveedor) — `tipo` ya dice qué es. El enlace es un `<a>` normal, no
+ * `next/link`: es una descarga de archivo, no una navegación de página. El
+ * `storage_path` nunca llega hasta acá ni hasta el navegador —
+ * `.claude/rules/portal.md` — la ruta lo resuelve del lado del servidor.
  */
 export function ListaDocumentos({ documentos }: { documentos: DocumentoExpediente[] }) {
   if (documentos.length === 0) return null
@@ -28,14 +30,19 @@ export function ListaDocumentos({ documentos }: { documentos: DocumentoExpedient
           >
             <div className="min-w-0">
               <p className="font-semibold text-carbon">{documento.tipo}</p>
-              {documento.nombre ? (
-                <p className="dato mt-0.5 truncate text-(--tenue)">{documento.nombre}</p>
-              ) : null}
               {fechaDocumento(documento) ? (
                 <p className="dato mt-0.5 text-(--tenue)">{fechaDocumento(documento)}</p>
               ) : null}
             </div>
-            <BadgeEstadoDocumento estado={documento.estado} />
+            <div className="flex shrink-0 flex-col items-end gap-1.5">
+              <BadgeEstadoDocumento estado={documento.estado} />
+              <a
+                href={`/mi-vehiculo/documentos/${documento.id}`}
+                className="etiqueta text-(--tenue) underline"
+              >
+                Descargar
+              </a>
+            </div>
           </li>
         ))}
       </ul>

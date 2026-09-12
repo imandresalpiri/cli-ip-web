@@ -1335,3 +1335,54 @@ mostrar algo razonable mientras tanto.
 **Consecuencia:** `obtenerExpediente` ya no lanza para este caso — solo lanza ante un `cliente`
 ausente o una forma realmente inesperada del jsonb. El cuarto fixture,
 `e2e/fixtures/portal/expediente-sin-asesor.json`, cubre el caso en `mapper.test.ts`.
+
+## 2026-09-12 — Descarga de documentos: streaming por el servidor, nunca un redirect a la signed URL
+
+**Contexto:** `.claude/rules/portal.md` dice que el archivo «se sirve con `createSignedUrl()` desde
+el servidor», pero no dice qué hace el servidor con esa URL. Un `NextResponse.redirect()` hacia
+ella es la lectura más corta del texto, pero deja el `storage_path` —con el nombre del bucket y la
+ruta interna— a la vista en la barra de direcciones del navegador durante el 3xx: contradice «nunca
+`storage_path`» tan en la letra como en el espíritu, aunque `DocumentoExpediente` nunca lo haya
+traído a la pantalla.
+**Decisión:** `web.portal_document_path(p_lead_id, p_document_id)` (RPC del CRM, ya aplicada) firma
+una URL de vida muy corta (60 s); `infra/supabase/portal/documentos.ts` la consume él mismo con
+`fetch()` y `src/app/mi-vehiculo/documentos/[id]/route.ts` reenvía ese cuerpo por streaming. El
+`storage_path` muere dentro de `documentos.ts` — ni la ruta ni el navegador lo ven nunca, ni
+siquiera un instante en un `Location`.
+**Alternativas:** redirect a la signed URL — descartado por lo de arriba. Descargar el archivo
+completo a un buffer antes de responder — descartado sin necesidad: `Response.body` ya es un
+`ReadableStream`, reenviarlo tal cual evita cargar el archivo entero en memoria del proceso de Next
+para algo que solo va a reenviarse.
+**Consecuencia:** el `Content-Disposition` se arma en el servidor a partir de `tipo` (dato que la
+pantalla ya muestra) y la fecha de descarga —nunca del `nombre` original del archivo, que además se
+retiró de `DocumentoExpediente` y del mapper por ser texto libre de quien lo subió
+(`entities/portal/archivo-descarga.ts`, `nombreArchivoDescarga`).
+
+## 2026-09-12 — Descarga de documentos: el bucket sale de partir `storage_path` en el primer `/`
+
+**Contexto:** `web.portal_document_path` devuelve `storage_path` y `tipo`, pero el bucket de
+Storage (`vehicle-files` o `quote-files`) no viene como columna aparte, y `createSignedUrl()`
+necesita el nombre del bucket por separado de la ruta del objeto dentro de él.
+**Decisión:** el valor de `storage_path` ya viene como `"<bucket>/<resto-de-la-ruta>"` — se
+confirmó con quien pidió la tarea, no se dedujo del código. `infra/supabase/portal/documentos.ts`
+parte el string en el primer `/`; es el único lugar del repositorio que lo hace.
+**Alternativas:** asumir siempre `vehicle-files` porque hoy `DocumentoExpediente` solo modela
+`vehicle_documents` — descartado: `quote-files` existe en la regla por algo, y hardcodear el
+bucket habría sido silenciosamente incorrecto el día que un documento de cotización entre al
+expediente.
+**Consecuencia:** si `storage_path` llegara sin `/` (una fila con forma inesperada), la función
+devuelve `null` — el mismo 404 que un documento inexistente, no una excepción distinta que
+delataría el caso.
+
+## 2026-09-12 — Descarga de documentos: sin piso de tiempo constante
+
+**Contexto:** `ingresar()` tiene un piso de 700 ms porque el código de acceso es corto y dictable
+por teléfono (32⁵ combinaciones): sin el piso, el tiempo de respuesta delata qué códigos existen.
+**Decisión:** la ruta de descarga (`GET /mi-vehiculo/documentos/[id]`) no lleva piso de tiempo.
+**Alternativas:** ninguna considerada seriamente — se documenta la ausencia para que no se lea como
+un descuido. El `documentoId` es un uuid y hace falta sesión abierta para intentarlo: no hay un
+espacio de búsqueda chico que proteger, a diferencia del código de acceso.
+**Consecuencia:** sin sesión, `debeCambiarClave`, un `documentoId` mal formado y un RPC sin filas
+sí devuelven la misma respuesta (mismo `404`, mismo cuerpo vacío) pero no necesariamente el mismo
+tiempo — no hace falta, porque ninguno de esos caminos expone información que valga la pena
+cronometrar.

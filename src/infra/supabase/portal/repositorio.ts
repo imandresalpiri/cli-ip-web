@@ -2,6 +2,7 @@ import { aExpediente } from '@/entities/portal/mapper'
 import type { PortalRepositorio } from '@/entities/portal/repositorio'
 import type { Expediente, ResultadoCambioClave, ResultadoIngreso } from '@/entities/portal/tipos'
 import { clientePortal } from './cliente'
+import { obtenerArchivoDocumento } from './documentos'
 
 export const portalRepositorio: PortalRepositorio = {
   /**
@@ -76,4 +77,6 @@ export const portalRepositorio: PortalRepositorio = {
     if (error) throw new Error(`portal_snapshot falló: ${error.message}`)
     return aExpediente(data)
   },
+
+  obtenerArchivoDocumento,
 }

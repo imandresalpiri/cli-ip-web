@@ -52,11 +52,16 @@ const EsquemaAduana = z.object({
   vence_impuesto: z.string().nullable(),
 })
 
-/** Nunca `url` ni `storage_path` — `portal_snapshot` ya los omite, este esquema no los espera. */
+/**
+ * Nunca `url` ni `storage_path` — `portal_snapshot` ya los omite, este esquema
+ * no los espera. Tampoco `nombre`: es texto libre que eligió quien subió el
+ * archivo (a veces el nombre de un proveedor) y `tipo` ya dice qué es —
+ * `docs/DECISIONES.md`. Sin `.strict()`, así que si el CRM lo sigue mandando
+ * no rompe nada, simplemente deja de leerse.
+ */
 const EsquemaDocumento = z.object({
   id: z.string(),
   tipo: z.string(),
-  nombre: z.string().nullable(),
   estado: z.string(),
   emitido: z.string().nullable(),
   recibido: z.string().nullable(),

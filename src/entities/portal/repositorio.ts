@@ -1,4 +1,4 @@
-import type { Expediente, ResultadoCambioClave, ResultadoIngreso } from './tipos'
+import type { ArchivoDocumento, Expediente, ResultadoCambioClave, ResultadoIngreso } from './tipos'
 
 /**
  * Las escrituras y la lectura del acceso de cliente. `app` inyecta la
@@ -16,4 +16,14 @@ export interface PortalRepositorio {
    * propagan como excepción, sin capturar.
    */
   obtenerExpediente(leadId: string): Promise<Expediente>
+  /**
+   * `null` en los mismos cuatro casos que `web.portal_document_path` colapsa
+   * a propósito —documento inexistente, de otro lead, no visible, o de un
+   * tipo fuera de la allowlist— y también ante cualquier fallo de Storage
+   * (firma o lectura): un error que saliera distinto sería un oráculo de cuál
+   * de los dos pasó. Mismo criterio que `ingresar`, aplicado acá porque el
+   * `documentoId` sigue siendo un dato que puede no pertenecerle a quien lo
+   * pide, a diferencia de `obtenerExpediente`.
+   */
+  obtenerArchivoDocumento(leadId: string, documentoId: string): Promise<ArchivoDocumento | null>
 }

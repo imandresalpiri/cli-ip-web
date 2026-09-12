@@ -92,10 +92,20 @@ export type AduanaVehiculo = {
 export type DocumentoExpediente = {
   id: string
   tipo: string
-  nombre: string | null
   estado: string
   emitido: string | null
   recibido: string | null
+}
+
+/**
+ * Lo que `infra/supabase/portal/documentos.ts` arma después de firmar y leer
+ * el archivo del bucket — nunca el `storage_path` en sí, que no sale de ese
+ * módulo. `cuerpo` es el stream que la ruta de descarga reenvía tal cual.
+ */
+export type ArchivoDocumento = {
+  tipo: string
+  contentType: string
+  cuerpo: ReadableStream<Uint8Array>
 }
 
 export type NotaExpediente = {
