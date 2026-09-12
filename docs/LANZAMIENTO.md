@@ -93,6 +93,32 @@ con un aviso si ambos existen y difieren, pero no los unifica: sigue sin quedar 
 describen la misma empresa. Lo que responde a P-27/P-28 de `docs/LEGALES-BRIEF.md` es el valor de
 `web_settings`, que es el que alimenta estas páginas — el de `app_settings` es solo referencia.
 
+### El bloque del aviso legal — para completar de una sola vez
+
+`/legales/aviso-legal` (§7 más abajo) está bloqueada por seis preguntas de
+`docs/LEGALES-BRIEF.md` — P-27 a P-32 — que el dueño va a responder juntas, al final, no una por
+una. Este es el único lugar para llenarlas; no hay nada completado abajo, ni un ejemplo que
+parezca una respuesta real.
+
+| #    | Qué se pide                                                                                           | Formato de la respuesta                                             | Qué desbloquea                                                                                                | Dónde se carga después                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| P-27 | Razón social exacta, tal como está inscrita                                                           | La cadena literal                                                   | Las cinco páginas legales (el aviso de dato faltante de las tres que ya existen, más el aviso legal completo) | `web_settings.legal_business_name`, formulario del CRM (`/configuracion/sitio-web`) |
+| P-28 | NIT                                                                                                   | El número                                                           | Las cinco páginas legales                                                                                     | `web_settings.tax_id`, mismo formulario del CRM                                     |
+| P-29 | Domicilio legal, y si coincide con la dirección comercial ya publicada (`web.ajustes.direccion`)      | La dirección, y sí/no                                               | Aviso legal §Identificación                                                                                   | Texto de `/legales/aviso-legal` — no tiene columna propia en la base hoy            |
+| P-30 | Si hay matrícula de comercio (FUNDEMPRESA) que corresponda publicar                                   | El número, o «no corresponde»                                       | Aviso legal §Identificación                                                                                   | Texto de `/legales/aviso-legal`                                                     |
+| P-31 | Si el titular del dominio y del sitio es la misma sociedad de P-27, o es otra                         | Sí, o el nombre de esa otra sociedad                                | Aviso legal §Titular                                                                                          | Texto de `/legales/aviso-legal`                                                     |
+| P-32 | Si la empresa tiene una licencia o registro de importador que la Ley 453 art. 40 b obligue a publicar | Sí (el dato) / no / **no sé** — las tres son respuestas válidas acá | Aviso legal §Actividad                                                                                        | Texto de `/legales/aviso-legal`                                                     |
+
+**Respuestas** (una línea por pregunta, se completa acá y se copia a `docs/LEGALES-BRIEF.md` cuando
+lleguen):
+
+- P-27:
+- P-28:
+- P-29:
+- P-30:
+- P-31:
+- P-32:
+
 ---
 
 ## 2. Configuración del lado de la base

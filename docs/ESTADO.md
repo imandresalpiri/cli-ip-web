@@ -4,7 +4,15 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-11
+**Última actualización:** 2026-09-12
+
+**P-33 respondida y brief del aviso legal reordenado (esta sesión, solo docs).** El dueño aprobó
+los cinco slugs de `docs/LEGALES-BRIEF.md` tal como estaban propuestos — bajan a nueve las
+bloqueantes abiertas. Las seis preguntas del aviso legal (P-27 a P-32) las va a responder juntas al
+final: quedan en un solo bloque para completar en `docs/LANZAMIENTO.md` §1, sin nada respondido
+todavía, y cada una en `LEGALES-BRIEF.md` apunta a ese bloque. De paso, `LEGALES-BRIEF.md` §12 deja
+de contradecirse sobre testimonios: la pantalla de consentimiento ya existe, falta cargar un
+testimonio real.
 
 **Documentación sincronizada con el CRM, commits `1e5ce3d`..`e810ef5` de `../ip` (esta sesión, solo
 docs, nada de `src/`).** El CRM construyó cuatro editores en `/configuracion/sitio-web` (ajustes

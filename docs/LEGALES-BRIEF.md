@@ -649,21 +649,29 @@ son pendientes técnicos, y esos van a `docs/ESTADO.md`, no acá.
   > `app_settings` como referencia de solo lectura junto a cada campo, con un aviso si ambos
   > existen y difieren, pero no los unifica: sigue sin quedar establecido si describen la misma
   > empresa. No cambia la respuesta a P-27/P-28 — el valor que cuenta acá es el de `web_settings`.
+  > Para completar: el dueño va a responder P-27 a P-32 de una sola vez — bloque único en
+  > `docs/LANZAMIENTO.md` §1 ("El bloque del aviso legal — para completar de una sola vez").
 - **P-28** `[bloqueante]` ¿Cuál es el NIT? · respuesta: el número · bloquea: las cinco páginas
   · mientras siga abierta: ídem.
-  > Ver la nota bajo P-27 sobre "Datos del negocio" — aplica igual a este campo.
+  > Ver la nota bajo P-27 sobre "Datos del negocio" — aplica igual a este campo. Para completar:
+  > mismo bloque único de `docs/LANZAMIENTO.md` §1.
 - **P-29** `[bloqueante]` ¿Cuál es el domicilio legal, y coincide con `web.ajustes.direccion`?
   · respuesta: la dirección, y sí/no · bloquea: Aviso legal §Identificación
   · mientras siga abierta: se usa `direccion` de ajustes, que es la comercial.
+  > Para completar: mismo bloque único de `docs/LANZAMIENTO.md` §1.
 - **P-30** ¿Hay matrícula de comercio (FUNDEMPRESA) que corresponda publicar?
   · respuesta: el número, o «no» · bloquea: Aviso legal §Identificación
   · mientras siga abierta: no se menciona.
+  > Para completar: mismo bloque único de `docs/LANZAMIENTO.md` §1.
 - **P-31** ¿El titular del dominio y del sitio es la misma sociedad?
   · respuesta: sí / no, es esta otra · bloquea: Aviso legal §Titular
   · mientras siga abierta: no se puede escribir la página; cae en P-27.
+  > Para completar: mismo bloque único de `docs/LANZAMIENTO.md` §1.
 - **P-32** ¿La empresa tiene licencia o registro de importador que Ley 453 art. 40 b haga
   publicable? · respuesta: sí, este / no / no sé · bloquea: Aviso legal §Actividad
   · mientras siga abierta: no se menciona.
+  > Para completar: mismo bloque único de `docs/LANZAMIENTO.md` §1. «No sé» es una respuesta válida
+  > para esta pregunta puntual.
 
 ## 7. Una plantilla o cinco formas
 
@@ -738,6 +746,8 @@ Los cinco slugs no los fijó nadie. Propuesta, en español y sin abreviar:
 
 - **P-33** ¿Se aprueban estos cinco slugs? · respuesta: sí / no, estos otros
   · bloquea: las cinco rutas y el pie · mientras siga abierta: se usan estos.
+  > **R 2026-09-12:** sí, tal como están — `/legales/terminos`, `/legales/privacidad`,
+  > `/legales/cookies`, `/legales/accesibilidad`, `/legales/aviso-legal`.
 
 Las cinco entran en `src/app/sitemap.ts:12`, que hoy tiene tres estáticas. Sin `lastModified`
 inventado con `new Date()`: rompería el shell prerenderizado, como ya está anotado ahí para
@@ -842,7 +852,7 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 | P-30 | Matrícula de comercio                        | Aviso legal          |       | abierta    |
 | P-31 | Titular del dominio                          | Aviso legal          | ●     | abierta    |
 | P-32 | Licencia de importador                       | Aviso legal          |       | abierta    |
-| P-33 | ¿Se aprueban los cinco slugs?                | Rutas                | ●     | abierta    |
+| P-33 | ¿Se aprueban los cinco slugs?                | Rutas                | ●     | respondida |
 | P-34 | ¿Está disponible el contrato firmado?        | Términos             | ●     | respondida |
 | P-35 | Qué determina el anticipo en cada operación  | Términos             |       | abierta    |
 | P-36 | Evidencia de "impecable después de chapería" | Preguntas frecuentes |       | abierta    |
@@ -852,8 +862,10 @@ cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 
 `●` bloquea su página.
 
-**Diez bloqueantes siguen abiertas** — P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29, P-31 y P-33.
-Bajó de las doce de la auditoría anterior porque P-03 y P-06 ya se respondieron en esta sesión
+**Nueve bloqueantes siguen abiertas** — P-01, P-02, P-04, P-08, P-09, P-27, P-28, P-29 y P-31. Bajó
+de las diez de la auditoría anterior porque **P-33 se respondió** (2026-09-12): el dueño aprobó los
+cinco slugs tal como estaban propuestos, así que deja de bloquear las cinco rutas y el pie. Antes
+había bajado de las doce de la auditoría previa porque P-03 y P-06 ya se respondieron en esta sesión
 (2026-09-10), sumadas a P-13, P-14 y P-15 respondidas en la sesión previa. **P-18 está cerrada**
 (2026-09-11): ya no bloquea nada de este documento, porque el `WHERE` de `web.testimonios` en el
 CRM pasó a exigir consentimiento registrado, así que la vista misma no puede devolver a alguien sin
@@ -876,11 +888,13 @@ que van a llegar días después de escrito esto.
    lanzamiento y pide que la falta quede dicha en `docs/ESTADO.md`. Lo que salga de la sección 5
    marcado `[fuera de alcance]` o `[sin verificar]` es exactamente lo que hay que llevarle.
 2. **Cargar `legal_business_name` y `tax_id` en `public.web_settings`** antes de publicar. Hoy están
-   en NULL y las cinco páginas mostrarían el aviso de dato faltante.
-3. **P-18 y P-19 están cerradas, pero los testimonios siguen sin poder construirse**: la interfaz
-   del punto 7 de `docs/PENDIENTES-CRM.md` ya existe (`/configuracion/sitio-web/testimonios`,
-   resuelto); `web.testimonios` devuelve cero filas hasta que alguien cargue ahí un testimonio real
-   con consentimiento.
+   en NULL y las cinco páginas mostrarían el aviso de dato faltante. Ya hay formulario para esto en
+   el CRM (`/configuracion/sitio-web`, ver `docs/LANZAMIENTO.md` §1) — no hace falta el `UPDATE` a
+   mano, aunque sigue siendo una alternativa válida.
+3. **P-18 y P-19 están cerradas, y la pantalla de testimonios ya existe** —
+   `/configuracion/sitio-web/testimonios`, `docs/PENDIENTES-CRM.md` punto 7, resuelto. Lo que falta
+   no es interfaz: es que alguien cargue ahí un testimonio real con su consentimiento —
+   `web.testimonios` devuelve cero filas hasta entonces.
 4. **Decidir P-15 como producto, no como redacción.** Si no hay forma de borrar, o se construye, o
    la política declara un procedimiento manual con un responsable y un plazo reales.
 5. La política de cookies **se revisa en el mismo commit** que cualquier cambio que ponga, quite o
