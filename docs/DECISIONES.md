@@ -1095,3 +1095,48 @@ y podría divergir del texto que se ve en la tabla del catálogo para el mismo l
 **Consecuencia:** China y Oficina muestran «Stock» en la fila de cierre en vez de `—`, que es
 correcto (no es que falte el dato, es que no hay remate) y coincide con lo que ya se ve en la columna
 «Cierra» del catálogo para esos mismos orígenes.
+
+## 2026-09-11 — `/preguntas`: `categoria` entra al dominio para el TOC, revierte la nota anterior
+
+**Contexto:** `design/direccion-de-arte.md` pide para `/preguntas` un «TOC pegajoso de categorías a
+la izquierda». `entities/pregunta/mapper.ts` descartaba `categoria` a propósito, con un comentario
+explícito: «organiza la carga en el CRM y no es dato para mostrar» (repetido en
+`docs/SUPERFICIE-PUBLICA.md`). Esa nota era cierta mientras `/preguntas` era una lista plana sin
+agrupar; deja de serlo con el TOC. `web.faqs.categoria` tiene un enum real y acotado (`general · usa
+· china · oficina · pagos · legal`), no texto libre de carga, así que mostrarlo no arriesga publicar
+algo que el CRM escribió para uso interno.
+**Decisión:** `categoria` entra a `Pregunta` (`entities/pregunta/tipos.ts`), ya traducida a etiqueta
+legible por `etiquetaCategoriaPregunta()` (nuevo `entities/pregunta/categoria.ts`, mismo patrón que
+`entities/guia/categoria.ts`). El comentario de `mapper.ts` y la fila de `docs/SUPERFICIE-PUBLICA.md`
+se corrigen para dejar de decir que no se muestra.
+**Alternativas:** agrupar el TOC por algo calculado en el cliente (primera palabra de la pregunta,
+longitud, etc.) — descartada: inventa una taxonomía que no es la que cargó el CRM y puede no
+coincidir con cómo el negocio piensa sus propias preguntas. Dejar `/preguntas` sin TOC, solo lista
+plana — descartada porque contradice explícitamente el documento de diseño para esta ruta.
+**Consecuencia:** si el CRM agrega una séptima categoría, `etiquetaCategoriaPregunta()` la capitaliza
+en vez de romper la página (mismo comportamiento que su par de guías); el TOC la muestra sin tocar
+código.
+
+## 2026-09-11 — `/guias`: sin tarjeta destacada en el listado, no hay dato que la dispare
+
+**Contexto:** `design/direccion-de-arte.md` describe, para el listado de `/guias`, «una guía
+destacada como tarjeta partida... badge rojo DESTACADA · CATEGORÍA, y el resto como filas». El
+propio prompt que pidió esta migración ya prevé el caso: «si no hay guía marcada como destacada, no
+inventes una: van todas como filas». `web.guias` no tiene ninguna columna de curaduría editorial
+—a diferencia de `web.vehiculos.destacado` (`public_highlight`)—, confirmado contra
+`docs/SUPERFICIE-PUBLICA.md`: ni `orden` ni ninguna otra columna distinguen «esta guía es la
+destacada» de «esta guía va primera».
+**Decisión:** el listado de `/guias` renderiza siempre todas las guías como fila (`BandaGuia`
+restyleada: categoría en píldora, título y resumen, minutos a la derecha), sin construir la tarjeta
+partida. No se escribió ninguna migración para agregar la columna.
+**Alternativas:** tratar la primera guía por `orden` como si fuera la destacada — descartada porque
+`orden` ya controla el orden de aparición normal; tratarlo también como bandera de curaduría le da un
+significado doble a una sola columna, y cualquier reordenamiento futuro correría el riesgo de
+"destacar" una guía sin que nadie lo haya decidido así. No escribir nada y dejar la sección a medio
+construir — descartada, el criterio del propio repositorio (ver la decisión de «Daño y condición»
+sin airbags, 2026-09-11) es construir con el dato real que existe, documentar el hueco, y no bloquear
+la tarea por un dato que otro repositorio tendría que agregar.
+**Consecuencia:** si el negocio confirma más adelante que quiere curar manualmente una guía
+destacada, sumar la columna (`public_highlight` o similar) y la tarjeta partida es aditivo: una
+migración, `pnpm gen:types`, un campo en `Guia`, una rama condicional en `ListaGuias`. No hace falta
+deshacer nada de esta decisión.
