@@ -190,12 +190,12 @@ Confirmado contra la definición real (`pg_get_viewdef`) en la base local del CR
 migración fuente — `20260901030000_web_contenido.sql` (`../ip`) quedó aplastada en
 `supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio.
 
-| Columna     | De dónde sale | Por qué es pública / nota                                                                                              |
-| ----------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `pregunta`  | `question`    | El texto de la pregunta                                                                                                |
-| `respuesta` | `answer`      | El texto de la respuesta                                                                                               |
-| `categoria` | `category`    | `general` \| `usa` \| `china` \| `oficina` \| `pagos` \| `legal`. Organiza la carga en el CRM, no es dato para mostrar |
-| `orden`     | `sort_order`  | Orden de aparición. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                |
+| Columna     | De dónde sale | Por qué es pública / nota                                                                                                             |
+| ----------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `pregunta`  | `question`    | El texto de la pregunta                                                                                                               |
+| `respuesta` | `answer`      | El texto de la respuesta                                                                                                              |
+| `categoria` | `category`    | `general` \| `usa` \| `china` \| `oficina` \| `pagos` \| `legal`. Sí se muestra: agrupa el TOC de `/preguntas` (`docs/DECISIONES.md`) |
+| `orden`     | `sort_order`  | Orden de aparición. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                               |
 
 **Condición de publicación:** una sola — `web_faqs.is_published`. No hay condición de fecha ni de
 rol: a diferencia de `web.guias` (que exige autor publicado) o `web.testimonios` (bloqueada por
