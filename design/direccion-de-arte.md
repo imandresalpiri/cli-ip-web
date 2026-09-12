@@ -274,7 +274,10 @@ Tabla de 2 o 3 lotes con la primera columna pegajosa y **`table-layout: fixed`**
 nombre de modelo más largo ensancha su columna, la portada de `aspect-ratio` crece con ella y las
 tarjetas de cabecera quedan desalineadas: justo lo que esta pantalla existe para evitar. La portada
 lleva `height` fija, no `aspect-ratio`. Cabecera de columna en
-`--color-noche-media` con foto, lote, título y precio. Doce filas de campo. **Las filas donde los lotes
+`--color-noche-media` con foto, lote, título y precio. Doce filas de campo, salvo las que se
+ocultan: **una fila se oculta solo si ninguna columna tiene el dato** (todas en `—`) — ahí no hay
+nada que comparar y es ruido. Si al menos una columna sí lo tiene, la fila se queda, con sus `—`
+incluidos: ahí el hueco compara. **Las filas donde los lotes
 coinciden se distinguen por fondo y peso, no por contraste de texto**: la tinta se queda en
 `--tenue` (5.57:1) sobre `--color-papel` y peso 400; las que difieren van en `--color-carbon`
 peso 500 sobre `#F6F9FC`. Ese contraste es toda la interfaz: no hay iconos de «mejor» ni puntajes.

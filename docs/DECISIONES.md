@@ -1073,3 +1073,25 @@ tabla.
 (`shared/etapas-proceso.ts`), así que no pueden divergir. Ninguna de las dos preguntas que bloqueaban
 la frase original (P-03, P-04) se contestó como parte de este cambio, y no se escribió ninguna
 política de devolución sustituta.
+
+## 2026-09-11 — `/comparar`: reusar `calcularBadgeCierre` para "Cierre del lote", sin cuenta regresiva en vivo
+
+**Contexto:** el comparador necesita una de las doce filas de campo para el cierre del lote, y el
+catálogo ya resuelve ese mismo dato con `calcularBadgeCierre` (`shared/fecha.ts`), que para `usa`
+con `finSubastaUtc` futuro da el tiempo restante y para el resto de los casos (China, Oficina, o una
+subasta ya vencida) da un texto fijo o `null`.
+**Decisión:** `/comparar` reusa `calcularBadgeCierre` tal cual, con `ahoraMs` calculado una sola vez
+en `page.tsx` (`await connection()` antes de `new Date()` — ver «Descubierto sobre la marcha» en
+`docs/ESTADO.md`) y pasado a la tabla. Cuando el badge es `null` (auction ya cerrada) la celda muestra
+`—`, igual que cualquier otro campo sin dato. No se agrega el punto rojo que late ni ninguna otra
+señal de urgencia en esta pantalla.
+**Alternativas:** una cuenta regresiva en vivo (cliente) por columna — descartada porque
+`design/direccion-de-arte.md` describe el sistema de cuenta regresiva en cuatro escalas fijas (barra
+de venta, badge de tarjeta, columna del catálogo, arco de la ficha) y no incluye `/comparar` como
+una quinta; agregarla convierte una pantalla de solo servidor en una con JS nuevo sin que el
+documento de diseño lo pida. Un texto propio de esta pantalla en vez de `calcularBadgeCierre` —
+descartada porque duplicaría la lógica de "Stock" vs. tiempo restante que ya vive en `shared/fecha.ts`
+y podría divergir del texto que se ve en la tabla del catálogo para el mismo lote.
+**Consecuencia:** China y Oficina muestran «Stock» en la fila de cierre en vez de `—`, que es
+correcto (no es que falte el dato, es que no hay remate) y coincide con lo que ya se ve en la columna
+«Cierra» del catálogo para esos mismos orígenes.

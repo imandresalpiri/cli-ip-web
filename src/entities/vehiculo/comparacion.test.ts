@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { alternarComparacion, construirIdComparacion, formatearIdComparacion } from './comparacion'
+import {
+  alternarComparacion,
+  construirIdComparacion,
+  descomponerIdComparacion,
+  formatearIdComparacion,
+} from './comparacion'
 
 describe('alternarComparacion', () => {
   it('agrega un lote nuevo', () => {
@@ -29,5 +34,37 @@ describe('formatearIdComparacion', () => {
 
   it('sin dos puntos, usa el id completo tal cual', () => {
     expect(formatearIdComparacion('sin-formato')).toBe('sin formato')
+  })
+})
+
+describe('descomponerIdComparacion', () => {
+  it('separa origen y slug', () => {
+    expect(descomponerIdComparacion('usa:corolla-2019')).toEqual({
+      origen: 'usa',
+      slug: 'corolla-2019',
+    })
+  })
+
+  it('slug con dos puntos: solo el primero separa', () => {
+    expect(descomponerIdComparacion('china:lote:2024')).toEqual({
+      origen: 'china',
+      slug: 'lote:2024',
+    })
+  })
+
+  it('origen desconocido, null', () => {
+    expect(descomponerIdComparacion('crm:corolla-2019')).toBeNull()
+  })
+
+  it('sin dos puntos, null', () => {
+    expect(descomponerIdComparacion('sin-formato')).toBeNull()
+  })
+
+  it('sin slug tras los dos puntos, null', () => {
+    expect(descomponerIdComparacion('usa:')).toBeNull()
+  })
+
+  it('sin origen antes de los dos puntos, null', () => {
+    expect(descomponerIdComparacion(':corolla-2019')).toBeNull()
   })
 })
