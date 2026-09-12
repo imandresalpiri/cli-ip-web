@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { LaminaTecnica } from '@/shared/ui/lamina-tecnica'
+import { LaminaVacia } from '@/shared/ui/lamina-vacia'
 
 type Props = {
   /** `<BotonContactar>` ya compuesto en `app/`: `secciones` no puede importar `features`. */
@@ -8,13 +8,12 @@ type Props = {
 
 export function GuiasVacio({ botonContacto }: Props) {
   return (
-    <div className="border-(--regla) relative flex min-h-64 flex-col items-center justify-center gap-4 border p-12 text-center">
-      <LaminaTecnica />
+    <LaminaVacia className="min-h-64 justify-center">
       <p className="etiqueta">
         Todavía no publicamos guías. Mientras tanto, el botón te asigna al asesor con turno
         disponible.
       </p>
       {botonContacto}
-    </div>
+    </LaminaVacia>
   )
 }

@@ -183,7 +183,7 @@ p {
 .cuerpo-guia {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.1875rem; /* 19px, design/direccion-de-arte.md */
 }
 .cuerpo-guia h2,
 .cuerpo-guia h3 {
@@ -214,7 +214,7 @@ p {
   list-style: decimal;
 }
 .cuerpo-guia blockquote {
-  border-left: 2px solid var(--linea);
+  border-left: 3px solid var(--color-rojo);
   padding-left: 1rem;
   color: var(--tenue);
   max-width: 68ch;

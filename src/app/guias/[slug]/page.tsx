@@ -87,7 +87,7 @@ async function DetalleGuia({ params }: Props) {
       <JsonLd data={breadcrumb} />
       <CabeceraGuia guia={guia} />
       <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
-        <div className="flex max-w-prose flex-col gap-8">
+        <div className="flex max-w-190 flex-col gap-8">
           {guia.portada ? <PortadaGuia portada={guia.portada} /> : null}
           <ContenidoGuia cuerpo={guia.cuerpo} />
           <div className="border-(--linea) border-t pt-6">{botonContacto}</div>

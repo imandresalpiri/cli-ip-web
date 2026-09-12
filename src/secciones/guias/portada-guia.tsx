@@ -8,8 +8,8 @@ export function PortadaGuia({ portada }: { portada: string }) {
       alt=""
       width={960}
       height={540}
-      sizes="(min-width: 768px) 680px, 100vw"
-      className="aspect-video w-full max-w-prose object-cover"
+      sizes="(min-width: 768px) 760px, 100vw"
+      className="rounded-(--radius-panel) aspect-video w-full max-w-190 object-cover"
     />
   )
 }

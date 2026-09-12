@@ -58,8 +58,7 @@ export default function Page() {
       <JsonLd data={breadcrumb} />
       <JsonLd data={articulo} />
       <CabeceraGuias />
-      <div className="px-margen py-seccion relative mx-auto max-w-(--ancho-max)">
-        <div className="guias" aria-hidden="true" />
+      <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
         <Suspense fallback={<ListaGuiasCargando />}>
           <ResultadoGuias botonContacto={botonContacto} />
         </Suspense>
