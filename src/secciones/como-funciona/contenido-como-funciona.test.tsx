@@ -38,4 +38,23 @@ describe('ContenidoComoFunciona', () => {
 
     expect(screen.getByText(/te va contando en qué etapa está tu vehículo/)).toBeInTheDocument()
   })
+
+  it('suma un dato en píldora por etapa, sin anticipo, garantía ni política de devolución', () => {
+    render(<ContenidoComoFunciona />)
+
+    expect(
+      screen.getByText('Daño, título y precio publicados antes de que preguntes.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('El mismo asesor, con su nombre y su WhatsApp.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Entre 45 y 70 días desde el remate hasta tu garaje.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('El mismo asesor avisa; no hace falta llamar a preguntar.'),
+    ).toBeInTheDocument()
+
+    for (const palabra of ['anticipo', 'garantía', 'devolución', 'desistir']) {
+      expect(screen.queryByText(new RegExp(palabra, 'i'))).not.toBeInTheDocument()
+    }
+  })
 })

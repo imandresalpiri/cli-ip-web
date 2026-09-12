@@ -67,15 +67,39 @@ const EXPANSIONES: Record<string, ReactNode> = {
   ),
 }
 
+/**
+ * Un dato corto por etapa, para la píldora. Se resume de hechos ya validados
+ * en otro lado del sitio (`home/hero.tsx`, `design/marca.md`,
+ * `shared/etapas-proceso.ts`) — nunca una condición comercial nueva: la 03
+ * no menciona anticipo, garantía, plazo de devolución ni desistimiento
+ * (`docs/LEGALES-BRIEF.md` P-03/P-04/P-11/P-12 siguen abiertas).
+ */
+const DATOS: Record<string, string> = {
+  '01': 'Daño, título y precio publicados antes de que preguntes.',
+  '02': 'El mismo asesor, con su nombre y su WhatsApp.',
+  '03': 'Entre 45 y 70 días desde el remate hasta tu garaje.',
+  '04': 'El mismo asesor avisa; no hace falta llamar a preguntar.',
+}
+
 export function ContenidoComoFunciona() {
   return (
     <article className="flex flex-col gap-10">
-      {ETAPAS_PROCESO.map((etapa) => (
-        <section key={etapa.numero} className="border-(--regla) border-t pt-6">
-          <p className="dato text-tinta">{etapa.numero}</p>
-          <h2 className="mt-2 text-2xl font-semibold text-carbon">{etapa.titulo}</h2>
-          <p className="mt-2 text-(--tenue)">{etapa.texto}</p>
-          <div className="mt-4 flex flex-col gap-3">{EXPANSIONES[etapa.numero]}</div>
+      {ETAPAS_PROCESO.map((etapa, indice) => (
+        <section
+          key={etapa.numero}
+          className={`flex flex-wrap gap-6 ${indice > 0 ? 'border-(--linea) border-t pt-8' : ''}`}
+        >
+          <p className="font-mono text-(--cota) flex-none text-[clamp(40px,5vw,72px)] leading-none tabular-nums">
+            {etapa.numero}
+          </p>
+          <div className="min-w-0 flex-1 basis-80">
+            <h2 className="text-2xl font-semibold text-carbon">{etapa.titulo}</h2>
+            <p className="mt-2 text-lg font-medium text-carbon">{etapa.texto}</p>
+            <div className="mt-4 flex flex-col gap-3">{EXPANSIONES[etapa.numero]}</div>
+            <p className="dato mt-4 inline-flex rounded-pildora bg-[#E8F1F8] px-3 py-1.5 text-carbon">
+              {DATOS[etapa.numero]}
+            </p>
+          </div>
         </section>
       ))}
     </article>
