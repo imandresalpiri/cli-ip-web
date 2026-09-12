@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { ajustesRepositorio } from '@/infra/repositorios/ajustes'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
-import { ContenidoCookies } from '@/secciones/legales/contenido-cookies'
+import { ContenidoCookies, SECCIONES_COOKIES } from '@/secciones/legales/contenido-cookies'
 import { PlantillaLegal } from '@/secciones/legales/plantilla-legal'
 import { construirArticleJsonLd } from '@/shared/articulo'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
@@ -47,6 +47,7 @@ export default async function Page() {
         ajustes={ajustes}
         fechaActualizacion={FECHA_ACTUALIZACION}
         slug="cookies"
+        secciones={SECCIONES_COOKIES}
       >
         <ContenidoCookies />
       </PlantillaLegal>

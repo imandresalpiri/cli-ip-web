@@ -1,5 +1,6 @@
 import { construirEnlaceWhatsApp } from '@/shared/whatsapp'
 import { formatearFechaLegal } from '@/shared/fecha'
+import { CajaAviso } from './caja-aviso'
 
 type Props = {
   whatsapp: string | null
@@ -13,9 +14,25 @@ type Props = {
 const SUBTITULO = 'mt-2 text-lg font-semibold text-carbon'
 const MENSAJE_BARRERA = 'Quiero reportar una barrera de accesibilidad en el sitio.'
 
+/** Alimenta el TOC de `PlantillaLegal` — mismo orden que las secciones de abajo. */
+export const SECCIONES_ACCESIBILIDAD = [
+  { id: 'el-objetivo', titulo: 'El objetivo' },
+  {
+    id: 'por-que-esta-pagina-no-declara-conformidad',
+    titulo: 'Por qué esta página no declara conformidad',
+  },
+  { id: 'si-te-encontras-con-una-barrera', titulo: 'Si te encontrás con una barrera' },
+  { id: 'la-ultima-revision', titulo: 'La última revisión' },
+  { id: 'que-se-corrigio-en-esa-revision', titulo: 'Qué se corrigió en esa revisión' },
+  {
+    id: 'que-sigue-sin-poder-evaluarse-de-forma-automatica',
+    titulo: 'Qué sigue sin poder evaluarse de forma automática',
+  },
+]
+
 function SeccionObjetivo() {
   return (
-    <section>
+    <section id="el-objetivo">
       <h2 className={SUBTITULO}>El objetivo</h2>
       <p className="mt-2">
         El objetivo de este sitio es cumplir el nivel AA de las Pautas de Accesibilidad para el
@@ -28,7 +45,7 @@ function SeccionObjetivo() {
 
 function SeccionConformidad() {
   return (
-    <section>
+    <section id="por-que-esta-pagina-no-declara-conformidad">
       <h2 className={SUBTITULO}>Por qué esta página no declara conformidad</h2>
       <p className="mt-2">
         Esta página dice el objetivo, no un logro alcanzado. No declaramos conformidad con WCAG 2.2
@@ -44,10 +61,12 @@ function SeccionConformidad() {
 function CanalReporte({ whatsapp }: { whatsapp: string | null }) {
   if (whatsapp == null) {
     return (
-      <p className="etiqueta border-aviso text-aviso mt-2 border px-4 py-3">
-        Falta cargar el WhatsApp de contacto en la configuración. Esta sección se completa cuando
-        ese dato exista.
-      </p>
+      <div className="mt-2">
+        <CajaAviso>
+          Falta cargar el WhatsApp de contacto en la configuración. Esta sección se completa cuando
+          ese dato exista.
+        </CajaAviso>
+      </div>
     )
   }
 
@@ -70,7 +89,7 @@ function CanalReporte({ whatsapp }: { whatsapp: string | null }) {
 
 function SeccionReportar({ whatsapp }: { whatsapp: string | null }) {
   return (
-    <section>
+    <section id="si-te-encontras-con-una-barrera">
       <h2 className={SUBTITULO}>Si te encontrás con una barrera</h2>
       <CanalReporte whatsapp={whatsapp} />
     </section>
@@ -79,7 +98,7 @@ function SeccionReportar({ whatsapp }: { whatsapp: string | null }) {
 
 function SeccionRevision({ fechaRevision }: { fechaRevision: string }) {
   return (
-    <section>
+    <section id="la-ultima-revision">
       <h2 className={SUBTITULO}>La última revisión</h2>
       <p className="mt-2">
         La última revisión fue el {formatearFechaLegal(fechaRevision)}, con tres métodos combinados:
@@ -94,7 +113,7 @@ function SeccionRevision({ fechaRevision }: { fechaRevision: string }) {
 
 function SeccionCorregido() {
   return (
-    <section>
+    <section id="que-se-corrigio-en-esa-revision">
       <h2 className={SUBTITULO}>Qué se corrigió en esa revisión</h2>
       <p className="mt-2">
         Se corrigieron cuatro problemas de marcado y de estilos: faltaba un enlace para saltar
@@ -110,7 +129,7 @@ function SeccionCorregido() {
 
 function SeccionSinEvaluar() {
   return (
-    <section>
+    <section id="que-sigue-sin-poder-evaluarse-de-forma-automatica">
       <h2 className={SUBTITULO}>Qué sigue sin poder evaluarse de forma automática</h2>
       <p className="mt-2">
         Ninguna herramienta automática reemplaza usar el sitio de verdad con la tecnología de

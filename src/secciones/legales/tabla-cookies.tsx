@@ -1,10 +1,10 @@
 /** La fila real de lo que el sitio pone hoy, y solo eso — `.claude/rules/legales.md`. */
 export function TablaCookies() {
   return (
-    <div className="border-(--regla) mt-4 overflow-x-auto border">
+    <div className="border-(--linea) rounded-(--radius-panel) mt-4 overflow-x-auto border">
       <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-(--regla) border-b">
+        <thead className="bg-papel-hondo">
+          <tr className="border-(--linea-2) border-b">
             <th scope="col" className="etiqueta px-4 py-3">
               Cookie
             </th>

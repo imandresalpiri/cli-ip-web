@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Ajustes } from '@/entities/ajustes/tipos'
 import { construirEnlaceWhatsApp } from '@/shared/whatsapp'
+import { CajaAviso } from './caja-aviso'
 
 type Props = {
   ajustes: Ajustes | null
@@ -8,6 +9,22 @@ type Props = {
 
 const SUBTITULO = 'mt-2 text-lg font-semibold text-carbon'
 const MENSAJE_DERECHOS = 'Quiero ejercer un derecho sobre mis datos personales.'
+
+/** Alimenta el TOC de `PlantillaLegal` — mismo orden que las secciones de abajo. */
+export const SECCIONES_PRIVACIDAD = [
+  { id: 'quien-es-responsable-de-tus-datos', titulo: 'Quién es responsable de tus datos' },
+  { id: 'que-marco-legal-rige-esta-pagina', titulo: 'Qué marco legal rige esta página' },
+  { id: 'que-recogemos-y-de-donde', titulo: 'Qué recogemos, y de dónde' },
+  { id: 'para-que-se-usa', titulo: 'Para qué se usa' },
+  { id: 'con-quien-se-comparte', titulo: 'Con quién se comparte' },
+  { id: 'cuanto-se-conserva', titulo: 'Cuánto se conserva' },
+  { id: 'como-ejercer-tus-derechos', titulo: 'Cómo ejercer tus derechos' },
+  {
+    id: 'datos-de-otras-personas-que-publica-el-sitio',
+    titulo: 'Datos de otras personas que publica el sitio',
+  },
+  { id: 'analitica-de-terceros', titulo: 'Analítica de terceros' },
+]
 
 /**
  * `direccion` a veces ya trae la ciudad adentro (así está cargada hoy en la
@@ -27,7 +44,7 @@ function construirDomicilio(ajustes: Ajustes | null): string | null {
 
 function SeccionResponsable({ domicilio }: { domicilio: string | null }) {
   return (
-    <section>
+    <section id="quien-es-responsable-de-tus-datos">
       <h2 className={SUBTITULO}>Quién es responsable de tus datos</h2>
       <p className="mt-2">
         La razón social y el NIT están arriba, en esta misma página.
@@ -40,7 +57,7 @@ function SeccionResponsable({ domicilio }: { domicilio: string | null }) {
 
 function SeccionMarco() {
   return (
-    <section>
+    <section id="que-marco-legal-rige-esta-pagina">
       <h2 className={SUBTITULO}>Qué marco legal rige esta página</h2>
       <p className="mt-2">
         Bolivia no tiene, hoy, una ley de protección de datos personales en vigor, ni una autoridad
@@ -58,7 +75,7 @@ function SeccionMarco() {
 
 function SeccionRecopilacion() {
   return (
-    <section>
+    <section id="que-recogemos-y-de-donde">
       <h2 className={SUBTITULO}>Qué recogemos, y de dónde</h2>
       <p className="mt-2">
         Desde el sitio, lo único que se registra es un identificador aleatorio en una cookie
@@ -81,7 +98,7 @@ function SeccionRecopilacion() {
 
 function SeccionFinalidad() {
   return (
-    <section>
+    <section id="para-que-se-usa">
       <h2 className={SUBTITULO}>Para qué se usa</h2>
       <p className="mt-2">
         Dos finalidades, y ninguna otra: que te siga atendiendo el mismo asesor si volvés, por un
@@ -94,7 +111,7 @@ function SeccionFinalidad() {
 
 function SeccionComparticion() {
   return (
-    <section>
+    <section id="con-quien-se-comparte">
       <h2 className={SUBTITULO}>Con quién se comparte</h2>
       <p className="mt-2">
         Dos proveedores hacen posible el sitio: Supabase guarda la información como encargado del
@@ -113,7 +130,7 @@ function SeccionComparticion() {
 
 function SeccionConservacion() {
   return (
-    <section>
+    <section id="cuanto-se-conserva">
       <h2 className={SUBTITULO}>Cuánto se conserva</h2>
       <p className="mt-2">
         Los eventos de medición se conservan 12 meses desde que se generan, y después se eliminan.
@@ -135,10 +152,12 @@ function SeccionConservacion() {
 function CanalDerechos({ whatsapp }: { whatsapp: string | null }) {
   if (whatsapp == null) {
     return (
-      <p className="etiqueta border-aviso text-aviso mt-2 border px-4 py-3">
-        Falta cargar el WhatsApp de contacto en la configuración. Esta sección se completa cuando
-        ese dato exista.
-      </p>
+      <div className="mt-2">
+        <CajaAviso>
+          Falta cargar el WhatsApp de contacto en la configuración. Esta sección se completa cuando
+          ese dato exista.
+        </CajaAviso>
+      </div>
     )
   }
 
@@ -161,7 +180,7 @@ function CanalDerechos({ whatsapp }: { whatsapp: string | null }) {
 
 function SeccionDerechos({ whatsapp }: { whatsapp: string | null }) {
   return (
-    <section>
+    <section id="como-ejercer-tus-derechos">
       <h2 className={SUBTITULO}>Cómo ejercer tus derechos</h2>
       <p className="mt-2">
         Podés pedir conocer, rectificar o eliminar los datos que tenemos sobre vos, en los términos
@@ -185,7 +204,7 @@ function SeccionDerechos({ whatsapp }: { whatsapp: string | null }) {
 
 function SeccionTerceros() {
   return (
-    <section>
+    <section id="datos-de-otras-personas-que-publica-el-sitio">
       <h2 className={SUBTITULO}>Datos de otras personas que publica el sitio</h2>
       <p className="mt-2">
         El sitio publica el perfil de los asesores que atienden: nombre, foto, cargo,
@@ -199,7 +218,7 @@ function SeccionTerceros() {
 
 function SeccionAnalitica() {
   return (
-    <section>
+    <section id="analitica-de-terceros">
       <h2 className={SUBTITULO}>Analítica de terceros</h2>
       <p className="mt-2">
         Hoy no hay ninguna. Sin Google Analytics, sin Meta Pixel, sin TikTok: ni la dependencia ni

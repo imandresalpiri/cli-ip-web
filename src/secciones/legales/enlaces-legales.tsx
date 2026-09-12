@@ -2,13 +2,13 @@ import type { Route } from 'next'
 import Link from 'next/link'
 import { PAGINAS_LEGALES } from '@/shared/paginas-legales'
 
-/** Sin nada más que enlazar hoy (solo existe `cookies`), no se renderiza nada. */
+/** Sin otra página que enlazar (la actual es la única que existe), no se renderiza nada. */
 export function EnlacesLegales({ actual }: { actual: string }) {
   const otras = PAGINAS_LEGALES.filter((pagina) => pagina.slug !== actual)
   if (otras.length === 0) return null
 
   return (
-    <nav aria-label="Otras páginas legales" className="border-(--regla) border-t pt-6">
+    <nav aria-label="Otras páginas legales" className="border-(--linea) border-t pt-6">
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
         {otras.map((pagina) => (
           <li key={pagina.slug}>
