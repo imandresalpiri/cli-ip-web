@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { LaminaVacia } from '@/shared/ui/lamina-vacia'
 
 type Props = {
   filtrosActivos: boolean
@@ -23,7 +24,7 @@ export function CatalogoVacio({ filtrosActivos, botonContacto, asesor }: Props) 
       : 'Todavía no hay vehículos publicados en esta categoría. Contactá a un asesor y te avisamos apenas entre inventario.'
 
   return (
-    <div className="border-(--velo) rounded-(--radius-panel) border border-dashed p-12 text-center">
+    <LaminaVacia>
       <p className="dato text-(--cota) text-[46px] leading-none">0</p>
       <p className="mt-4 text-lg font-semibold text-carbon">{titulo}</p>
       <p className="mt-2 text-(--tenue)">{copy}</p>
@@ -38,6 +39,6 @@ export function CatalogoVacio({ filtrosActivos, botonContacto, asesor }: Props) 
         ) : null}
         {botonContacto}
       </div>
-    </div>
+    </LaminaVacia>
   )
 }

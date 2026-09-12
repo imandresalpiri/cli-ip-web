@@ -1,20 +1,13 @@
-import Link from 'next/link'
+import { PaginaNoEncontrada } from '@/shared/ui/pagina-no-encontrada'
 
 export default function NoEncontrado() {
   return (
-    <div className="px-margen py-seccion mx-auto max-w-(--ancho-max) text-center">
-      <p className="etiqueta">Guía no disponible</p>
-      <h1 className="display text-carbon mt-2">Esta guía no está disponible</h1>
-      <p className="mt-4 text-(--tenue)">
-        Puede que la dirección esté mal escrita o que ya no esté publicada. Mirá el resto de las
-        guías.
-      </p>
-      <Link
-        href="/guias"
-        className="etiqueta border-(--cota) mt-6 inline-flex h-12 items-center border px-6"
-      >
-        Ver todas las guías
-      </Link>
-    </div>
+    <PaginaNoEncontrada
+      kicker="Guía no disponible"
+      titulo="Esta guía no está disponible"
+      copy="Puede que la dirección esté mal escrita o que ya no esté publicada. Mirá el resto de las guías."
+      href="/guias"
+      textoEnlace="Ver todas las guías"
+    />
   )
 }

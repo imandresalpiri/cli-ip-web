@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { LaminaVacia } from '@/shared/ui/lamina-vacia'
 
 type Props = {
   /** `<BotonContactar>` ya compuesto en `app/`: `secciones` no puede importar `features`. */
@@ -9,7 +10,7 @@ type Props = {
  * acá con el círculo punteado propio de «Sin asesores». */
 export function AsesoresVacio({ botonContacto }: Props) {
   return (
-    <div className="border-(--velo) rounded-(--radius-panel) flex min-h-64 flex-col items-center justify-center gap-4 border border-dashed p-12 text-center">
+    <LaminaVacia className="min-h-64 justify-center">
       <div className="etiqueta border-(--velo) flex size-15.5 items-center justify-center rounded-full border border-dashed text-(--tenue)">
         SIN FOTO
       </div>
@@ -18,6 +19,6 @@ export function AsesoresVacio({ botonContacto }: Props) {
         con turno disponible.
       </p>
       {botonContacto}
-    </div>
+    </LaminaVacia>
   )
 }
