@@ -13,12 +13,17 @@ export const portalRepositorio: PortalRepositorio = {
    * acceso está bloqueado por intentos fallidos **lanza** una excepción con
    * errcode 42501. Si esa rama saliera distinta, probar seis veces cada código
    * diría cuáles existen: los que se bloquean. Las dos formas de fallar salen
-   * por el mismo `{ ok: false }`.
+   * por el mismo `{ ok: false }`, y ninguna de las dos se loguea: son
+   * resultado de AUTORIZACIÓN, no un fallo — igual que
+   * `infra/supabase/portal/documentos.ts` con `portal_document_path`.
    *
-   * El `catch` cubre además el corte de red. Un cliente que no puede entrar
-   * porque Supabase está caído ve el mismo mensaje que uno que se equivocó de
-   * clave; es peor mensaje de error y es la única forma de que el canal no
-   * vuelva a abrirse por el costado.
+   * Un error del RPC que **no** sea 42501, o una excepción —el `catch` cubre
+   * el corte de red y el throw de `clientePortal()` cuando falta
+   * `SUPABASE_SERVICE_ROLE_KEY`— es un fallo de INFRAESTRUCTURA: el navegador
+   * ve el mismo `{ ok: false }` de siempre, pero queda en `console.error` sin
+   * el `codigo` ni la `clave`. Sin esto, un sitio mal configurado le dice a
+   * todos los clientes «el código o la clave no coinciden», para siempre, sin
+   * dejar rastro.
    */
   async ingresar(codigo: string, clave: string): Promise<ResultadoIngreso> {
     try {
@@ -27,8 +32,13 @@ export const portalRepositorio: PortalRepositorio = {
         p_password: clave,
       })
 
-      const fila = data?.[0]
-      if (error || !fila) return { ok: false }
+      if (error) {
+        if (error.code !== '42501') console.error('portal: portal_login falló', { error })
+        return { ok: false }
+      }
+
+      const fila = data[0]
+      if (!fila) return { ok: false }
 
       return {
         ok: true,
@@ -38,7 +48,8 @@ export const portalRepositorio: PortalRepositorio = {
           debeCambiarClave: fila.debe_cambiar_clave,
         },
       }
-    } catch {
+    } catch (excepcion) {
+      console.error('portal: excepción al ingresar', { excepcion })
       return { ok: false }
     }
   },
@@ -46,8 +57,14 @@ export const portalRepositorio: PortalRepositorio = {
   /**
    * `web.portal_change_password` exige la clave actual y devuelve `false` tanto
    * si no coincide como si el acceso dejó de estar habilitado. Acá no hace
-   * falta disimular: la sesión ya está abierta y quien llega hasta esta pantalla
-   * es el dueño del expediente.
+   * falta disimular ese caso: la sesión ya está abierta y quien llega hasta
+   * esta pantalla es el dueño del expediente, así que `data !== true` es un
+   * resultado de AUTORIZACIÓN de lo más normal —clave actual mal tipeada— y no
+   * se loguea.
+   *
+   * Un error del RPC o una excepción sí son un fallo de INFRAESTRUCTURA —mismo
+   * criterio que `ingresar()`, arriba— y quedan en `console.error` sin las
+   * claves.
    */
   async cambiarClave(leadId: string, actual: string, nueva: string): Promise<ResultadoCambioClave> {
     try {
@@ -57,9 +74,14 @@ export const portalRepositorio: PortalRepositorio = {
         p_new: nueva,
       })
 
-      if (error || data !== true) return { ok: false, motivo: 'clave_actual_incorrecta' }
+      if (error) {
+        console.error('portal: portal_change_password falló', { leadId, error })
+        return { ok: false, motivo: 'clave_actual_incorrecta' }
+      }
+      if (data !== true) return { ok: false, motivo: 'clave_actual_incorrecta' }
       return { ok: true }
-    } catch {
+    } catch (excepcion) {
+      console.error('portal: excepción al cambiar la clave', { leadId, excepcion })
       return { ok: false, motivo: 'clave_actual_incorrecta' }
     }
   },
