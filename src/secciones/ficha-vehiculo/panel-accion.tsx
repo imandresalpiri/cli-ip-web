@@ -1,0 +1,138 @@
+import type { ReactNode } from 'react'
+import type { Vehiculo } from '@/entities/vehiculo/tipos'
+import { formatearPrecioBob, formatearPrecioUsd } from '@/shared/precio'
+import type { OrigenVehiculo } from '@/shared/tipos/dominio'
+import { CuentaRegresivaSubasta } from './cuenta-regresiva-subasta'
+
+// Copy de este panel, no contrato de dominio — se duplica a propósito en vez
+// de importarse de otra `secciones/` (el lint de capas no deja que se
+// importen entre sí). Mismo patrón que `tarjeta-vehiculo.tsx`.
+const ETIQUETAS_ORIGEN: Record<OrigenVehiculo, string> = {
+  usa: 'Subasta EE. UU.',
+  china: 'Catálogo China',
+  oficina: 'En oficina',
+}
+
+const FORMATEADOR_REFERENCIA = new Intl.NumberFormat('es-BO')
+
+function formatearReferenciaUsd(valor: number): string {
+  return `$us ${FORMATEADOR_REFERENCIA.format(Math.round(valor))}`
+}
+
+function CabeceraPanel({ vehiculo }: { vehiculo: Vehiculo }) {
+  const sedeYHora = [vehiculo.ubicacion, vehiculo.fechaSubasta].filter(Boolean).join(' · ')
+
+  return (
+    <div
+      className="rounded-t-(--radius-panel) px-4 py-4 text-papel"
+      style={{ background: 'var(--color-noche-media)' }}
+    >
+      <div className="etiqueta flex items-center gap-2 text-(--sobre-tinta)">
+        {vehiculo.lote ? <span>Lote {vehiculo.lote}</span> : null}
+        <span>{ETIQUETAS_ORIGEN[vehiculo.origen]}</span>
+      </div>
+      <h1 className="display mt-1 text-2xl font-extrabold text-papel">{vehiculo.titulo}</h1>
+      {sedeYHora ? <p className="dato mt-2 text-(--sobre-tinta)">{sedeYHora}</p> : null}
+    </div>
+  )
+}
+
+function BloquePrecioPanel({ vehiculo, mostrarBob }: { vehiculo: Vehiculo; mostrarBob: boolean }) {
+  const precioBob = mostrarBob ? formatearPrecioBob(vehiculo.precioBob) : null
+
+  return (
+    <div>
+      <p className="etiqueta">Puesto en Bolivia</p>
+      <p className="display mt-1 text-3xl font-extrabold text-carbon">
+        {formatearPrecioUsd(vehiculo.precioUsd)}
+      </p>
+      {precioBob ? <p className="dato mt-1 text-(--tenue)">{precioBob}</p> : null}
+      {vehiculo.precioNota ? (
+        <p className="mt-2 text-sm text-(--tenue)">{vehiculo.precioNota}</p>
+      ) : null}
+    </div>
+  )
+}
+
+function FilaReferencia({ etiqueta, valor }: { etiqueta: string; valor: number | null }) {
+  if (valor == null) return null
+
+  return (
+    <div className="dato flex items-center justify-between border-t border-(--linea-2) py-2">
+      <span className="text-(--tenue)">{etiqueta}</span>
+      <span>{formatearReferenciaUsd(valor)}</span>
+    </div>
+  )
+}
+
+function ControlComparador({
+  enComparador,
+  compararLleno,
+  compararHref,
+}: {
+  enComparador: boolean
+  compararLleno: boolean
+  compararHref: string
+}) {
+  if (compararLleno) {
+    return (
+      <span className="etiqueta border-(--cota) flex h-10 items-center justify-center border px-4 text-(--tenue)">
+        Comparador lleno
+      </span>
+    )
+  }
+
+  return (
+    <a
+      href={compararHref}
+      className="etiqueta border-(--cota) flex h-10 items-center justify-center border px-4 hover:bg-papel-hondo"
+    >
+      {enComparador ? 'Quitar del comparador' : 'Agregar al comparador'}
+    </a>
+  )
+}
+
+type Props = {
+  vehiculo: Vehiculo
+  /** `web.ajustes.mostrar_bob`: sin esto en `true`, el precio en bolivianos no se publica. */
+  mostrarBob: boolean
+  /** `<BotonContactar>` ya compuesto en `app/`: `secciones` no puede importar `features`. */
+  botonContacto: ReactNode
+  enComparador: boolean
+  compararLleno: boolean
+  compararHref: string
+}
+
+export function PanelAccion({
+  vehiculo,
+  mostrarBob,
+  botonContacto,
+  enComparador,
+  compararLleno,
+  compararHref,
+}: Props) {
+  const esUsa = vehiculo.origen === 'usa'
+
+  return (
+    <aside className="min-w-0 flex-[2_1_310px] self-start rounded-(--radius-panel) border border-(--cota) bg-papel shadow-(--shadow-carta) sticky top-6">
+      <CabeceraPanel vehiculo={vehiculo} />
+
+      <div className="flex flex-col gap-4 px-4 py-4">
+        {esUsa && vehiculo.finSubastaUtc ? (
+          <CuentaRegresivaSubasta finSubastaUtc={vehiculo.finSubastaUtc} />
+        ) : null}
+
+        <BloquePrecioPanel vehiculo={vehiculo} mostrarBob={mostrarBob} />
+        <FilaReferencia etiqueta="Compra inmediata" valor={vehiculo.compraInmediataUsd} />
+        <FilaReferencia etiqueta="Valor de mercado EE. UU." valor={vehiculo.valorMercadoUsaUsd} />
+
+        {botonContacto}
+        <ControlComparador
+          enComparador={enComparador}
+          compararLleno={compararLleno}
+          compararHref={compararHref}
+        />
+      </div>
+    </aside>
+  )
+}

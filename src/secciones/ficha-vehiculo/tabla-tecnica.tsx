@@ -62,13 +62,19 @@ export function TablaTecnica({ vehiculo }: { vehiculo: Vehiculo }) {
   )
 
   return (
-    <dl className="dato border-(--regla) grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t pt-4">
-      {filas.map((fila) => (
-        <div key={fila.etiqueta} className="contents">
-          <dt className="text-(--tenue)">{fila.etiqueta}</dt>
-          <dd>{fila.valor}</dd>
-        </div>
-      ))}
-    </dl>
+    <div>
+      <p className="etiqueta">Ficha técnica</p>
+      <dl className="dato mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-[repeat(2,minmax(260px,1fr))]">
+        {filas.map((fila) => (
+          <div
+            key={fila.etiqueta}
+            className="flex items-center justify-between gap-4 border-b border-(--linea-2) py-2"
+          >
+            <dt className="text-(--tenue)">{fila.etiqueta}</dt>
+            <dd>{fila.valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
