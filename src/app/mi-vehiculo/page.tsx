@@ -1,9 +1,10 @@
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-import { Bienvenida } from '@/features/portal/componentes/bienvenida'
+import { Expediente } from '@/features/portal/componentes/expediente'
 import { FormularioIngreso } from '@/features/portal/componentes/formulario-ingreso'
 import { LaminaPortal } from '@/features/portal/componentes/lamina-portal'
 import { leerSesionActual } from '@/infra/supabase/portal/sesion-actual'
+import { portalRepositorio } from '@/infra/supabase/portal/repositorio'
 
 // La decisión de qué pantalla mostrar necesita la cookie antes de renderizar
 // nada, así que la ruta se declara bloqueante en vez de envolverla en Suspense
@@ -19,13 +20,15 @@ export default async function Page({ searchParams }: PageProps<'/mi-vehiculo'>) 
   if (sesion?.debeCambiarClave) redirect('/mi-vehiculo/clave')
 
   if (sesion) {
+    const expediente = await portalRepositorio.obtenerExpediente(sesion.leadId)
     return (
       <LaminaPortal
         kicker="Acceso de cliente"
         titulo="Tu vehículo"
         bajada="El seguimiento de tu importación, tal como lo carga tu asesor."
+        ancho="expediente"
       >
-        <Bienvenida nombre={sesion.nombre} />
+        <Expediente expediente={expediente} />
       </LaminaPortal>
     )
   }

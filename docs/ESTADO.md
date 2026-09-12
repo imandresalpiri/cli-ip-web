@@ -6,8 +6,52 @@
 
 **Última actualización:** 2026-09-12
 
+**Fase 4, tercera parte: la pantalla del expediente en `/mi-vehiculo`, construida (esta sesión).**
+Reemplaza el placeholder `Bienvenida` por `features/portal/componentes/expediente.tsx` y una
+docena de componentes chicos (uno por bloque: asesor, tarjeta por vehículo, fase actual, línea de
+tiempo, embarque/aduana, documentos, notas, pagos), todos Server Components, cero JavaScript propio
+nuevo — `/mi-vehiculo` se queda en **52 KB**. `LaminaPortal` gana una prop `ancho` (`'formulario'`
+por defecto, `'expediente'` a 768px para esta pantalla); login y cambio de clave no cambiaron.
+`design/direccion-de-arte.md` documenta la pantalla nueva bajo "Las pantallas", como pide
+`.claude/rules/secciones.md`.
+
+- **Corrección de la sesión anterior: `asesor` pasa a nullable en `Expediente`.**
+  `web.portal_snapshot` arma `asesor` con una subconsulta filtrada por `revoked_at is null`, y un
+  lead cuyo único asesor fue revocado sin reemplazo llega con `asesor: null` — un estado real de
+  negocio, no una corrupción. La sesión anterior lo había modelado obligatorio junto con `cliente`
+  y `.parse()` lo trataba como el mismo fallo fatal; ahora solo `cliente` es fatal.
+  `entities/portal/tipos.ts` y `mapper.ts` actualizados, cuarto fixture
+  (`e2e/fixtures/portal/expediente-sin-asesor.json`) y test nuevo en `mapper.test.ts`.
+  `docs/DECISIONES.md` tiene la entrada que corrige la anterior (no se edita, se agrega encima,
+  mismo criterio que ya usa el archivo).
+- **Los cuatro estados de la pantalla, todos tratados como diseño**: expediente con más de un
+  vehículo (cada uno en su propia tarjeta, con cabecera propia para que no se lean como una
+  duplicación), `fase` en null (banda de estado cae al último hito visible de la línea de tiempo vía
+  `entities/portal/estado-actual.ts`, nuevo y testeado — nunca un mensaje genérico si hay un dato
+  real que mostrar), cero vehículos (la lámina de "Vacíos y 404" con el tono de `Bienvenida`,
+  borrada) y sin asesor asignado (aviso que señala el botón de contacto de la cabecera y el pie, sin
+  inventar un canal nuevo).
+- **La línea de tiempo no numera ni menciona un total** (las fases ocultas del CRM son a propósito),
+  **los documentos son constancia, nunca un enlace** (abrirlos es la fase 4c, sin tocar), y ningún
+  componente deriva una etiqueta del `color` ni del `orden` de una fase. `entities/portal/etiquetas.ts`
+  (nuevo, testeado) es el único lugar que traduce `documento.estado` y `pago.medio`, que a diferencia
+  de `fase.nombre` no llegan como `client_label` — con un tono/valor neutro de respaldo si el CRM
+  agrega un valor nuevo.
+- **Verificado con los cuatro fixtures reales** (`expediente-completo`, `expediente-fase-oculta`,
+  `expediente-sin-vehiculos`, `expediente-sin-asesor`) contra `pnpm dev` con `picsum.photos`
+  habilitado temporalmente en `next.config.ts` y revertido antes de cerrar (mismo criterio que ya
+  documentaban sesiones anteriores), vía una ruta de depuración temporal borrada al terminar: los
+  cuatro estados renderizan, la línea de tiempo sale en orden descendente por vehículo, ningún
+  documento es un `<a>`/`<button>`, y el conteo "Tus vehículos (2)" es el único número que la
+  pantalla muestra sobre la lista.
+  `pnpm lint && typecheck && test (234 tests, 9 nuevos) && build && presupuesto` en verde.
+  `/mi-vehiculo` se mantiene dinámico (`ƒ`), nunca prerenderizado.
+- **Pendiente, del prompt siguiente:** las URLs firmadas de documentos (fase 4c) y los cinco
+  Playwright que pide `.claude/rules/portal.md` (fase 4d) — ninguno de los dos se tocó, por
+  instrucción explícita.
+
 **Fase 4, segunda parte: el camino del dato del expediente, construido y verificado contra la base
-compartida (esta sesión). Sin pantalla todavía — es el prompt siguiente.**
+compartida (sesión anterior).**
 `PortalRepositorio.obtenerExpediente(leadId)` llama `web.portal_snapshot` y devuelve un `Expediente`
 tipado (`entities/portal/tipos.ts`), validado con Zod en `entities/portal/mapper.ts` (`aExpediente`,
 sin mocks: puro, cero I/O). Falla fuerte —lanza, no devuelve un `Resultado` con `ok`— ante un jsonb
@@ -504,9 +548,9 @@ además una verificación para la próxima vez que se toque el CRM: confirmar mi
 `visitor_token` centinela que comparten las solicitudes anonimizadas no es presentable ni hace
 matchear muchas filas a la vez en `web.solicitar_asesor`.
 
-**Fase actual:** 4 — Acceso de cliente, **primera parte construida** (espina de sesión; el
-expediente y los cinco Playwright son de los prompts siguientes). Fase 3 — Legales, **cierre
-parcial**. `/legales/cookies`, `/legales/privacidad`,
+**Fase actual:** 4 — Acceso de cliente, **espina de sesión y pantalla del expediente construidas**
+(las URLs firmadas de documentos y los cinco Playwright son de los prompts siguientes). Fase 3 —
+Legales, **cierre parcial**. `/legales/cookies`, `/legales/privacidad`,
 `/legales/accesibilidad`, `/como-funciona`, `/preguntas` y `/guias` + `/guias/[slug]` están
 **construidas y verificadas** (`pnpm lint && typecheck && test && build && presupuesto &&
 superficie` en verde). Esta sesión, además, se blindó la frontera de Markdown de `renderizarMarkdown`

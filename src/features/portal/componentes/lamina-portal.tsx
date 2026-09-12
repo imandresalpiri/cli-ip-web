@@ -5,15 +5,29 @@ type Props = {
   titulo: string
   bajada: string
   children: ReactNode
+  /**
+   * `'formulario'` (default) es la columna angosta original, pensada para un
+   * único formulario de una columna — login y cambio de clave. `'expediente'`
+   * usa 768px, el mismo ancho de columna de lectura que `/guias/[slug]` y
+   * `/legales/*`: el expediente muestra foto + datos de vehículo lado a lado
+   * y una línea de tiempo, que 500px aprietan; el `--ancho-max` de 1440px del
+   * catálogo, en cambio, dejaría vacía una pantalla personal de un cliente.
+   */
+  ancho?: 'formulario' | 'expediente'
+}
+
+const ANCHO_CONTENIDO: Record<NonNullable<Props['ancho']>, string> = {
+  formulario: 'max-w-125',
+  expediente: 'max-w-3xl',
 }
 
 /**
- * El marco de las tres pantallas del acceso de cliente: la banda de tinta con
- * el bloque rojo que ya usan `/asesores` y el hero de la home, y debajo una
- * columna angosta. Vive en `features/portal/` y no en `secciones/` porque no es
- * un bloque de la vitrina: nadie llega acá desde el catálogo.
+ * El marco de las pantallas del acceso de cliente: la banda de tinta con el
+ * bloque rojo que ya usan `/asesores` y el hero de la home, y debajo una
+ * columna de contenido. Vive en `features/portal/` y no en `secciones/` porque
+ * no es un bloque de la vitrina: nadie llega acá desde el catálogo.
  */
-export function LaminaPortal({ kicker, titulo, bajada, children }: Props) {
+export function LaminaPortal({ kicker, titulo, bajada, children, ancho = 'formulario' }: Props) {
   return (
     <>
       <div className="bg-tinta relative">
@@ -25,7 +39,7 @@ export function LaminaPortal({ kicker, titulo, bajada, children }: Props) {
         </div>
       </div>
       <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
-        <div className="max-w-125">{children}</div>
+        <div className={ANCHO_CONTENIDO[ancho]}>{children}</div>
       </div>
     </>
   )

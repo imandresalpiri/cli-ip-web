@@ -329,6 +329,41 @@ TOC pegajoso a 24px + artículo de 760px. La identidad legal pasa a la cabecera,
 abogado» van en una caja con borde `--color-aviso` sobre `#FDF7EE`. Tabla de datos reales con
 `thead` en `--color-papel-hondo`.
 
+### `/mi-vehiculo` — Expediente del cliente
+
+La única pantalla del sitio con sesión propia (cookie firmada, no Supabase). Usa el marco de
+`LaminaPortal` con `ancho="expediente"` (`max-w-3xl`, 768px): el mismo ancho de columna de lectura
+que `/guias/[slug]` y `/legales/*`, no el `--ancho-max` de 1440px del catálogo — una pantalla
+personal de un cliente se vería vacía a ese ancho.
+
+- **Saludo y asesor**, arriba de todo: nombre del cliente, ciudad y "cliente desde" en mono; debajo,
+  la tarjeta del asesor (avatar de 48px, cargo, botón de WhatsApp y enlace a su perfil) o, si el
+  lead se quedó sin ningún asesor activo (`asesor: null`, ver `docs/DECISIONES.md`), un aviso calmo
+  que señala los dos canales de contacto que ya están en toda página: el botón de la cabecera y el
+  pie.
+- **Una tarjeta por vehículo** (`--radius-panel`, `--sombra-carta`, borde), con cabecera en
+  `--color-noche-media` (foto 120×90, lote, año + título, color/VIN parcial/ubicación en mono) —
+  mismo lenguaje que la `CabeceraPanel` de la ficha pública. Con más de un vehículo, un kicker "Tus
+  vehículos (N)" arriba de la lista y cada tarjeta bien delimitada, para que dos vehículos se lean
+  como dos paneles distintos y no como una duplicación.
+- **Estado actual**: banda `--color-papel-hondo` con la fase visible (`client_label`) o, si no hay
+  ninguna marcada visible, la fecha y el nombre del último hito visible de la línea de tiempo, con
+  la frase "la próxima actualización aparece acá en cuanto tu asesor la cargue" en vez de una
+  pantalla vacía.
+- **Línea de tiempo**: lista vertical con borde izquierdo de 2px en `--linea`, más reciente primero,
+  fecha en mono + nombre + descripción. **Nunca numerada, nunca "paso N de M", nunca una barra de
+  progreso**: el CRM oculta fases a propósito y el total real es información interna.
+- **Documentos**: constancia, no acción — tipo, nombre de archivo, fecha y un badge de estado (los
+  mismos tres tonos que los badges de condición: `--color-ok`/`--color-aviso`/`--color-rojo-oscuro`,
+  más un cuarto tono neutro en `--tenue` para un estado que el CRM agregue sin avisar). Ningún
+  documento es un enlace ni un botón — abrir el archivo es la URL firmada de la fase 4c.
+- **Embarque y aduana**: una frase armada con las fechas concretas (zarpe/eta/arribo), nunca una
+  traducción de `estado` crudo; aduana como filas etiqueta+valor en mono.
+- **Pagos**: monto exacto (no un rango — es un recibo de lo ya pagado, `.claude/rules/precios.md`
+  no aplica acá), fecha, medio y referencia.
+- **Sin vehículos**: la lámina de "Vacíos y 404" (ver abajo) con el tono tranquilo que ya usaba el
+  placeholder de esta pantalla.
+
 ### Vacíos y 404
 
 Los tres estados comparten la lámina: borde **punteado** de 1px en `--velo` con radio 8px a
