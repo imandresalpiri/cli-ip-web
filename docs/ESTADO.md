@@ -7,22 +7,25 @@
 **Última actualización:** 2026-09-12
 
 **Fase 4, cuarta parte: descarga de documentos (fase 4c), construida (esta sesión).**
-`GET /mi-vehiculo/documentos/[id]` firma la URL del bucket privado (`vehicle-files`/`quote-files`,
-`createSignedUrl()` de 60 s), la consume ella misma con `fetch()` y reenvía el cuerpo por streaming
-— el `storage_path` nunca sale de `infra/supabase/portal/documentos.ts`, ni siquiera en un
-redirect. `Content-Disposition` sale de `tipo` + fecha de descarga
-(`entities/portal/archivo-descarga.ts`, `nombreArchivoDescarga`), nunca del `nombre` de archivo
-original, que se retiró de `DocumentoExpediente`, del mapper y de `ListaDocumentos` (texto libre de
-quien sube el archivo, a veces el nombre de un proveedor). `ListaDocumentos` ahora tiene un enlace
-«Descargar» por documento en vez del párrafo de `nombre`. Sin sesión, `debeCambiarClave` en `true`,
-`documentoId` mal formado y las cuatro formas en que el RPC devuelve cero filas (inexistente, de
-otro lead, no visible, tipo fuera de la allowlist) dan exactamente el mismo `404` sin cuerpo —
-`route.test.ts` lo verifica con el cliente de servicio mockeado. Tres decisiones no obvias en
-`docs/DECISIONES.md` (streaming en vez de redirect, bucket por prefijo de `storage_path`, sin piso
-de tiempo). `pnpm gen:types` no se pudo correr contra la base compartida en esta sesión (sin
-credenciales en el entorno): `portal_document_path` se agregó a mano en
-`src/shared/tipos/web.ts` con la misma forma que `portal_login` — **falta confirmarlo corriendo el
-comando real** la próxima vez que alguien tenga acceso.
+`GET /mi-vehiculo/documentos/[id]` firma la URL del bucket privado, la consume ella misma con
+`fetch()` y reenvía el cuerpo por streaming — el `storage_path` nunca sale de
+`infra/supabase/portal/documentos.ts`, ni siquiera en un redirect. El bucket es la constante
+`vehicle-files` (verificado contra `uploadVehicleDocument` en el repo del CRM, no asumido — una
+primera versión de esta misma sesión asumía que `storage_path` traía el bucket como prefijo, era
+falso y ninguna descarga funcionaba; corregido antes de cerrar, ver `docs/DECISIONES.md`).
+`Content-Disposition` sale de `tipo` + fecha de descarga (`entities/portal/archivo-descarga.ts`,
+`nombreArchivoDescarga`), nunca del `nombre` de archivo original, que se retiró de
+`DocumentoExpediente`, del mapper y de `ListaDocumentos` (texto libre de quien sube el archivo, a
+veces el nombre de un proveedor). `ListaDocumentos` ahora tiene un enlace «Descargar» por documento
+en vez del párrafo de `nombre`. Sin sesión, `debeCambiarClave` en `true`, `documentoId` mal formado
+y las cuatro formas en que el RPC devuelve cero filas (inexistente, de otro lead, no visible, tipo
+fuera de la allowlist) dan exactamente el mismo `404` sin cuerpo — `route.test.ts` lo verifica con
+el cliente de servicio mockeado, incluyendo que `storage.from()` recibe `'vehicle-files'` y que
+`createSignedUrl` recibe el `storage_path` completo sin recortar. Tres decisiones no obvias en
+`docs/DECISIONES.md` (streaming en vez de redirect, la corrección del bucket, sin piso de tiempo).
+`pnpm gen:types` no corrió contra la base compartida en esta sesión (sin credenciales en el
+entorno): `portal_document_path` se agregó a mano en `src/shared/tipos/web.ts`, con la misma forma
+que `portal_login` — falta confirmarlo corriendo el comando real.
 **Pendiente, del prompt siguiente:** los cinco Playwright que pide `.claude/rules/portal.md`
 (fase 4d) — no se tocó `e2e/` en esta sesión, por instrucción explícita.
 

@@ -1374,6 +1374,37 @@ expediente.
 devuelve `null` — el mismo 404 que un documento inexistente, no una excepción distinta que
 delataría el caso.
 
+## 2026-09-12 — Corrección: el bucket es la constante `vehicle-files`, no un prefijo de `storage_path`
+
+**Contexto:** la entrada anterior («el bucket sale de partir `storage_path` en el primer `/`») se apoyó en una respuesta del usuario a una pregunta de planificación, sin verificar contra el código que efectivamente escribe esa columna. Al revisar el repositorio del CRM, `uploadVehicleDocument` (`features/vehiculos/queries/vehicle-documents.client.ts`) sube siempre con `BUCKET = 'vehicle-files'` y guarda `storage_path` como `${vehicleId}/${Date.now()}-${file.name}` — sin ningún prefijo de bucket. Con la función anterior (`separarBucket`), el primer segmento del path (el uuid del vehículo) se tomaba como nombre de bucket, `createSignedUrl` fallaba siempre, el `catch` lo convertía en `null`, y la ruta contestaba el mismo 404 que un documento ajeno: ninguna descarga funcionaba y nada lo delataba, porque en ese momento todo fallo colapsaba al mismo silencio (ver también la corrección de logging más abajo).
+**Decisión:** se retira `separarBucket`. El bucket es la constante `BUCKET_DOCUMENTOS = 'vehicle-files'` en `infra/supabase/portal/documentos.ts`, y la clave dentro del bucket es `storage_path` completo, sin recortar. El archivo deja escrito de dónde sale esa constante y que, si el CRM cambia esa convención o algún tipo de documento empieza a subirse a `quote-files`, esto vuelve a romperse — la única salvaguarda ahora es el `console.error` de un fallo de firma.
+**Alternativas:** ninguna — es la corrección del hecho, no una decisión de diseño. Queda como recordatorio de que una respuesta del usuario en modo plan describe una intención, no reemplaza leer el código fuente cuando el dato en juego viene de otro repositorio.
+**Consecuencia:** el test de la ruta (`route.test.ts`) ahora afirma explícitamente que `storage.from()` recibe `'vehicle-files'` y que `createSignedUrl` recibe el `storage_path` completo sin modificar — es el test que habría detectado este error antes de comitearlo.
+
+## 2026-09-12 — Descarga de documentos: fallo de autorización vs. fallo de infraestructura, distintos puertas adentro
+
+**Contexto:** el `try/catch` original de `obtenerArchivoDocumento` tragaba cualquier error —RPC,
+firma, `fetch`— y lo convertía en el mismo `null` silencioso que un documento inexistente. Eso
+cumplía la letra de «respuestas indistinguibles» pero de más: escondía también un storage roto o
+una función de la base con la firma cambiada, sin dejar ningún rastro en los logs del servidor. El
+bug de la entrada anterior (bucket mal calculado) habría tardado mucho más en notarse con ese
+silencio total.
+**Decisión:** se distinguen dos familias puertas adentro. **Resultado de autorización** —
+`web.portal_document_path` devuelve cero filas sin `error`— sigue silencioso: es la conflación que
+la propia base hace a propósito entre inexistente/de otro lead/no visible/tipo no permitido, y no
+hay nada anormal que reportar. **Fallo de infraestructura** —el RPC devuelve `error`, la firma
+falla, o el `fetch` no responde `ok` o llega sin cuerpo— pasa por `console.error` con el
+`documentoId` y el detalle del fallo antes de devolver el mismo `null`. La respuesta HTTP de
+`GET /mi-vehiculo/documentos/[id]` es el mismo 404 en los dos casos: un 500 para el segundo grupo
+volvería a ser oráculo de qué documentos existen.
+**Alternativas:** no loguear nada (el estado original) — descartado: un storage roto se vería
+exactamente igual que "nadie tiene acceso a este documento", sin forma de que el equipo lo note.
+Loguear también el resultado de autorización — descartado: generaría una entrada de log por cada
+intento de acceder a un documento ajeno, que no es un evento anormal digno de investigarse, es
+exactamente lo que la regla de indistinguibilidad espera que pase.
+**Consecuencia:** `route.test.ts` espía `console.error` y afirma que el camino de cero filas NO
+loguea nada, mientras que el error de RPC, el fallo de firma y el `fetch` no-ok sí.
+
 ## 2026-09-12 — Descarga de documentos: sin piso de tiempo constante
 
 **Contexto:** `ingresar()` tiene un piso de 700 ms porque el código de acceso es corto y dictable

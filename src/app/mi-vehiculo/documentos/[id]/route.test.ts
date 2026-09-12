@@ -6,12 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
  * real —handler, acción, esquema y repositorio— sin tocar la base.
  */
 const rpc = vi.fn()
+const from = vi.fn()
 const createSignedUrl = vi.fn()
 vi.mock('@/infra/supabase/portal/cliente', () => ({
-  clientePortal: () => ({
-    rpc,
-    storage: { from: () => ({ createSignedUrl }) },
-  }),
+  clientePortal: () => ({ rpc, storage: { from } }),
 }))
 
 const leerSesionActual = vi.fn()
@@ -27,6 +25,10 @@ const SESION_OK = {
 
 const ID_DOCUMENTO = 'd0000000-0000-0000-0000-000000000005'
 
+// Forma real de `vehicle_documents.storage_path`, sin prefijo de bucket —
+// `uploadVehicleDocument` en el CRM lo arma como `${vehicleId}/${ts}-${nombre}`.
+const STORAGE_PATH = `${ID_DOCUMENTO}/1757684551000-titulo-de-propiedad.pdf`
+
 function pedido(id: string) {
   return GET(new Request(`http://localhost:3001/mi-vehiculo/documentos/${id}`), {
     params: Promise.resolve({ id }),
@@ -41,7 +43,7 @@ function observable(respuesta: Response) {
   }
 }
 
-function mockDocumentoEncontrado(storagePath: string, tipo: string) {
+function mockDocumentoEncontrado(tipo: string, storagePath = STORAGE_PATH) {
   rpc.mockResolvedValue({ data: [{ storage_path: storagePath, tipo }], error: null })
 }
 
@@ -53,6 +55,7 @@ function mockFetchExitoso(contentType: string) {
 describe('GET /mi-vehiculo/documentos/[id]', () => {
   beforeEach(() => {
     rpc.mockReset()
+    from.mockReset().mockReturnValue({ createSignedUrl })
     createSignedUrl.mockReset()
     leerSesionActual.mockReset()
     vi.stubGlobal('fetch', vi.fn())
@@ -100,7 +103,7 @@ describe('GET /mi-vehiculo/documentos/[id]', () => {
 
   it('un fallo al firmar la URL da el mismo 404', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
-    mockDocumentoEncontrado('vehicle-files/lead1/titulo.pdf', 'Título de propiedad')
+    mockDocumentoEncontrado('Título de propiedad')
     createSignedUrl.mockResolvedValue({ data: null, error: { message: 'no autorizado' } })
 
     const respuesta = await pedido(ID_DOCUMENTO)
@@ -126,9 +129,9 @@ describe('GET /mi-vehiculo/documentos/[id]', () => {
     expect(observable(formatoInvalido)).toEqual(observable(sinSesion))
   })
 
-  it('camino feliz: descarga con el content-disposition armado desde el tipo, nunca el nombre', async () => {
+  it('camino feliz: firma contra vehicle-files con el storage_path completo, sin recortar', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
-    mockDocumentoEncontrado('vehicle-files/lead1/cualquier-cosa.pdf', 'Título de propiedad')
+    mockDocumentoEncontrado('Título de propiedad')
     createSignedUrl.mockResolvedValue({
       data: { signedUrl: 'https://storage.example/firmada' },
       error: null,
@@ -138,11 +141,12 @@ describe('GET /mi-vehiculo/documentos/[id]', () => {
     const respuesta = await pedido(ID_DOCUMENTO)
 
     expect(respuesta.status).toBe(200)
+    expect(from).toHaveBeenCalledWith('vehicle-files')
+    expect(createSignedUrl).toHaveBeenCalledWith(STORAGE_PATH, 60)
     expect(respuesta.headers.get('content-type')).toBe('application/pdf')
     expect(respuesta.headers.get('content-disposition')).toMatch(
       /^attachment; filename="titulo-de-propiedad-\d{4}-\d{2}-\d{2}\.pdf"$/,
     )
-    expect(respuesta.headers.get('content-disposition')).not.toContain('cualquier-cosa')
     expect(rpc).toHaveBeenCalledWith('portal_document_path', {
       p_lead_id: SESION_OK.leadId,
       p_document_id: ID_DOCUMENTO,

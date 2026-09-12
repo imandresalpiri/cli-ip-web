@@ -8,20 +8,21 @@ import { clientePortal } from './cliente'
 const VIDA_URL_FIRMADA_SEGUNDOS = 60
 
 /**
- * El único lugar del repositorio que ve un `storage_path` crudo. Lo parte en
- * el primer `/` porque así lo devuelve `web.portal_document_path`:
- * `"<bucket>/<resto-de-la-ruta>"` (`vehicle-files`/`quote-files`).
+ * El bucket es siempre este, no viene en `storage_path`. Verificado contra el
+ * repo del CRM: `uploadVehicleDocument`
+ * (`features/vehiculos/queries/vehicle-documents.client.ts`) sube con
+ * `BUCKET = 'vehicle-files'` y guarda
+ * `storage_path = \`${vehicleId}/${Date.now()}-${file.name}\`` — sin prefijo
+ * de bucket, la clave completa dentro de `vehicle-files`. Si el CRM cambia
+ * esa constante, o algún tipo de documento empieza a subirse a `quote-files`,
+ * esto se rompe en silencio para ese documento.
  */
-function separarBucket(storagePath: string): { bucket: string; clave: string } | null {
-  const corte = storagePath.indexOf('/')
-  if (corte < 1) return null
-  return { bucket: storagePath.slice(0, corte), clave: storagePath.slice(corte + 1) }
-}
+const BUCKET_DOCUMENTOS = 'vehicle-files'
 
 /**
  * Firma, lee y devuelve el archivo del bucket privado — nunca el
  * `storage_path` en sí, que muere en esta función. Cualquier fallo (RPC,
- * bucket sin `/`, firma o `fetch`) colapsa al mismo `null` que "no existe":
+ * firma o `fetch`) colapsa al mismo `null` que "no existe":
  * `entities/portal/repositorio.ts` documenta por qué no se distingue.
  */
 export async function obtenerArchivoDocumento(
@@ -37,12 +38,9 @@ export async function obtenerArchivoDocumento(
     const fila = data?.[0]
     if (error || !fila) return null
 
-    const separado = separarBucket(fila.storage_path)
-    if (!separado) return null
-
     const { data: firmado, error: errorFirma } = await clientePortal()
-      .storage.from(separado.bucket)
-      .createSignedUrl(separado.clave, VIDA_URL_FIRMADA_SEGUNDOS)
+      .storage.from(BUCKET_DOCUMENTOS)
+      .createSignedUrl(fila.storage_path, VIDA_URL_FIRMADA_SEGUNDOS)
     // Unión discriminada: sin error, `firmado` está garantizado — TypeScript
     // ya lo correlaciona, un `!firmado` acá es chequeo muerto para ESLint.
     if (errorFirma) return null
