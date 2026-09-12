@@ -6,8 +6,88 @@
 
 **Última actualización:** 2026-09-11
 
+**Fase 3 cerrada de verdad: las rutas de contenido (`/como-funciona`, `/preguntas`, `/guias` +
+`/guias/[slug]`, las tres `/legales/*` que existen) migradas a «Casa de remate», los tres estados de
+«Vacíos y 404» terminados, y el barrido final de `--regla`/`.guias`/`LaminaTecnica` en cero (esta
+sesión).**
+
+- **Las seis rutas de contenido** perdieron el hairline `border-(--regla)` (variable que ya no
+  existe en `design/tokens.css` — pintaba un borde sin color, no decorativo) y el
+  `<div className="guias">` sin CSS detrás. `/como-funciona`, `/preguntas` y `/guias` ganaron la
+  banda `bg-tinta` con bloque rojo de 5px que ya usaba `CabeceraAsesores` (es lo que «cabecera de
+  página estándar» significa hoy en este código); `/legales/*` se quedó plana, de lectura, sin banda
+  de color.
+- **`/como-funciona`** — las cuatro etapas pasan a rejilla de dos columnas: número en mono
+  `clamp(40px,5vw,72px)` en `--cota`, y a la derecha `titulo`/`texto` de `ETAPAS_PROCESO` **sin
+  tocar la fuente**, la expansión existente, y un dato nuevo en píldora `#E8F1F8` que resume la
+  etapa en una línea — sacado de hechos ya validados (`home/hero.tsx`, `design/marca.md`), sin sumar
+  ninguna condición comercial (P-03/P-04/P-11/P-12 de `docs/LEGALES-BRIEF.md` siguen abiertas,
+  verificado con test).
+- **`/preguntas`** gana el TOC pegajoso de categorías que pide el documento de diseño. Para eso,
+  `categoria` entra al dominio de `Pregunta` (`entities/pregunta/tipos.ts`, nuevo
+  `entities/pregunta/categoria.ts` con `etiquetaCategoriaPregunta`, mismo patrón que
+  `entities/guia/categoria.ts`) — revierte una nota anterior que decía que no era dato para mostrar;
+  `docs/SUPERFICIE-PUBLICA.md` y `docs/DECISIONES.md` quedan actualizados con el porqué. Las
+  preguntas se agrupan por categoría conservando el orden del repositorio, cada una con su ordinal
+  en mono. El resaltado de la categoría activa en el TOC es **CSS puro** (`:target` + `:has()`,
+  nuevo `shared/ui/toc.tsx`), sin ningún componente cliente nuevo — verificado a mano navegando a un
+  ancla y confirmando el fondo `#E8F1F8` sin JS.
+- **`/guias` y `/guias/[slug]`** — cada fila del listado pasa a categoría en píldora + título/resumen
+  - minutos, hover `#F6F9FC`. **Sin tarjeta destacada**: `web.guias` no tiene ninguna columna de
+    curaduría editorial (a diferencia de `web.vehiculos.destacado`), así que —tal como preveía el
+    propio pedido— todas las guías van como fila; razón completa en `docs/DECISIONES.md`. El detalle
+    sube la portada a 760px con radio de panel (no el «10px» literal del documento: la escala cerrada
+    de cuatro radios de `.claude/rules/secciones.md` manda sobre la prosa), la firma del autor a 36px,
+    y `.cuerpo-guia` gana la cita con borde rojo de 3px y el `gap` de 19px.
+- **`/legales/*`** gana el mismo TOC compartido, ahora ancorado a cada `<section id>` de los tres
+  `Contenido*` existentes (`cookies`, `privacidad`, `accesibilidad` — `terminos` y `aviso-legal`
+  siguen sin escribir, bloqueadas por el brief). La identidad legal y «Actualizado el» se consolidan
+  en una sola línea mono dentro de la cabecera (antes vivían sueltas en el cuerpo). Nueva
+  `CajaAviso` compartida (borde `--color-aviso` sobre `#FDF7EE`, que faltaba: las cajas de dato
+  faltante no tenían fondo) para el dato faltante y para el aviso de «sin revisión de abogado» que
+  pide `.claude/rules/legales.md` y que hasta ahora no existía en pantalla, solo en prosa de este
+  archivo.
+- **Los tres estados de «Vacíos y 404», terminados.** `CatalogoVacio` y `AsesoresVacio` (ya
+  migrados) pasan a compartir `shared/ui/lamina-vacia.tsx` en vez de repetir el shell a mano; se
+  suman `GuiasVacio` y `PreguntasVacio` al mismo componente, lo que deja a `LaminaTecnica` (las
+  esquinas `⌐` de la dirección vieja) sin consumidores — **se borra `shared/ui/lamina-tecnica.tsx`**.
+  Los tres `not-found.tsx` (vehículo, guía, asesor) pasan de texto plano a la tarjeta
+  `--color-noche-media` con `404` en Archivo 800/54px al 42 % y botón invertido, vía el nuevo
+  `shared/ui/pagina-no-encontrada.tsx` — **ninguno cambió una palabra de su copy** (el de vehículo
+  sigue citado en `docs/LEGALES-BRIEF.md` §3.3).
+- **Barrido final**: `border-(--regla)`, `var(--guia)`, `className="guias"`, `.revelar` y
+  `<LaminaTecnica` quedan en **cero** en todo `src/` (confirmado por grep tras cada commit). Dos
+  archivos vivos de `/vehiculos` habían quedado fuera de la migración anterior de esa ruta
+  (`secciones/catalogo/cabecera-catalogo.tsx`, `secciones/catalogo/rejilla-vehiculos-cargando.tsx`):
+  mismo swap mecánico `--regla` → `--linea`, sin rediseñar `/vehiculos`, que no era parte de esta
+  tarea. `design/tokens.css` no tiene tokens muertos (se verificó cada uno contra su forma de
+  utilidad de Tailwind — `--radius-pildora` es `rounded-pildora`, no `radius-pildora` literal — no
+  solo con grep del nombre del token).
+- **Pendiente, explícito, no de esta tarea**: `/legales/terminos` y `/legales/aviso-legal` siguen
+  sin escribir (bloqueadas por el brief legal, sin cambio). `cabecera-guia.tsx` (detalle de guía) se
+  quedó sin banda de color a propósito: el documento de diseño no describe una para esa pantalla.
+  `/comparar` no tiene cabecera propia más allá de un `h1` plano — tampoco la describe el documento
+  y no es parte de esta tarea.
+- **Verificado** contra `pnpm build` + `pnpm start` (no `pnpm dev`, mismo motivo de siempre con
+  `picsum.photos`) con datos reales de la base local, con capturas de Playwright en escritorio y
+  390px de las seis rutas de contenido, los tres vacíos y los tres 404. Pasada final por las doce
+  pantallas del sitio (home, `/vehiculos` en sus tres vistas, ficha, `/comparar`, `/asesores`,
+  `/a/[handle]`, más las seis de esta tarea): no se encontraron restos de la dirección vieja
+  (radio 0, sombra faltante, mono donde debería ir Archivo) fuera de lo ya listado arriba. Las fotos
+  de vehículos y avatares del seed local siguen fuera de `remotePatterns` a propósito, así que no se
+  pudo verificar visualmente el radio de las miniaturas de la galería de la ficha contra una imagen
+  real — el CSS que lo fija (`rounded-(--radius)`) no cambió en esta tarea.
+  `pnpm lint && pnpm typecheck && pnpm test (204 tests) && pnpm build && pnpm presupuesto &&
+pnpm superficie` en verde (`superficie` sin las verificaciones contra la base, `SUPABASE_DB_URL`
+  no estaba en el entorno de esta corrida, igual que ya documentaban sesiones anteriores). Todas las
+  rutas de contenido quedan en 52 KB de JS (techo 180 KB).
+- Esta entrada también cierra, del working tree que venía sin commitear de la sesión anterior, la
+  regla de fila vacía de `/comparar` y la migración de `/asesores` + `/a/[handle]` — quedaron
+  commiteadas por separado (`feat(catalogo)`, `feat(asesores)`, `fix(diseno)`) antes de empezar esta
+  tarea, con su propio detalle abajo.
+
 **Regla de fila vacía de `/comparar` corregida, y `/asesores` + `/a/[handle]` migrados a «Casa de
-remate» (esta sesión).**
+remate» (sesión anterior).**
 
 - **`construirFilasComparacion` ahora oculta una fila solo cuando _ninguna_ columna tiene el dato**
   (todas en `—`): la regla anterior nunca ocultaba nada, solo pintaba fondo/peso, así que China +
