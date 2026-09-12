@@ -987,3 +987,62 @@ establecido en este repositorio: es copy de sección, no contrato de dominio).
 evitar ("no lo dupliques"), y hereda deuda visual de la dirección de arte anterior.
 **Consecuencia:** un solo lugar define cómo se ve una tarjeta de lote en todo el sitio.
 `secciones/catalogo/tarjeta-vehiculo.tsx` (la vieja) se borró.
+
+## 2026-09-11 — Ficha de vehículo: «Daño y condición» queda con 5 celdas, sin airbags
+
+**Contexto:** `design/direccion-de-arte.md` pide seis celdas en la rejilla de "Daño y condición",
+la sexta siendo "airbags". El dato no existe en ningún lado de la capa de datos: no está en
+`web.vehiculos` (ni en `_usa`/`_china`/`_oficina`), no está en `entities/vehiculo/mapper.ts`, y
+`docs/SUPERFICIE-PUBLICA.md` no lo documenta. Agregarlo exige primero confirmar que la columna
+existe en `public.vehicles` del CRM (otro repositorio, otro equipo) y, si existe, una migración en
+`supabase/migrations/publico/` que agregue la columna a las tres vistas base y se aplique contra
+producción desde el repo del CRM (`.claude/rules/migraciones.md`).
+**Decisión:** la rejilla se construye con las cinco celdas que sí tienen dato real (daño principal,
+daño secundario, código de título, enciende y anda, tiene llave). No se escribió ninguna migración.
+**Alternativas:** escribir la migración igual, asumiendo que el CRM tiene el dato — descartado por
+el usuario: excede el alcance de la tarea (que no mencionaba tocar migraciones) y arriesga aplicar
+contra producción un cambio cuyo dato de origen nadie confirmó que existiera.
+**Consecuencia:** si el negocio confirma más adelante que el CRM sí tiene el dato de airbags, sumar
+la sexta celda es aditivo: una migración, `pnpm gen:types`, un campo nuevo en `VehiculoUsa`, una
+fila más en `dano-condicion.tsx`. No hace falta deshacer nada de esta decisión.
+
+## 2026-09-11 — Ficha de vehículo: sin tarjeta de asesor asignado
+
+**Contexto:** `design/direccion-de-arte.md` pide una tarjeta del "asesor asignado" debajo del panel
+de acción, con enlace a su perfil. `web.vehiculos` no tiene columna de asesor a propósito — la
+decisión de 2026-09-10 sobre `/a/[handle]` ya lo documenta como "garantía del producto". El reparto
+real es `web.solicitar_asesor`, un RPC transaccional que consume cupo de verdad y queda pegado al
+`visitor_token` (cookie), no al vehículo ni a la ruta; no existe ningún método de solo lectura para
+"espiar" a quién le toca el turno sin gastarlo. La ficha es un Server Component con
+`cacheLife('hours')`, servido igual a todos los visitantes — no puede saber, al momento de
+generarse, quién la va a abrir.
+**Decisión:** la ficha no muestra ninguna tarjeta de asesor. El único camino a un asesor sigue
+siendo `BotonContactar`, sin tocar.
+**Alternativas:** mostrar un asesor cualquiera del roster como "cara visible" — descartado por el
+usuario porque corre el riesgo real de mostrar una persona y asignar otra al contactar, exactamente
+lo que la decisión de 2026-09-10 ya rechazó para `/a/[handle]` ("promete a esa persona y entrega a
+otra"). Una tarjeta con copy genérico sin nombre ni foto — descartada porque no cumple "con enlace
+al perfil" que pide la tarea, y no aporta nada que `BotonContactar` no diga ya.
+**Consecuencia:** vincular un vehículo a un asesor fijo seguiría siendo la única forma legítima de
+construir este bloque, y esa vinculación está descartada por diseño en `web.vehiculos`. Si el
+negocio decide que sí quiere un asesor fijo por vehículo, es una decisión de producto previa a
+cualquier cambio de UI acá.
+
+## 2026-09-11 — Panel de acción: sin línea de "qué pasa si no se gana la subasta"
+
+**Contexto:** la especificación de la ficha pedía, al final del panel de acción, "la línea de qué
+pasa si no se gana la subasta". La escribí primero como «Si el lote no se remata a tu favor, no
+pagás nada» — y al actualizar este mismo archivo encontré la decisión de 2026-09-10 (más arriba,
+«Se corrigieron las tres afirmaciones de "Cómo funciona"…»): esa frase, calcada, ya se retiró de la
+home por ser **falsa** — el anticipo depende del vehículo (`docs/LEGALES-BRIEF.md` P-03) — y
+`docs/LEGALES-BRIEF.md` P-04 (bloqueante: "si no se gana la subasta, ¿se devuelve el 100 % de lo
+entregado?") sigue sin respuesta, con la instrucción explícita de "mientras siga abierta: no se
+escribe ninguna política de devolución".
+**Decisión:** el panel de acción no lleva esa línea. Nada la reemplaza: no hay una versión
+"suavizada" de la misma promesa que no requiera resolver P-04 primero.
+**Alternativas:** una frase más genérica tipo "las condiciones se acuerdan por escrito antes de
+ofertar" — descartada porque no responde lo que P-04 pregunta (qué pasa si no ganás), y agregarla
+igual sería sugerir que el tema está resuelto cuando la pregunta bloqueante sigue abierta.
+**Consecuencia:** cuando P-04 tenga respuesta, sumar esta línea a `panel-accion.tsx` es un cambio de
+una sola oración, sin tocar estructura. Hasta entonces, el panel de acción termina en el control de
+comparador.

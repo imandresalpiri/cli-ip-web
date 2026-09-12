@@ -6,13 +6,21 @@
 
 **Última actualización:** 2026-09-11
 
-**Catálogo (`/vehiculos`), segunda mitad — tres vistas y la bandeja de comparación, en «Casa de
-remate» (esta sesión).** Cierra el catálogo completo salvo `/comparar` (fase 7) y la ficha.
-`?vista=tabla|rejilla|lista` (default `tabla`) en `nuqs`, las tres muestran los mismos datos ya
-paginados/ordenados de la primera mitad, sin tocar esa capa. **Cero Client Components nuevos**: el
-selector de vista, la casilla de comparar de la tabla y la bandeja son los tres enlaces
-server-rendered (`createSerializer`), igual que `SelectorOrden`/`PaginacionCatalogo`/
-`ChipsFiltroActivo` — `/vehiculos` se queda en **67 KB de JS**, igual que antes de esta sesión.
+**Desborde del panel de filtros a 390px, y ficha de vehículo completa (esta sesión).** Cierra el
+catálogo y la ficha por completo, salvo `/comparar` (fase 7). El desborde que quedó anotado en la
+sesión anterior era del propio `<form>` de `FiltrosCatalogo`: no tenía `flex-basis` propio (la
+dirección de arte pide `flex: 1 1 250px`), así que su ancho lo fijaba el mínimo automático del
+navegador para sus `<input type="number">` y `<fieldset>` — un clásico de flexbox, no un ancho fijo
+a mano. Al dárselo, apareció un segundo problema, no reportado antes: la columna de resultados de
+`/vehiculos` y `/a/[handle]` usaba `flex-1` (`flex-basis: 0`), así que con el panel ya bien
+dimensionado el algoritmo de wrap dejaba de necesitar una segunda línea — y la rejilla
+(`minmax(258px,1fr)`) desbordaba en su lugar. Las dos columnas necesitan una base en px real, no
+solo una de las dos, para que el layout reflúya solo como pide `design/direccion-de-arte.md`. La
+ficha (`/vehiculos/[origen]/[slug]`) se reconstruyó completa: layout de dos zonas con panel de
+acción pegajoso, galería con badges y navegación por teclado, «Daño y condición» (`usa`), «Qué
+estás comprando», ficha técnica en dos columnas, comparador y «Lotes parecidos» — **58 KB de JS**,
+bien debajo del techo de 180 KB. Dos huecos de datos (celda de airbags, tarjeta de asesor asignado)
+se resolvieron con el usuario y quedaron en `docs/DECISIONES.md`, no construidos.
 
 - **`TablaVehiculos`** (nuevo, `features/catalogo/componentes/` — no `secciones/`, ver «Descubierto
   sobre la marcha») — doce columnas, `thead` pegajoso, scroll horizontal propio
@@ -323,18 +331,24 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   destacado (o, si no hay ninguno con `destacado=true`, el más reciente de cualquier origen —
   decisión tomada con el usuario, sigue vigente), tira «Cierran hoy», rejilla de lotes destacados,
   «Cómo funciona» en 4 etapas, «Tres orígenes» con conteo real, «Equipo».
-- **`/vehiculos`** — catálogo unificado de los tres orígenes, completo salvo `/comparar` (fase 7) y
-  la ficha. Panel de seis facetas con casilla y contador (Origen, Marca, Daño principal, Código de
+- **`/vehiculos`** — catálogo unificado de los tres orígenes, completo salvo `/comparar` (fase 7).
+  Panel de seis facetas con casilla y contador (Origen, Marca, Daño principal, Código de
   título, Condición, Carrocería — las tres últimas solo para `usa`), multi-valor vía
   `parseAsArrayOf` (compatible con una URL vieja de un solo valor), chips de filtro activo y «QUITAR
   TODOS», orden de seis criterios, paginación real de 12 en 12, **tres vistas** (`?vista=`, default
   tabla) de los mismos datos, y bandeja de comparación (2-3 lotes) — todo como enlaces
-  server-rendered (`createSerializer`), sin ningún Client Component nuevo (esta sesión). Estado
-  vacío filtrado a cero con la lámina de «Vacíos y 404» (borde punteado, `0` grande, quitar filtros o
-  contactar a un asesor).
-- **`/vehiculos/[origen]/[slug]`** — ficha con galería, tabla técnica por origen, bloque de subasta
-  con la cuenta regresiva trazada (SVG, `stroke-dashoffset`, un solo lugar del sitio), rango de
-  precio, botón de contacto. 404 propio que lleva de vuelta al catálogo.
+  server-rendered (`createSerializer`), sin ningún Client Component nuevo. El panel de filtros ya no
+  desborda a 390px (ver «Descubierto sobre la marcha»). Estado vacío filtrado a cero con la lámina
+  de «Vacíos y 404» (borde punteado, `0` grande, quitar filtros o contactar a un asesor).
+- **`/vehiculos/[origen]/[slug]`** — ficha completa según `design/direccion-de-arte.md`: layout de
+  dos zonas (`flex: 5 1 480px` contenido, `flex: 2 1 310px` panel pegajoso), galería con badge de
+  lote/foto N de M/cierre y miniaturas navegables con flechas del teclado, «Daño y condición» (5
+  celdas, solo `usa` — sin airbags, `docs/DECISIONES.md`), ficha técnica en dos columnas, «Qué estás
+  comprando» (si hay `descripcion`), panel de acción con cabecera oscura + h1 + arco/cuenta
+  regresiva (`CuentaRegresivaSubasta`, ahora se autooculta si `finSubastaUtc` ya venció) + precio +
+  filas nullable de `compraInmediataUsd`/`valorMercadoUsaUsd` + botón de contacto + comparador
+  (mismo `?comparar=` de la tabla), y «Lotes parecidos» al final. Sin tarjeta de asesor asignado
+  (`docs/DECISIONES.md`). **58 KB de JS.** 404 propio que lleva de vuelta al catálogo.
 - **Botón «Contactar asesor disponible»** — Server Action contra `web.solicitar_asesor`, con Zod,
   `visitor_token` en cookie propia, pantalla de confirmación (nunca `alert()`).
 - **`/asesores`** — listado en bandas de ancho completo (`entities/asesor/`,
@@ -639,20 +653,23 @@ funciona`/`Inventario reciente` pasan de `<p>` a `<h2>`), el área táctil de lo
 _(esta sección es la más valiosa del archivo: es lo que evita que el próximo prompt repita un
 supuesto que ya sabemos falso.)_
 
-- **`FiltrosCatalogo` (`features/catalogo/componentes/filtros-catalogo.tsx`) desborda el ancho a
-  390px — bug real de la sesión anterior (5a), no de esta.** Al construir la vista Tabla y verificar
-  las tres vistas a 390px con Playwright, `document.body.scrollWidth` daba 460px contra un viewport
-  de 390: el `<form>` del panel de filtros (y sus `fieldset`/`label` internos) mide ~440px fijos,
-  más ancho que el propio viewport, sin relación con `?vista=`. Se reporta sin tocar — no es la capa
-  de datos de 5a en sentido estricto (es un Client Component de presentación), pero tampoco es
-  archivo de esta tarea ni de sus tres vistas nuevas. **Sí se corrigió** en el mismo hallazgo el
-  contenedor que sí tocaba esta sesión: `src/app/vehiculos/page.tsx` y `src/app/a/[handle]/page.tsx`
-  tenían `flex` sin `flex-wrap` en la fila que reparte panel de filtros y resultados — a 390px, antes
-  de agregar la tabla (`min-width: 1080px`), el desborde apenas se notaba porque la rejilla vieja
-  podía angostarse; con la tabla, esa misma falta de `flex-wrap` sacaba TODA la página de su ancho,
-  no solo el panel. Se agregó `flex-wrap` a la fila y `min-w-0` a la columna de resultados
-  (`design/direccion-de-arte.md` ya pedía `flex-wrap` para este layout de dos zonas) — con eso el
-  panel de filtros stackea arriba a 390px y solo le queda su propio desborde interno, el de arriba.
+- **`FiltrosCatalogo` desbordaba a 390px por faltarle `flex-basis`, no por un ancho fijo — resuelto
+  esta sesión.** El `<form>` no tenía ningún `flex: 1 1 250px` propio (lo que pide
+  `design/direccion-de-arte.md`): como flex item con el `flex: 0 1 auto` por defecto, su ancho lo
+  fijaba el mínimo automático del navegador para sus `<input type="number">` de `CampoPrecio` (dos
+  uno al lado del otro, sin `min-width: 0`) y sus `<fieldset>` (que tienen su propio mínimo de
+  navegador, ajeno a `flex-shrink`, si no se les pone `min-width: 0` a mano). Se le dio
+  `flex-[1_1_250px] min-w-0` al `<form>`, `min-w-0` a los `<fieldset>` y al `<label>` de
+  `CampoNumero`, y `w-full min-w-0` a los `<input>`. El `sticky top-6` pasó a `md:sticky md:top-6`
+  (no hace falta pegajoso en mobile).
+  **Efecto colateral que apareció al arreglarlo, no reportado antes:** con el panel ya bien
+  dimensionado, el algoritmo de wrap de `flex-wrap` dejó de necesitar una segunda línea a 390px (el
+  panel con `flex-basis: 250px` + la columna de resultados con `flex-1` → `flex-basis: 0` "entraban"
+  los dos en la primera línea según el cálculo de wrap, que usa el `flex-basis`, no el tamaño final
+  renderizado) — y entonces la rejilla (`minmax(258px,1fr)`) desbordaba en su lugar, en
+  `/vehiculos` **y** en `/a/[handle]` (mismo patrón, mismo archivo repetido). Se le dio
+  `flex-[1_1_320px]` a esa columna en los dos archivos: las dos zonas de un layout de `flex-wrap`
+  necesitan una base en px real, no alcanza con que la tenga una sola.
 - **La vista Lista no entra en 390px con foto fija de 150px y precio sin envolver.** Con las tres
   zonas a ancho fijo (foto 150px + bloque de precio `shrink-0`), la zona central (título) quedaba en
   0px de ancho — el título directamente no se veía, no solo se truncaba de más. Se resolvió con
@@ -922,3 +939,13 @@ supuesto que ya sabemos falso.)_
     la mención al contrato escrito, y «acceso de solo lectura al estado» se retiró porque hoy no lo
     reciben todos los clientes (`docs/PENDIENTES-CRM.md`, punto 9). El array de las cuatro etapas se
     movió a `src/shared/etapas-proceso.ts` para que la futura página `/como-funciona` lo comparta.
+11. **(2026-09-11)** «Daño y condición» de la ficha queda con 5 celdas, sin airbags: el dato no
+    existe en `web.vehiculos` ni se documenta en `docs/SUPERFICIE-PUBLICA.md`, y agregarlo es una
+    migración cruzada con el repo del CRM, fuera de alcance.
+12. **(2026-09-11)** La ficha no muestra tarjeta de asesor asignado: `web.vehiculos` no tiene
+    columna de asesor a propósito, y el reparto por turno es un RPC transaccional pegado al
+    visitante, no al vehículo — no se puede previsualizar sin consumir un cupo real.
+13. **(2026-09-11)** El panel de acción no lleva la línea de "qué pasa si no ganás la subasta": la
+    encontré ya retirada de la home por falsa (decisión 10, arriba) y P-04 de
+    `docs/LEGALES-BRIEF.md` sigue bloqueante — no se escribe ninguna política de devolución hasta
+    que se responda.
