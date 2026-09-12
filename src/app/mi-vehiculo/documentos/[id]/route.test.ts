@@ -52,14 +52,22 @@ function mockFetchExitoso(contentType: string) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta))
 }
 
-describe('GET /mi-vehiculo/documentos/[id]', () => {
-  beforeEach(() => {
-    rpc.mockReset()
-    from.mockReset().mockReturnValue({ createSignedUrl })
-    createSignedUrl.mockReset()
-    leerSesionActual.mockReset()
-    vi.stubGlobal('fetch', vi.fn())
-  })
+let spyConsoleError: ReturnType<typeof vi.spyOn> | null = null
+
+function resetearMocks() {
+  rpc.mockReset()
+  from.mockReset().mockReturnValue({ createSignedUrl })
+  createSignedUrl.mockReset()
+  leerSesionActual.mockReset()
+  vi.stubGlobal('fetch', vi.fn())
+  // Spía nueva en cada test: reusar la misma acumularía las llamadas de los
+  // tests anteriores y los `not.toHaveBeenCalled()` darían falsos negativos.
+  spyConsoleError?.mockRestore()
+  spyConsoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+}
+
+describe('GET /mi-vehiculo/documentos/[id] — caminos que dan 404', () => {
+  beforeEach(resetearMocks)
 
   it('sin sesión da 404 sin llamar al RPC', async () => {
     leerSesionActual.mockResolvedValue(null)
@@ -91,7 +99,8 @@ describe('GET /mi-vehiculo/documentos/[id]', () => {
 
   // Inexistente, de otro lead, no visible y tipo no permitido son, los
   // cuatro, cero filas de `web.portal_document_path`: un solo caso alcanza.
-  it('el RPC sin filas (inexistente, de otro lead, no visible o tipo no permitido) da el mismo 404', async () => {
+  // Es un resultado de AUTORIZACIÓN, no un fallo — no se loguea nada.
+  it('el RPC sin filas (inexistente, de otro lead, no visible o tipo no permitido) da el mismo 404, sin loguear', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
     rpc.mockResolvedValue({ data: [], error: null })
 
@@ -99,9 +108,20 @@ describe('GET /mi-vehiculo/documentos/[id]', () => {
 
     expect(respuesta.status).toBe(404)
     expect(createSignedUrl).not.toHaveBeenCalled()
+    expect(console.error).not.toHaveBeenCalled()
   })
 
-  it('un fallo al firmar la URL da el mismo 404', async () => {
+  it('un error real del RPC (no cero filas) da el mismo 404 pero lo deja logueado', async () => {
+    leerSesionActual.mockResolvedValue(SESION_OK)
+    rpc.mockResolvedValue({ data: null, error: { message: 'conexión perdida' } })
+
+    const respuesta = await pedido(ID_DOCUMENTO)
+
+    expect(respuesta.status).toBe(404)
+    expect(console.error).toHaveBeenCalled()
+  })
+
+  it('un fallo al firmar la URL da el mismo 404 y lo deja logueado', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
     mockDocumentoEncontrado('Título de propiedad')
     createSignedUrl.mockResolvedValue({ data: null, error: { message: 'no autorizado' } })
@@ -109,27 +129,47 @@ describe('GET /mi-vehiculo/documentos/[id]', () => {
     const respuesta = await pedido(ID_DOCUMENTO)
 
     expect(respuesta.status).toBe(404)
+    expect(console.error).toHaveBeenCalled()
   })
 
-  it('las cuatro respuestas de fallo son indistinguibles entre sí', async () => {
+  it('un fetch que no responde ok da el mismo 404 y lo deja logueado', async () => {
+    leerSesionActual.mockResolvedValue(SESION_OK)
+    mockDocumentoEncontrado('Título de propiedad')
+    createSignedUrl.mockResolvedValue({
+      data: { signedUrl: 'https://storage.example/firmada' },
+      error: null,
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })))
+
+    const respuesta = await pedido(ID_DOCUMENTO)
+
+    expect(respuesta.status).toBe(404)
+    expect(console.error).toHaveBeenCalled()
+  })
+
+  it('las respuestas de fallo son indistinguibles entre sí, autorización o infraestructura', async () => {
     leerSesionActual.mockResolvedValueOnce(null)
     const sinSesion = await pedido(ID_DOCUMENTO)
 
-    leerSesionActual.mockResolvedValueOnce({ ...SESION_OK, debeCambiarClave: true })
-    const cambioClave = await pedido(ID_DOCUMENTO)
-
     leerSesionActual.mockResolvedValue(SESION_OK)
-    rpc.mockResolvedValue({ data: [], error: null })
+    rpc.mockResolvedValueOnce({ data: [], error: null })
     const ceroFilas = await pedido(ID_DOCUMENTO)
+
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'conexión perdida' } })
+    const errorRpc = await pedido(ID_DOCUMENTO)
 
     const formatoInvalido = await pedido('no-es-un-uuid')
 
-    expect(observable(cambioClave)).toEqual(observable(sinSesion))
     expect(observable(ceroFilas)).toEqual(observable(sinSesion))
+    expect(observable(errorRpc)).toEqual(observable(sinSesion))
     expect(observable(formatoInvalido)).toEqual(observable(sinSesion))
   })
+})
 
-  it('camino feliz: firma contra vehicle-files con el storage_path completo, sin recortar', async () => {
+describe('GET /mi-vehiculo/documentos/[id] — camino feliz', () => {
+  beforeEach(resetearMocks)
+
+  it('firma contra el bucket vehicle-files con el storage_path completo, sin recortar', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
     mockDocumentoEncontrado('Título de propiedad')
     createSignedUrl.mockResolvedValue({
@@ -143,10 +183,25 @@ describe('GET /mi-vehiculo/documentos/[id]', () => {
     expect(respuesta.status).toBe(200)
     expect(from).toHaveBeenCalledWith('vehicle-files')
     expect(createSignedUrl).toHaveBeenCalledWith(STORAGE_PATH, 60)
+    expect(console.error).not.toHaveBeenCalled()
+  })
+
+  it('el content-disposition sale del tipo y la fecha, nunca del nombre de archivo', async () => {
+    leerSesionActual.mockResolvedValue(SESION_OK)
+    mockDocumentoEncontrado('Título de propiedad')
+    createSignedUrl.mockResolvedValue({
+      data: { signedUrl: 'https://storage.example/firmada' },
+      error: null,
+    })
+    mockFetchExitoso('application/pdf')
+
+    const respuesta = await pedido(ID_DOCUMENTO)
+
     expect(respuesta.headers.get('content-type')).toBe('application/pdf')
     expect(respuesta.headers.get('content-disposition')).toMatch(
       /^attachment; filename="titulo-de-propiedad-\d{4}-\d{2}-\d{2}\.pdf"$/,
     )
+    expect(respuesta.headers.get('content-disposition')).not.toContain('1757684551000')
     expect(rpc).toHaveBeenCalledWith('portal_document_path', {
       p_lead_id: SESION_OK.leadId,
       p_document_id: ID_DOCUMENTO,

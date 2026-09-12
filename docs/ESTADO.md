@@ -23,9 +23,14 @@ fuera de la allowlist) dan exactamente el mismo `404` sin cuerpo — `route.test
 el cliente de servicio mockeado, incluyendo que `storage.from()` recibe `'vehicle-files'` y que
 `createSignedUrl` recibe el `storage_path` completo sin recortar. Tres decisiones no obvias en
 `docs/DECISIONES.md` (streaming en vez de redirect, la corrección del bucket, sin piso de tiempo).
-`pnpm gen:types` no corrió contra la base compartida en esta sesión (sin credenciales en el
-entorno): `portal_document_path` se agregó a mano en `src/shared/tipos/web.ts`, con la misma forma
-que `portal_login` — falta confirmarlo corriendo el comando real.
+
+**El fallo de bucket de arriba se detectó tarde porque todo error se tragaba en silencio, junto con los cuatro resultados de autorización.** Corregido en la misma sesión: un error del RPC, un fallo al firmar o un `fetch` que no responde `ok` ahora quedan en `console.error` con el `documentoId`, aunque la respuesta HTTP siga siendo el mismo 404 en los seis casos — un 500 distinto para el fallo de infraestructura volvería a ser oráculo de qué documentos existen. `route.test.ts` verifica las dos cosas por separado: el camino de cero filas (autorización) no loguea nada, los otros tres sí. Ver `docs/DECISIONES.md`, «fallo de autorización vs. fallo de infraestructura».
+
+**Dos verificaciones que este trabajo NO tiene, y por qué:**
+
+1. **Punta a punta contra datos reales.** No se puede probar contra el seed local: `05_logistica_ops.sql` deja constancia de que sus `storage_path` apuntan a objetos que no existen en el bucket. Falta que alguien con acceso al CRM suba un documento real a un lead de prueba y confirme que la descarga trae el archivo correcto — no se fabricó un archivo ni un `storage_path` de prueba para simular esto.
+2. **El tipo de `portal_document_path` en `src/shared/tipos/web.ts`.** `pnpm gen:types` no corrió contra la base compartida en esta sesión (sin credenciales en el entorno): la entrada se agregó **a mano**, con la misma forma que `portal_login`. Como ese archivo está en `.gitignore` (es generado, no se commitea), el `typecheck` en verde de esta sesión midió el código contra un tipo escrito a mano, no contra la firma real de la función. **Confirmado leyendo `.github/workflows/ci.yml`: CI nunca corre `pnpm gen:types`**, ni en el job `calidad` ni en `superficie`. El job `superficie` sí corre `pnpm contrato` (`scripts/verificar-contrato.mjs`) contra `SUPABASE_DB_URL` real, pero esa lista está hardcodeada a `web.solicitar_asesor` y `web.registrar_evento` — dos RPC elegidos porque coercionan una entrada inválida en silencio en vez de fallar. `portal_document_path` no está en esa lista: **esta verificación específicamente no existe hoy en CI**, para ningún RPC del portal. Mitigante parcial: si el nombre o los parámetros estuvieran mal, `.rpc()` fallaría con un `error` en tiempo de ejecución (no una coerción silenciosa), y eso ya queda en `console.error` gracias a la corrección de arriba — pero eso se ve recién sirviendo una descarga real, no en ningún paso de CI.
+
 **Pendiente, del prompt siguiente:** los cinco Playwright que pide `.claude/rules/portal.md`
 (fase 4d) — no se tocó `e2e/` en esta sesión, por instrucción explícita.
 
