@@ -6,8 +6,100 @@
 
 **Última actualización:** 2026-09-11
 
-**Desborde del panel de filtros a 390px, y ficha de vehículo completa (esta sesión).** Cierra el
-catálogo y la ficha por completo, salvo `/comparar` (fase 7). El desborde que quedó anotado en la
+**Regla de fila vacía de `/comparar` corregida, y `/asesores` + `/a/[handle]` migrados a «Casa de
+remate» (esta sesión).**
+
+- **`construirFilasComparacion` ahora oculta una fila solo cuando _ninguna_ columna tiene el dato**
+  (todas en `—`): la regla anterior nunca ocultaba nada, solo pintaba fondo/peso, así que China +
+  Oficina dejaba cinco filas enteras en `—` sin aportar nada que comparar. El filtro vive en la
+  propia función (`filas-comparacion.ts`), como último paso tras calcular `coincide` — `usa` +
+  `china` conserva la fila de daño (al menos una columna tiene el dato), `china` + `oficina` la
+  oculta (ninguna la tiene). `design/direccion-de-arte.md` (sección `/comparar`) ganó la frase que
+  faltaba con la regla completa; no tenía ninguna oración sobre ocultar filas, que es la causa raíz
+  de por qué la primera implementación las dejaba todas visibles.
+- **`/asesores`** — cabecera reconstruida como banda sólida `--color-tinta` con regla roja de 5px
+  (mismo patrón que el hero de home), reemplazando la banda de borde `--regla` con
+  `<div className="guias">` de la dirección anterior. El listado pasa de filas a **tarjetas**
+  (`TarjetaAsesor`, nuevo) en `grid-cols-[repeat(auto-fill,minmax(285px,1fr))]`: avatar 74px, nombre
+  Archivo 700/19px, cargo, `@handle · Desde <fecha>` en mono (la línea entera desaparece sin
+  `desde`, no solo la fecha), píldoras de especialidad con borde `--velo` (sin especialidades no hay
+  píldoras), y dos botones — `BotonContactar` en rojo con `asesorHandle` (contacto directo a esa
+  persona, fuente `perfil_asesor` reutilizada, no una fuente nueva) y «Perfil» de solo borde a
+  `/a/<handle>`. La composición de la acción por tarjeta vive en `app/asesores/page.tsx` (el lint de
+  capas no deja que `secciones` importe `features`); `ListaAsesores` quedó como el `<ul>` de la
+  retícula nada más. `AsesoresVacio` se rehizo con el círculo punteado de 62px «SIN FOTO» de
+  «Vacíos y 404» en vez de `<LaminaTecnica/>`.
+- **`/a/[handle]`** — nueva `CabeceraPerfilAsesor`: banda `--color-noche-media` de
+  `clamp(120px,14vw,180px)` con un patrón de líneas verticales al 5 % (`repeating-linear-gradient`,
+  25px de paso) y regla roja de 5px al pie; el avatar de 128px monta con un `div` propio
+  (`border-[5px] border-papel`, `position:relative;z-index:1`, `margin-top:-56px`) porque
+  `AvatarPersona` no expone un prop de borde — envolverlo desde afuera fue lo único que el montaje
+  necesitó además de las medidas, sin tocar el componente compartido. Identidad
+  (`flex:3 1 440px`) y panel de contacto directo (`flex:1 1 290px`, ahora con fondo
+  `--color-papel-hondo` y kicker «Contacto directo») reemplazan el grid de 12 columnas con
+  `LaminaAsesor` (borrado) que traía `--regla` y `<LaminaTecnica/>`. El inventario completo
+  con los filtros del catálogo, debajo, no se tocó — ya tenía el copy correcto de «catálogo completo
+  de la casa, no una selección personal».
+- Las reglas de dato faltante (sin especialidades no hay píldoras, sin `desde` no hay línea) se
+  verificaron por código, no en el navegador: los tres asesores del seed local tienen
+  especialidades y `desde` cargados, y una prueba manual con `UPDATE` directo contra la base local
+  para forzar el caso vacío no llegó a reflejarse en `pnpm start` pese a reconstruir con
+  `.next/cache` borrado (sospecha: cache de datos de `'use cache'` persistente más allá del build,
+  sin confirmar la causa exacta) — el cambio se revirtió en la base sin dejar rastro. Ningún asesor
+  del seed quedó con la tarjeta demasiado vacía a 285px: los tres tienen cargo, especialidades y
+  `desde`.
+- `pnpm lint && typecheck && test (194 tests) && build && presupuesto && superficie` en verde
+  (`superficie` sin las verificaciones contra la base, `SUPABASE_DB_URL` no estaba en el entorno).
+  Verificado con capturas de Playwright contra `pnpm start` en escritorio y 390px: `/asesores` (tres
+  tarjetas, botones y píldoras), y los perfiles de Diego Vargas y Sofía Ramos (banda, avatar
+  montado, panel de contacto, inventario con filtros).
+
+- **Retiro de «Si no se gana la subasta, no pagás nada»** — la frase ya se había sacado de la home
+  (decisión 10, más abajo) porque P-04 de `docs/LEGALES-BRIEF.md` sigue `[bloqueante]` y sin
+  contestar, pero seguía viva en `design/marca.md:54` como ejemplo de voz correcta, en la tabla
+  frente a los antipatrones — y de ahí es de donde había vuelto a aparecer tres veces (`picsum`
+  tuvo el mismo patrón). El ejemplo se reemplazó por «El plazo y las condiciones de pago se acuerdan
+  por escrito antes de ofertar», el texto ya validado de `shared/etapas-proceso.ts` (etapa 03), y
+  queda una línea corta en el propio manual explicando por qué se retiró y qué pregunta la bloquea.
+  Un grep de la frase y sus variantes (`sin riesgo`, `100 % seguro`, `gratis si no se gana`) en
+  `src/`, `design/` y `docs/` no encontró más apariciones fuera de `docs/LEGALES-BRIEF.md` (donde
+  está citada como evidencia y se queda) y de las propias `docs/ESTADO.md`/`docs/DECISIONES.md` que
+  documentan el retiro anterior. **`src/shared/copy-retirado.test.ts`** (nuevo) es el candado: falla
+  `pnpm test` si la frase o cualquiera de sus variantes vuelve a aparecer en `src/` — mismo patrón
+  que `next.config.test.ts` con `picsum.photos`.
+- **`/comparar`** (nueva) — tabla de 2 o 3 lotes desde `?comparar=` (el mismo formato `` `${origen}:
+${slug}` `` de la fase anterior, resuelto con el `porSlug()` que ya existía). `table-layout: fixed`
+  con `<colgroup>` (160px la columna de campo, 224px cada lote) para que un nombre de modelo largo no
+  ensanche su columna ni desalinee la cabecera; la portada de la cabecera lleva `height` fija
+  (`h-32`), no `aspect-ratio`. Primera columna pegajosa (`sticky left-0`) con fondo explícito por
+  fila (`bg-papel` o `bg-[#F6F9FC]`, igual que la propia fila) para que no quede transparente al
+  desplazar. Las doce filas de campo salen de **`entities/vehiculo/filas-comparacion.ts`** (nuevo,
+  puro, con test): cada una decide `coincide` comparando el texto formateado de todos los lotes —
+  incluido el caso en que todos muestran `—`, que cuenta como coincidencia real, no como ausencia
+  que haya que esconder — salvo que **ninguna** columna tenga el dato, caso en el que la fila se
+  oculta (corregido en la sesión siguiente, ver la entrada de arriba). Comparando dos orígenes sin
+  ningún lote `usa` (China + Oficina, probado a mano), cinco filas se ocultan: daño principal, daño
+  secundario, código de título, enciende y anda y tiene llave — ninguna de las dos tiene ese dato, y
+  no hay nada que comparar. Con menos de dos ids válidos (incluido el caso de un id que no resuelve),
+  la página
+  redirige a `/vehiculos`. `robots: { index: false, follow: false }`, sin entrada en `sitemap.ts`.
+  **52 KB de JS.**
+- **`descomponerIdComparacion`** (nueva, `entities/vehiculo/comparacion.ts`, con test) — el inverso
+  de `construirIdComparacion` que la fase anterior ya anticipaba: separa origen y slug, `null` si el
+  origen no es válido o falta el slug, para que la página ignore en silencio un id que no resuelve.
+- **Gotcha nueva:** `export const instant = false` no alcanza para eximir `new Date()` del chequeo
+  de «valor inestable» de `cacheComponents` — hace falta además `await connection()` antes, igual
+  que en una ruta con Suspense. Sin eso, `pnpm build` pasa igual (la ruta nunca se prerenderiza) pero
+  `next dev`/`next start` tiran 500 en cada visita. Ver «Descubierto sobre la marcha».
+- `pnpm lint && typecheck && test (194 tests) && build && presupuesto && superficie` en verde
+  (`superficie` sin las verificaciones contra la base, `SUPABASE_DB_URL` no estaba en el entorno).
+  Verificado a mano contra `pnpm dev` (con `picsum.photos` habilitado temporalmente en
+  `next.config.ts` y revertido antes de cerrar, mismo criterio que el propio
+  `next.config.test.ts`) con 2 y 3 lotes, mezclando orígenes, y los redirects de menos de 2 ids y de
+  un id que no resuelve.
+
+**Desborde del panel de filtros a 390px, y ficha de vehículo completa (sesión anterior).** El
+desborde que quedó anotado en la
 sesión anterior era del propio `<form>` de `FiltrosCatalogo`: no tenía `flex-basis` propio (la
 dirección de arte pide `flex: 1 1 250px`), así que su ancho lo fijaba el mínimo automático del
 navegador para sus `<input type="number">` y `<fieldset>` — un clásico de flexbox, no un ancho fijo
@@ -331,15 +423,20 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   destacado (o, si no hay ninguno con `destacado=true`, el más reciente de cualquier origen —
   decisión tomada con el usuario, sigue vigente), tira «Cierran hoy», rejilla de lotes destacados,
   «Cómo funciona» en 4 etapas, «Tres orígenes» con conteo real, «Equipo».
-- **`/vehiculos`** — catálogo unificado de los tres orígenes, completo salvo `/comparar` (fase 7).
-  Panel de seis facetas con casilla y contador (Origen, Marca, Daño principal, Código de
-  título, Condición, Carrocería — las tres últimas solo para `usa`), multi-valor vía
-  `parseAsArrayOf` (compatible con una URL vieja de un solo valor), chips de filtro activo y «QUITAR
-  TODOS», orden de seis criterios, paginación real de 12 en 12, **tres vistas** (`?vista=`, default
-  tabla) de los mismos datos, y bandeja de comparación (2-3 lotes) — todo como enlaces
-  server-rendered (`createSerializer`), sin ningún Client Component nuevo. El panel de filtros ya no
-  desborda a 390px (ver «Descubierto sobre la marcha»). Estado vacío filtrado a cero con la lámina
-  de «Vacíos y 404» (borde punteado, `0` grande, quitar filtros o contactar a un asesor).
+- **`/vehiculos`** — catálogo unificado de los tres orígenes, completo. Panel de seis facetas con
+  casilla y contador (Origen, Marca, Daño principal, Código de título, Condición, Carrocería — las
+  tres últimas solo para `usa`), multi-valor vía `parseAsArrayOf` (compatible con una URL vieja de
+  un solo valor), chips de filtro activo y «QUITAR TODOS», orden de seis criterios, paginación real
+  de 12 en 12, **tres vistas** (`?vista=`, default tabla) de los mismos datos, y bandeja de
+  comparación (2-3 lotes) — todo como enlaces server-rendered (`createSerializer`), sin ningún
+  Client Component nuevo. El panel de filtros ya no desborda a 390px (ver «Descubierto sobre la
+  marcha»). Estado vacío filtrado a cero con la lámina de «Vacíos y 404» (borde punteado, `0`
+  grande, quitar filtros o contactar a un asesor).
+- **`/comparar`** — tabla de 2 o 3 lotes desde `?comparar=`, `table-layout: fixed` con `<colgroup>`,
+  primera columna pegajosa. Doce filas de campo desde `entities/vehiculo/filas-comparacion.ts`
+  (puro, con test): fondo y peso de fila según coincidan o no los valores, nunca color de texto ni
+  puntaje. `robots: { index: false, follow: false }`, sin entrada en `sitemap.ts`. Con menos de dos
+  ids válidos, redirige a `/vehiculos`.
 - **`/vehiculos/[origen]/[slug]`** — ficha completa según `design/direccion-de-arte.md`: layout de
   dos zonas (`flex: 5 1 480px` contenido, `flex: 2 1 310px` panel pegajoso), galería con badge de
   lote/foto N de M/cierre y miniaturas navegables con flechas del teclado, «Daño y condición» (5
@@ -653,6 +750,18 @@ funciona`/`Inventario reciente` pasan de `<p>` a `<h2>`), el área táctil de lo
 _(esta sección es la más valiosa del archivo: es lo que evita que el próximo prompt repita un
 supuesto que ya sabemos falso.)_
 
+- **`export const instant = false` no exime a `new Date()` del chequeo de «valor inestable» —
+  descubierto esta sesión, construyendo `/comparar`.** El gotcha de `CLAUDE.md` sobre `new Date()`
+  rompiendo el build habla de meterlo "tras `<Suspense>` con `await connection()`", y con una ruta
+  bloqueante (`instant = false`, el patrón de `vehiculos/[origen]/[slug]/page.tsx`) parecía razonable
+  asumir que ya no hacía falta ese paso — total, la ruta nunca se prerenderiza. Falso: `pnpm build`
+  pasa igual (no hay nada que prerenderizar), pero `next dev`/`next start` tiran 500 en cada visita
+  real, porque `cacheComponents` sigue validando la pureza del render en el momento en que ocurre,
+  no solo en el intento de prerender. La única forma de eximir `new Date()` sigue siendo un
+  `await connection()` explícito antes de llamarlo, con o sin `instant = false`. Conclusión práctica:
+  **`pnpm build` solo prueba que una ruta bloqueante no rompe el prerender — no prueba que sirva una
+  sola visita real.** Verificar una ruta nueva con `new Date()`, `Date.now()` o `Math.random()`
+  contra `pnpm dev`/`pnpm start`, nunca solo contra `pnpm build`.
 - **`FiltrosCatalogo` desbordaba a 390px por faltarle `flex-basis`, no por un ancho fijo — resuelto
   esta sesión.** El `<form>` no tenía ningún `flex: 1 1 250px` propio (lo que pide
   `design/direccion-de-arte.md`): como flex item con el `flex: 0 1 auto` por defecto, su ancho lo
@@ -949,3 +1058,16 @@ supuesto que ya sabemos falso.)_
     encontré ya retirada de la home por falsa (decisión 10, arriba) y P-04 de
     `docs/LEGALES-BRIEF.md` sigue bloqueante — no se escribe ninguna política de devolución hasta
     que se responda.
+14. **(2026-09-11)** El ejemplo de voz «Si no se gana la subasta, no pagás nada» de
+    `design/marca.md:54` se reemplaza por «El plazo y las condiciones de pago se acuerdan por
+    escrito antes de ofertar» (el texto ya validado de `shared/etapas-proceso.ts`, etapa 03) en vez
+    de por una frase nueva: la misma decisión 10 ya la validó, y escribir una segunda versión sin
+    revisión es el mismo riesgo que se le atribuye a la frase original. No se contestó P-03 ni P-04
+    de cuenta propia ni se escribió una política de devolución sustituta — la instrucción explícita
+    era omitir el tema mientras la pregunta siga abierta.
+15. **(2026-09-11)** `/comparar` reusa `calcularBadgeCierre` (`shared/fecha.ts`) tal cual para la
+    fila «Cierre del lote», en vez de una versión propia sin el punto que late: así China y Oficina
+    muestran «Stock» (una respuesta real, no un «—») en lugar de aparentar que no hay dato, y el
+    texto de la subasta vigente coincide con el que ya se ve en la tabla del catálogo — descartada
+    una fila con temporizador en vivo porque `design/direccion-de-arte.md` no lo pide para esta
+    pantalla y el arco trazado ya es "el único que se dibuja" en toda la ficha.

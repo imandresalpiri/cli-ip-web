@@ -3,7 +3,7 @@ import { HojaDatosAsesor } from './hoja-datos-asesor'
 
 export function IdentidadAsesor({ asesor }: { asesor: Asesor }) {
   return (
-    <div className="lg:col-span-5">
+    <div className="flex-[3_1_440px]">
       <p className="etiqueta">Asesor</p>
       <h1 className="display text-carbon mt-1 text-4xl">{asesor.nombre}</h1>
       {asesor.cargo ? <p className="etiqueta mt-2">{asesor.cargo}</p> : null}

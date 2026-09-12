@@ -15,7 +15,7 @@ export function HojaDatosAsesor({ asesor }: { asesor: Asesor }) {
   if (filas.length === 0) return null
 
   return (
-    <dl className="dato border-(--regla) mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t pt-4">
+    <dl className="dato border-(--linea) mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t pt-4">
       {filas.map((fila) => (
         <div key={fila.etiqueta} className="contents">
           <dt className="text-(--tenue)">{fila.etiqueta}</dt>

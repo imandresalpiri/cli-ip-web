@@ -18,9 +18,7 @@ import { CatalogoVacio } from '@/secciones/catalogo/catalogo-vacio'
 import { RejillaVehiculos } from '@/secciones/catalogo/rejilla-vehiculos'
 import { RejillaVehiculosCargando } from '@/secciones/catalogo/rejilla-vehiculos-cargando'
 import { CabeceraInventarioAsesor } from '@/secciones/perfil-asesor/cabecera-inventario-asesor'
-import { ContactoAsesor } from '@/secciones/perfil-asesor/contacto-asesor'
-import { IdentidadAsesor } from '@/secciones/perfil-asesor/identidad-asesor'
-import { LaminaAsesor } from '@/secciones/perfil-asesor/lamina-asesor'
+import { CabeceraPerfilAsesor } from '@/secciones/perfil-asesor/cabecera-perfil-asesor'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { idOrganizacion, urlSitio } from '@/shared/config'
 import { paramsOValorInexistente } from '@/shared/params-estaticos'
@@ -185,13 +183,7 @@ async function PerfilAsesor({ params, searchParams }: Props) {
       <RegistradorEvento accion={accionEvento} />
       <JsonLd data={persona} />
       <JsonLd data={breadcrumb} />
-      <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <LaminaAsesor asesor={asesor} />
-          <IdentidadAsesor asesor={asesor} />
-          <ContactoAsesor asesor={asesor} botonContacto={botonContacto} />
-        </div>
-      </div>
+      <CabeceraPerfilAsesor asesor={asesor} botonContacto={botonContacto} />
       <div className="border-(--linea) border-t">
         <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
           <CabeceraInventarioAsesor nombre={asesor.nombre} />

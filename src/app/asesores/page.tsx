@@ -7,6 +7,7 @@ import { AsesoresVacio } from '@/secciones/asesores/asesores-vacio'
 import { CabeceraAsesores } from '@/secciones/asesores/cabecera-asesores'
 import { ListaAsesores } from '@/secciones/asesores/lista-asesores'
 import { ListaAsesoresCargando } from '@/secciones/asesores/lista-asesores-cargando'
+import { TarjetaAsesor } from '@/secciones/asesores/tarjeta-asesor'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { urlSitio } from '@/shared/config'
 import { JsonLd } from '@/shared/ui/jsonld'
@@ -20,7 +21,29 @@ const breadcrumb = construirBreadcrumbListJsonLd([
 async function ResultadoAsesores({ botonContacto }: { botonContacto: ReactNode }) {
   const asesores = await asesorRepositorio.listar()
   if (asesores.length === 0) return <AsesoresVacio botonContacto={botonContacto} />
-  return <ListaAsesores asesores={asesores} />
+  return (
+    <ListaAsesores>
+      {asesores.map((asesor) => {
+        // 'perfil_asesor', no una fuente nueva: es el mismo contacto directo
+        // a un asesor puntual (`asesorHandle`) que ya usa `/a/[handle]`, solo
+        // que disparado desde la tarjeta del listado en vez del perfil.
+        const accionContacto = solicitarAsesor.bind(null, {
+          fuente: 'perfil_asesor',
+          rutaOrigen: '/asesores',
+          asesorHandle: asesor.handle,
+        })
+        return (
+          <TarjetaAsesor
+            key={asesor.id}
+            asesor={asesor}
+            botonContacto={
+              <BotonContactar accion={accionContacto} etiqueta={`Contactar a ${asesor.nombre}`} />
+            }
+          />
+        )
+      })}
+    </ListaAsesores>
+  )
 }
 
 export default function Page() {
@@ -33,8 +56,7 @@ export default function Page() {
       <RegistradorEvento accion={accionEvento} />
       <JsonLd data={breadcrumb} />
       <CabeceraAsesores botonContacto={botonContacto} />
-      <div className="px-margen py-seccion relative mx-auto max-w-(--ancho-max)">
-        <div className="guias" aria-hidden="true" />
+      <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
         <Suspense fallback={<ListaAsesoresCargando />}>
           <ResultadoAsesores botonContacto={botonContacto} />
         </Suspense>
