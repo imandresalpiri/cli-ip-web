@@ -37,7 +37,13 @@ const articulo = construirArticleJsonLd({
 
 async function ResultadoPreguntas({ botonContacto }: { botonContacto: ReactNode }) {
   const preguntas = await preguntaRepositorio.listar()
-  if (preguntas.length === 0) return <PreguntasVacio botonContacto={botonContacto} />
+  if (preguntas.length === 0) {
+    return (
+      <div className="max-w-prose">
+        <PreguntasVacio botonContacto={botonContacto} />
+      </div>
+    )
+  }
   return <ListaPreguntas preguntas={preguntas} />
 }
 
@@ -59,11 +65,9 @@ export default function Page() {
       <JsonLd data={articulo} />
       <CabeceraPreguntas />
       <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
-        <div className="max-w-prose">
-          <Suspense fallback={<ListaPreguntasCargando />}>
-            <ResultadoPreguntas botonContacto={botonContacto} />
-          </Suspense>
-        </div>
+        <Suspense fallback={<ListaPreguntasCargando />}>
+          <ResultadoPreguntas botonContacto={botonContacto} />
+        </Suspense>
       </div>
     </>
   )
