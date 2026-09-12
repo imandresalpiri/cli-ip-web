@@ -104,7 +104,7 @@ export default function Page({ searchParams }: Props) {
         <Suspense>
           <FiltrosCatalogoConOpciones searchParams={searchParams} />
         </Suspense>
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
           <Suspense>
             <ControlesCatalogo searchParams={searchParams} />
           </Suspense>

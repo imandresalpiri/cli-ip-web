@@ -200,7 +200,7 @@ async function PerfilAsesor({ params, searchParams }: Props) {
             <Suspense>
               <FiltrosConOpciones searchParams={searchParams} />
             </Suspense>
-            <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
               <Suspense>
                 <ControlesInventario handle={asesor.handle} searchParams={searchParams} />
               </Suspense>

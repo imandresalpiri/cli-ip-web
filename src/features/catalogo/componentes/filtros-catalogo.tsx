@@ -60,7 +60,7 @@ function CampoCasillas({
   }
 
   return (
-    <fieldset className="flex flex-col gap-1.5">
+    <fieldset className="min-w-0 flex flex-col gap-1.5">
       <legend className="etiqueta mb-1">{etiqueta}</legend>
       {opciones.map(({ valor, contador }) => (
         <label
@@ -111,7 +111,7 @@ type CampoNumeroProps = {
 
 function CampoNumero({ etiqueta, valor, onCambiar }: CampoNumeroProps) {
   return (
-    <label className="etiqueta flex flex-1 flex-col gap-1">
+    <label className="etiqueta flex min-w-0 flex-1 flex-col gap-1">
       {etiqueta}
       <input
         type="number"
@@ -119,7 +119,7 @@ function CampoNumero({ etiqueta, valor, onCambiar }: CampoNumeroProps) {
         min={0}
         value={valor ?? ''}
         onChange={(evento) => onCambiar(evento.target.value ? Number(evento.target.value) : null)}
-        className="dato h-10 border border-(--cota) bg-papel px-2"
+        className="dato h-10 w-full min-w-0 border border-(--cota) bg-papel px-2"
       />
     </label>
   )
@@ -157,7 +157,7 @@ function FacetasUsa({ opciones, contadores, filtros, setFiltros }: FacetasUsaPro
           onCambiar={(v) => void setFiltros({ codigoTitulo: v.length ? v : null, pagina: null })}
         />
       )}
-      <fieldset className="flex flex-col gap-1.5">
+      <fieldset className="min-w-0 flex flex-col gap-1.5">
         <legend className="etiqueta mb-1">Condición</legend>
         <CampoBooleano
           etiqueta="Enciende y anda"
@@ -211,7 +211,7 @@ export function FiltrosCatalogo({ opciones, contadores }: Props) {
   return (
     <form
       aria-label="Filtrar catálogo"
-      className="dato sticky top-6 flex flex-col gap-5 self-start rounded-(--radius-panel) border border-(--cota) bg-papel shadow-(--shadow-carta)"
+      className="dato md:sticky md:top-6 flex min-w-0 flex-[1_1_250px] flex-col gap-5 self-start rounded-(--radius-panel) border border-(--cota) bg-papel shadow-(--shadow-carta)"
     >
       <div
         className="etiqueta flex items-center justify-between rounded-t-(--radius-panel) px-4 py-3 text-papel"
