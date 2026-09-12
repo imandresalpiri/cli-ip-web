@@ -39,7 +39,7 @@ la vista sea de `web`** y no un `select('*')` sobre otra cosa.
 ## 3. La service key
 
 ```bash
-grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ --include=*.ts --include=*.tsx \
+grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY\|CLIENT_SESSION_SECRET\|sb_secret" src/ --include=*.ts --include=*.tsx \
   | grep -v '^src/infra/supabase/portal/'
 ```
 

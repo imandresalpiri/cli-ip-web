@@ -48,18 +48,20 @@ ${SALIDA_TEST}
 "
 fi
 
-# 4. La service key no sale del módulo del portal.
+# 4. Los secretos del portal no salen de su módulo (service key y la firma
+#    de la cookie de sesión del cliente).
 #    Es la única regla de seguridad de este repositorio que un lint no puede
 #    expresar, así que vive acá.
-FUGA="$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ \
+FUGA="$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY\|CLIENT_SESSION_SECRET\|sb_secret" src/ \
           --include='*.ts' --include='*.tsx' 2>/dev/null \
           | grep -v '^src/infra/supabase/portal/' || true)"
 if [ -n "$FUGA" ]; then
   FALLOS="${FALLOS}
-── service key fuera de src/infra/supabase/portal/ ──
+── secreto del portal fuera de src/infra/supabase/portal/ ──
 ${FUGA}
 
-La clave de servicio solo puede leerse dentro de src/infra/supabase/portal/.
+La clave de servicio y CLIENT_SESSION_SECRET solo pueden leerse dentro de
+src/infra/supabase/portal/.
 Está razonado en docs/DECISIONES.md y verificado también en CI. Movelo ahí o
 resolvé el caso sin la clave.
 "

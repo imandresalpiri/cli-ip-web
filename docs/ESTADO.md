@@ -6,6 +6,101 @@
 
 **Última actualización:** 2026-09-12
 
+**Fase 4, primera parte: la espina de sesión del acceso de cliente, construida y verificada contra
+la base local (esta sesión).** `/mi-vehiculo` entra, sostiene la sesión y obliga a cambiar la clave
+del primer ingreso. **El expediente no está construido**: al entrar hay una pantalla que saluda por
+nombre y avisa que el seguimiento llega en la parte siguiente. Los cinco Playwright que pide
+`.claude/rules/portal.md` son de otro prompt y no se escribieron.
+
+- **La fila de prueba no existía y se creó a mano, con autorización explícita del usuario.**
+  `public.lead_portal_access` tenía **cero filas** (con 60 leads, 54 vivos): no había `IPV-PRUEB` ni
+  ningún otro código. Tampoco se puede elegir el código — `public.grant_lead_portal_access` lo
+  sortea de un alfabeto de 32 símbolos y exige `auth.uid()`, y el alta sigue abierta como punto 4 de
+  `docs/PENDIENTES-CRM.md`. La fila que existe hoy en la **base local** es `IPV-PRUEB` /
+  `clave-de-prueba-1234`, sobre el lead `c0000000-…-0001` (María Elena Mamani), con
+  `is_enabled=true`, `must_change_password=true` y `failed_attempts=0` — se dejó en ese estado
+  después de las pruebas, para que el prompt de Playwright la encuentre como está documentada. No
+  toca producción.
+- **Capas nuevas.** `entities/portal/` (`SesionPortal`, `ResultadoIngreso` con una sola forma de
+  fallar, la interfaz `PortalRepositorio`); `infra/supabase/portal/` con los cuatro archivos que
+  concentran los dos secretos (`cliente.ts`, `repositorio.ts`, `sesion.ts` con la firma HMAC,
+  `cookie.ts` con los flags, y `sesion-actual.ts` aparte porque `proxy.ts` no puede importar
+  `next/headers`); `features/portal/` con esquemas Zod, los dos casos de uso y tres Server
+  Components; y `app/mi-vehiculo/` con dos páginas y tres route handlers.
+- **Los handlers viven bajo `/mi-vehiculo`, no bajo `/api`**, porque `Path=/mi-vehiculo` hace que el
+  navegador no mande la cookie a `/api/...`. `.claude/rules/portal.md` y `docs/DECISIONES.md` lo
+  dejan escrito; `acciones.md` gana con esto su primera excepción de ubicación.
+- **Cero JavaScript**: `<form method="post">` plano contra el handler, que responde `303` +
+  `Set-Cookie`. `/mi-vehiculo` y `/mi-vehiculo/clave` quedan en **52 KB**, el piso compartido del
+  sitio, nada propio (techo 180 KB).
+- **La fuga del `42501`, cerrada.** `web.portal_login` devuelve cero filas para código inexistente,
+  revocado y clave incorrecta, pero **lanza** con errcode 42501 cuando el acceso está bloqueado, y
+  lo lanza antes de comparar la clave: seis intentos por código habrían revelado cuáles existen. El
+  repositorio lo mapea al mismo valor de fallo. Encima va un **piso de tiempo constante de 700 ms**
+  (`shared/piso-de-tiempo.ts`, en un `finally` para que una excepción también lo pague) que cubre
+  también el camino que ni siquiera llega a la base. Medido contra la base local, los cinco caminos
+  —inexistente, mal formado, clave incorrecta, revocado, bloqueado— entre **0,702 s y 0,705 s**, los
+  cinco con `303` a `/mi-vehiculo?e=1` y sin `Set-Cookie`.
+- **`src/proxy.ts` (nuevo), acotado a `/mi-vehiculo`.** Renueva la cookie y manda el 307 de los dos
+  gates. Solo en `GET`, para no pelear con los `Set-Cookie` de los tres handlers. Las páginas
+  conservan su propio `redirect()`: el proxy no es quien autoriza. `CLAUDE.md` («no hay `proxy.ts`»,
+  en dos lugares) y el comentario de `src/app/layout.tsx` quedaron corregidos en el mismo commit.
+- **Los dos huecos de la guarda de secretos, cerrados.** La regla `no-restricted-syntax` de
+  `eslint.config.mjs` **no disparaba nunca** —apuntaba a `property.name`, y
+  `noPropertyAccessFromIndexSignature` obliga a `process.env['X']`, donde la propiedad es un
+  `Literal`—; ahora cada secreto lleva las dos notaciones. Y los cuatro greps (hook de `Stop`,
+  `lefthook.yml`, CI, `verificar-superficie.sh`, más el gate documentado en
+  `docs/SUPERFICIE-PUBLICA.md` y en `.claude/agents/auditor-superficie.md`) cubren también
+  `CLIENT_SESSION_SECRET` y `sb_secret`. Verificado provocando la fuga a propósito en las dos
+  notaciones, dentro y fuera del módulo. El secreto de prueba de los tests **tuvo que mudarse a
+  `vitest.setup.ts`**: la guarda lo atrapó en `src/app/mi-vehiculo/acceso/route.test.ts`, que es
+  exactamente lo que tenía que hacer.
+- **La política de cookies, en el mismo commit**, como exige `.claude/rules/legales.md`. Suma la fila
+  `ipv_sesion_cliente` (el nombre que `docs/LEGALES-BRIEF.md` §6.3 había reservado) y **reescribe
+  cuatro secciones que quedaban falsas** con una segunda cookie: «La cookie que usa este sitio» decía
+  «una sola cookie», «Por qué no está marcada HttpOnly» daba por sentado que ninguna lo estaba,
+  «Para qué sirve» decía «dos cosas y nada más», y «Cómo borrarla» decía que sin la cookie el sitio
+  funciona igual —falso para la de sesión—. Cambian cuatro `id` de sección, y con ellos el TOC.
+  **Nada del banner de consentimiento**, que es fase 5.
+- **Verificado a mano** contra `pnpm build` + `next start` con la base local: ingreso correcto (con
+  el código en minúsculas y con espacios, que se normaliza antes de consultar), los cinco flags de
+  la cookie en la respuesta (`HttpOnly`, `Secure`, `SameSite=lax`, `Path=/mi-vehiculo`,
+  `Max-Age=7200`), el gate de `must_change_password` (307, no se puede saltear escribiendo la URL),
+  cookie con la firma alterada y cookie con el `lead_id` cambiado a mano (las dos caen al formulario
+  de ingreso, ninguna abre nada), los cuatro rechazos del cambio de clave, el cambio correcto con la
+  cookie reemitida en `debeCambiarClave: false`, entrar con la clave nueva, que la vieja deje de
+  valer, la renovación silenciosa (dos `GET` seguidos dan cookies con `exp` distinto), el cierre de
+  sesión (`Max-Age=0`), y el bloqueo a los cinco intentos. `Cache-Control` de las dos páginas:
+  `private, no-cache, no-store, max-age=0, must-revalidate`.
+  `pnpm lint && typecheck && test (219 tests, 15 nuevos) && build && presupuesto && superficie` en
+  verde (`superficie` sin las verificaciones contra la base, `SUPABASE_DB_URL` no estaba en el
+  entorno, igual que en todas las sesiones anteriores).
+
+**Descubierto sobre la marcha, en esta sesión:**
+
+1. **`export const runtime` es error de build con `cacheComponents: true`**, igual que `dynamic`,
+   `revalidate` y `fetchCache`. `.claude/rules/portal.md` pedía literalmente `runtime = 'nodejs'` en
+   toda ruta del portal: no se puede escribir, y no hace falta — en ese modo Next no deja optar por
+   edge en ningún segmento, así que Node.js ya es el runtime. La regla y el gotcha de `CLAUDE.md`
+   quedaron corregidos.
+2. **`redirect()` desde una página sale como `200`, no como 3xx.** Con `cacheComponents` el shell se
+   compromete antes de que corra el componente (`x-nextjs-postponed: 1`), así que la navegación
+   viaja dentro de la carga RSC y depende del router del cliente. **No es nuevo de esta fase**:
+   `/comparar` ya se comportaba así, verificado. Para el portal importa, porque no carga JavaScript,
+   y por eso el 307 lo manda `src/proxy.ts`.
+3. **`proxy.ts` corre siempre en el servidor Node**, sin rama edge, a diferencia de `middleware.ts`
+   (`next/dist/build/entries.js:231`). Por eso `node:crypto` funciona ahí sin declarar nada.
+4. **Un `createClient` en el cuerpo del módulo obliga a tener la clave para compilar**: `next build`
+   evalúa cada módulo de ruta en «Collecting page data». El cliente del portal se construye
+   perezosamente; `supabasePublico` puede seguir como está porque sus variables siempre están.
+5. **`src/proxy.ts` queda fuera del lint de capas.** `eslint-plugin-boundaries` 7.2.0 clasifica por
+   carpeta y no tiene descriptores de archivo (`boundaries/files` no existe en esa versión), así que
+   un archivo suelto en `src/` no pertenece a ningún elemento y la regla lo ignora. Se probó
+   declararlo como elemento con `mode: "file"` y con `partialMatch: false`: las dos formas emiten
+   advertencias de deprecación del propio plugin y ninguna clasifica el archivo. Queda así a
+   propósito, anotado acá: es un archivo de cuarenta líneas con su rol escrito arriba, y la
+   alternativa era ensuciar la configuración de todo el repositorio.
+
 **P-33 respondida y brief del aviso legal reordenado (esta sesión, solo docs).** El dueño aprobó
 los cinco slugs de `docs/LEGALES-BRIEF.md` tal como estaban propuestos — bajan a nueve las
 bloqueantes abiertas. Las seis preguntas del aviso legal (P-27 a P-32) las va a responder juntas al
@@ -384,7 +479,9 @@ además una verificación para la próxima vez que se toque el CRM: confirmar mi
 `visitor_token` centinela que comparten las solicitudes anonimizadas no es presentable ni hace
 matchear muchas filas a la vez en `web.solicitar_asesor`.
 
-**Fase actual:** 3 — Legales, **cierre parcial**. `/legales/cookies`, `/legales/privacidad`,
+**Fase actual:** 4 — Acceso de cliente, **primera parte construida** (espina de sesión; el
+expediente y los cinco Playwright son de los prompts siguientes). Fase 3 — Legales, **cierre
+parcial**. `/legales/cookies`, `/legales/privacidad`,
 `/legales/accesibilidad`, `/como-funciona`, `/preguntas` y `/guias` + `/guias/[slug]` están
 **construidas y verificadas** (`pnpm lint && typecheck && test && build && presupuesto &&
 superficie` en verde). Esta sesión, además, se blindó la frontera de Markdown de `renderizarMarkdown`

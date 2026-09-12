@@ -45,8 +45,10 @@ Supabase** y nada más. En consecuencia:
   esas se revisan a mano antes de aplicarse contra producción.
 - **No se copia nada de la librería de componentes del CRM.** Comparten los colores de marca, no
   los botones. Un sitio de marketing hecho con componentes de panel se ve exactamente como eso.
-- **El sitio es anónimo.** No hay sesión de Supabase, no hay `@supabase/ssr`, no hay `proxy.ts`.
-  El único inicio de sesión del sitio es el del portal del cliente, y usa cookie propia firmada.
+- **La vitrina es anónima.** No hay sesión de Supabase y no hay `@supabase/ssr`. El único inicio
+  de sesión del sitio es el del portal del cliente, y usa cookie propia firmada. Hay un
+  `src/proxy.ts`, y su `matcher` empieza y termina en `/mi-vehiculo`: solo renueva esa cookie, no
+  autoriza nada, y ninguna ruta pública lo atraviesa.
 
 ## Arquitectura
 
@@ -97,7 +99,9 @@ falla en producción.
 
 - `next lint` **no existe**. El script es `eslint`. `next build` ya no lintea.
 - `params`, `searchParams`, `cookies()` y `headers()` son **async**: `const { slug } = await params`.
-- `middleware.ts` se llama ahora `proxy.ts` (este sitio no lo necesita).
+- `middleware.ts` se llama ahora `proxy.ts`. Acá existe uno solo, acotado a `/mi-vehiculo`.
+  A diferencia de `middleware.ts`, `proxy.ts` corre **siempre** en el servidor Node, así que
+  `node:crypto` está disponible sin declarar `runtime`.
 - `revalidateTag('catalogo')` **falla**: exige perfil como segundo argumento →
   `revalidateTag('catalogo', 'hours')`.
 - `cacheComponents: true` está activo. Entonces: `export const dynamic`, `revalidate` y `fetchCache`

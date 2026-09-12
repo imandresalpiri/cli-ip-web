@@ -16,10 +16,12 @@ pre-commit:
       run: npx tsc --noEmit
     - name: service-key
       # La única regla de seguridad que depende de la ruta del archivo.
+      # Cubre los dos secretos del portal: filtrar CLIENT_SESSION_SECRET permite
+      # firmar la sesión de cualquier lead, que es tan grave como filtrar la clave.
       run: |
-        FUGA=$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ --include='*.ts' --include='*.tsx' 2>/dev/null | grep -v '^src/infra/supabase/portal/' || true)
+        FUGA=$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY\|CLIENT_SESSION_SECRET\|sb_secret" src/ --include='*.ts' --include='*.tsx' 2>/dev/null | grep -v '^src/infra/supabase/portal/' || true)
         if [ -n "$FUGA" ]; then
-          echo "✗ La clave de servicio solo puede leerse en src/infra/supabase/portal/:"
+          echo "✗ La clave de servicio y el secreto de sesión solo pueden leerse en src/infra/supabase/portal/:"
           echo "$FUGA"
           exit 1
         fi

@@ -10,11 +10,11 @@ import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento } from '../../_composicion/acciones'
 
 const TITULO = 'Política de cookies'
-const FECHA_ACTUALIZACION = '2026-09-10'
+const FECHA_ACTUALIZACION = '2026-09-12'
 
 export const metadata: Metadata = {
   title: TITULO,
-  description: 'Qué cookie usa este sitio, para qué sirve, y cómo borrarla.',
+  description: 'Qué cookies usa este sitio, para qué sirven, y cómo borrarlas.',
 }
 
 const breadcrumb = construirBreadcrumbListJsonLd([

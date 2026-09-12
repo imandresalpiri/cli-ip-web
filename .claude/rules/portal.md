@@ -31,10 +31,20 @@ contenido verificado de la cookie**.
 
 - `web.portal_login`, `web.portal_snapshot` y `web.portal_change_password` están otorgadas
   **únicamente a `service_role`**. `anon` no puede llamarlas, y no se cambia eso.
-- La clave se lee **solo** dentro de `src/infra/supabase/portal/`. Nunca en una variable
-  `NEXT_PUBLIC_*`. El hook de `Stop` y el CI fallan si aparece importada desde otro sitio.
-- Toda ruta del portal es dinámica, `runtime = 'nodejs'`, y **nunca** se cachea. Un
-  `'use cache'` acá serviría el expediente de una persona a otra.
+- La clave de servicio y `CLIENT_SESSION_SECRET` se leen **solo** dentro de
+  `src/infra/supabase/portal/`. Nunca en una variable `NEXT_PUBLIC_*`. Cuatro verificaciones fallan
+  si alguno aparece fuera: el hook de `Stop`, `lefthook.yml`, el job `superficie` de CI y
+  `scripts/verificar-superficie.sh`. Un test tampoco es excepción: el secreto de prueba vive en
+  `vitest.setup.ts`, en la raíz, no en un archivo de `src/`.
+- Toda ruta del portal es dinámica, corre en Node.js, y **nunca** se cachea. Un `'use cache'` acá
+  serviría el expediente de una persona a otra.
+  **No escribas `export const runtime = 'nodejs'`**: con `cacheComponents: true` ese export es
+  error de build, igual que `dynamic`, `revalidate` y `fetchCache` (verificado en la fase 4). Y no
+  hace falta — en ese modo Next no deja optar por edge en ningún segmento, así que Node.js ya es el
+  runtime. El dinamismo lo dan `cookies()` y `await connection()`.
+- **Los route handlers del portal viven bajo `/mi-vehiculo`, no bajo `/api`.** Lo obliga el propio
+  `Path=/mi-vehiculo` de la cookie: el navegador no la manda a `/api/...`, así que el handler de
+  cambio de clave nunca la vería. Es la excepción a la ubicación que sugiere `acciones.md`.
 - Cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/mi-vehiculo`, vida corta (2 horas) y
   renovación silenciosa mientras haya actividad.
 - **`must_change_password` arranca en `true`** a propósito: el asesor eligió esa clave y la dictó
@@ -47,6 +57,17 @@ Código inexistente, acceso revocado y clave incorrecta devuelven **exactamente 
 —«El código o la clave no coinciden»— y hay que cuidar que tarden **lo mismo**. Distinguirlos le
 confirma a un atacante qué códigos existen, y el espacio de códigos es chico a propósito para
 poder dictarlo por teléfono.
+
+**Dos cosas que la base no resuelve sola, y que el código sí tiene que resolver:**
+
+1. Esos tres casos devuelven cero filas, pero el **acceso bloqueado lanza una excepción con errcode
+   `42501`**, y lo hace _antes_ de comparar la clave. Si esa rama sale distinta, probar seis veces
+   cada código revela cuáles existen: los que se bloquean. Se mapea al mismo valor de fallo en
+   `infra/supabase/portal/repositorio.ts`.
+2. Los cuatro caminos tardan distinto por naturaleza —un código mal formado ni siquiera sale a la
+   red, una clave incorrecta paga el bcrypt, un bloqueo corta antes—. Por eso todo intento pasa por
+   un **piso de tiempo constante** (`shared/piso-de-tiempo.ts`, 700 ms) que cubre también el camino
+   que no llega a la base. Medido contra la base local: los cinco caminos entre 0,702 s y 0,705 s.
 
 Cinco intentos fallidos bloquean 15 minutos. Eso es lo que compensa el espacio chico, así que no lo
 aflojes «para que sea más cómodo».

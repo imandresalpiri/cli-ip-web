@@ -271,9 +271,28 @@ Medición propia. Eventos válidos: `page_view`, `vehiculo_view`, `contacto_clic
 `filtro_uso`, `asesor_view`. Descarta en silencio lo inválido en vez de lanzar — si la analítica
 falla, la página igual funciona, y esa es la jerarquía correcta.
 
-### `web.portal_login` y `web.portal_snapshot` → **solo `service_role`**
+### `web.portal_login`, `web.portal_change_password` y `web.portal_snapshot` → **solo `service_role`**
 
-`anon` no puede llamarlas. El flujo obligatorio está en `.claude/rules/portal.md`.
+`anon` no puede llamarlas. El flujo obligatorio está en `.claude/rules/portal.md`. Las firmas, tal
+como están en la base (verificadas en la fase 4):
+
+| Función                  | Argumentos                                   | Devuelve                                                       |
+| ------------------------ | -------------------------------------------- | -------------------------------------------------------------- |
+| `portal_login`           | `p_access_code text, p_password text`        | `TABLE(lead_id uuid, nombre text, debe_cambiar_clave boolean)` |
+| `portal_change_password` | `p_lead_id uuid, p_current text, p_new text` | `boolean`                                                      |
+| `portal_snapshot`        | `p_lead_id uuid`                             | `jsonb`                                                        |
+
+Dos comportamientos que hay que conocer antes de llamarlas:
+
+- **`portal_login` no falla de una sola forma.** Devuelve cero filas para código inexistente, acceso
+  revocado, clave incorrecta y lead borrado, pero **lanza `42501`** cuando el acceso está bloqueado
+  por intentos fallidos — y lo lanza antes de comparar la clave. Las dos formas tienen que salir
+  iguales hacia afuera, o seis intentos por código dicen cuáles existen.
+- **`portal_change_password` exige la clave actual**, así que la pantalla de cambio pide tres campos.
+  Lanza `22023` si la clave nueva tiene menos de 8 caracteres.
+
+El formato del código lo fija un CHECK de `public.lead_portal_access`:
+`access_code ~ '^IPV-[2-9A-HJ-NP-Z]{5}$'` — alfabeto de 32 símbolos sin `I`, `O`, `0` ni `1`.
 
 ---
 
@@ -327,7 +346,7 @@ psql "$SUPABASE_DB_URL" -c "
 psql "$SUPABASE_DB_URL" -f scripts/splinter.sql
 
 # 4. Ninguna referencia a la service key fuera del módulo del portal
-grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ --include=*.ts --include=*.tsx \
+grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY\|CLIENT_SESSION_SECRET\|sb_secret" src/ --include=*.ts --include=*.tsx \
   | grep -v "^src/infra/supabase/portal/"
 # Debe devolver CERO líneas.
 ```

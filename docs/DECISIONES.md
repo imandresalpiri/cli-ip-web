@@ -1140,3 +1140,133 @@ la tarea por un dato que otro repositorio tendría que agregar.
 destacada, sumar la columna (`public_highlight` o similar) y la tarjeta partida es aditivo: una
 migración, `pnpm gen:types`, un campo en `Guia`, una rama condicional en `ListaGuias`. No hace falta
 deshacer nada de esta decisión.
+
+## 2026-09-12 — Los route handlers del portal viven bajo `/mi-vehiculo`, no bajo `/api`
+
+**Contexto:** `.claude/rules/acciones.md` ubica los route handlers en `src/app/api/**`, y así está
+`/api/revalidar`. Pero `.claude/rules/portal.md` fija la cookie de sesión con `Path=/mi-vehiculo`, y
+un navegador no manda una cookie a una ruta fuera de su `Path`: el handler de cambio de clave, que
+necesita leerla para saber de qué lead es la sesión, nunca la vería.
+**Decisión:** los tres handlers del portal son `/mi-vehiculo/acceso`, `/mi-vehiculo/nueva-clave` y
+`/mi-vehiculo/salida`. El `Path` de la cookie queda intacto.
+**Alternativas:** poner `Path=/` — descartado, es uno de los cinco flags que la regla fija y
+ampliarlo haría que la cookie de sesión viajara en las doce rutas públicas del sitio, incluidas las
+que sirven imágenes. Dejar solo el login en `/api` (no necesita leer la cookie, solo escribirla) y el
+cambio de clave bajo `/mi-vehiculo` — descartado: dos handlers del mismo flujo en dos lugares
+distintos, por una razón que no se ve leyendo ninguno de los dos.
+**Consecuencia:** `acciones.md` gana una excepción escrita. Cualquier handler futuro del portal
+—descargar un documento con `createSignedUrl()`, por ejemplo— tiene que nacer del mismo lado.
+
+## 2026-09-12 — Piso de tiempo constante en el ingreso, 700 ms
+
+**Contexto:** `.claude/rules/portal.md` exige que código inexistente, acceso revocado y clave
+incorrecta tarden **lo mismo**. La base sola no alcanza: los cuatro caminos de fallo tardan distinto
+por naturaleza. Un código mal formado lo rechaza Zod y ni siquiera sale a la red; una clave
+incorrecta paga el bcrypt de `crypt()` (coste 6, ~6 ms medidos en la base local); un acceso bloqueado
+corta _antes_ de comparar la clave. Sin corregirlo, el reloj dice lo que el mensaje calla.
+**Decisión:** todo intento de ingreso pasa por `shared/piso-de-tiempo.ts`, que mide y espera la
+diferencia hasta 700 ms. El piso va en un `finally`, así que una excepción también tarda lo mismo.
+**Alternativas:** igualar los caminos a mano (hacer un bcrypt falso cuando el código no existe) —
+descartado: hay que acordarse de cada rama nueva, y la que falta es justamente la que filtra. Un
+piso más chico, de 150 ms — descartado: deja poco margen sobre la variación real de la red, y 700 ms
+además vuelve inviable sondear un espacio de códigos de 32⁵ en línea.
+**Consecuencia:** entrar al portal tarda siempre 0,7 s, también cuando la clave es correcta. Medido
+contra la base local, los cinco caminos —inexistente, mal formado, clave incorrecta, revocado y
+bloqueado— quedan entre 0,702 s y 0,705 s.
+
+## 2026-09-12 — `src/proxy.ts` existe, acotado a `/mi-vehiculo`
+
+**Contexto:** `CLAUDE.md` decía «no hay `proxy.ts`», y era cierto mientras el sitio fuera solo
+vitrina. La primera parte del acceso de cliente pide dos cosas que un Server Component no puede hacer
+en este stack: renovar la cookie mientras haya actividad (en Next 16 una cookie solo se escribe desde
+un route handler, una Server Action o el proxy) y redirigir con un 3xx de verdad (con
+`cacheComponents`, el shell se compromete antes de que corra el componente, así que un `redirect()`
+sale como 200 con la navegación dentro de la carga RSC — comprobado: `/comparar` ya se comportaba
+así). El portal está hecho sin una línea de JavaScript propio, y una redirección que necesita el
+router del cliente para ocurrir no sirve.
+**Decisión:** un `src/proxy.ts` con `matcher: ['/mi-vehiculo', '/mi-vehiculo/:path*']`, que renueva
+la cookie y manda el 307. Solo en `GET`: los tres handlers son `POST` y manejan la cookie ellos
+mismos, y renovar ahí emitiría dos `Set-Cookie` en la misma respuesta —el cierre de sesión
+dependería de cuál gane—. **Las páginas conservan igual su propio `redirect()`**: el proxy hace que
+la redirección funcione, no es quien autoriza.
+**Alternativas:** renovar solo en los POST y no tener proxy — descartado: la sesión vencería a las
+dos horas exactas aunque la persona estuviera usando el portal, que es justo lo que la regla pide
+evitar. Un Client Component que pinguea un handler de renovación — descartado: suma el primer
+JavaScript del portal para resolver algo que es de servidor. Mover toda la autorización al proxy —
+descartado: dos copias de una regla de acceso terminan diciendo cosas distintas, y la del proxy
+desaparece si alguien toca el `matcher`.
+**Consecuencia:** la vitrina sigue sin capa de sesión delante —ninguna ruta pública atraviesa el
+proxy—, pero el repositorio ya no puede decir «no hay proxy.ts». `CLAUDE.md` y el comentario de
+`src/app/layout.tsx` quedaron corregidos en el mismo commit. Nota: `proxy.ts` corre **siempre** en el
+servidor Node, a diferencia de `middleware.ts`, así que `node:crypto` está disponible sin declarar
+`runtime` (verificado en `next/dist/build/entries.js`).
+
+## 2026-09-12 — El portal no carga JavaScript: formularios HTML planos contra route handlers
+
+**Contexto:** el repositorio no tenía ni un formulario con submit real —el único `<form>` es el de
+filtros del catálogo, que escribe en la URL—, así que no había patrón que copiar. La regla de
+`acciones.md` es que el ingreso va por route handler, no por Server Action.
+**Decisión:** `<form method="post" action="/mi-vehiculo/...">` contra un handler que responde `303`
+más `Set-Cookie`. Los errores vuelven como `?e=...` y los renderiza un Server Component. Ningún
+`'use client'` en todo el árbol del portal.
+**Alternativas:** un Client Component con `useTransition` y `fetch`, como `BotonContactar` —
+descartado: el botón de contacto necesita cliente porque lee el `visitor_token` de `document.cookie`,
+y acá no hay nada equivalente. `useActionState` con Server Action — descartado: contradice
+`acciones.md`, y una Server Action hace POST contra la URL de la página, lo que además complica el
+reparto de responsabilidades con el handler.
+**Consecuencia:** `/mi-vehiculo` y `/mi-vehiculo/clave` quedan en 52 KB de JS, el piso compartido del
+sitio: cero propio. El formulario funciona con JavaScript apagado. Que el mensaje de error viaje en
+la URL no revela nada, porque los cuatro fallos comparten un solo mensaje.
+
+## 2026-09-12 — La cookie de sesión lleva el nombre del cliente, firmada y sin cifrar
+
+**Contexto:** la pantalla de bienvenida saluda por nombre, y `web.portal_login` ya lo devuelve. La
+alternativa era guardar solo el `lead_id` y volver a pedirle el nombre a la base en cada request.
+**Decisión:** el payload de la cookie es `{ lid, n, c, exp }` —lead, nombre, si debe cambiar la
+clave, y vencimiento— firmado con HMAC-SHA256 sobre `CLIENT_SESSION_SECRET`, en base64url y sin
+cifrar.
+**Alternativas:** cifrar el payload — descartado: el único dato que lleva es el nombre de la persona
+que está mirando la pantalla, o sea el dato que el sitio le está por mostrar. Cifrarlo no protege de
+nadie y esconde qué hay adentro cuando haya que depurar. Guardar solo el `lead_id` y leer el nombre
+de `portal_snapshot` — descartado para esta parte: obligaría a llamar a la base con la service key
+solo para saludar, en una pantalla que todavía no muestra ningún dato del expediente.
+**Consecuencia:** lo que la firma garantiza no es confidencialidad sino integridad, que es lo que
+hace falta: nadie puede cambiar el `lid` por el de otra persona, que es la única forma de que
+`portal_snapshot` sirva un expediente ajeno. Si más adelante hiciera falta meter algo que sí sea
+sensible, hay que cifrar, no estirar este formato.
+
+## 2026-09-12 — La regla de ESLint contra la fuga de secretos no disparaba nunca
+
+**Contexto:** el repositorio tiene cinco capas contra que la service key salga de
+`src/infra/supabase/portal/`: cuatro greps (hook de `Stop`, `lefthook.yml`, CI y
+`verificar-superficie.sh`) y una regla `no-restricted-syntax`. Al construir la fase 4 se verificó una
+por una. Las cuatro primeras funcionan. La quinta no: su selector apunta a `property.name`, que en el
+AST solo existe con notación de punto, y `tsconfig.json` tiene `noPropertyAccessFromIndexSignature`,
+que **obliga** a escribir `process.env['X']` — ahí la propiedad es un `Literal` (`.value`).
+`publico.ts` ya usaba corchetes. La regla llevaba desde la fase 0 sin poder dispararse.
+**Decisión:** cada secreto lleva dos selectores, uno por notación, generados con un `flatMap` para
+que no se puedan desincronizar. Y los cuatro greps pasan a cubrir también `CLIENT_SESSION_SECRET` y
+`sb_secret`, que ninguno miraba.
+**Alternativas:** apuntar la regla a `process.env` entero — descartado por el motivo que ya estaba
+escrito al lado de la regla: grita en cada uso legítimo y se termina desactivando. Dejarlo para un
+commit aparte — descartado: es la guarda del código que este mismo commit introduce, y
+`CLIENT_SESSION_SECRET` no tenía ninguna.
+**Consecuencia:** verificado provocando la fuga a propósito en las dos notaciones, dentro y fuera del
+módulo del portal. El secreto de prueba de los tests tuvo que mudarse a `vitest.setup.ts`, en la raíz
+del repositorio: los greps miran `src/` entero y un test no es excepción.
+
+## 2026-09-12 — El cliente de servicio del portal se construye perezosamente
+
+**Contexto:** `src/infra/supabase/publico.ts` crea su cliente en el cuerpo del módulo, y funciona
+porque sus dos variables están siempre presentes. Copiar ese patrón en el portal rompió `next build`:
+la fase «Collecting page data» evalúa cada módulo de ruta para leer su configuración, así que un
+`createClient` de nivel superior obliga a tener la clave de servicio para **compilar**.
+**Decisión:** `clientePortal()`, una función que construye el cliente la primera vez que se la llama
+y lo memoriza, con un error explícito si falta la URL o la clave.
+**Alternativas:** exigir la clave en el build — descartado: la vitrina se construye y despliega sin
+acceso de cliente, y atar el build de todo el sitio al secreto más delicado que tiene es exactamente
+al revés. Un `?? ''` para que el build pase — descartado: convierte un error de configuración en un
+fallo silencioso en producción.
+**Consecuencia:** sin las dos variables, el sitio entero construye y sirve igual; lo único que se cae
+es `/mi-vehiculo`, y lo dice. `docs/LANZAMIENTO.md` quedó corregido: esas dos filas decían que no
+había código que las leyera.

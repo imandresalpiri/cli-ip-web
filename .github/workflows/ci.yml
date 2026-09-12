@@ -50,13 +50,13 @@ jobs:
 
       # No necesita base de datos: es una verificación de código, y es la que más
       # veces va a saltar. Corre siempre, también en los forks.
-      - name: La clave de servicio no salió del módulo del portal
+      - name: Los secretos del portal no salieron de su módulo
         run: |
-          FUGA=$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ \
+          FUGA=$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY\|CLIENT_SESSION_SECRET\|sb_secret" src/ \
                    --include='*.ts' --include='*.tsx' 2>/dev/null \
                    | grep -v '^src/infra/supabase/portal/' || true)
           if [ -n "$FUGA" ]; then
-            echo "::error::La clave de servicio aparece fuera de src/infra/supabase/portal/"
+            echo "::error::Un secreto del portal aparece fuera de src/infra/supabase/portal/"
             echo "$FUGA"
             exit 1
           fi

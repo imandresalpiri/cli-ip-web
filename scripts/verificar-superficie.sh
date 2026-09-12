@@ -9,16 +9,16 @@ FALLOS=0
 rojo()  { printf '\033[1;31m✗ %s\033[0m\n' "$1"; FALLOS=1; }
 verde() { printf '\033[1;32m✓ %s\033[0m\n' "$1"; }
 
-# ── 1. La service key no salió del módulo del portal ────────────────────────
+# ── 1. Los secretos del portal no salieron de su módulo ─────────────────────
 # Esta no necesita base de datos, así que corre siempre.
-FUGA="$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY" src/ \
+FUGA="$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY\|CLIENT_SESSION_SECRET\|sb_secret" src/ \
           --include='*.ts' --include='*.tsx' 2>/dev/null \
           | grep -v '^src/infra/supabase/portal/' || true)"
 if [ -n "$FUGA" ]; then
-  rojo "La clave de servicio aparece fuera de src/infra/supabase/portal/:"
+  rojo "Un secreto del portal aparece fuera de src/infra/supabase/portal/:"
   echo "$FUGA"
 else
-  verde "La clave de servicio está donde tiene que estar"
+  verde "Los secretos del portal están donde tienen que estar"
 fi
 
 # ── Las tres que sí necesitan la base ───────────────────────────────────────

@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const ajustes = await ajustesRepositorio.obtener()
   const organizacion = ajustes ? construirOrganizationJsonLd(ajustes, urlSitio) : null
   // La cabecera es global: vive en el layout raíz, sin acceso a la ruta actual
-  // (este sitio no tiene proxy.ts que la exponga). 'boton_general' ya es el
+  // (el `src/proxy.ts` del portal no corre en estas rutas, así que no la expone). 'boton_general' ya es el
   // valor que usan otros botones sin contexto de página específico;
   // 'cabecera' como rutaOrigen distingue en la analítica que salió del
   // chrome, no de una página puntual. Ver docs/DECISIONES.md.
