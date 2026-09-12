@@ -47,13 +47,20 @@ que oírse en cómo está escrito, no solo en qué se dice.
 Español de Bolivia, tratamiento de «vos» en llamados a la acción cortos y neutro en el resto.
 Montos en dólares con separador de miles con punto: `$us 21.500 – 24.500`.
 
-| Se dice                                               | No se dice                                |
-| ----------------------------------------------------- | ----------------------------------------- |
-| «Daño frontal leve. Título salvage, reparable.»       | «Excelente oportunidad, unidad impecable» |
-| «Entre 45 y 70 días desde el remate hasta tu garaje.» | «Entrega rápida y garantizada»            |
-| «Si no se gana la subasta, no pagás nada.»            | «¡Sin riesgo! ¡100 % seguro!»             |
-| «Consultar precio»                                    | «Precio a convenir — ¡escribinos ya!»     |
-| «Contactar asesor disponible»                         | «¡Hablá con un experto AHORA!»            |
+| Se dice                                                                        | No se dice                                |
+| ------------------------------------------------------------------------------ | ----------------------------------------- |
+| «Daño frontal leve. Título salvage, reparable.»                                | «Excelente oportunidad, unidad impecable» |
+| «Entre 45 y 70 días desde el remate hasta tu garaje.»                          | «Entrega rápida y garantizada»            |
+| «El plazo y las condiciones de pago se acuerdan por escrito antes de ofertar.» | «¡Sin riesgo! ¡100 % seguro!»             |
+| «Consultar precio»                                                             | «Precio a convenir — ¡escribinos ya!»     |
+| «Contactar asesor disponible»                                                  | «¡Hablá con un experto AHORA!»            |
+
+El ejemplo de la tercera fila reemplaza a «Si no se gana la subasta, no pagás nada», retirado el
+2026-09-11: afirmaba dos cosas que el repositorio no puede sostener — P-04 (`docs/LEGALES-BRIEF.md`)
+sigue `[bloqueante]` y sin contestar, y P-03 se respondió con «depende del vehículo, lo fija el
+contrato de cada operación», no con un monto o una regla general. No se vuelve a escribir en el
+sitio ni en este manual mientras P-04 siga abierta; el reemplazo usa el texto ya validado de
+`shared/etapas-proceso.ts` (etapa 03), que sí es universal.
 
 **Sin signos de exclamación** en la interfaz. Ni uno. Sin mayúsculas sostenidas fuera de las
 etiquetas técnicas. Sin emojis. Sin urgencia inventada: la única urgencia real del sitio es la hora

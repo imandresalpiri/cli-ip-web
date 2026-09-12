@@ -1046,3 +1046,30 @@ igual sería sugerir que el tema está resuelto cuando la pregunta bloqueante si
 **Consecuencia:** cuando P-04 tenga respuesta, sumar esta línea a `panel-accion.tsx` es un cambio de
 una sola oración, sin tocar estructura. Hasta entonces, el panel de acción termina en el control de
 comparador.
+
+## 2026-09-11 — `design/marca.md`: reemplazar el ejemplo de voz retirado, no escribir uno nuevo de cero
+
+**Contexto:** `design/marca.md:54` seguía listando «Si no se gana la subasta, no pagás nada» como
+ejemplo de voz correcta, en la columna de «así sí» frente a los antipatrones — aunque la misma frase
+ya se había retirado de la home el 2026-09-10 por falsa (ver la decisión de esa fecha, más arriba).
+El manual de marca no se actualizó en ese momento, así que quedó como la única fuente que seguía
+recomendando la frase, y de ahí volvió a aparecer al menos tres veces en distintas sesiones — el
+mismo patrón que `picsum.photos` reapareciendo en `next.config.ts` después de revertirse a mano.
+**Decisión:** el ejemplo se reemplaza por «El plazo y las condiciones de pago se acuerdan por
+escrito antes de ofertar», el texto exacto ya validado en `shared/etapas-proceso.ts` (etapa 03) el
+2026-09-10. Se deja una línea corta en `marca.md`, justo debajo de la tabla, explicando por qué se
+retiró el ejemplo anterior y qué pregunta (P-04) lo bloquea, para que quien busque un ejemplo de voz
+no lo reescriba "porque suena bien". Se agrega `src/shared/copy-retirado.test.ts`, que falla
+`pnpm test` si la frase o sus variantes (`sin riesgo`, `100 % seguro`, `gratis si no se gana`)
+reaparecen en `src/` — el mismo candado que ya existe para `picsum.photos`.
+**Alternativas:** escribir un ejemplo de voz nuevo sin reusar texto existente — descartada porque
+introduce una segunda frase sin el mismo nivel de revisión que ya tuvo la de `etapas-proceso.ts`, y
+el objetivo es tener un solo texto validado que se cita en dos lugares, no dos textos parecidos que
+puedan divergir. Usar la mención al contrato escrito de importación (P-06, contestada) en vez del
+texto sobre plazo y pago — descartada porque el texto de `etapas-proceso.ts` ya combina las dos
+ideas (plazo y pago se acuerdan por escrito) en una sola oración que cabe mejor en la columna de la
+tabla.
+**Consecuencia:** el ejemplo de voz y el copy real de la home citan ahora el mismo texto fuente
+(`shared/etapas-proceso.ts`), así que no pueden divergir. Ninguna de las dos preguntas que bloqueaban
+la frase original (P-03, P-04) se contestó como parte de este cambio, y no se escribió ninguna
+política de devolución sustituta.
