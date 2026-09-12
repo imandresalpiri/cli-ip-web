@@ -31,10 +31,13 @@ export type ResultadoCambioClave = { ok: true } | { ok: false; motivo: MotivoCam
 /**
  * El expediente completo que devuelve `web.portal_snapshot`, ya mapeado a
  * camelCase (`entities/portal/mapper.ts` es quien conoce las claves crudas).
- * `cliente` y `asesor` se modelan obligatorios: solo faltarían si el lead se
- * borrara o se quedara sin asesor activo con la sesión abierta, un estado que
- * no debería llegar hasta acá — si ocurre, el mapper falla fuerte en vez de
- * disimularlo, ver `docs/DECISIONES.md`.
+ * `cliente` se modela obligatorio: solo faltaría si el lead se borrara con la
+ * sesión ya abierta, un estado que no debería llegar hasta acá — si ocurre,
+ * el mapper falla fuerte en vez de disimularlo, ver `docs/DECISIONES.md`.
+ * `asesor` en cambio es `null` en un caso real de negocio: el lead se quedó
+ * sin ningún `lead_advisors` con `revoked_at is null` (acceso revocado sin
+ * reemplazo). La pantalla lo trata como uno de sus estados de diseño, no
+ * como un error — ver `docs/DECISIONES.md`.
  */
 export type ClienteExpediente = {
   nombre: string
@@ -130,6 +133,6 @@ export type VehiculoExpediente = {
 
 export type Expediente = {
   cliente: ClienteExpediente
-  asesor: AsesorExpediente
+  asesor: AsesorExpediente | null
   vehiculos: VehiculoExpediente[]
 }

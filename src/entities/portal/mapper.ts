@@ -96,14 +96,16 @@ const EsquemaVehiculo = z.object({
 })
 
 /**
- * `cliente` y `asesor` obligatorios a propósito: solo faltarían si el lead se
- * borrara o se quedara sin asesor activo con la sesión ya abierta, un estado
- * que no debería llegar hasta acá. Si ocurre, `.parse()` falla fuerte en vez
- * de disimularlo — ver `docs/DECISIONES.md`.
+ * `cliente` obligatorio a propósito: solo faltaría si el lead se borrara con
+ * la sesión ya abierta, un estado que no debería llegar hasta acá. Si ocurre,
+ * `.parse()` falla fuerte en vez de disimularlo — ver `docs/DECISIONES.md`.
+ * `asesor` en cambio es `.nullable()`: sale en `null` cuando el lead se quedó
+ * sin ningún `lead_advisors` con `revoked_at is null` (acceso revocado sin
+ * reemplazo), un estado real de negocio, no una forma inesperada.
  */
 const EsquemaExpediente = z.object({
   cliente: EsquemaCliente,
-  asesor: EsquemaAsesor,
+  asesor: EsquemaAsesor.nullable(),
   vehiculos: z.array(EsquemaVehiculo),
 })
 

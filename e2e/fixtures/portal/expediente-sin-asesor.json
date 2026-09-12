@@ -1,0 +1,61 @@
+{
+  "asesor": null,
+  "cliente": {
+    "desde": "2026-04-03T18:36:13.387109+00:00",
+    "ciudad": "Cochabamba",
+    "nombre": "Freddy Quispe"
+  },
+  "vehiculos": [
+    {
+      "id": "d0000000-0000-0000-0000-000000000071",
+      "anio": 2019,
+      "fase": {
+        "color": "#0ea5e9",
+        "final": false,
+        "orden": 45,
+        "nombre": "En viaje",
+        "descripcion": "Tu vehículo salió de origen y está en tránsito marítimo."
+      },
+      "lote": "56009114",
+      "color": "Blanco",
+      "notas": [],
+      "pagos": [
+        {
+          "bob": 27880.0,
+          "usd": 4000.0,
+          "fecha": "2026-08-14",
+          "medio": "transfer",
+          "concepto": "Cuota 1",
+          "referencia": "BNB-781102"
+        }
+      ],
+      "aduana": null,
+      "titulo": "Toyota Hilux",
+      "embarque": {
+        "eta": "2026-09-20T18:36:13.47729+00:00",
+        "zarpe": "2026-08-25T18:36:13.47729+00:00",
+        "arribo": null,
+        "estado": "in_transit"
+      },
+      "imagenes": ["https://picsum.photos/seed/veh71a/800/600"],
+      "ubicacion": "TX - Houston",
+      "documentos": [],
+      "vin_parcial": "JT0·····7301",
+      "linea_tiempo": [
+        {
+          "fase": "Vehículo confirmado",
+          "color": "#059669",
+          "fecha": "2026-08-14T18:36:13.47729+00:00",
+          "descripcion": "Tu vehículo quedó asegurado a tu nombre y empieza el proceso de importación."
+        },
+        {
+          "fase": "En viaje",
+          "color": "#0ea5e9",
+          "fecha": "2026-08-25T18:36:13.47729+00:00",
+          "descripcion": "Tu vehículo salió de origen y está en tránsito marítimo."
+        }
+      ]
+    }
+  ],
+  "generado_en": "2026-09-12T18:52:59.400000+00:00"
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import expedienteCompleto from '../../../e2e/fixtures/portal/expediente-completo.json'
 import expedienteFaseOculta from '../../../e2e/fixtures/portal/expediente-fase-oculta.json'
+import expedienteSinAsesor from '../../../e2e/fixtures/portal/expediente-sin-asesor.json'
 import expedienteSinVehiculos from '../../../e2e/fixtures/portal/expediente-sin-vehiculos.json'
 import { aExpediente } from './mapper'
 
@@ -26,8 +27,8 @@ describe('aExpediente', () => {
     const expediente = aExpediente(expedienteSinVehiculos)
 
     expect(expediente.cliente.nombre).toBe('Rosa María Choque')
-    expect(expediente.asesor.cargo).toBeNull()
-    expect(expediente.asesor.whatsapp).toBeNull()
+    expect(expediente.asesor?.cargo).toBeNull()
+    expect(expediente.asesor?.whatsapp).toBeNull()
     expect(expediente.vehiculos).toEqual([])
   })
 
@@ -38,6 +39,15 @@ describe('aExpediente', () => {
     expect(expediente.vehiculos[0]?.fase).toBeNull()
     expect(expediente.vehiculos[0]?.titulo).toBe('Jeep Grand Cherokee')
     expect(expediente.vehiculos[0]?.embarque?.arribo).toBeNull()
+  })
+
+  it('mapea asesor en null cuando el lead no tiene ningún asesor activo', () => {
+    const expediente = aExpediente(expedienteSinAsesor)
+
+    expect(expediente.cliente.nombre).toBe('Freddy Quispe')
+    expect(expediente.asesor).toBeNull()
+    expect(expediente.vehiculos).toHaveLength(1)
+    expect(expediente.vehiculos[0]?.titulo).toBe('Toyota Hilux')
   })
 
   it('falla fuerte si falta una clave obligatoria, en vez de renderizar undefined', () => {

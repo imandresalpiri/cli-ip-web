@@ -1308,3 +1308,30 @@ pidió no disimular.
 **Consecuencia:** el CRM puede sumar campos al snapshot sin avisar y este repositorio sigue sirviendo
 `/mi-vehiculo`; si en cambio renombra o quita una clave que sí se usa, `pnpm test` lo iba a atrapar
 con los fixtures reales antes de llegar a producción, y en producción el propio `.parse()` lanza.
+
+## 2026-09-12 — `asesor` deja de ser obligatorio en `Expediente`: revocado sin reemplazo es un estado real
+
+**Contexto:** la entrada anterior («`Expediente` modela `cliente` y `asesor` como obligatorios, no
+nullables») agrupó los dos campos bajo la misma justificación, pero al construir la pantalla del
+expediente quedó claro que no son el mismo caso. `web.portal_snapshot` arma `asesor` con una
+subconsulta escalar sobre `lead_advisors` filtrada por `revoked_at is null`: un lead cuyo único
+asesor tuvo su acceso revocado sin que el CRM le asigne uno nuevo llega con `asesor: null` de
+forma legítima — es una acción que el CRM permite hacer hoy, no una fila borrada ni una corrupción
+de datos. Tratarlo como el mismo fallo fatal que un `cliente` ausente rompía `obtenerExpediente`
+para un cliente real con sesión legítima, exactamente el costo que la decisión original quería
+evitar para el caso de `cliente`.
+**Decisión:** `AsesorExpediente` pasa a `AsesorExpediente | null` en `Expediente`, y
+`EsquemaAsesor` gana `.nullable()` en `entities/portal/mapper.ts`. `cliente` se queda como estaba:
+sigue sin ningún camino de negocio documentado que lo deje en `null` con una sesión abierta, así
+que su ausencia sigue siendo fatal. La pantalla del expediente trata `asesor: null` como uno de sus
+cuatro estados de diseño (junto con el expediente lleno, la fase sin marcar visible y el expediente
+sin vehículos), con copy propio que señala los dos canales de contacto que ya existen en toda
+página del sitio (el botón de la cabecera y los datos del pie) en vez de dejar un hueco.
+**Alternativas:** asignar automáticamente un asesor de reemplazo al revocar el anterior —
+descartado: es una decisión de producto del CRM, no de este repositorio, y no estaba pedida.
+Mantener `asesor` obligatorio y tratar este caso como bug a corregir en el CRM — descartado: revocar
+sin reemplazo es un flujo intencional del CRM, no un error a evitar; el sitio tiene que poder
+mostrar algo razonable mientras tanto.
+**Consecuencia:** `obtenerExpediente` ya no lanza para este caso — solo lanza ante un `cliente`
+ausente o una forma realmente inesperada del jsonb. El cuarto fixture,
+`e2e/fixtures/portal/expediente-sin-asesor.json`, cubre el caso en `mapper.test.ts`.
