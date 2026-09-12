@@ -6,6 +6,18 @@
 
 **Última actualización:** 2026-09-11
 
+**Documentación sincronizada con el CRM, commits `1e5ce3d`..`e810ef5` de `../ip` (esta sesión, solo
+docs, nada de `src/`).** El CRM construyó cuatro editores en `/configuracion/sitio-web` (ajustes
+generales, preguntas, guías con portada, testimonios con consentimiento granular) y un trigger que
+avisa a `/api/revalidar` cuando cambian `web_settings`/`web_faqs`/`web_articles`; también corrigió
+el `WHERE`/`JOIN` de `web.guias`, `web.testimonios` y `web.faqs`, y despublicó las diez FAQ
+sembradas. `docs/LANZAMIENTO.md`, `docs/LEGALES-BRIEF.md` (P-19 cerrada, P-36 a P-39 nuevas),
+`docs/PENDIENTES-CRM.md` (punto 7 cerrado) y `docs/SUPERFICIE-PUBLICA.md` quedan al día — fuente:
+`../ip/docs/web-publica.md` y `../ip/docs/DECISIONES.md`. **`/preguntas` en local muestra hoy el
+estado vacío**: verificado contra la base compartida (`supabase_db_ip`, puerto 54342), las diez
+filas de `web_faqs` están despublicadas (`0` de `10`). `pnpm gen:types:local` no tuvo diff — las
+vistas conservan sus columnas y tipos, solo cambió el `WHERE`/`JOIN`/default.
+
 **Fase 3 cerrada de verdad: las rutas de contenido (`/como-funciona`, `/preguntas`, `/guias` +
 `/guias/[slug]`, las tres `/legales/*` que existen) migradas a «Casa de remate», los tres estados de
 «Vacíos y 404» terminados, y el barrido final de `--regla`/`.guias`/`LaminaTecnica` en cero (esta

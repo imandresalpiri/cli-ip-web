@@ -35,16 +35,15 @@ update public.profiles
 
 -- d) Llenar web_settings. whatsapp_fallback es el único que no puede quedar vacío:
 --    es lo que se muestra cuando la cola no puede asignar a nadie.
+--    Ya no hace falta este UPDATE para whatsapp_fallback, office_address, office_city,
+--    office_hours, facebook_url, tiktok_url, legal_business_name ni tax_id: los nueve se
+--    cargan hoy desde /configuracion/sitio-web en el CRM, con el WhatsApp exigiendo "+"
+--    y código de país. Lo que sigue siendo solo SQL, a propósito y sin UI, es la
+--    política de cola:
 update public.web_settings
-   set whatsapp_fallback         = '5917XXXXXXX',
-       office_address            = '...',
-       office_city               = 'Santa Cruz de la Sierra',
-       office_hours              = 'Lunes a sábado, 8:30 a 18:30',
-       contact_ttl_minutes       = 30,
+   set contact_ttl_minutes       = 30,
        sticky_days               = 30,
-       max_open_requests_default = 3,
-       legal_business_name       = '...',   -- lo agrega 20260902030000
-       tax_id                    = '...'    -- NIT, para el aviso legal
+       max_open_requests_default = 3
  where id = 1;
 
 -- e) Programar el barrido de solicitudes vencidas
@@ -66,11 +65,22 @@ select cron.schedule('web-expirar', '*/5 * * * *',
 > con `public_whatsapp` en `NULL` (o sin tocarlo) resuelve esto. Mientras no exista, ese caso del
 > spec se salta solo con un mensaje explícito — no es un fallo silencioso.
 
-> **El webhook de `/api/revalidar` ahora acepta etiquetas.** Si el webhook de Supabase que apunta
-> ahí se configuró para mandar un cuerpo, puede mandar `{ "etiquetas": ["catalogo"] }` (o
-> `"asesores"`, o `"ajustes"`) para revalidar solo lo que cambió. **Si no manda cuerpo, el
-> comportamiento no cambió**: revalida las tres etiquetas, igual que antes. No hace falta tocar la
-> configuración del webhook por esto.
+> **`/api/revalidar` ya no depende de un webhook de Supabase configurado a mano.** El aviso lo manda
+> un trigger propio del CRM (`public.notify_web_content_revalidate()`, `FOR EACH STATEMENT`, con
+> `EXCEPTION WHEN OTHERS` para no abortar la escritura que lo disparó) sobre `web_settings`,
+> `web_faqs` y `web_articles`, usando la URL y el secreto guardados en el `vault`
+> (`web_revalidate_url`/`web_revalidate_secret`). Siempre manda un cuerpo con la etiqueta que
+> corresponde a la tabla que cambió — `web_settings` → `["ajustes","catalogo"]`, `web_faqs` →
+> `["preguntas"]`, `web_articles` → `["guias"]` — nunca las tres/cinco genéricas. `web_testimonials`
+> queda afuera a propósito: el sitio todavía no declara `testimonios` en
+> `elimportador-web/src/app/api/revalidar/esquemas/entrada.ts`. El endpoint sigue aceptando un
+> request sin cuerpo como retrocompatibilidad (revalida todas las etiquetas), pero no es lo que este
+> trigger manda.
+
+> **Ya construido en el CRM:** los cuatro editores en `/configuracion/sitio-web` — ajustes
+> generales (`web_settings`), preguntas (`web_faqs`), guías con portada (`web_articles`) y
+> testimonios con consentimiento (`web_testimonials`) — más el aviso de revalidación automático de
+> arriba. Ver el punto 7 más abajo para el detalle de testimonios.
 
 ---
 
@@ -158,26 +168,22 @@ o muy panorámico puede terminar con la cara cortada en el círculo de 88px o 16
 **Terminado cuando:** el flujo de carga de avatar en el CRM guía o recorta hacia un encuadre cuadrado
 antes de guardar, y un asesor nuevo no necesita que alguien le retoque la foto a mano.
 
-## 7. Registro guardado y fechado del consentimiento de testimonios 🔴 bloqueante de la fase 3 web
+## 7. Registro guardado y fechado del consentimiento de testimonios ✅ resuelto
 
-**Dónde:** donde se cargue un testimonio para `public.web_testimonios` (o la tabla que lo respalde).
+**Cerrado 2026-09-11.** `/configuracion/sitio-web/testimonios` (commit `e810ef5f`) administra
+`public.web_testimonials` con el trío quién/cuándo/canal (`consent_given_by`/`consent_given_at`/
+`consent_channel`) bloqueado tras la primera carga, más el alcance granular por dato
+(`consent_scope_city`/`consent_scope_vehicle`/`consent_scope_photo`, commit `2478379e`, cada uno
+`NOT NULL DEFAULT false` y solo pueden apagarse en un `UPDATE`, nunca prenderse desde cero sin
+volver a autorizar) y el retiro fechado (`consent_withdrawn_at`), idempotente y que no borra la
+evidencia original. Apagar `consent_scope_photo` fuerza `photo_url = null` y borra el objeto del
+bucket `web-testimonials`. Responde P-18 y P-19 de `docs/LEGALES-BRIEF.md` (ambas cerradas).
 
-**Qué:** una columna con quién autorizó, cuándo y por qué canal — hoy el consentimiento existe, pero
-es verbal o por WhatsApp, y eso vale como consentimiento y no como prueba (`docs/LEGALES-BRIEF.md`
-P-18, cerrada 2026-09-11). Antes de publicar cualquier testimonio tiene que existir ese registro
-para ese testimonio en particular.
-
-**Por qué sigue bloqueante, aunque ya no por CI:** el `WHERE` de `web.testimonios` ahora exige
-consentimiento registrado, así que la vista misma no puede devolver a un cliente sin permiso —
-`elimportador-web` ya retiró la guarda de CI que grepeaba `testimonios` en `src/`, porque la
-protección se mudó a un lugar que no se puede saltear (ver `docs/LEGALES-BRIEF.md` P-18). Pero
-mientras no exista la interfaz de este punto para cargar ese registro, nadie tiene un consentimiento
-guardado que el `WHERE` pueda contar, así que la vista devuelve **cero filas** — no hay ningún
-testimonio que mostrar. El bloqueo dejó de ser de consentimiento legal y pasó a ser de datos — ver
-la nota más abajo, «Grant abierto».
-
-**Terminado cuando:** un testimonio no puede quedar visible desde el CRM sin que alguien haya
-cargado quién autorizó y cuándo.
+El `WHERE` de `web.testimonios` exige las tres columnas del trío cargadas y `consent_withdrawn_at`
+nulo — `elimportador-web` ya retiró la guarda de CI que grepeaba `testimonios` en `src/`, porque la
+protección se mudó a una cláusula que no se puede saltear. **La vista sigue devolviendo cero filas
+hoy** — no por falta de interfaz, sino porque todavía nadie cargó un testimonio real con
+consentimiento a través de ella. Ver la nota más abajo, «Grant abierto».
 
 ## 8. Purga de `web_events` y anonimización de `web_contact_requests` ✅ resuelto
 
@@ -243,11 +249,13 @@ Se aplican **sobre la base de producción**. Revisarlas antes, y correr `supabas
 primero.
 
 > **Grant abierto sobre `web.testimonios`, pero ya no depende de una guarda de CI.**
-> `20260902020000_web_grants_explicitos.sql` le da a `anon` `SELECT` sobre `web.testimonios`, que
-> expone nombre, ciudad y foto de clientes reales. `docs/LEGALES-BRIEF.md` P-18 está **cerrada**
-> (2026-09-11): el `WHERE` de la vista ahora exige consentimiento registrado, así que el grant
-> abierto ya no puede devolver a un cliente sin permiso — `elimportador-web` retiró la guarda de CI
-> que grepeaba `testimonios` en `src/` (`.github/workflows/ci.yml`, job `superficie`) porque la
-> protección se mudó a una cláusula que no se puede saltear en vez de a un grep que sí. Lo que
-> sigue faltando es la interfaz del punto 7: sin ella nadie tiene un registro que el `WHERE` pueda
-> contar, así que la vista devuelve cero filas — un bloqueo de datos, no de consentimiento.
+> `20260902020000_web_grants_explicitos.sql` le da a `anon` `SELECT` sobre `web.testimonios`.
+> `docs/LEGALES-BRIEF.md` P-18 y P-19 están **cerradas** (2026-09-11): el `WHERE` de la vista ahora
+> exige el trío de consentimiento cargado y `consent_withdrawn_at` nulo, y cada dato de alcance
+> (ciudad/vehículo/foto) sale `NULL` si su casilla está apagada — el grant abierto ya no puede
+> devolver a un cliente sin permiso ni más de lo que autorizó. `elimportador-web` retiró la guarda
+> de CI que grepeaba `testimonios` en `src/` (`.github/workflows/ci.yml`, job `superficie`) porque
+> la protección se mudó a una cláusula que no se puede saltear en vez de a un grep que sí. La
+> interfaz del punto 7 ya existe (`/configuracion/sitio-web/testimonios`, resuelto); lo que sigue
+> faltando es que alguien cargue ahí un testimonio real con consentimiento — hasta entonces la vista
+> sigue en cero filas, un bloqueo de datos, no de consentimiento ni de interfaz.

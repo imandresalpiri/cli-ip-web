@@ -13,7 +13,7 @@ igual que una real, y cuesta lo mismo que una omitida.
 
 | Quién         | Qué hace con esto                                                                             |
 | ------------- | --------------------------------------------------------------------------------------------- |
-| El dueño      | Contesta las preguntas `P-01…P-33`. De a una, en cualquier orden. La sección 11 es el tablero |
+| El dueño      | Contesta las preguntas `P-01…P-39`. De a una, en cualquier orden. La sección 11 es el tablero |
 | Quien redacte | Lee 3 → 4 → 5 antes de tocar la sección 6. Escribe solo lo que tenga respaldo                 |
 | El abogado    | Revisa la sección 5 y todo lo marcado `[fuera de alcance]`                                    |
 
@@ -464,6 +464,15 @@ cara de neutra.
 - **P-19** Si hay consentimiento, ¿cubre foto, nombre y ciudad juntos, y permite retirarlo?
   · respuesta: sí / no / parcial · bloquea: Privacidad §Datos de terceros
   · mientras siga abierta: ídem P-18.
+  > **Resuelta 2026-09-11, por diseño, no por respuesta del dueño.** La migración
+  > `20260911190000_web_testimonios_alcance_y_bucket.sql` (commit `2478379e`, `../ip`) agrega
+  > `consent_scope_city`, `consent_scope_vehicle` y `consent_scope_photo` — tres casillas
+  > independientes, `NOT NULL DEFAULT false` cada una — más `consent_withdrawn_at`, el retiro
+  > fechado. La respuesta es: **no en bloque, por dato** — un testimonio puede autorizar el
+  > vehículo y no la foto — **y sí, se puede retirar**, sin que eso borre quién autorizó
+  > originalmente ni cuándo. `web.testimonios` aplica esto en el `WHERE`/`SELECT`
+  > (`docs/SUPERFICIE-PUBLICA.md`): cada dato sale `NULL` si su casilla está apagada, y ninguna
+  > fila sale si el consentimiento se retiró.
 - **P-20** ¿En qué región están alojados el proyecto de Supabase y el despliegue de Vercel?
   · respuesta: dos nombres de región · bloquea: Privacidad §Transferencias
   · mientras siga abierta: se dice que hay proveedores en el exterior sin nombrar el país.
@@ -633,8 +642,16 @@ son pendientes técnicos, y esos van a `docs/ESTADO.md`, no acá.
   · respuesta: la cadena literal · bloquea: **las cinco páginas**, no solo esta
   · mientras siga abierta: la página muestra el aviso de dato faltante. Se carga en `web_settings`,
   no se escribe en el código.
+  > **Nota — "Datos del negocio".** El CRM también guarda razón social y NIT en `app_settings`
+  > (`company_legal_name`/`company_tax_id`), la fuente que usa para comprobantes de venta — un
+  > propósito distinto al de `web_settings.legal_business_name`/`tax_id`, que alimenta estas
+  > páginas legales. El formulario de `/configuracion/sitio-web` en el CRM muestra el valor de
+  > `app_settings` como referencia de solo lectura junto a cada campo, con un aviso si ambos
+  > existen y difieren, pero no los unifica: sigue sin quedar establecido si describen la misma
+  > empresa. No cambia la respuesta a P-27/P-28 — el valor que cuenta acá es el de `web_settings`.
 - **P-28** `[bloqueante]` ¿Cuál es el NIT? · respuesta: el número · bloquea: las cinco páginas
   · mientras siga abierta: ídem.
+  > Ver la nota bajo P-27 sobre "Datos del negocio" — aplica igual a este campo.
 - **P-29** `[bloqueante]` ¿Cuál es el domicilio legal, y coincide con `web.ajustes.direccion`?
   · respuesta: la dirección, y sí/no · bloquea: Aviso legal §Identificación
   · mientras siga abierta: se usa `direccion` de ajustes, que es la comercial.
@@ -745,48 +762,93 @@ home: Ley 453 art. 18 mira lo ofertado, no el pie de página.
 | `bloque-precio.tsx:12,18`                    | D-3 resuelta: ya exige `mostrarBob`, no solo `precioBob`                                                                                                              | Cuando se prenda `mostrar_bob`, el Bs que se muestre roza el art. 14 d, que pide el precio total en moneda nacional — revisarlo en ese momento, no antes       |
 | `tabla-tecnica.tsx:30`                       | `Código de título` con el valor crudo (`Salvage`, `Rebuilt`)                                                                                                          | La transparencia es el argumento del sitio; un término que el visitante no entiende no informa. Un glosario en `/como-funciona` lo resuelve sin tocar la ficha |
 
+### Las diez FAQ sembradas — qué afirma cada fila y qué la bloquea
+
+`web_faqs` se sembró con `is_published DEFAULT true`, así que sus diez filas quedaron visibles en
+`web.faqs` sin que nadie las revisara contra lo que este sitio puede sostener hoy —
+`20260911171500_web_faqs_despublicar_y_fix_comentario_revalidate.sql` (`../ip`) las despublicó a
+todas y cambió el `DEFAULT` a `false` (`docs/SUPERFICIE-PUBLICA.md`). Tabla completa, fuente
+`../ip/docs/DECISIONES.md` (2026-09-11, "`web_faqs` despublicada hasta revisión..."):
+
+| Fila(s) | Afirma                                                                       | Lo bloquea                                                                                                         |
+| ------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1, 7, 8 | Portal del cliente disponible hoy                                            | Fase 4, sin construir (§3.4/P-15); la home ya retiró esa promesa de su copy                                        |
+| 6       | Garantía de fábrica (vehículos de China)                                     | P-11 — sigue sin decidir si hay garantía alguna                                                                    |
+| 9       | «La garantía de participación no se pierde»                                  | P-04 — sigue sin responder si se devuelve el 100 % al perder la subasta                                            |
+| 1       | «Entre 8 y 12 semanas»                                                       | P-01 — no coincide con el plazo publicado en la home («45 a 70 días»), ninguno de los dos tiene hito definido      |
+| 2       | «Cotización cerrada con todo incluido»                                       | P-08/P-09 y P-10 — todavía no hay lista cerrada de qué incluye/excluye ni si puede subir                           |
+| 3       | «Buena parte del parque... entra así y queda impecable después de chapería»  | **P-36**, nueva — ninguna cifra ni evidencia del repositorio respalda ese resultado general                        |
+| 4       | «No hay un número escondido al final»                                        | **P-37**, nueva — garantía de transparencia que nada en el repositorio compromete ni audita                        |
+| 5       | «Verificamos que el vehículo... sea importable. Es lo primero que revisamos» | **P-38**, nueva — roza P-03/P-35 (qué paga el cliente antes del remate); el orden de verificación no está definido |
+| 10      | «Coordinamos la entrega en el departamento que le quede cómodo»              | **P-39**, nueva — no hay cobertura geográfica ni logística de entrega definida en el repositorio                   |
+
+El criterio no es "choca con una P bloqueante" — es que lo que el repositorio no respalda no está
+validado, tenga o no una pregunta numerada detrás. Las filas 1, 2, 6, 7, 8 y 9 ya tenían una P
+abierta que las cubre; las filas 3, 4, 5 y 10 no tenían ninguna, así que se abren cuatro nuevas
+desde el siguiente número libre (P-35 era la última usada — no se reciclan números):
+
+- **P-36** (fila 3) ¿Hay alguna proporción real (aunque sea aproximada) de vehículos con daño que
+  terminan en condición impecable, o hay que reformular la afirmación para no prometer un resultado
+  general? · respuesta: la proporción, o reformular · bloquea: la fila 3 de `web_faqs` (`/preguntas`)
+  · mientras siga abierta: esa fila sigue despublicada.
+- **P-37** (fila 4) ¿La empresa puede garantizar sin excepciones que el precio final coincide
+  siempre con el publicado, o la afirmación depende de qué incluye el precio (P-08/P-09) y hay que
+  acotarla? · respuesta: sin excepciones / depende, así · bloquea: la fila 4 de `web_faqs`
+  · mientras siga abierta: ídem.
+- **P-38** (fila 5) ¿La verificación de importabilidad ocurre efectivamente antes de cualquier
+  cobro al cliente (relacionado con P-03/P-35), o hay que corregir el orden que describe esta
+  respuesta? · respuesta: sí, antes / no, el orden real es este otro · bloquea: la fila 5 de
+  `web_faqs` · mientras siga abierta: ídem.
+- **P-39** (fila 10) ¿Hay cobertura de entrega confirmada en los nueve departamentos, o hay que
+  acotar la afirmación a las zonas donde realmente se coordina? · respuesta: cobertura nacional /
+  estas zonas · bloquea: la fila 10 de `web_faqs` · mientras siga abierta: ídem.
+
 ## 11. Índice de preguntas
 
 El cuerpo de la sección 6 es la fuente; esta tabla se deriva de él. Si se desincronizan, **manda el
 cuerpo**. Las respuestas se anotan bajo cada pregunta en su sección, no acá.
 
-| #    | Pregunta                                     | Página        | Bloq. | Estado     |
-| ---- | -------------------------------------------- | ------------- | ----- | ---------- |
-| P-01 | Hitos exactos del plazo de 45-70 días        | Términos      | ●     | abierta    |
-| P-02 | Causales que extienden ese plazo             | Términos      | ●     | abierta    |
-| P-03 | Qué paga el cliente antes del remate         | Términos      | ●     | respondida |
-| P-04 | Si no se gana, ¿se devuelve el 100 %?        | Términos      | ●     | abierta    |
-| P-05 | Plazo de esa devolución                      | Términos      |       | abierta    |
-| P-06 | ¿Hay contrato escrito?                       | Términos      | ●     | respondida |
-| P-07 | ¿Es de adhesión aprobado?                    | Términos      |       | abierta    |
-| P-08 | Qué incluye «Puesto en Bolivia»              | Términos      | ●     | abierta    |
-| P-09 | Qué queda fuera y paga el cliente            | Términos      | ●     | abierta    |
-| P-10 | ¿El rango puede subir después?               | Términos      |       | abierta    |
-| P-11 | ¿Hay garantía sobre el vehículo?             | Términos      |       | abierta    |
-| P-12 | ¿Puede desistir tras ganar la subasta?       | Términos      |       | abierta    |
-| P-13 | Retención de `web_events`                    | Privacidad    | ●     | respondida |
-| P-14 | Retención de `web_contact_requests`          | Privacidad    | ●     | respondida |
-| P-15 | ¿Se puede borrar un `visitor_token`?         | Privacidad    | ●     | respondida |
-| P-16 | Plazo de respuesta a un pedido de derechos   | Privacidad    |       | respondida |
-| P-17 | Quién lo ejecuta                             | Privacidad    |       | respondida |
-| P-18 | Consentimiento de los testimonios            | Privacidad    |       | cerrada    |
-| P-19 | Alcance de ese consentimiento                | Privacidad    |       | abierta    |
-| P-20 | Región de Supabase y Vercel                  | Privacidad    |       | abierta    |
-| P-21 | Qué lleva el `mensajePrearmado`              | Privacidad    |       | abierta    |
-| P-22 | Aviso al asesor que se va                    | Privacidad    |       | abierta    |
-| P-23 | ¿Renombrar la cookie o publicar `visitante`? | Cookies       | ●     | respondida |
-| P-24 | ¿Puede la política fijar un número de días?  | Cookies       |       | abierta    |
-| P-25 | ¿Se declara WCAG 2.2 AA?                     | Accesibilidad |       | respondida |
-| P-26 | Plazo de respuesta a una barrera             | Accesibilidad |       | respondida |
-| P-27 | Razón social exacta                          | Aviso legal   | ●     | abierta    |
-| P-28 | NIT                                          | Aviso legal   | ●     | abierta    |
-| P-29 | Domicilio legal                              | Aviso legal   | ●     | abierta    |
-| P-30 | Matrícula de comercio                        | Aviso legal   |       | abierta    |
-| P-31 | Titular del dominio                          | Aviso legal   | ●     | abierta    |
-| P-32 | Licencia de importador                       | Aviso legal   |       | abierta    |
-| P-33 | ¿Se aprueban los cinco slugs?                | Rutas         | ●     | abierta    |
-| P-34 | ¿Está disponible el contrato firmado?        | Términos      | ●     | respondida |
-| P-35 | Qué determina el anticipo en cada operación  | Términos      |       | abierta    |
+| #    | Pregunta                                     | Página               | Bloq. | Estado     |
+| ---- | -------------------------------------------- | -------------------- | ----- | ---------- |
+| P-01 | Hitos exactos del plazo de 45-70 días        | Términos             | ●     | abierta    |
+| P-02 | Causales que extienden ese plazo             | Términos             | ●     | abierta    |
+| P-03 | Qué paga el cliente antes del remate         | Términos             | ●     | respondida |
+| P-04 | Si no se gana, ¿se devuelve el 100 %?        | Términos             | ●     | abierta    |
+| P-05 | Plazo de esa devolución                      | Términos             |       | abierta    |
+| P-06 | ¿Hay contrato escrito?                       | Términos             | ●     | respondida |
+| P-07 | ¿Es de adhesión aprobado?                    | Términos             |       | abierta    |
+| P-08 | Qué incluye «Puesto en Bolivia»              | Términos             | ●     | abierta    |
+| P-09 | Qué queda fuera y paga el cliente            | Términos             | ●     | abierta    |
+| P-10 | ¿El rango puede subir después?               | Términos             |       | abierta    |
+| P-11 | ¿Hay garantía sobre el vehículo?             | Términos             |       | abierta    |
+| P-12 | ¿Puede desistir tras ganar la subasta?       | Términos             |       | abierta    |
+| P-13 | Retención de `web_events`                    | Privacidad           | ●     | respondida |
+| P-14 | Retención de `web_contact_requests`          | Privacidad           | ●     | respondida |
+| P-15 | ¿Se puede borrar un `visitor_token`?         | Privacidad           | ●     | respondida |
+| P-16 | Plazo de respuesta a un pedido de derechos   | Privacidad           |       | respondida |
+| P-17 | Quién lo ejecuta                             | Privacidad           |       | respondida |
+| P-18 | Consentimiento de los testimonios            | Privacidad           |       | cerrada    |
+| P-19 | Alcance de ese consentimiento                | Privacidad           |       | resuelta   |
+| P-20 | Región de Supabase y Vercel                  | Privacidad           |       | abierta    |
+| P-21 | Qué lleva el `mensajePrearmado`              | Privacidad           |       | abierta    |
+| P-22 | Aviso al asesor que se va                    | Privacidad           |       | abierta    |
+| P-23 | ¿Renombrar la cookie o publicar `visitante`? | Cookies              | ●     | respondida |
+| P-24 | ¿Puede la política fijar un número de días?  | Cookies              |       | abierta    |
+| P-25 | ¿Se declara WCAG 2.2 AA?                     | Accesibilidad        |       | respondida |
+| P-26 | Plazo de respuesta a una barrera             | Accesibilidad        |       | respondida |
+| P-27 | Razón social exacta                          | Aviso legal          | ●     | abierta    |
+| P-28 | NIT                                          | Aviso legal          | ●     | abierta    |
+| P-29 | Domicilio legal                              | Aviso legal          | ●     | abierta    |
+| P-30 | Matrícula de comercio                        | Aviso legal          |       | abierta    |
+| P-31 | Titular del dominio                          | Aviso legal          | ●     | abierta    |
+| P-32 | Licencia de importador                       | Aviso legal          |       | abierta    |
+| P-33 | ¿Se aprueban los cinco slugs?                | Rutas                | ●     | abierta    |
+| P-34 | ¿Está disponible el contrato firmado?        | Términos             | ●     | respondida |
+| P-35 | Qué determina el anticipo en cada operación  | Términos             |       | abierta    |
+| P-36 | Evidencia de "impecable después de chapería" | Preguntas frecuentes |       | abierta    |
+| P-37 | Sostener "no hay número escondido al final"  | Preguntas frecuentes |       | abierta    |
+| P-38 | Orden real de la verificación de importable  | Preguntas frecuentes |       | abierta    |
+| P-39 | Cobertura de entrega por departamento        | Preguntas frecuentes |       | abierta    |
 
 `●` bloquea su página.
 
@@ -815,8 +877,10 @@ que van a llegar días después de escrito esto.
    marcado `[fuera de alcance]` o `[sin verificar]` es exactamente lo que hay que llevarle.
 2. **Cargar `legal_business_name` y `tax_id` en `public.web_settings`** antes de publicar. Hoy están
    en NULL y las cinco páginas mostrarían el aviso de dato faltante.
-3. **P-18 está cerrada, pero los testimonios siguen sin poder construirse**: `web.testimonios`
-   devuelve cero filas hasta que exista la interfaz del punto 7 de `docs/PENDIENTES-CRM.md`.
+3. **P-18 y P-19 están cerradas, pero los testimonios siguen sin poder construirse**: la interfaz
+   del punto 7 de `docs/PENDIENTES-CRM.md` ya existe (`/configuracion/sitio-web/testimonios`,
+   resuelto); `web.testimonios` devuelve cero filas hasta que alguien cargue ahí un testimonio real
+   con consentimiento.
 4. **Decidir P-15 como producto, no como redacción.** Si no hay forma de borrar, o se construye, o
    la política declara un procedimiento manual con un responsable y un plazo reales.
 5. La política de cookies **se revisa en el mismo commit** que cualquier cambio que ponga, quite o

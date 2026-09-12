@@ -100,13 +100,20 @@ CREATE VIEW web.guias AS
     p.avatar_url AS autor_avatar,
     p.handle AS autor_handle
    FROM public.web_articles a
-     LEFT JOIN public.profiles p ON p.id = a.author_id
+     LEFT JOIN public.profiles p ON p.id = a.author_id AND p.is_public_profile
   WHERE a.is_published;
 ```
 
 Confirmado contra la definición real (`pg_get_viewdef`) en la base local del CRM, no contra la
 migración fuente — igual que `web.faqs`, `20260901030000_web_contenido.sql` (`../ip`) quedó
 aplastada en `supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio.
+
+**El join exige `is_public_profile` desde `20260911180000_web_articles_cover_storage.sql`.** Antes
+no lo exigía (a diferencia de `web.asesores`, que sí filtra por esa columna): la condición vivía
+solo del lado del CRM. Ahora está en el `JOIN`, no en un `WHERE`, así que no cambia la cardinalidad:
+una guía con autor asignado que **deja de ser público** sigue publicándose, solo que
+`autor`/`autor_avatar`/`autor_handle` salen `NULL` — el mismo tratamiento que una guía sin autor
+asignado.
 
 | Columna           | De dónde sale         | Por qué es pública / nota                                                                                                                                                                                                                                     |
 | ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -152,30 +159,39 @@ HTML lo que el proyecto no agrega sin discutirlo). Se reportó, el dueño deleg�
 ```sql
 CREATE VIEW web.testimonios AS
  SELECT client_name AS cliente,
-    city AS ciudad,
+    CASE WHEN consent_scope_city THEN city ELSE NULL END AS ciudad,
     quote AS texto,
-    vehicle_label AS vehiculo,
-    photo_url AS foto,
+    CASE WHEN consent_scope_vehicle THEN vehicle_label ELSE NULL END AS vehiculo,
+    CASE WHEN consent_scope_photo THEN photo_url ELSE NULL END AS foto,
     sort_order AS orden
    FROM public.web_testimonials t
-  WHERE is_published;
+  WHERE is_published
+    AND consent_given_by IS NOT NULL
+    AND consent_given_at IS NOT NULL
+    AND consent_channel IS NOT NULL
+    AND consent_withdrawn_at IS NULL;
 ```
 
-Confirmado contra `pg_get_viewdef` en la base local, documentado ahora junto con `guias` porque
-ninguna de las dos estaba en este archivo — no se construyó ninguna sección nueva sobre esta vista,
-sigue bloqueada por P-18 (consentimiento, `docs/LEGALES-BRIEF.md`) y por la guarda de CI que falla
-si aparece una consulta a `testimonios` en `src/` (`docs/ESTADO.md`, «Guarda nueva en CI»).
+Confirmado contra la migración fuente (`20260911190000_web_testimonios_alcance_y_bucket.sql`,
+`../ip`), que reescribió esta vista para el alcance granular del consentimiento. No se construyó
+ninguna sección nueva sobre esta vista: `docs/LEGALES-BRIEF.md` P-18 y P-19 (consentimiento y su
+alcance) están cerradas, y la guarda de CI que fallaba ante cualquier consulta a `testimonios` en
+`src/` ya se retiró (`docs/PENDIENTES-CRM.md`, punto 7). Lo que falta hoy es que exista al menos un
+testimonio real cargado con consentimiento — la vista devuelve cero filas mientras tanto.
 
-| Columna    | De dónde sale                  | Por qué es pública / nota                                                     |
-| ---------- | ------------------------------ | ----------------------------------------------------------------------------- |
-| `cliente`  | `web_testimonials.client_name` | Dato de una persona real — es lo que P-18 tiene que confirmar antes de leerse |
-| `ciudad`   | `city`                         | Ídem                                                                          |
-| `texto`    | `quote`                        | —                                                                             |
-| `vehiculo` | `vehicle_label`                | Texto libre, no un FK a `web.vehiculos`                                       |
-| `foto`     | `photo_url`                    | Nullable                                                                      |
-| `orden`    | `sort_order`                   | Sin `ORDER BY` en la vista                                                    |
+| Columna    | De dónde sale                  | Por qué es pública / nota                                                                                   |
+| ---------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `cliente`  | `web_testimonials.client_name` | Sin casilla de alcance, a propósito: se publica tal como se carga (iniciales, si eso es lo que se autorizó) |
+| `ciudad`   | `city`                         | `NULL` si `consent_scope_city` está apagada, aunque `city` tenga valor cargado                              |
+| `texto`    | `quote`                        | Sin casilla de alcance: sin texto no hay testimonio que mostrar                                             |
+| `vehiculo` | `vehicle_label`                | Texto libre, no un FK a `web.vehiculos`. `NULL` si `consent_scope_vehicle` está apagada                     |
+| `foto`     | `photo_url`                    | `NULL` si `consent_scope_photo` está apagada, además de nullable en origen                                  |
+| `orden`    | `sort_order`                   | Sin `ORDER BY` en la vista                                                                                  |
 
-**Condición de publicación:** una sola — `web_testimonials.is_published`.
+**Condición de publicación:** cinco a la vez — `web_testimonials.is_published`, el trío de
+consentimiento cargado (`consent_given_by`/`consent_given_at`/`consent_channel`) y
+`consent_withdrawn_at` nulo. `ciudad`/`vehiculo`/`foto` tienen además su propia casilla de alcance,
+independiente entre sí: un testimonio puede autorizar el vehículo y no la foto.
 
 ### `web.faqs`
 
@@ -198,12 +214,31 @@ migración fuente — `20260901030000_web_contenido.sql` (`../ip`) quedó aplast
 | `orden`     | `sort_order`  | Orden de aparición. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                               |
 
 **Condición de publicación:** una sola — `web_faqs.is_published`. No hay condición de fecha ni de
-rol: a diferencia de `web.guias` (que exige autor publicado) o `web.testimonios` (bloqueada por
-P-18), una FAQ publicada sale sin más filtro.
+rol: a diferencia de `web.guias` (que exige autor publicado) o `web.testimonios` (cinco
+condiciones), una FAQ publicada sale sin más filtro.
+
+**`is_published` nace en `false` desde `20260911171500_web_faqs_despublicar_y_fix_comentario_revalidate.sql`**
+(antes `true`, que es como se sembraron las diez FAQ de ejemplo). Una pregunta nueva no se publica
+sola, mismo criterio que ya tenía `web_articles`; esa misma migración despublicó las diez filas
+sembradas, que siguen así hasta que el dueño las revise (`docs/LEGALES-BRIEF.md` §10).
 
 La vista corre con los permisos de su dueño, igual que el resto de `web` — ver la nota al principio
 de este documento. `anon` tiene `SELECT` directo, verificado contra `information_schema` en la base
 local.
+
+## Storage
+
+Dos buckets de Supabase Storage por fuera de `catalog`/`office`, ambos de 5 MB y solo
+`webp`/`jpeg`/`png`:
+
+| Bucket             | `public` | Policy `select` para `public`/`anon` | Qué guarda                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | -------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web-articles`     | `true`   | Sí — listable                        | Portadas de guía (`web.guias.portada`), nombradas por hash de contenido. Bucket propio y no compartido con `catalog`/`office` para que el refcount de huérfanos de uno no borre un objeto que el otro sigue usando                                                                                                                                                                       |
+| `web-testimonials` | `true`   | **No** — solo `admin`/`owner` listan | Fotos de testimonio (`web.testimonios.foto`). `public = true` en el bucket sigue sirviendo sin sesión la URL directa de un objeto conocido (necesario para `next/image`), pero sin la policy de `select` a `public`, `list()` del bucket devuelve vacío para cualquiera que no sea admin/owner — son caras de clientes reales, no material de catálogo, y no tienen que poder enumerarse |
+
+Ambos con escritura (`insert`/`update`/`delete`) restringida a `admin`/`owner` vía
+`public.get_my_role()`. Fuente: `20260911180000_web_articles_cover_storage.sql` y
+`20260911190000_web_testimonios_alcance_y_bucket.sql` (`../ip`).
 
 ---
 
