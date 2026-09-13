@@ -90,7 +90,13 @@ jobs:
           # src/ y esto vive en next.config.ts. picsum.photos (agregado para
           # probar avatares contra el seed local) ya reapareció dos veces
           # después de revertirse — de ahí este paso.
-          PERMITIDOS="**.supabase.co"
+          #
+          # picsum.photos está permitido porque en next.config.ts solo entra
+          # al array dentro de `if (process.env.NODE_ENV === 'development')`:
+          # el build de producción nunca lo agrega. Este grep no distingue esa
+          # condición (lee el texto del archivo, no lo ejecuta), así que si
+          # picsum.photos aparece sin ese `if` alrededor, revisalo a mano.
+          PERMITIDOS="**.supabase.co picsum.photos"
           HOSTS=$(grep -oP "hostname:\s*'\K[^']+" next.config.ts || true)
           for host in $HOSTS; do
             ok=false
