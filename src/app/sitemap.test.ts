@@ -36,4 +36,26 @@ describe('sitemap', () => {
     expect(urlsDeAsesores).toHaveLength(0)
     expect(rutas.some((ruta) => ruta.url.includes('sin-asesores-publicados'))).toBe(false)
   })
+
+  // El pie enlaza a /mi-vehiculo desde esta sesión: el candado de que esa ruta
+  // se mantenga fuera de los buscadores pasa a depender de que nadie la sume acá
+  // por accidente, no solo de que nadie borre el `disallow` de robots.ts.
+  it('nunca incluye /mi-vehiculo, aunque el pie enlace a esa ruta', async () => {
+    const rutas = await sitemap()
+    expect(rutas.some((ruta) => ruta.url.includes('/mi-vehiculo'))).toBe(false)
+  })
+})
+
+describe('robots del acceso de cliente', () => {
+  it('robots.ts sigue excluyendo /mi-vehiculo por completo', async () => {
+    const { default: robots } = await import('./robots')
+    const { rules } = robots()
+    const regla = Array.isArray(rules) ? rules[0] : rules
+    expect([regla?.disallow].flat()).toContain('/mi-vehiculo')
+  })
+
+  it('el layout de /mi-vehiculo sigue exportando robots: noindex, nofollow', async () => {
+    const { metadata } = await import('./mi-vehiculo/layout')
+    expect(metadata.robots).toMatchObject({ index: false, follow: false })
+  })
 })

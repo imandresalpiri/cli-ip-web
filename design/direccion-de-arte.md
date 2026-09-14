@@ -201,6 +201,17 @@ sobre 148 lotes es una interfaz que hay que mantener sin resolver un problema qu
 tres columnas —Inventario, La empresa, Legal— con `PAGINAS_LEGALES` como fuente única. Barra final
 con el año y, mientras `web.ajustes` no traiga los datos, «Razón social y NIT pendientes de carga».
 
+**Acceso de clientes**, franja propia entre las columnas y la barra final — ni una cuarta columna
+de enlaces ni un ítem metido en Legal: es una acción, no una categoría de contenido, y confundirla
+con cualquiera de las dos naves existentes (`nav-principal.tsx`, la de producto; `Legal`, la de las
+cinco páginas) le cuesta al cliente el único momento en que entra al sitio buscando una cosa
+concreta. Caja `border-(--color-noche-borde)` con `rounded-(--radius-panel)`, `flex-col` en móvil y
+fila en `sm:`: a la izquierda la etiqueta «Acceso de clientes» más «Con el código y la clave que te
+dio tu asesor.» en `dato`/`--sobre-tinta`; a la derecha el mismo botón fantasma del hero
+(`border-(--cota)`, `hover:bg-noche-media/40`, `h-12`) con el texto «Entrá a ver tu vehículo», a
+`/mi-vehiculo`. Sin ícono: el texto solo ya lo distingue de las columnas de enlaces sueltos. Se ve
+igual con `ajustes` en null — no depende de ningún dato de `web.ajustes`.
+
 ### `/` — Home
 
 - **Hero partido en dos**, `flex-wrap`. Izquierda: banda sólida `--color-tinta`, regla roja de 5px,

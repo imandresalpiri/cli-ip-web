@@ -126,6 +126,32 @@ function LogoYDescripcion({ ajustes }: { ajustes: Ajustes | null }) {
   )
 }
 
+/**
+ * Franja propia, ni cuarta columna de enlaces ni ítem de Legal: es una acción,
+ * no una categoría de contenido, y mezclarla con cualquiera de las dos naves
+ * existentes (la principal de producto, la de las cinco páginas legales) le
+ * cuesta al cliente el único momento en que entra al sitio buscando una cosa
+ * concreta — el código y la clave que le dictó su asesor por teléfono.
+ */
+function AccesoClientes() {
+  return (
+    <div className="border-noche-borde rounded-(--radius-panel) flex flex-col items-start gap-4 border p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="etiqueta text-(--sobre-tinta)!">Acceso de clientes</p>
+        <p className="dato text-(--sobre-tinta) mt-1">
+          Con el código y la clave que te dio tu asesor.
+        </p>
+      </div>
+      <Link
+        href="/mi-vehiculo"
+        className="etiqueta hover:bg-noche-media/40 border-(--cota) flex h-12 shrink-0 items-center justify-center border px-6 text-(--sobre-tinta)!"
+      >
+        Entrá a ver tu vehículo
+      </Link>
+    </div>
+  )
+}
+
 function BarraFinal({ ajustes }: { ajustes: Ajustes | null }) {
   return (
     <div className="border-noche-borde dato text-(--sobre-tinta) flex flex-col gap-2 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -155,6 +181,7 @@ export function Pie({ ajustes }: { ajustes: Ajustes | null }) {
             <Columna columna={COLUMNA_LEGAL} />
           </div>
         </div>
+        <AccesoClientes />
         <BarraFinal ajustes={ajustes} />
       </div>
     </footer>

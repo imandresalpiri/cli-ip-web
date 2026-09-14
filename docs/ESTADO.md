@@ -6,6 +6,39 @@
 
 **Última actualización:** 2026-09-14
 
+**El pie enlaza al acceso de cliente, esta sesión.** `secciones/global/pie.tsx` gana
+`AccesoClientes`, una franja propia entre las tres columnas y la barra final — no una cuarta
+columna de enlaces ni un ítem sumado a Legal: mezclarla con cualquiera de las dos naves existentes
+(la principal de producto, la de las cinco páginas legales) le hubiera costado al cliente el único
+momento en que entra al sitio buscando una cosa concreta. Caja con el mismo botón fantasma del hero
+de home (`border-(--cota)`, `hover:bg-noche-media/40`) a `/mi-vehiculo`, texto «Entrá a ver tu
+vehículo» — reutiliza el vocabulario «código»/«clave» que ya usa `FormularioIngreso`. Server
+Component puro, sin dato de `web.ajustes`: se ve igual con `ajustes` en `null`. Documentado en
+`design/direccion-de-arte.md` (sección «Chrome global») antes de construirse, como pide la skill
+`seccion`.
+
+- **Barrido de que no quede otro camino hacia `/mi-vehiculo` fuera del que pide `.claude/rules/
+portal.md`.** `sitemap.ts` nunca lo listó (no hay `deLegales`/`deVehiculos`/etc. que lo toque);
+  `robots.ts` ya lo excluía con `disallow: '/mi-vehiculo'`; el `layout.tsx` del segmento ya exportaba
+  `robots: { index: false, follow: false }`; y los cuatro route handlers del portal
+  (`acceso`, `nueva-clave`, `salida`, `documentos/[id]`) no exponen `GET` salvo el último, que exige
+  la cookie de sesión y no es contenido indexable — los cuatro viven bajo `/mi-vehiculo`, así que el
+  mismo `disallow` de prefijo ya los cubre. Nada de esto cambió: se confirmó, no se tocó.
+- **Candado nuevo en `src/app/sitemap.test.ts`.** Un test que falla si `/mi-vehiculo` aparece alguna
+  vez en el sitemap y dos más que fallan si `robots.ts` deja de traer `disallow: '/mi-vehiculo'` o
+  si el layout del portal pierde su `robots: { index: false, follow: false }` — el candado que pedía
+  el prompt, no una búsqueda de la palabra en el HTML.
+- **`/legales/cookies` sigue diciendo la verdad.** Revisado a mano: ninguna de sus siete secciones
+  describe cómo se llega al acceso de cliente, solo qué cookies pone y para qué — un enlace nuevo en
+  el pie no vuelve falsa ninguna oración.
+- **Verificado a mano** contra `pnpm dev`: `/robots.txt` servido con `Disallow: /mi-vehiculo`,
+  `<meta name="robots" content="noindex, nofollow"/>` en el HTML de `/mi-vehiculo`, `/sitemap.xml`
+  sin ninguna coincidencia de «mi-vehiculo», y capturas de Playwright del pie en escritorio (1440px)
+  y 390px — la franja se distingue de las tres columnas sin depender de leer el texto, y no rompe a
+  ancho de teléfono.
+  `pnpm lint && typecheck && test (259 tests, 4 nuevos) && build && presupuesto` en verde;
+  `/mi-vehiculo` se mantiene dinámico (`ƒ`) y en 52 KB de JS, sin JavaScript propio nuevo.
+
 **El número de lote y el VIN parcial se retiran de la vitrina, esta sesión.** Pedido explícito del
 dueño: ni uno ni otro llegan más al HTML ni al payload de Flight de ninguna ruta. `lote` y
 `vinParcial` salieron enteros de `Vehiculo` (las tres variantes) y de `entities/vehiculo/mapper.ts`
