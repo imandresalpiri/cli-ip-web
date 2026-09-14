@@ -70,3 +70,24 @@ export function storagePathDeDocumento(documentoId: string): string {
   if (!path) throw new Error(`No se encontró storage_path para el documento ${documentoId}.`)
   return path
 }
+
+/**
+ * Primera función de ESCRITURA de este archivo (`docs/DECISIONES.md`,
+ * 2026-09-14, "Consecuencia"): el test 3 de `.claude/rules/portal.md`
+ * bloquea `IPV-TRABA` con cinco intentos fallidos reales y tiene que
+ * devolverlo a su estado sembrado entre corridas, o la segunda corrida (o un
+ * reintento de CI) lo encontraría todavía bloqueado 15 minutos. El mismo
+ * razonamiento del comentario de arriba aplica sin cambios: sigue sin ser el
+ * sitio quien escribe, es el arnés contra su propia base local, deshaciendo
+ * lo que él mismo hizo.
+ *
+ * `codigoAcceso` es siempre un literal fijo del propio test, igual que en
+ * las funciones de lectura de arriba.
+ */
+export function resetearAccesoPortal(codigoAcceso: string): void {
+  consultarValor(`
+    update public.lead_portal_access
+       set failed_attempts = 0, locked_until = null
+     where access_code = '${codigoAcceso}'
+  `)
+}

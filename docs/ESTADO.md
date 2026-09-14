@@ -6,6 +6,25 @@
 
 **Última actualización:** 2026-09-14
 
+**Fase 4d, tercera parte y última: test 3 de `.claude/rules/portal.md`, esta sesión —
+`portal-bloqueo.spec.ts`.** El usuario agregó el séptimo acceso del lado del CRM
+(`c0000000-...-0034` / `IPV-TRABA` / `trabame1`, `../ip/supabase/seed/08_web_publica.sql`,
+dedicado en exclusiva a este test). El spec bloquea con **cinco intentos fallidos reales** vía la
+app (nunca escribiendo `failed_attempts` a mano) y confirma que el sexto, con la clave CORRECTA,
+también falla — `web.portal_login()` chequea `locked_until` antes de comparar la clave, así que el
+propio quinto intento se ve igual que los cuatro anteriores; la única señal observable es el efecto
+sobre el sexto. De paso confirma, sobre un bloqueo producido en vivo (no sembrado como el de
+`IPV-BLQD2` en el test 2), que la respuesta es indistinguible de una clave incorrecta corriente.
+`e2e/portal-db.ts` suma su primera función de escritura, `resetearAccesoPortal()`, llamada en
+`beforeEach` **y** `afterEach`: al empezar por si una corrida anterior se cortó a mitad del quinto
+intento y dejó el acceso bloqueado (sin este reseteo de arranque, la suite entera quedaría 15
+minutos sin poder correr), al terminar para que la siguiente corrida encuentre todo limpio.
+Verificado: la suite completa del portal (11 tests, `escritorio` + `móvil`) corrió dos veces
+seguidas en verde, y una tercera vez tras bloquear `IPV-TRABA` a mano y matar el proceso sin dejarlo
+correr `afterEach` — la corrida siguiente se recuperó sola, sin esperar los 15 minutos.
+
+**Los cinco Playwright que pide `.claude/rules/portal.md` (fase 4d) están completos.**
+
 **Fase 4d, segunda parte: test 5 de `.claude/rules/portal.md`, esta sesión —
 `portal-documento-oculto.spec.ts`.** El «Checklist de alistamiento» de la F-150 de `IPV-PRUEB`
 (`is_client_visible=false`, tipo permitido, ya sembrado) no aparece en el expediente, y pedirlo por
@@ -24,17 +43,6 @@ lee de `public.vehicle_documents` con el mismo mecanismo que ya usa `scripts/ver
 (`SUPABASE_DB_URL` + `psql`). Por qué esto no choca con `superficie-publica.md` ni con la regla de
 no tocar `public`, y por qué el mismo criterio habilita también la escritura que va a necesitar el
 test 3, en `docs/DECISIONES.md`, 2026-09-14.
-
-**Pausado, esperando al usuario: test 3 (fase 4d, tercera parte) necesita un séptimo acceso de
-prueba, y no lo agrego yo.** El test («cinco intentos fallidos bloquean, y el sexto con la clave
-CORRECTA también falla mientras dure el bloqueo») no puede usar ninguno de los seis accesos
-sembrados —bloquear uno de los cinco normales los rompe 15 minutos para el resto de la suite, y
-`IPV-BLQD2` ya está permanentemente bloqueado para el test 2—, así que hace falta un séptimo código,
-normal y habilitado, dedicado solo a este test. El usuario pidió explícitamente pararse acá y
-pedírselo a él: lo agrega del lado del CRM (`../ip/supabase/seed/08_web_publica.sql`), no esta
-sesión. El test en sí ya está diseñado (bloquear con 5 intentos reales vía la app, afirmar el
-bloqueo con clave correcta e incorrecta, y devolver `failed_attempts`/`locked_until` a su estado
-inicial con `portal-db.ts` al terminar) y se escribe apenas exista el código.
 
 **Fase 4d, primera parte: tests 1, 2 y 4 de `.claude/rules/portal.md`, esta sesión.** Los tres
 viven en `e2e/`: `portal-ingreso.spec.ts` (código+clave válidos ven su propio expediente —F-150 y
