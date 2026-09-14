@@ -4,7 +4,24 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-12
+**Última actualización:** 2026-09-13
+
+**«Última actualización visible» ya no es indistinguible de «Estado actual», esta sesión.** Las
+dos cajas de `FaseActual` (`features/portal/componentes/fase-actual.tsx`) compartían fondo, tamaño
+y etiqueta — distinguirlas dependía de leer el texto. Ahora la de «Última actualización visible»
+apaga el color en vez de prender uno de alerta: etiqueta y título pasan de `--color-tinta`/`carbon`
+a `--tenue` (el mismo gris que ya usaban la fecha y la descripción ahí abajo), más una franja
+izquierda en `--linea` — el mismo token con el que `LineaTiempo` marca cada hito, porque es
+literalmente el hito más reciente de esa lista, mostrado por adelantado. Ningún token nuevo, y sin
+`--color-aviso`: no es una advertencia, es una actualización real que todavía no llegó. Verificado
+a mano con `pnpm dev` + Playwright headless contra `IPV-HDN29` (cae siempre a este caso: su Jeep
+Grand Cherokee está en «Reservado», sin `client_label`) e `IPV-PRUEB` (para el «Estado actual» de
+comparación) — capturas de las dos cajas una junto a la otra, sin errores de consola. Detalle y
+alternativas descartadas (`--color-aviso`, `--cota`) en `docs/DECISIONES.md`, 2026-09-13.
+
+**Pendiente, del prompt siguiente (sigue sin tocarse):** los cinco Playwright que pide
+`.claude/rules/portal.md` (fase 4d) — `e2e/` no se tocó en esta sesión tampoco, por instrucción
+explícita del usuario.
 
 **Fase 4, cuarta parte: descarga de documentos (fase 4c), construida (esta sesión).**
 `GET /mi-vehiculo/documentos/[id]` firma la URL del bucket privado, la consume ella misma con

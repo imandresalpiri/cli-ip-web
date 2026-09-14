@@ -26,10 +26,21 @@ export function FaseActual({ vehiculo }: { vehiculo: VehiculoExpediente }) {
   }
 
   if (estado.tipo === 'ultima_del_historial') {
+    // Antes era la misma caja pixel por pixel que «Estado actual» (mismo
+    // fondo, misma etiqueta, mismo tamaño): distinguirla dependía de leer el
+    // texto, y en un vistazo se confundían. Acá no hay tono de alerta que
+    // pedir prestado — --color-aviso es literalmente "advertencia" y esto no
+    // es una mala noticia, es una foto del pasado. La señal es apagar el
+    // color en vez de encenderlo: etiqueta y título pasan de --color-tinta/
+    // carbon (vivo, el de "ahora") a --tenue (el mismo gris que ya usan la
+    // fecha y la descripción acá abajo) más una franja izquierda en --linea,
+    // el mismo token con el que `LineaTiempo` marca cada hito — es
+    // literalmente el hito más reciente de esa lista, mostrado por
+    // adelantado.
     return (
-      <div className="rounded-(--radius-panel) bg-papel-hondo p-4">
-        <p className="etiqueta">Última actualización visible</p>
-        <p className="mt-1 text-lg font-semibold text-carbon">{estado.nombre}</p>
+      <div className="rounded-(--radius-panel) border-(--linea) border-l-4 bg-papel-hondo p-4">
+        <p className="etiqueta text-(--tenue)">Última actualización visible</p>
+        <p className="mt-1 text-lg font-semibold text-(--tenue)">{estado.nombre}</p>
         <p className="dato mt-1 text-(--tenue)">{formatearFechaLegal(estado.fecha)}</p>
         {estado.descripcion ? <p className="mt-2 text-(--tenue)">{estado.descripcion}</p> : null}
         <p className="mt-3 text-(--tenue)">{PROXIMA_ACTUALIZACION}</p>

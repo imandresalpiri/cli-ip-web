@@ -1417,3 +1417,31 @@ espacio de búsqueda chico que proteger, a diferencia del código de acceso.
 sí devuelven la misma respuesta (mismo `404`, mismo cuerpo vacío) pero no necesariamente el mismo
 tiempo — no hace falta, porque ninguno de esos caminos expone información que valga la pena
 cronometrar.
+
+## 2026-09-13 — «Última actualización visible» se distingue de «Estado actual» apagando el color, no con un tono de alerta
+
+**Contexto:** `FaseActual` (`fase-actual.tsx`) tiene tres ramas — sin información, último hito de
+`linea_tiempo` cuando la fase actual no está marcada visible, y la fase actual visible — pero las
+dos últimas compartían exactamente la misma caja: mismo `bg-papel-hondo`, mismo tamaño, misma
+`etiqueta` en `--color-tinta`. Distinguir «esto es de hace dos semanas» de «esto es de hoy»
+dependía de leer el texto de la etiqueta, y en un vistazo rápido se confundían — con IPV-HDN29 (el
+quinto acceso de prueba del portal, ver `../ip/docs/DECISIONES.md` del CRM,
+2026-09-12 «Quinto acceso de prueba del portal») como caso reproducible: su Jeep Grand Cherokee
+está en «Reservado», sin `client_label`, y cae siempre a este caso.
+**Decisión:** la caja de «Última actualización visible» apaga el color en vez de prender uno de
+alerta: la etiqueta y el título pasan de `--color-tinta`/`carbon` (el tono "vivo" que sigue usando
+«Estado actual») a `--tenue` — el mismo gris que la fecha y la descripción ya usaban ahí abajo — más
+una franja izquierda en `--linea`, el mismo token con el que `LineaTiempo` marca cada hito
+individual: es literalmente el hito más reciente de esa lista, mostrado por adelantado, así que
+toma prestado su lenguaje visual en vez de inventar uno.
+**Alternativas:** `--color-aviso` (el ámbar de `CajaAviso`/`FormularioIngreso`) — descartado
+explícitamente: ese token significa "advertencia", y no lo es — es una actualización real que
+todavía no llegó, no una mala noticia. `--cota` para la franja izquierda — descartado:
+`design/tokens.css` documenta que `--cota` es el borde de un elemento CON el que se interactúa
+(`select`, `input`, chip) y pide explícitamente no usarlo como separador de contenido decorativo;
+`--linea` es el token correcto para eso y además es el que ya usa `LineaTiempo`.
+**Consecuencia:** verificado a mano contra la base local (`IPV-HDN29` para el caso apagado,
+`IPV-PRUEB` para «Estado actual» de comparación, ambos con `pnpm dev` + Playwright headless): las
+dos cajas se distinguen a simple vista sin leer el texto. Ningún token nuevo — los cuatro que se
+usan (`--tenue`, `--linea`, `--color-tinta`, `carbon`) ya existían y ya se usaban en este mismo
+componente o en `LineaTiempo`.
