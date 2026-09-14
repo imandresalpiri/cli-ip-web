@@ -6,6 +6,21 @@
 
 **Última actualización:** 2026-09-14
 
+**`pnpm test:e2e:portal`, esta sesión: los cinco Playwright del portal corren reproducibles con un
+solo comando.** `scripts/portal-e2e.mjs` encadena, contra una base local limpia, lo que antes era
+manual en dos repositorios: `supabase db reset` y `pnpm seed:storage` en el CRM (ruta de
+`RUTA_CRM`, default `../ip`), después los cinco specs acá. Antes de tocar nada resuelve la base
+real del CRM con `supabase status` y aborta si su host no es `127.0.0.1`/`localhost` — sin
+bypass —, imprime qué va a destruir y exige escribir `si` a mano (`--si` salta solo esa
+confirmación, nunca el chequeo de host). Detalle y alternativas descartadas en
+`docs/DECISIONES.md`, 2026-09-14. Verificado: dos corridas completas desde cero, 11/11 en verde las
+dos veces, y una tercera con `RUTA_CRM` apuntando a un directorio inexistente, que abortó con el
+mensaje esperado sin tocar la base. **Esto no es la barandilla de CI** — los cinco specs siguen
+excluidos de `.github/workflows/ci.yml`, pendientes de que este repositorio tenga remoto
+(`docs/LANZAMIENTO.md` §8). No corre `recorrido-contacto.spec.ts` (escribe contra Supabase real) ni
+`recorrido-asesor.spec.ts` (roto por la deuda preexistente ya anotada más abajo, "Encontrado de
+paso, sin tocar").
+
 **Fase 4d, tercera parte y última: test 3 de `.claude/rules/portal.md`, esta sesión —
 `portal-bloqueo.spec.ts`.** El usuario agregó el séptimo acceso del lado del CRM
 (`c0000000-...-0034` / `IPV-TRABA` / `trabame1`, `../ip/supabase/seed/08_web_publica.sql`,

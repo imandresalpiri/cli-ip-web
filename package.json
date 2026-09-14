@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:portal": "node scripts/portal-e2e.mjs",
     "presupuesto": "next build && node scripts/presupuesto.mjs",
     "superficie": "bash scripts/verificar-superficie.sh",
     "contrato": "node scripts/verificar-contrato.mjs",

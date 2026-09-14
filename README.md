@@ -36,7 +36,32 @@ pnpm superficie         # las cuatro verificaciones de seguridad
 pnpm contrato           # nombres y orden de parámetros de los RPC de web, contra SUPABASE_DB_URL
 pnpm gen:types          # tipos del esquema web, contra el proyecto de PRODUCCIÓN (requiere login del CLI)
 pnpm gen:types:local    # lo mismo, contra la base LOCAL del CRM (requiere SUPABASE_DB_URL exportada)
+pnpm test:e2e:portal    # los cinco Playwright de .claude/rules/portal.md, de punta a punta — ver abajo
 ```
+
+### `pnpm test:e2e:portal` — los cinco tests del portal, reproducibles
+
+Encadena, en un solo comando, lo que antes se hacía a mano en dos repositorios: `supabase db reset`
+y `pnpm seed:storage` en el CRM, después los cinco Playwright de `.claude/rules/portal.md` acá,
+contra esa base ya limpia.
+
+```bash
+pnpm test:e2e:portal                            # busca el CRM en ../ip
+RUTA_CRM=/otra/ruta/ip pnpm test:e2e:portal      # o donde esté clonado
+pnpm test:e2e:portal -- --si                     # salta la confirmación interactiva
+```
+
+`supabase db reset` **borra**. El comando primero resuelve la base real del CRM con
+`supabase status` y aborta si su host no es `127.0.0.1`/`localhost` — sin excepción, sin bandera
+que lo salte. Después imprime qué va a destruir y pide escribir `si` a mano antes de tocar nada;
+`--si` existe solo para saltar ese paso interactivo cuando ya se decidió, nunca el chequeo de host.
+Detalle y por qué se eligió confirmación interactiva y no solo una bandera, en el encabezado de
+`scripts/portal-e2e.mjs`.
+
+No corre los `recorrido-*.spec.ts`: `recorrido-contacto.spec.ts` escribe contra Supabase real (no
+tiene sentido en un runner que resetea la base local) y `recorrido-asesor.spec.ts` está roto por
+una deuda preexistente sin relación con el portal (`docs/ESTADO.md`, "Encontrado de paso, sin
+tocar"). CI sigue sin correr esto — ver `docs/LANZAMIENTO.md` §8.
 
 ## Por dónde empezar a leer
 

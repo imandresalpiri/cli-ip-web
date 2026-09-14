@@ -1599,3 +1599,39 @@ razonamiento aplica sin cambios (sigue sin ser el sitio quien escribe, es el arn
 base local, deshaciendo lo que él mismo hizo). `idDocumentoPorTipo`/`storagePathDeDocumento` son las
 dos únicas funciones hoy; ambas de solo lectura, con interpolación de literales fijos del propio
 test, nunca de una respuesta HTTP.
+
+## 2026-09-14 — `pnpm test:e2e:portal` pide confirmación interactiva, no una bandera, antes de `supabase db reset`
+
+**Contexto:** los cinco Playwright del portal (arriba) necesitan una base local reseteada y
+sembrada, y hasta ahora eso era una secuencia manual en dos repositorios (`supabase db reset` +
+`pnpm seed:storage` en `../ip`, después `pnpm test:e2e` acá) que nadie dejaba escrita —
+`docs/LANZAMIENTO.md` §8 lo señala como pendiente. `scripts/portal-e2e.mjs` la encadena en un solo
+comando. El problema: `supabase db reset` BORRA la base a la que apunte, y aunque en la práctica el
+CLI de Supabase resetea siempre el stack local salvo que se le pase `--linked` explícito (que este
+script nunca pasa), la consecuencia de equivocarse de base algún día es lo bastante grave —
+destruir datos reales— como para no depender solo de ese comportamiento por defecto.
+
+**Decisión:** dos capas, no una. (1) Barandilla dura, sin bypass: el script resuelve la base real
+del CRM con `supabase status` (nunca confía en una variable que alguien pudo dejar mal exportada) y
+aborta si el host no es `127.0.0.1`/`localhost` — el mismo criterio que ya usa
+`scripts/seed-storage-fixtures.ts` del CRM sobre `NEXT_PUBLIC_SUPABASE_URL`. (2) Confirmación
+humana: antes de correr `supabase db reset`, el script imprime en voz alta qué va a destruir (en
+qué ruta, qué comando, qué se pierde) y exige escribir la palabra `si` a mano — no alcanza con
+Enter. Existe `--si` para saltar solo esta segunda capa desde otro script propio; nunca salta la
+primera.
+
+**Alternativas:** una bandera obligatoria (`--confirmar-borrado`) en vez de un prompt interactivo —
+descartada como único mecanismo: una bandera es algo que un alias de shell, un script de CI futuro
+o un dedo apurado repite sin leer el aviso cada vez, exactamente el mismo riesgo que `CLAUDE.md` ya
+nombra al prohibir `--no-verify`. Sin confirmación de ningún tipo (confiar solo en el chequeo de
+127.0.0.1) — descartado porque el chequeo protege contra apuntar a la base equivocada, no contra
+correr el comando por accidente sabiendo que sí es la base correcta (p. ej. un doble Enter en el
+historial de la shell).
+
+**Consecuencia:** correr el comando sin supervisión (otro script, un hook) requiere pasar `--si` a
+propósito — es fricción intencional, igual que el `GRANT` explícito por vista de la entrada de
+2026-09-01 más arriba. El chequeo de host no tiene ninguna bandera que lo salte: si algún día
+`RUTA_CRM` apunta a algo que `supabase status` no resuelve como local, el comando aborta siempre,
+sin excepción posible desde la línea de comandos. Verificado esta sesión: dos corridas completas
+seguidas en verde (11/11 cada vez) y una tercera con `RUTA_CRM` apuntando a un directorio
+inexistente, que abortó con el mensaje esperado sin tocar la base ni el contenedor de Supabase.
