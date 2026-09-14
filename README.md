@@ -45,6 +45,16 @@ Encadena, en un solo comando, lo que antes se hacía a mano en dos repositorios:
 y `pnpm seed:storage` en el CRM, después los cinco Playwright de `.claude/rules/portal.md` acá,
 contra esa base ya limpia.
 
+**Prerrequisitos, además de lo que ya pide `pnpm dev`** (el comando los verifica antes de tocar
+nada, así que si falta alguno se entera sin haber borrado la base):
+
+- **`psql` en el PATH.** Lo usa `e2e/portal-db.ts` (tests 3 y 5) para leer y escribir la base local
+  directo. Si tu sistema no trae cliente de Postgres, `postgresql-client` (Debian/Ubuntu) o, sin
+  permisos de administrador, `brew install libpq` + agregar `$(brew --prefix libpq)/bin` al PATH
+  (libpq queda keg-only en Homebrew/Linuxbrew, no se symlinkea solo).
+- **Los navegadores de Playwright instalados** (`npx playwright install chromium`, o
+  `npx playwright install` para los tres).
+
 ```bash
 pnpm test:e2e:portal                            # busca el CRM en ../ip
 RUTA_CRM=/otra/ruta/ip pnpm test:e2e:portal      # o donde esté clonado

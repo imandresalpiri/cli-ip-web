@@ -1635,3 +1635,37 @@ propósito — es fricción intencional, igual que el `GRANT` explícito por vis
 sin excepción posible desde la línea de comandos. Verificado esta sesión: dos corridas completas
 seguidas en verde (11/11 cada vez) y una tercera con `RUTA_CRM` apuntando a un directorio
 inexistente, que abortó con el mensaje esperado sin tocar la base ni el contenedor de Supabase.
+
+## 2026-09-14 — `pnpm test:e2e:portal` verifica `psql` y los navegadores de Playwright antes del reset
+
+**Contexto:** `scripts/portal-e2e.mjs` (entrada de arriba) verificaba que la base fuera local antes
+de destruirla, pero no verificaba que los tests pudieran correr después. En una máquina sin cliente
+de Postgres del sistema — la que se usó para verificar el comando la primera vez—, el runner
+llegaba hasta el final igual: `supabase db reset` borraba la base, `pnpm seed:storage` la
+resembraba, y recién en el paso 3 `e2e/portal-db.ts` fallaba con `psql ENOENT` (tests 3 y 5, que lo
+necesitan para leer/escribir la base local directo). El resultado práctico es destruir la base para
+nada — exactamente lo que la barandilla de host quiere evitar, pero desde un ángulo distinto: no
+"¿es la base correcta?" sino "¿el comando puede terminar lo que promete?".
+
+**Decisión:** un paso 0 de prerrequisitos, verificado antes de la confirmación interactiva y antes
+de `supabase db reset`: (1) `psql` en el PATH (`spawnSync('psql', ['--version'])`, se interpreta
+`ENOENT` como ausente); (2) los navegadores de Playwright, verificados lanzando Chromium de verdad
+con `chromium.launch()` de `@playwright/test` y cerrándolo — es la única forma confiable, a
+diferencia de `psql` no hay un flag `--dry-run` que distinga "instalado" de "no instalado"
+(`npx playwright install --dry-run` imprime lo mismo en los dos casos). Los mensajes de error
+explican para qué se necesita cada uno y cómo instalarlo, incluyendo el dato que se hubiera perdido
+si no quedaba escrito en algún lado: en esta máquina se resolvió con `brew install libpq` (queda
+keg-only en Homebrew/Linuxbrew, no se symlinkea solo al PATH).
+
+**Alternativas:** dejar que el runner fallara en el paso 3 y documentar el prerrequisito solo en el
+README — descartado porque no evita el daño, solo lo explica después de que ya ocurrió, que es
+justo el problema que se estaba corrigiendo. Verificar los navegadores mirando si existe
+`~/.cache/ms-playwright` — descartado: ese path no es estable (depende de `PLAYWRIGHT_BROWSERS_PATH`
+y de la versión instalada) y no confirma que el binario realmente funcione, solo que algo se
+descargó alguna vez.
+
+**Consecuencia:** el paso 0 ahora tarda ~1 segundo más (lanzar y cerrar Chromium), aceptable frente
+al costo de un reset + seed desperdiciados. Verificado provocando la falla de verdad: con `psql`
+sacado del PATH, el comando abortó antes de llamar a `supabase status` o a `db reset`, y
+`public.leads`/`public.lead_portal_access` quedaron con el mismo conteo y los mismos
+`failed_attempts` que antes de la corrida.

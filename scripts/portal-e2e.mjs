@@ -30,11 +30,25 @@
 // o un dedo apurado repite sin leer el aviso — el mismo riesgo que `CLAUDE.md` ya evita prohibiendo
 // `--no-verify`. `--si` existe para quien ya decidió y quiere encadenar esto en otro script propio;
 // salta la confirmación, nunca el chequeo de 127.0.0.1.
+//
+// PRERREQUISITOS, verificados ANTES de la confirmación y ANTES del primer comando destructivo —
+// si alguno falta y el chequeo fuera después, el comando ya habría borrado y resembrado la base
+// para fallar recién en el paso 3 con la base real destruida por nada:
+//   - `psql` en el PATH: lo usa `e2e/portal-db.ts` (tests 3 y 5) para leer/escribir la base local
+//     directo. En una máquina sin cliente de Postgres del sistema, se resolvió con libpq por
+//     Linuxbrew: `brew install libpq && echo 'export PATH="$(brew --prefix libpq)/bin:$PATH"' >>
+//     ~/.profile` — libpq queda keg-only, no se symlinkea solo al PATH. Ese dato no estaba escrito
+//     en ningún lado antes de esto.
+//   - Los navegadores de Playwright: sin ellos, `pnpm exec playwright test` no puede levantar
+//     Chromium para ninguno de los cinco specs. Se verifica lanzándolo de verdad y cerrándolo — es
+//     la única forma confiable, `playwright install --dry-run` no distingue instalado de no
+//     instalado.
 
 import { existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import readline from 'node:readline/promises'
 import path from 'node:path'
+import { chromium } from '@playwright/test'
 
 const RUTA_CRM = path.resolve(process.env['RUTA_CRM'] ?? '../ip')
 const OMITIR_CONFIRMACION = process.argv.includes('--si')
@@ -67,6 +81,30 @@ if (!existsSync(path.join(RUTA_CRM, 'supabase', 'config.toml'))) {
   fallar(
     `"${RUTA_CRM}" existe pero no tiene supabase/config.toml: no parece el repositorio del CRM. ` +
       'Revisá RUTA_CRM. No se tocó nada.',
+  )
+}
+
+console.log('→ Verificando prerrequisitos (psql, navegadores de Playwright)...')
+
+if (spawnSync('psql', ['--version']).error?.code === 'ENOENT') {
+  fallar(
+    'Falta `psql` en el PATH. Lo necesita e2e/portal-db.ts (tests 3 y 5: bloqueo y documento ' +
+      'oculto) para leer y escribir la base local directo. Instalalo con el cliente de Postgres ' +
+      'de tu sistema (paquete "postgresql-client" en Debian/Ubuntu), o si no tenés permisos de ' +
+      "administrador, con Homebrew/Linuxbrew: `brew install libpq && echo 'export " +
+      'PATH="$(brew --prefix libpq)/bin:$PATH"\' >> ~/.profile` (libpq queda keg-only, no se ' +
+      'symlinkea solo al PATH — así se resolvió la última vez). No se tocó nada.',
+  )
+}
+
+try {
+  const navegador = await chromium.launch()
+  await navegador.close()
+} catch (error) {
+  fallar(
+    'No se pudo lanzar Chromium de Playwright. Lo necesitan los cinco specs para correr. ' +
+      `Instalá los navegadores con \`npx playwright install chromium\` y volvé a intentar. No se ` +
+      `tocó nada.\n${error instanceof Error ? error.message : String(error)}`,
   )
 }
 

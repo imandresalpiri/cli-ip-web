@@ -21,6 +21,19 @@ excluidos de `.github/workflows/ci.yml`, pendientes de que este repositorio teng
 `recorrido-asesor.spec.ts` (roto por la deuda preexistente ya anotada más abajo, "Encontrado de
 paso, sin tocar").
 
+**El mismo comando, encontrado de paso: borraba la base antes de notar que faltaba `psql`.**
+`e2e/portal-db.ts` (tests 3 y 5) necesita `psql` en el PATH, y hasta esta corrección el chequeo de
+prerrequisitos pasaba de largo — el runner llegaba a `supabase db reset` y `pnpm seed:storage`
+igual, y recién fallaba en el paso 3 con `ENOENT`, con la base ya destruida y resembrada para nada.
+Ahora `scripts/portal-e2e.mjs` verifica `psql` en el PATH **y** que Playwright pueda lanzar
+Chromium de verdad (mismo prerrequisito, misma forma de fallo: sin navegadores instalados, el
+runner también llegaría a destruir la base antes de fallar en el paso 3) — los dos, antes de la
+confirmación y antes de `supabase db reset`. Verificado provocándolo de verdad: con `psql` fuera
+del PATH, el comando abortó sin haber llamado a `supabase status` ni a `db reset`, y el conteo de
+`public.leads` y los `failed_attempts` de `public.lead_portal_access` quedaron idénticos al valor
+de antes de la corrida (60 leads, mismos siete códigos). Detalle en `docs/DECISIONES.md`,
+2026-09-14.
+
 **Fase 4d, tercera parte y última: test 3 de `.claude/rules/portal.md`, esta sesión —
 `portal-bloqueo.spec.ts`.** El usuario agregó el séptimo acceso del lado del CRM
 (`c0000000-...-0034` / `IPV-TRABA` / `trabame1`, `../ip/supabase/seed/08_web_publica.sql`,
