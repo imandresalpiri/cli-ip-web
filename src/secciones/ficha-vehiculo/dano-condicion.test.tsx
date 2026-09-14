@@ -36,7 +36,6 @@ function vehiculoUsa(campos: Partial<VehiculoUsa> = {}): VehiculoUsa {
     aceptaPermuta: null,
     compraInmediataUsd: null,
     valorMercadoUsaUsd: null,
-    lote: null,
     ubicacion: null,
     fechaSubasta: null,
     finSubastaUtc: null,
@@ -48,7 +47,6 @@ function vehiculoUsa(campos: Partial<VehiculoUsa> = {}): VehiculoUsa {
     enciendeYAnda: null,
     tieneLlave: null,
     notaSubasta: null,
-    vinParcial: null,
     ...campos,
   }
 }

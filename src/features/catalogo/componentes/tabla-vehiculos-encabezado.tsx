@@ -43,19 +43,13 @@ function columnaPrecio(estado: EstadoUrlCatalogo, basePath: string): ColumnaOrde
   }
 }
 
-// Las cinco columnas ordenables mapean a los seis `ORDENES_CATALOGO` que ya
-// existen (ver docs/DECISIONES.md): "Lote" no tiene criterio propio, así que
-// toma el único que sobra, `recientes`; "Precio" alterna entre sus dos.
+// Las cuatro columnas ordenables mapean a cinco de los seis `ORDENES_CATALOGO`
+// que ya existen (ver docs/DECISIONES.md): "Precio" alterna entre sus dos. El
+// sexto criterio, `recientes` ("Recién publicados"), ya no tiene un encabezado
+// de tabla propio desde que se retiró la columna "Lote" — sigue alcanzable
+// desde `SelectorOrden`, el `<select>` de orden que ya lista los seis.
 export function columnasOrden(estado: EstadoUrlCatalogo, basePath: string) {
   return {
-    lote: columnaSimple({
-      estado,
-      basePath,
-      orden: 'recientes',
-      etiqueta: 'Lote',
-      direccion: 'descending',
-      flecha: '↓',
-    }),
     anio: columnaSimple({
       estado,
       basePath,
@@ -102,7 +96,6 @@ export function EncabezadoTabla({ columnas }: { columnas: ReturnType<typeof colu
         <th scope="col" className="px-3 py-2">
           <span className="sr-only">Comparar</span>
         </th>
-        <EncabezadoOrdenable columna={columnas.lote} />
         <th scope="col" className="px-3 py-2 text-left font-normal">
           Foto
         </th>

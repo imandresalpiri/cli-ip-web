@@ -6,6 +6,45 @@
 
 **Última actualización:** 2026-09-14
 
+**El número de lote y el VIN parcial se retiran de la vitrina, esta sesión.** Pedido explícito del
+dueño: ni uno ni otro llegan más al HTML ni al payload de Flight de ninguna ruta. `lote` y
+`vinParcial` salieron enteros de `Vehiculo` (las tres variantes) y de `entities/vehiculo/mapper.ts`
+— el único archivo del repositorio que conoce los nombres de columna de `web.vehiculos` —, no solo
+de los componentes que los mostraban: la columna «Lote» de la vista Tabla del catálogo (con su
+encabezado), el badge de `galeria.tsx` (`'use client'`, pagaba de verdad la deuda que ya anotaba
+este archivo sobre `Asesor.whatsapp` — un campo sensible viajando en el payload de Flight por
+inercia), la cabecera de `panel-accion.tsx`, las filas «Lote»/«VIN» de `tabla-tecnica.tsx`, y dos
+más encontrados en el barrido: la tarjeta flotante de `home/hero.tsx` y la cabecera de columna de
+`comparar/tabla-comparacion.tsx`. No se tocó la migración: la vista sigue devolviendo las dos
+columnas a nivel de base, el mapper simplemente dejó de leerlas — razón completa en
+`docs/DECISIONES.md`, 2026-09-14.
+
+- **La columna «Lote» de la tabla desaparece con su encabezado**, que era el único punto de entrada
+  a `orden: 'recientes'` desde un `<th>` (`docs/DECISIONES.md`, 2026-09-11). Ese criterio sigue
+  alcanzable sin cambios desde `SelectorOrden`, así que no hay pérdida de funcionalidad.
+- **Candado nuevo:** `src/shared/lote-vin-retirado.test.ts` vigila `entities/vehiculo/tipos.ts` y
+  `mapper.ts`, no una búsqueda de la palabra «lote» en todo `src/` — esa palabra es también el
+  término genérico del sitio para "un vehículo del catálogo" (`LoteVehiculo`, "48 lotes"...) y una
+  búsqueda amplia solo daría falsos positivos.
+- **El portal (`/mi-vehiculo`), fuera de alcance de esta tarea**, sigue mostrando los dos campos a
+  su propio cliente autenticado — es una superficie distinta (cookie propia, no anónima) y el pedido
+  fue específicamente sobre "el sitio" público.
+- `docs/SUPERFICIE-PUBLICA.md`, `.claude/rules/superficie-publica.md` y la línea de «Nunca» de
+  `CLAUDE.md` sobre el VIN quedan actualizados en el mismo commit para no declarar publicable lo que
+  ya no se publica. `design/direccion-de-arte.md` también: ya no describe una columna, un badge ni
+  una cabecera que dejaron de existir.
+- **Verificado a mano** contra `pnpm build` + `pnpm start` con datos reales de la base local: una
+  ficha `usa` (`chevrolet-silverado-2021-lote-56008357`), una ficha `oficina`
+  (`toyota-corolla-2021`), las tres vistas de `/vehiculos` (tabla, rejilla, lista), home y
+  `/comparar` — cero apariciones de "VIN" y ninguna del badge/fila "Lote {número}" en ningún HTML ni
+  payload de Flight. Las únicas coincidencias de la palabra «lote» que quedan son el término
+  genérico ("Lotes parecidos", "26 lotes") y el `public_slug` de los vehículos `usa` (p. ej.
+  `chevrolet-silverado-2021-lote-56008357`), que ya traía el número de lote incrustado desde el CRM
+  — no es un campo que este sitio muestre ni construya, así que queda fuera de esta tarea (anotado
+  para quien toque `public_slug` de nuevo).
+  `pnpm lint && typecheck && test (256 tests, incluido el candado nuevo) && build && presupuesto`
+  en verde.
+
 **El bloque «Equipo» de home enlaza a `/a/<handle>`, no a `/asesores`, esta sesión.** Revertida la
 decisión que dejó el docblock de `src/secciones/home/equipo.tsx` pidiendo lo contrario: cada
 tarjeta ya era un teaser hacia el listado completo, ahora es la misma tarjeta que `/asesores`. La

@@ -35,7 +35,6 @@ function vehiculoUsa(campos: Partial<VehiculoUsa> = {}): VehiculoUsa {
     aceptaPermuta: null,
     compraInmediataUsd: null,
     valorMercadoUsaUsd: null,
-    lote: '12345',
     ubicacion: 'Dallas, TX',
     fechaSubasta: null,
     finSubastaUtc: '2026-09-20T00:00:00.000Z',
@@ -47,7 +46,6 @@ function vehiculoUsa(campos: Partial<VehiculoUsa> = {}): VehiculoUsa {
     enciendeYAnda: true,
     tieneLlave: false,
     notaSubasta: null,
-    vinParcial: null,
     ...campos,
   }
 }
@@ -85,7 +83,6 @@ function vehiculoChina(campos: Partial<VehiculoChina> = {}): VehiculoChina {
     aceptaPermuta: null,
     compraInmediataUsd: null,
     valorMercadoUsaUsd: null,
-    lote: null,
     ubicacion: null,
     fechaSubasta: null,
     finSubastaUtc: null,
@@ -97,7 +94,6 @@ function vehiculoChina(campos: Partial<VehiculoChina> = {}): VehiculoChina {
     enciendeYAnda: null,
     tieneLlave: null,
     notaSubasta: null,
-    vinParcial: null,
     ...campos,
   }
 }

@@ -106,7 +106,6 @@ export default async function Page({ params, searchParams }: Props) {
             <Galeria
               imagenes={vehiculo.imagenes}
               titulo={vehiculo.titulo}
-              lote={vehiculo.lote}
               origen={vehiculo.origen}
               finSubastaUtc={vehiculo.finSubastaUtc}
             />

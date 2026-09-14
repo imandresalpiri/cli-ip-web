@@ -28,7 +28,6 @@ function CabeceraPanel({ vehiculo }: { vehiculo: Vehiculo }) {
       style={{ background: 'var(--color-noche-media)' }}
     >
       <div className="etiqueta flex items-center gap-2 text-(--sobre-tinta)">
-        {vehiculo.lote ? <span>Lote {vehiculo.lote}</span> : null}
         <span>{ETIQUETAS_ORIGEN[vehiculo.origen]}</span>
       </div>
       <h1 className="display mt-1 text-2xl font-extrabold text-papel">{vehiculo.titulo}</h1>

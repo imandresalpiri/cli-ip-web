@@ -23,7 +23,6 @@ function filaBase(origen: string): FilaVehiculo {
     compra_inmediata_usd: null,
     valor_mercado_usa_usd: null,
     destacado: false,
-    lote: null,
     ubicacion: null,
     fecha_subasta: null,
     fin_subasta_utc: null,
@@ -35,7 +34,6 @@ function filaBase(origen: string): FilaVehiculo {
     enciende_y_anda: null,
     tiene_llave: null,
     nota_subasta: null,
-    vin_parcial: null,
     imagen: null,
     imagenes: null,
     categoria: null,
@@ -54,11 +52,9 @@ describe('mapearFilaVehiculo', () => {
   it('mapea una fila de usa con los campos específicos de subasta', () => {
     const vehiculo = mapearFilaVehiculo({
       ...filaBase('usa'),
-      lote: '12345',
       fin_subasta_utc: '2026-01-05T18:00:00Z',
     })
     if (vehiculo.origen !== 'usa') throw new Error('esperaba origen usa')
-    expect(vehiculo.lote).toBe('12345')
     expect(vehiculo.finSubastaUtc).toBe('2026-01-05T18:00:00Z')
     expect(vehiculo.precioBob).toBeNull()
     expect(vehiculo.categoria).toBeNull()
@@ -68,9 +64,7 @@ describe('mapearFilaVehiculo', () => {
     const vehiculo = mapearFilaVehiculo({ ...filaBase('china'), categoria: 'SUV' })
     if (vehiculo.origen !== 'china') throw new Error('esperaba origen china')
     expect(vehiculo.categoria).toBe('SUV')
-    expect(vehiculo.lote).toBeNull()
     expect(vehiculo.finSubastaUtc).toBeNull()
-    expect(vehiculo.vinParcial).toBeNull()
   })
 
   it('mapea una fila de oficina con negociable y permuta', () => {
@@ -84,7 +78,6 @@ describe('mapearFilaVehiculo', () => {
     expect(vehiculo.negociable).toBe(true)
     expect(vehiculo.aceptaPermuta).toBe(false)
     expect(vehiculo.precioBob).toBe(150000)
-    expect(vehiculo.lote).toBeNull()
   })
 
   it('nunca deja imagenes en null', () => {

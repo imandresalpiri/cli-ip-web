@@ -43,6 +43,12 @@ Dos cosas que parecen bugs y no lo son:
 - **Los campos NULL de China** para lote, daño y título son correctos: un vehículo de catálogo no
   viene de un remate. La ficha se adapta al `origen`, no rellena con guiones.
 
+`lote` y `vin_parcial` siguen en `web.vehiculos` — nadie tocó la migración —, pero desde 2026-09-14
+el sitio no los muestra: `entities/vehiculo/mapper.ts`, el único archivo que conoce estos nombres de
+columna, ya no los mapea a `Vehiculo`. Es una decisión de producto (`docs/DECISIONES.md`), no un
+hueco de la vista ni una migración pendiente — no los agregues de vuelta sin volver a leer esa
+entrada.
+
 ## Caché
 
 Toda lectura del catálogo va detrás de `'use cache'` con su etiqueta y su perfil:

@@ -1669,3 +1669,39 @@ al costo de un reset + seed desperdiciados. Verificado provocando la falla de ve
 sacado del PATH, el comando abortó antes de llamar a `supabase status` o a `db reset`, y
 `public.leads`/`public.lead_portal_access` quedaron con el mismo conteo y los mismos
 `failed_attempts` que antes de la corrida.
+
+## 2026-09-14 — El número de lote y el VIN parcial se retiran de la vitrina, quedan solo en el mapper
+
+**Contexto:** pedido explícito del dueño: ni el número de lote ni el VIN (aunque ya viajaba
+enmascarado, `left(vin,3) ‖ '·····' ‖ right(vin,4)`) se publican más en el sitio — nada de los dos
+puede llegar al HTML ni al payload de Flight de ninguna ruta. Los puntos de entrada eran la columna
+«Lote» de la vista Tabla del catálogo (`tabla-vehiculos.tsx`/`tabla-vehiculos-encabezado.tsx`), el
+badge de `galeria.tsx` (`'use client'`, recibía `lote` como prop — la deuda de `Asesor.whatsapp`
+que anota `docs/ESTADO.md` (Deuda aceptada), pero pagándose de verdad), la cabecera de
+`panel-accion.tsx`, las filas «Lote»/«VIN» de `tabla-tecnica.tsx`, y dos más encontrados en el
+barrido: la tarjeta flotante de `home/hero.tsx` y la cabecera de columna de `comparar/tabla-
+comparacion.tsx`.
+**Decisión:** `lote` y `vinParcial` salen enteros de `Vehiculo` (las tres variantes, `entities/
+vehiculo/tipos.ts`) y de `entities/vehiculo/mapper.ts` — el único archivo del repositorio que conoce
+los nombres de columna de `web.vehiculos` —, no solo de los componentes que los mostraban. No se
+tocó la migración: la vista sigue devolviendo `lote`/`vin_parcial` a nivel de base, el mapper
+simplemente deja de leerlos.
+**Alternativas:** dejar los dos campos en `Vehiculo` y confiar en que cada Server/Client Component
+nuevo recuerde no imprimirlos — descartado explícitamente, es la misma forma de deuda que ya paga
+`Asesor.whatsapp` (campo sensible viajando por inercia hasta que alguien lo nota), y acá `galeria.tsx`
+ya demostraba el riesgo real: al ser `'use client'`, `lote` viajaba en el payload de Flight aunque
+solo se usara para un badge de texto. Sacar el campo del dominio es más simple que auditar cada
+componente presente y futuro, y hace la garantía verificable por TypeScript: un componente que
+intente leer `vehiculo.lote` ya no compila, en vez de depender de que alguien lo note en review.
+**Consecuencia:** la columna «Lote» de la tabla desaparece con su encabezado. Era el único punto de
+entrada a `orden: 'recientes'` desde un `<th>` (`docs/DECISIONES.md`, 2026-09-11, «la columna "Lote"
+de la tabla ordena por `recientes`»); ese criterio sigue alcanzable sin cambios desde `SelectorOrden`
+(el `<select>` de orden, que ya lista los seis criterios de forma independiente), así que no hay
+pérdida de funcionalidad, solo un encabezado de tabla menos. El candado nuevo,
+`src/shared/lote-vin-retirado.test.ts`, vigila `entities/vehiculo/tipos.ts` y `mapper.ts` en vez de
+grepear la palabra «lote» en todo `src/`: esa palabra también es el término genérico del sitio para
+"un vehículo del catálogo" (`LoteVehiculo`, "48 lotes"...) y una búsqueda amplia solo daría falsos
+positivos; el portal (`entities/portal/`), fuera de alcance de esta tarea, sigue mostrando los dos
+campos a su propio cliente autenticado. `docs/SUPERFICIE-PUBLICA.md`, `.claude/rules/superficie-
+publica.md` y la línea de «Nunca» de `CLAUDE.md` sobre el VIN quedan actualizados en el mismo
+commit para no declarar publicable lo que ya no se publica.

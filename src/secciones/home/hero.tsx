@@ -33,9 +33,6 @@ function TarjetaFlotante({ vehiculo }: { vehiculo: Vehiculo }) {
         <span className="etiqueta bg-papel-hondo rounded-(--radius-chico) px-1.5 py-0.5">
           {ETIQUETAS_ORIGEN[vehiculo.origen]}
         </span>
-        {vehiculo.origen === 'usa' && vehiculo.lote ? (
-          <span className="dato text-(--tenue)">Lote {vehiculo.lote}</span>
-        ) : null}
         {condiciones ? (
           <span className="ml-auto flex items-center gap-1.5">
             <BadgeCondicion valor={vehiculo.enciendeYAnda} />

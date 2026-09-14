@@ -35,7 +35,6 @@ export type VehiculoUsa = VehiculoBase & {
   aceptaPermuta: null
   compraInmediataUsd: number | null
   valorMercadoUsaUsd: number | null
-  lote: string | null
   ubicacion: string | null
   fechaSubasta: string | null
   finSubastaUtc: string | null
@@ -47,7 +46,6 @@ export type VehiculoUsa = VehiculoBase & {
   enciendeYAnda: boolean | null
   tieneLlave: boolean | null
   notaSubasta: string | null
-  vinParcial: string | null
 }
 
 export type VehiculoChina = VehiculoBase & {
@@ -58,7 +56,6 @@ export type VehiculoChina = VehiculoBase & {
   aceptaPermuta: null
   compraInmediataUsd: null
   valorMercadoUsaUsd: null
-  lote: null
   ubicacion: null
   fechaSubasta: null
   finSubastaUtc: null
@@ -70,7 +67,6 @@ export type VehiculoChina = VehiculoBase & {
   enciendeYAnda: null
   tieneLlave: null
   notaSubasta: null
-  vinParcial: null
 }
 
 export type VehiculoOficina = VehiculoBase & {
@@ -81,7 +77,6 @@ export type VehiculoOficina = VehiculoBase & {
   aceptaPermuta: boolean | null
   compraInmediataUsd: null
   valorMercadoUsaUsd: null
-  lote: null
   ubicacion: string | null
   fechaSubasta: null
   finSubastaUtc: null
@@ -93,7 +88,6 @@ export type VehiculoOficina = VehiculoBase & {
   enciendeYAnda: null
   tieneLlave: null
   notaSubasta: null
-  vinParcial: string | null
 }
 
 export type Vehiculo = VehiculoUsa | VehiculoChina | VehiculoOficina

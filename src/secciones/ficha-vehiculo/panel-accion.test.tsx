@@ -37,7 +37,6 @@ function vehiculoOficina(campos: Partial<VehiculoOficina> = {}): VehiculoOficina
     aceptaPermuta: null,
     compraInmediataUsd: null,
     valorMercadoUsaUsd: null,
-    lote: null,
     ubicacion: null,
     fechaSubasta: null,
     finSubastaUtc: null,
@@ -49,7 +48,6 @@ function vehiculoOficina(campos: Partial<VehiculoOficina> = {}): VehiculoOficina
     enciendeYAnda: null,
     tieneLlave: null,
     notaSubasta: null,
-    vinParcial: null,
     ...campos,
   }
 }
@@ -109,11 +107,6 @@ describe('PanelAccion', () => {
     renderPanel(vehiculoOficina())
     expect(screen.queryByText('Compra inmediata')).not.toBeInTheDocument()
     expect(screen.queryByText('Valor de mercado EE. UU.')).not.toBeInTheDocument()
-  })
-
-  it('no muestra cabecera de lote/sede-fecha ni el arco para oficina', () => {
-    renderPanel(vehiculoOficina({ ubicacion: null, fechaSubasta: null }))
-    expect(screen.queryByText(/^Lote /)).not.toBeInTheDocument()
   })
 
   it('muestra "Comparador lleno" cuando compararLleno es true', () => {

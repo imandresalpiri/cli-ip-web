@@ -9,7 +9,6 @@ import { BadgeCierre } from '@/shared/ui/badge-cierre'
 type Props = {
   imagenes: string[]
   titulo: string
-  lote: string | null
   origen: OrigenVehiculo
   finSubastaUtc: string | null
 }
@@ -57,7 +56,7 @@ function Miniatura({
   )
 }
 
-export function Galeria({ imagenes, titulo, lote, origen, finSubastaUtc }: Props) {
+export function Galeria({ imagenes, titulo, origen, finSubastaUtc }: Props) {
   const [indice, setIndice] = useState(0)
   const [badgeCierre, setBadgeCierre] = useState<BadgeCierreValor | null>(null)
   const botonesRef = useRef<(HTMLButtonElement | null)[]>([])
@@ -97,9 +96,6 @@ export function Galeria({ imagenes, titulo, lote, origen, finSubastaUtc }: Props
           />
         ) : null}
         <div className="absolute inset-x-2 top-2 flex items-center gap-1.5">
-          {lote ? (
-            <span className="etiqueta bg-papel/90 rounded-chico px-1.5 py-0.5">Lote {lote}</span>
-          ) : null}
           {imagenes.length > 1 ? (
             <span className="etiqueta bg-papel/90 rounded-chico px-1.5 py-0.5">
               FOTO {indice + 1} DE {imagenes.length}

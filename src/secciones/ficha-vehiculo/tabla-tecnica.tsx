@@ -24,7 +24,6 @@ function filasPorOrigen(vehiculo: Vehiculo): Fila[] {
   switch (vehiculo.origen) {
     case 'usa':
       return [
-        { etiqueta: 'Lote', valor: vehiculo.lote },
         { etiqueta: 'Daño principal', valor: vehiculo.danoPrincipal },
         { etiqueta: 'Daño secundario', valor: vehiculo.danoSecundario },
         { etiqueta: 'Código de título', valor: vehiculo.codigoTitulo },
@@ -36,14 +35,12 @@ function filasPorOrigen(vehiculo: Vehiculo): Fila[] {
           etiqueta: 'Tiene llave',
           valor: vehiculo.tieneLlave == null ? null : vehiculo.tieneLlave ? 'Sí' : 'No',
         },
-        { etiqueta: 'VIN', valor: vehiculo.vinParcial },
       ]
     case 'china':
       return [{ etiqueta: 'Categoría', valor: vehiculo.categoria }]
     case 'oficina':
       return [
         { etiqueta: 'Ubicación', valor: vehiculo.ubicacion },
-        { etiqueta: 'VIN', valor: vehiculo.vinParcial },
         {
           etiqueta: 'Negociable',
           valor: vehiculo.negociable == null ? null : vehiculo.negociable ? 'Sí' : 'No',

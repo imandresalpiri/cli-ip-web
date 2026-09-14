@@ -208,7 +208,7 @@ con el año y, mientras `web.ajustes` no traiga los datos, «Razón social y NIT
   de 7px como marcador** (un glifo rojo sobre tinta daría 1.43:1 — el rojo sobre fondo oscuro
   solo va como bloque o como fondo de badge) —el único lugar donde se declara qué se publica—. Dos botones: rojo (cola de
   asesores) y fantasma («Ver los 148 lotes»). Derecha: **la foto del lote destacado a sangre**, con
-  un velo de `rgba(4,16,28,.94)` abajo y una **tarjeta flotante en papel** con lote, badges,
+  un velo de `rgba(4,16,28,.94)` abajo y una **tarjeta flotante en papel** con badges,
   título, kilometraje, daño, ubicación, cierre en rojo y rango de precio.
 - **Tira «Cierran hoy»**: scroll horizontal de tarjetas de 268px, badge rojo de cierre sobre la foto.
 - **Lotes destacados**: rejilla `auto-fill minmax(272px,1fr)`, foto 4:3, badges de origen y R&A
@@ -225,11 +225,13 @@ con el año y, mientras `web.ajustes` no traiga los datos, «Razón social y NIT
 
 **Tres vistas de los mismos datos**, en `nuqs` (`?vista=tabla|rejilla|lista`, default `tabla`):
 
-- **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. Doce columnas:
-  casilla de comparar, **Lote**, Foto (70×48), Vehículo (+ origen en mono), **Año**, **Km**
+- **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. Once columnas:
+  casilla de comparar, Foto (70×48), Vehículo (+ origen en mono), **Año**, **Km**
   (alineada a la derecha), Daño, Título (badge aviso), R&A (los tres badges de condición), Llave,
   Ubicación, **Cierra** (rojo con punto si cierra hoy), **Precio** (derecha, Archivo 700).
-  Las cinco en negrita son ordenables. Fila de 66px, hover `#F6F9FC`, scroll horizontal a
+  Las cuatro en negrita son ordenables (`recientes`, el sexto criterio de orden, solo se elige desde
+  el `<select>` de arriba — sin columna propia desde que se retiró «Lote», ver `docs/DECISIONES.md`).
+  Fila de 66px, hover `#F6F9FC`, scroll horizontal a
   `min-width: 1080px` — la tabla no se desarma en móvil, se desplaza.
 - **Rejilla** — la tarjeta de la home, a `minmax(258px,1fr)`.
 - **Lista** — fila de tres zonas: foto 150px, identidad con badges y detalle en mono, y bloque
@@ -253,7 +255,7 @@ marcados. Máximo 3 — el cuarto empuja al primero.
 
 Dos zonas con `flex-wrap`: contenido `flex: 5 1 480px`, panel `flex: 2 1 310px` pegajoso a 24px.
 
-- **Galería grande** 16:10 con radio 12px, badge de lote y foto N/M arriba a la izquierda, badge
+- **Galería grande** 16:10 con radio 12px, badge de foto N/M arriba a la izquierda, badge
   rojo de cierre arriba a la derecha, y **tira de miniaturas de 76×54** con borde de 2px en tinta
   en la activa.
 - **«Daño y condición»** — seis celdas en rejilla `minmax(180px,1fr)`: daño principal, secundario,
@@ -262,7 +264,7 @@ Dos zonas con `flex-wrap`: contenido `flex: 5 1 480px`, panel `flex: 2 1 310px` 
 - **«Ficha técnica»** — el `dl` de siempre, ahora en dos columnas, mono, con `border-bottom` de
   `--linea-2` por fila.
 - **«Qué estás comprando»** — el `descripcion` del vehículo en columna de 68ch.
-- **Panel de acción**: cabecera en `--color-noche-media` con lote, origen, h1 y sede/fecha de
+- **Panel de acción**: cabecera en `--color-noche-media` con origen, h1 y sede/fecha de
   remate; **arco trazado + tiempo restante**; rango de precio en Archivo 800; `compraInmediataUsd`
   y `valorMercadoUsaUsd` como dos filas de comparación; botón rojo de 52px; botón de comparador; y
   la línea de qué pasa si no se gana. Debajo, tarjeta del asesor asignado con enlace al perfil.
@@ -274,7 +276,7 @@ Tabla de 2 o 3 lotes con la primera columna pegajosa y **`table-layout: fixed`**
 nombre de modelo más largo ensancha su columna, la portada de `aspect-ratio` crece con ella y las
 tarjetas de cabecera quedan desalineadas: justo lo que esta pantalla existe para evitar. La portada
 lleva `height` fija, no `aspect-ratio`. Cabecera de columna en
-`--color-noche-media` con foto, lote, título y precio. Doce filas de campo, salvo las que se
+`--color-noche-media` con foto, título y precio. Doce filas de campo, salvo las que se
 ocultan: **una fila se oculta solo si ninguna columna tiene el dato** (todas en `—`) — ahí no hay
 nada que comparar y es ruido. Si al menos una columna sí lo tiene, la fila se queda, con sus `—`
 incluidos: ahí el hueco compara. **Las filas donde los lotes

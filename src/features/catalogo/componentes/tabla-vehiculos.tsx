@@ -114,15 +114,6 @@ function FilaTabla({
           etiqueta={vehiculo.titulo}
         />
       </td>
-      <td className="dato relative z-10 px-3 py-2">
-        {vehiculo.lote ? (
-          <a href={ficha} className="text-tinta hover:text-tinta-oscura">
-            {vehiculo.lote}
-          </a>
-        ) : (
-          <span className="text-tenue">—</span>
-        )}
-      </td>
       <td className="px-3 py-2">
         <CeldaFoto vehiculo={vehiculo} />
       </td>

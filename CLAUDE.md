@@ -164,7 +164,7 @@ son dos commits.
 - `git commit --no-verify`. Si un hook falla, el problema es el código.
 - La service key en una variable `NEXT_PUBLIC_*`, o importada fuera de `src/infra/supabase/portal/`.
 - Consultar una tabla del esquema `public` desde el sitio. Solo vistas y RPC del esquema `web`.
-- Publicar costo, margen, proveedor, stock exacto, VIN completo ni dato de una persona.
+- Publicar costo, margen, proveedor, stock exacto, VIN (completo o parcial) ni dato de una persona.
 - Mostrar un precio fijo. Siempre rango, siempre desde `shared/precio.ts`.
 - Un elemento del hero que nazca con `opacity: 0`, ni un canvas como elemento LCP.
 - Integrar la API de WhatsApp. El contacto es un enlace `wa.me` al número del asesor, y punto.

@@ -31,7 +31,6 @@ export type FilaVehiculo = {
   compra_inmediata_usd: number | null
   valor_mercado_usa_usd: number | null
   destacado: boolean | null
-  lote: string | null
   ubicacion: string | null
   fecha_subasta: string | null
   fin_subasta_utc: string | null
@@ -43,7 +42,6 @@ export type FilaVehiculo = {
   enciende_y_anda: boolean | null
   tiene_llave: boolean | null
   nota_subasta: string | null
-  vin_parcial: string | null
   imagen: string | null
   imagenes: string[] | null
   categoria: string | null
@@ -112,7 +110,6 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
         aceptaPermuta: null,
         compraInmediataUsd: fila.compra_inmediata_usd,
         valorMercadoUsaUsd: fila.valor_mercado_usa_usd,
-        lote: fila.lote,
         ubicacion: fila.ubicacion,
         fechaSubasta: fila.fecha_subasta,
         finSubastaUtc: fila.fin_subasta_utc,
@@ -124,7 +121,6 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
         enciendeYAnda: fila.enciende_y_anda,
         tieneLlave: fila.tiene_llave,
         notaSubasta: fila.nota_subasta,
-        vinParcial: fila.vin_parcial,
       }
     case 'china':
       return {
@@ -136,7 +132,6 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
         aceptaPermuta: null,
         compraInmediataUsd: null,
         valorMercadoUsaUsd: null,
-        lote: null,
         ubicacion: null,
         fechaSubasta: null,
         finSubastaUtc: null,
@@ -148,7 +143,6 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
         enciendeYAnda: null,
         tieneLlave: null,
         notaSubasta: null,
-        vinParcial: null,
       }
     case 'oficina':
       return {
@@ -160,7 +154,6 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
         aceptaPermuta: fila.acepta_permuta,
         compraInmediataUsd: null,
         valorMercadoUsaUsd: null,
-        lote: null,
         ubicacion: fila.ubicacion,
         fechaSubasta: null,
         finSubastaUtc: null,
@@ -172,7 +165,6 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
         enciendeYAnda: null,
         tieneLlave: null,
         notaSubasta: null,
-        vinParcial: fila.vin_parcial,
       }
   }
 }

@@ -21,9 +21,6 @@ function CabeceraColumna({ vehiculo }: { vehiculo: Vehiculo }) {
           />
         ) : null}
       </div>
-      {vehiculo.lote ? (
-        <p className="dato mt-2 text-(--sobre-tinta)">Lote {vehiculo.lote}</p>
-      ) : null}
       <p className="mt-1 font-semibold text-papel">
         <a href={ficha} className="hover:underline">
           {vehiculo.titulo}

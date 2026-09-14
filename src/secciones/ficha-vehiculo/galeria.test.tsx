@@ -6,13 +6,7 @@ const IMAGENES = ['/a.jpg', '/b.jpg', '/c.jpg']
 
 function renderGaleria() {
   return render(
-    <Galeria
-      imagenes={IMAGENES}
-      titulo="Vehículo de prueba"
-      lote="123"
-      origen="usa"
-      finSubastaUtc={null}
-    />,
+    <Galeria imagenes={IMAGENES} titulo="Vehículo de prueba" origen="usa" finSubastaUtc={null} />,
   )
 }
 
@@ -46,9 +40,7 @@ describe('Galeria', () => {
   })
 
   it('no muestra la tira de miniaturas con una sola imagen', () => {
-    render(
-      <Galeria imagenes={['/a.jpg']} titulo="t" lote={null} origen="china" finSubastaUtc={null} />,
-    )
+    render(<Galeria imagenes={['/a.jpg']} titulo="t" origen="china" finSubastaUtc={null} />)
     expect(screen.queryByLabelText(/Foto 1 de/)).not.toBeInTheDocument()
   })
 })
