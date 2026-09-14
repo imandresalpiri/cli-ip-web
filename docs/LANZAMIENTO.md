@@ -26,6 +26,9 @@ Lo que no se pudo comprobar desde este repositorio ni desde `../ip` queda marcad
 6. [Verificación posterior al despliegue](#6-verificación-posterior-al-despliegue) — lo que solo
    se puede comprobar contra la URL real.
 7. [Lo que queda sin poder lanzarse](#7-lo-que-queda-sin-poder-lanzarse)
+8. [Pendientes de las últimas sesiones, sin escribir en ningún lado](#8-pendientes-de-las-últimas-sesiones-sin-escribir-en-ningún-lado)
+   — tres son del CRM, no de este repositorio, pero el lanzamiento es un solo evento y van todos
+   acá.
 
 ---
 
@@ -469,3 +472,103 @@ más líneas en este repositorio.
   queda afuera del trigger del CRM porque el sitio no declara `testimonios` en
   `src/app/api/revalidar/esquemas/entrada.ts`—, así que construirla exige agregar esa etiqueta
   primero.
+
+---
+
+## 8. Pendientes de las últimas sesiones, sin escribir en ningún lado
+
+Salieron de trabajo reciente y no quedaron anotados en ningún documento. Tres son del CRM
+(`../ip`), no de este repositorio — se marcan como tal — pero el lanzamiento es un solo evento y
+este es el documento que se lee antes de soltarlo, así que van todos acá. Ninguno de los seis está
+resuelto: lo que sigue es la descripción del problema y cómo comprobar que se cerró, no una
+confirmación de que ya se cerró.
+
+### Bloquean el push
+
+- **El job `e2e` de CI correrá contra el proyecto de Supabase real — cuando corra, sale de CI
+  entero, no solo el portal.** Hoy es un riesgo latente, no uno activo: este repositorio no tiene
+  remoto configurado (`git remote -v` no devuelve nada) y el job `e2e` de
+  `.github/workflows/ci.yml` solo se dispara con `if: github.event_name == 'pull_request'` — sin
+  remoto no hay PR posible, así que el job **nunca corrió ni puede correr todavía**. Eso no lo saca
+  de esta lista: en cuanto exista el remoto, el primer PR lo dispara. Cuando corra,
+  `e2e/recorrido-contacto.spec.ts` hará clic en «Contactar asesor disponible» y afirmará sobre una
+  referencia `#WEB-`, lo que significa que `web.solicitar_asesor` se ejecutará de verdad contra el
+  proyecto que apunten `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en los
+  secrets de CI (`.github/workflows/ci.yml`, job `e2e`) — el mismo proyecto que usa producción.
+  Cada corrida meterá un lead de contacto falso, con asesor asignado, en el CRM real, más los
+  eventos de `web.registrar_evento` que ensuciarán la atribución. Excluir solo los specs del portal
+  no alcanza, porque `recorrido-contacto.spec.ts` no es del portal. Hasta que exista una base de
+  Supabase efímera para este job, tiene que salir de CI entero — y eso hay que resolverlo antes de
+  configurar el remoto, no después de que el primer PR ya haya escrito en producción.
+  **Verificación:** el job `e2e` ya no aparece en `.github/workflows/ci.yml`, o corre contra un
+  proyecto que no es el compartido con el CRM.
+
+- **[CRM] Confirmar que el `GRANT UPDATE` sobre `public.tasks` en el proyecto remoto es el
+  acotado a cuatro columnas, no la forma ancha de tabla entera.** En local apareció dos veces por
+  fuera de toda migración versionada (`title`, `description`, `due_at`, `status` es la forma que
+  debería estar). Si en el proyecto remoto quedó la forma de tabla entera, es escalada de
+  privilegios viva: `assignee_id` participa en la policy "tasks: leer", así que poder escribirla
+  permite auto-asignarse una tarea para abrirse el acceso al lead que esa tarea referencia.
+  **Verificación** (desde el repositorio del CRM, contra `SUPABASE_DB_URL` de producción):
+
+  ```sql
+  select grantee, string_agg(column_name, ', ') as columnas
+    from information_schema.column_privileges
+   where table_schema = 'public' and table_name = 'tasks' and privilege_type = 'UPDATE'
+   group by grantee;
+  ```
+
+  Debe listar exactamente `title, description, due_at, status` por rol — cualquier otra columna
+  presente (o un `GRANT UPDATE ON public.tasks` sin lista de columnas) es el problema.
+
+- **[CRM] Correr `git log --all -- .env` para confirmar que la service role key del proyecto
+  hosted nunca entró al historial antes de que `.env*` quedara en `.gitignore`.** Si el comando
+  devuelve algún commit, esa key hay que darla por comprometida y rotarla en el Dashboard de
+  Supabase, no solo quitarla del working tree.
+  **Verificación:** `git log --all --full-history -- .env .env.local .env.production` (ajustar a
+  los nombres reales que haya usado el repo) sin salida. Si hay salida, revisar ese commit con
+  `git show <hash>:.env` antes de decidir si hace falta rotar.
+
+### Se verifica después de desplegar
+
+- **[CRM] Confirmar a mano que la fila de `role_permissions` con `logistics.state_config.write`
+  para el rol admin quedó creada.** La migración que la agrega resuelve el rol por
+  `roles.key = 'admin'` — si en producción la clave del rol admin es otra, el `JOIN` no devuelve
+  filas, la migración corre limpia (no falla) y el admin se queda sin el permiso sin que nada lo
+  avise.
+  **Verificación** (contra `SUPABASE_DB_URL` de producción, después de aplicar la migración):
+
+  ```sql
+  select rp.*
+    from public.role_permissions rp
+    join public.roles r on r.id = rp.role_id
+   where r.key = 'admin' and rp.permission = 'logistics.state_config.write';
+  ```
+
+  Una fila. Cero filas significa que el `JOIN` no encontró el rol admin por esa clave y hay que
+  revisar `roles.key` en producción antes de volver a correr el `insert`.
+
+- **Los cinco Playwright que exige `.claude/rules/portal.md` ya corren reproducibles con un solo
+  comando, pero siguen excluidos de CI.** `pnpm test:e2e:portal` (`scripts/portal-e2e.mjs`, esta
+  sesión) encadena `supabase db reset` y `pnpm seed:storage` del CRM con los cinco specs contra esa
+  base ya limpia — antes era una secuencia manual en dos repositorios que nadie dejaba escrita.
+  Verificado en esta sesión: dos corridas seguidas desde cero, 11/11 en verde las dos veces. Eso
+  resuelve la reproducibilidad, no la barandilla de CI: los cinco specs siguen fuera de
+  `.github/workflows/ci.yml` y van a seguir así hasta que exista la base efímera para el job `e2e`
+  (mismo problema de fondo que el primer ítem de esta sección, que a su vez espera a que este
+  repositorio tenga remoto). Que corran reproducibles cuando alguien se acuerda de teclear el
+  comando no es lo mismo que un test que protege cada PR — no anotar esto como resuelto en
+  `docs/ESTADO.md`.
+  **Verificación:** `pnpm test:e2e:portal` corre limpio, dos veces seguidas, contra una base recién
+  reseteada. Que los cinco specs aparezcan en la corrida de CI del repositorio (no solo local) sigue
+  pendiente.
+
+- **La service role key del proyecto remoto se sacó del `.env` local del CRM.** Antes de dar el
+  punto anterior de git-history por descartado ahí, falta confirmar que esa key existe en el
+  entorno del proyecto ya desplegado (Vercel, o donde corra el CRM en producción) — sacarla del
+  `.env` local no sirve de nada si el CRM desplegado dependía de leerla de ese archivo y hoy no
+  tiene de dónde tomarla.
+  **Verificación:** en el panel de variables de entorno del entorno de producción del CRM,
+  `SUPABASE_SERVICE_ROLE_KEY` (o el nombre que use ese repositorio) está presente con el valor
+  vigente, y una operación del CRM que la requiera funciona contra producción después del
+  despliegue.
