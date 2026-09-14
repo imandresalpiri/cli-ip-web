@@ -253,7 +253,7 @@ p {
  * esquinas del anillo se coman el glifo. Es un requisito de accesibilidad y
  * manda sobre el estilo — no lo pises con `outline: none`.
  */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-rojo);
   outline-offset: 3px;
   box-shadow: 0 0 0 5px var(--color-papel);

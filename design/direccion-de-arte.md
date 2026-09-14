@@ -248,10 +248,25 @@ igual con `ajustes` en null — no depende de ningún dato de `web.ajustes`.
 - **Lista** — fila de tres zonas: foto 150px, identidad con badges y detalle en mono, y bloque
   derecho con cierre y precio. Es la vista para leer, no para comparar.
 
-**Panel de filtros lateral, pegajoso a 24px**, `flex: 1 1 250px`. Cabecera en
-`--color-noche-media` con «LIMPIAR». Seis facetas con casilla y **contador por opción** en `--tenue`: Origen,
-Marca, Daño principal, Código de título, Condición (enciende y anda / tiene llave / sin llave),
-Carrocería. Al final, precio desde/hasta, con el borde de `input` en `--cota`. Todo en la URL, como hoy.
+**Panel de filtros lateral, pegajoso a 24px**, `flex: 1 1 250px`, con el cuerpo colapsable como un
+todo. Cabecera en `--color-noche-media` con «Filtros», «LIMPIAR» y un tercer control de texto —
+«CONTRAER»/«MOSTRAR», mismo tratamiento tipográfico que «LIMPIAR» — que oculta o muestra el resto
+del panel sin desmontarlo (así una faceta que el visitante cerró a mano no se reabre sola al volver
+a mostrar el panel). Siete facetas, cada una un `<details>`/`<summary>` nativo abierto por
+defecto — un acordeón propio por faceta, con el triángulo del navegador, sin glifo nuevo —: Origen,
+Marca, Daño principal, Código de título, Condición (enciende y anda / tiene llave), Carrocería y,
+ahora también como acordeón, Precio (USD) desde/hasta. Casilla y **contador por opción** en
+`--tenue` donde aplica; el borde de `input` de precio sigue en `--cota`.
+
+**Los cambios se acumulan en el panel, no navegan solos.** Marcar una casilla, tipear un precio o
+tocar «LIMPIAR» solo cambia el panel — nada llega a la URL hasta el botón **«Ver resultados»** al
+pie (`bg-tinta`, ancho completo, nunca rojo: el rojo es solo para lo que está vivo), que además
+vuelve a la página 1. Los chips de filtro activo, el conteo de resultados y el resto de la página
+siguen leyendo la URL aplicada, nunca el panel — no hay un segundo conteo que inventar mientras se
+edita, por eso el botón dice «Ver resultados» a secas, sin un número. Navegar por cualquier otro
+camino (un chip, el orden, la paginación, atrás del navegador) descarta los cambios pendientes sin
+avisar: son ediciones de borrador que nunca llegaron a la URL, así que no hay nada que perder de
+forma sorpresiva.
 
 **Chips de filtro activo** sobre los resultados: píldora en `#E8F1F8` con borde `--cota` y una
 `×` en círculo de tinta. Cada uno quita su filtro; «QUITAR TODOS» en rojo los quita todos.

@@ -6,6 +6,57 @@
 
 **Última actualización:** 2026-09-14
 
+**El panel de filtros del catálogo acumula y aplica con un botón, esta sesión.** Tildar una casilla
+o tipear un precio en `FiltrosCatalogo` ya no navega solo (antes, cada `onCambiar` llamaba
+`setFiltros` de `nuqs` en el momento) — ahora edita un estado local (`pendiente`, nuevo hook
+`useFiltrosPendientes`) y nada llega a la URL hasta el botón «Ver resultados» al pie del panel.
+«LIMPIAR» pasa a vaciar ese mismo estado local, no la URL — hace falta «Ver resultados» después
+para que la limpieza se aplique. Los chips de filtro activo y el conteo de resultados no cambiaron:
+siguen siendo Server Components que leen la URL aplicada, así que nunca vieron ni necesitaron ver el
+estado pendiente. El botón dice «Ver resultados» a secas, sin un conteo — no hay forma de calcular
+el resultado de la selección pendiente sin un viaje al servidor, y `.claude/rules/secciones.md`
+
+- el pedido explícito del dueño prohíben inventar un número aproximado.
+
+* **El panel entero se contrae** con un segundo control de texto junto a «LIMPIAR» (`CONTRAER`/
+  `MOSTRAR`, `aria-expanded` + `aria-controls`) que oculta el cuerpo con una clase (`hidden`), no
+  desmontándolo — así un acordeón que el visitante cerró a mano no se reabre solo al volver a
+  mostrar el panel, y la selección pendiente nunca se pierde en el camino.
+* **Cada faceta es su propio `<details>`/`<summary>` nativo**, abierto por defecto, con el
+  triángulo del navegador — sin glifo ni librería nueva. Precio (USD) pasa a ser una faceta más
+  (antes vivía suelta al final del panel). `open` no cambia nunca entre renders de React, así que
+  un cierre manual del visitante sobrevive a cualquier otro cambio del panel.
+* **El bloque de facetas de `usa`** (daño, código de título, condición) ahora se muestra u oculta
+  mirando el **origen pendiente**, no el aplicado — antes usaba directamente el estado de `nuqs`,
+  que era a la vez lo pendiente y lo aplicado porque no había diferencia entre ambos. Un daño
+  tildado sobrevive a que el bloque se oculte y reaparezca (no se descarta al perder visibilidad).
+* **Split de archivo**: `filtros-catalogo.tsx` (el shell y los dos toggles del encabezado),
+  `cuerpo-filtros.tsx` (las facetas + el botón, lo que «CONTRAER» oculta),
+  `campos-filtro.tsx` (las piezas de UI genéricas: casillas, booleano, número),
+  `facetas-usa.tsx` (el bloque condicional a `usa` + precio), `usar-filtros-pendientes.ts` (el
+  hook) y `esquemas/filtros-pendientes.ts` (los tipos y funciones puras — `filtrosDe`,
+  `pendientesIguales`, comparación de arrays como conjunto) — el archivo original pasaba las 300
+  líneas del proyecto apenas se sumó el estado pendiente.
+* `design/direccion-de-arte.md` (sección `/vehiculos`) documenta el panel colapsable y el acordeón
+  **antes** de construirlos, como pide la skill `seccion`. `design/tokens.css` suma `summary` al
+  selector del anillo de foco global — es un elemento interactivo nuevo del sitio y no tenía foco
+  visible propio.
+* **`e2e/recorrido-asesor.spec.ts` sigue roto**, deuda preexistente ya anotada más abajo
+  («Encontrado de paso, sin tocar») — no se tocó `e2e/`, por instrucción explícita: si se pone al
+  día, es en su propio commit.
+* **Verificado a mano** contra `pnpm build` + `pnpm start` con datos reales de la base local, vía
+  Playwright headless, en `/vehiculos` y en `/a/sofia-ramos`: tildar sin navegar, «Ver resultados»
+  aplica y vuelve a la página 1, «LIMPIAR» con cambios pendientes no navega y no toca el chip
+  aplicado, aplicar sin haber cambiado nada no navega, contraer/mostrar el panel, cerrar un
+  acordeón sin afectar los demás, y una URL con filtros que abre el panel ya aplicado. Sin errores
+  de consola nuevos (los 400 de `picsum.photos` son el hueco de `remotePatterns` ya documentado,
+  no relacionado con este cambio).
+  `pnpm lint && typecheck && test (274 tests, 15 nuevos) && build && presupuesto` en verde;
+  `/vehiculos` queda en 69 KB de JS y `/a/[handle]` en 67 KB (techo 180 KB).
+* **No se tocó la vista móvil ni se construyó ningún drawer**, por instrucción explícita: el panel
+  colapsable y el acordeón son el mismo componente a cualquier ancho, sin una variante propia para
+  teléfono. Queda para el prompt siguiente.
+
 **El pie enlaza al acceso de cliente, esta sesión.** `secciones/global/pie.tsx` gana
 `AccesoClientes`, una franja propia entre las tres columnas y la barra final — no una cuarta
 columna de enlaces ni un ítem sumado a Legal: mezclarla con cualquiera de las dos naves existentes
