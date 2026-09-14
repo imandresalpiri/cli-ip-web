@@ -1,20 +1,30 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import type { Asesor } from '@/entities/asesor/tipos'
 import { formatearDesde } from '@/shared/fecha'
-import { AvatarPersona } from '@/shared/ui/avatar-persona'
+import { AvatarPersona } from './avatar-persona'
+
+export type PerfilAsesor = {
+  id: string
+  handle: string
+  nombre: string
+  avatar: string | null
+  cargo: string | null
+  especialidades: string[] | null
+  desde: string | null
+}
 
 type Props = {
-  asesor: Asesor
-  /** `<BotonContactar>` ya compuesto en `app/`: `secciones` no puede importar `features`. */
+  asesor: PerfilAsesor
+  /** `<BotonContactar>` ya compuesto en `app/`: `shared` no puede importar `features`. */
   botonContacto: ReactNode
 }
 
 /**
- * La tarjeta de `/asesores` (`design/direccion-de-arte.md`). Las reglas de
- * dato faltante son parte de la voz, no un detalle visual: sin
- * especialidades no hay píldoras, y sin `desde` no aparece la línea de
- * `@handle · desde` completa — ninguna de las dos se rellena con `—`.
+ * La tarjeta de asesor de `/asesores` y de «Equipo» en home
+ * (`design/direccion-de-arte.md`). Las reglas de dato faltante son parte de
+ * la voz, no un detalle visual: sin especialidades no hay píldoras, y sin
+ * `desde` no aparece la línea de `@handle · desde` completa — ninguna de las
+ * dos se rellena con `—`.
  */
 export function TarjetaAsesor({ asesor, botonContacto }: Props) {
   const especialidades = asesor.especialidades?.length ? asesor.especialidades : null

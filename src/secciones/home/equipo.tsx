@@ -1,11 +1,12 @@
 import Link from 'next/link'
-import type { Asesor } from '@/entities/asesor/tipos'
-import { AvatarPersona } from '@/shared/ui/avatar-persona'
+import type { ReactNode } from 'react'
 
-/** Teaser hacia `/asesores`, no un atajo a un perfil: las cuatro tarjetas
- * enlazan al listado completo, no a `/a/<handle>`. */
-export function Equipo({ asesores }: { asesores: Asesor[] }) {
-  if (asesores.length === 0) return null
+/** El bloque «Equipo» de home: la retícula y el enlace a `/asesores`. Cada
+ * tarjeta ya viene compuesta desde `app/page.tsx` (`secciones` no puede
+ * importar `features`, y el lint de capas tampoco deja que `secciones`
+ * se importen entre sí — `<TarjetaAsesor>` vive en `shared/ui/`). */
+export function Equipo({ children }: { children: ReactNode[] }) {
+  if (children.length === 0) return null
 
   return (
     <section className="border-(--linea) border-t">
@@ -16,22 +17,7 @@ export function Equipo({ asesores }: { asesores: Asesor[] }) {
             Ver todos los asesores
           </Link>
         </div>
-        <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {asesores.map((asesor) => (
-            <li key={asesor.id}>
-              <Link
-                href="/asesores"
-                className="bg-papel-hondo rounded-(--radius-panel) hover:shadow-(--shadow-alzada) flex flex-col items-center gap-3 p-6 text-center transition-shadow duration-160"
-              >
-                <AvatarPersona nombre={asesor.nombre} avatarUrl={asesor.avatar} tamano={62} />
-                <div>
-                  <p className="font-display font-semibold text-carbon">{asesor.nombre}</p>
-                  {asesor.cargo ? <p className="etiqueta mt-1">{asesor.cargo}</p> : null}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{children}</ul>
       </div>
     </section>
   )

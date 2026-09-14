@@ -7,10 +7,10 @@ import { AsesoresVacio } from '@/secciones/asesores/asesores-vacio'
 import { CabeceraAsesores } from '@/secciones/asesores/cabecera-asesores'
 import { ListaAsesores } from '@/secciones/asesores/lista-asesores'
 import { ListaAsesoresCargando } from '@/secciones/asesores/lista-asesores-cargando'
-import { TarjetaAsesor } from '@/secciones/asesores/tarjeta-asesor'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { urlSitio } from '@/shared/config'
 import { JsonLd } from '@/shared/ui/jsonld'
+import { TarjetaAsesor } from '@/shared/ui/tarjeta-asesor'
 import { registrarEvento, solicitarAsesor } from '../_composicion/acciones'
 
 const breadcrumb = construirBreadcrumbListJsonLd([

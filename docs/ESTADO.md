@@ -6,6 +6,21 @@
 
 **Última actualización:** 2026-09-14
 
+**El bloque «Equipo» de home enlaza a `/a/<handle>`, no a `/asesores`, esta sesión.** Revertida la
+decisión que dejó el docblock de `src/secciones/home/equipo.tsx` pidiendo lo contrario: cada
+tarjeta ya era un teaser hacia el listado completo, ahora es la misma tarjeta que `/asesores`. La
+tarjeta (`TarjetaAsesor`) se movió de `src/secciones/asesores/` a `src/shared/ui/` — segundo
+consumidor real, el criterio que ya estaba anotado más abajo en «Descubierto sobre la marcha». Como
+`shared` solo puede importar `shared` (el lint de capas lo exige), la tarjeta pasó a tomar un tipo
+propio (`PerfilAsesor`) en vez de `Asesor` de `entities/`, mismo patrón que ya usaba
+`TarjetaVehiculo`/`LoteVehiculo`. La composición del botón de contacto (`fuente: 'perfil_asesor'`,
+`rutaOrigen: '/'`) se armó en `src/app/page.tsx`, no dentro de la sección — `Equipo` ahora recibe
+`children` ya compuestos, igual que `ListaAsesores`. `/asesores` no se tocó: mismo componente, mismo
+aspecto, mismo comportamiento. Casos de dato faltante (sin cargo, sin especialidades, sin `desde`) y
+el de cero asesores verificados con un test temporal (borrado antes de commitear, la lógica no
+cambió de `/asesores`) y con capturas en escritorio y 390px contra `pnpm dev`.
+`pnpm lint && typecheck && test (255) && build && presupuesto` en verde, home en 54 KB de JS.
+
 **`pnpm test:e2e:portal`, esta sesión: los cinco Playwright del portal corren reproducibles con un
 solo comando.** `scripts/portal-e2e.mjs` encadena, contra una base local limpia, lo que antes era
 manual en dos repositorios: `supabase db reset` y `pnpm seed:storage` en el CRM (ruta de

@@ -7,6 +7,7 @@ import { ComoFunciona } from '@/secciones/home/como-funciona'
 import { Equipo } from '@/secciones/home/equipo'
 import { Hero } from '@/secciones/home/hero'
 import { TresOrigenes } from '@/secciones/home/tres-origenes'
+import { TarjetaAsesor } from '@/shared/ui/tarjeta-asesor'
 import { registrarEvento, solicitarAsesor } from './_composicion/acciones'
 import { BarraVentaConectada } from './_composicion/barra-venta'
 import { CierranHoyConectada } from './_composicion/cierran-hoy'
@@ -49,7 +50,27 @@ export default async function Home() {
       </Suspense>
       <ComoFunciona />
       <TresOrigenes porOrigen={conteo.porOrigen} />
-      <Equipo asesores={asesores.slice(0, LIMITE_EQUIPO)} />
+      <Equipo>
+        {asesores.slice(0, LIMITE_EQUIPO).map((asesor) => {
+          // 'perfil_asesor', no una fuente nueva: es el mismo contacto directo
+          // a un asesor puntual (`asesorHandle`) que ya usa `/a/[handle]`, solo
+          // que disparado desde la tarjeta de «Equipo» en vez del perfil.
+          const accionContacto = solicitarAsesor.bind(null, {
+            fuente: 'perfil_asesor',
+            rutaOrigen: '/',
+            asesorHandle: asesor.handle,
+          })
+          return (
+            <TarjetaAsesor
+              key={asesor.id}
+              asesor={asesor}
+              botonContacto={
+                <BotonContactar accion={accionContacto} etiqueta={`Contactar a ${asesor.nombre}`} />
+              }
+            />
+          )
+        })}
+      </Equipo>
     </>
   )
 }
