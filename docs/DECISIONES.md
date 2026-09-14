@@ -1564,3 +1564,38 @@ suite de e2e (asesores, contacto, guías) sigue corriendo en CI sin cambios. Se 
 regresión automática de estos tres tests en cada PR hasta que exista la base efímera de la
 alternativa (3); mientras tanto, quien toque `src/app/mi-vehiculo/**` tiene que acordarse de correr
 `pnpm test:e2e` a mano contra la base local antes de mergear.
+
+## 2026-09-14 — `e2e/portal-db.ts`: el arnés de Playwright puede leer (y escribir) `public` por psql
+
+**Contexto:** el test obligatorio 5 de `portal.md` («un documento no visible no aparece, y su URL
+firmada no se genera») necesita el `id` real del «Checklist de alistamiento» de la F-150 de
+`IPV-PRUEB` — un documento con `is_client_visible = false` a propósito. Por diseño ese id no puede
+salir de `web.portal_snapshot()` (el documento no aparece ahí), así que no hay ninguna llamada al
+sitio que lo devuelva. `scripts/verificar-contrato.mjs` ya establece el precedente de hablarle
+directo a la base local por `psql`/`SUPABASE_DB_URL`, pero solo lee catálogo (`pg_proc`), nunca una
+tabla de datos de `public`.
+
+**Decisión:** `e2e/portal-db.ts` (nunca bajo `src/`) usa el mismo mecanismo (`execFileSync('psql',
+[dbUrl, ...])`) para leer `public.vehicle_documents`/`document_types` directo. El criterio que
+decide si esto choca con `.claude/rules/superficie-publica.md` y con la regla de `CLAUDE.md` de no
+tocar el esquema `public` no es «¿lee o escribe?», es «¿esto se despliega alguna vez?»: esas dos
+reglas gobiernan la superficie del PRODUCTO — el código bajo `src/`, lo que se compila, empaqueta y
+sirve a un visitante anónimo real. `portal-db.ts` no se importa desde `src/`, no entra a ningún
+build, y exige `SUPABASE_DB_URL` (que solo tiene sentido apuntando a la base local reseteada,
+nunca a producción) — igual que `verificar-contrato.mjs`. El comentario largo del archivo deja esto
+por escrito para que la próxima persona no tenga que rederivarlo.
+
+**Alternativas:** (1) conseguir el id llamando a algo del sitio — descartado, es imposible por
+diseño: si hubiera una forma de que el sitio revelara el id de un documento invisible, el test 5
+mismo estaría fallando. (2) hardcodear el uuid del documento como constante en el spec, leído una
+vez a mano — descartado: es un dato que vive en el seed de `../ip`, no en este repositorio, y un
+`supabase db reset` que reordene el seed lo dejaría desincronizado en silencio (el mismo motivo por
+el que `seed-storage-fixtures.ts`, del lado del CRM, resuelve su `storage_path` en vivo en vez de
+hardcodearlo).
+
+**Consecuencia:** el criterio se extiende a test 3 (fase siguiente, pausada): ese test necesita
+además ESCRIBIR — devolver un acceso bloqueado a su estado inicial entre corridas — y el mismo
+razonamiento aplica sin cambios (sigue sin ser el sitio quien escribe, es el arnés contra su propia
+base local, deshaciendo lo que él mismo hizo). `idDocumentoPorTipo`/`storagePathDeDocumento` son las
+dos únicas funciones hoy; ambas de solo lectura, con interpolación de literales fijos del propio
+test, nunca de una respuesta HTTP.

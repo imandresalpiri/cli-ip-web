@@ -6,6 +6,36 @@
 
 **Última actualización:** 2026-09-14
 
+**Fase 4d, segunda parte: test 5 de `.claude/rules/portal.md`, esta sesión —
+`portal-documento-oculto.spec.ts`.** El «Checklist de alistamiento» de la F-150 de `IPV-PRUEB`
+(`is_client_visible=false`, tipo permitido, ya sembrado) no aparece en el expediente, y pedirlo por
+id da exactamente la misma respuesta —byte a byte— que un uuid inventado, sin `storage_path` ni
+`vehicle-files` en ninguna de las dos. La tercera afirmación (que no se generó una URL firmada) no
+se puede observar desde afuera del servidor, así que el test se apoya en que
+`web.portal_document_path` (`../ip`) une las cuatro condiciones de fallo con `AND` en una sola
+consulta SQL que devuelve cero filas — el documento oculto toma el mismo camino, a nivel de base,
+que un id que no existe en absoluto, y ninguno de los dos llega nunca a `createSignedUrl()`. El
+comentario del propio spec explica por qué esto es prueba suficiente y no una aserción que aparenta
+cubrir algo que no cubre.
+
+**Nuevo: `e2e/portal-db.ts`, el arnés puede hablarle a la base local directo por `psql`.** El id del
+documento oculto no puede salir de `web.portal_snapshot()` (por diseño no aparece ahí), así que se
+lee de `public.vehicle_documents` con el mismo mecanismo que ya usa `scripts/verificar-contrato.mjs`
+(`SUPABASE_DB_URL` + `psql`). Por qué esto no choca con `superficie-publica.md` ni con la regla de
+no tocar `public`, y por qué el mismo criterio habilita también la escritura que va a necesitar el
+test 3, en `docs/DECISIONES.md`, 2026-09-14.
+
+**Pausado, esperando al usuario: test 3 (fase 4d, tercera parte) necesita un séptimo acceso de
+prueba, y no lo agrego yo.** El test («cinco intentos fallidos bloquean, y el sexto con la clave
+CORRECTA también falla mientras dure el bloqueo») no puede usar ninguno de los seis accesos
+sembrados —bloquear uno de los cinco normales los rompe 15 minutos para el resto de la suite, y
+`IPV-BLQD2` ya está permanentemente bloqueado para el test 2—, así que hace falta un séptimo código,
+normal y habilitado, dedicado solo a este test. El usuario pidió explícitamente pararse acá y
+pedírselo a él: lo agrega del lado del CRM (`../ip/supabase/seed/08_web_publica.sql`), no esta
+sesión. El test en sí ya está diseñado (bloquear con 5 intentos reales vía la app, afirmar el
+bloqueo con clave correcta e incorrecta, y devolver `failed_attempts`/`locked_until` a su estado
+inicial con `portal-db.ts` al terminar) y se escribe apenas exista el código.
+
 **Fase 4d, primera parte: tests 1, 2 y 4 de `.claude/rules/portal.md`, esta sesión.** Los tres
 viven en `e2e/`: `portal-ingreso.spec.ts` (código+clave válidos ven su propio expediente —F-150 y
 Silverado de `IPV-PRUEB`, nunca el Jeep Grand Cherokee de `IPV-HDN29`— y `IPV-CAMB2` no puede
