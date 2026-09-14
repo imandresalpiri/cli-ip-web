@@ -6,6 +6,22 @@
 
 **Última actualización:** 2026-09-13
 
+**`scripts/verificar-contrato.mjs` ahora vigila las cuatro funciones del portal, no solo
+`solicitar_asesor`/`registrar_evento`, esta sesión.** Cubre exactamente la barandilla que faltó en
+la fase 4c (punto 2 de «Dos verificaciones que este trabajo NO tiene», más abajo): la lista de
+nombres ya no está hardcodeada dos veces (el `IN` de la consulta se arma desde
+`Object.keys(CONTRATO)`), se agregaron `portal_login`, `portal_change_password`, `portal_snapshot`
+y `portal_document_path` con su firma real, y se sumaron dos dimensiones nuevas — nombres de columna
+de salida para toda función que devuelve `TABLE(...)` (incluida `solicitar_asesor`, que ya devolvía
+`TABLE` y no estaba cubierta en esta dimensión) vía `pg_get_function_result`, y el conjunto de roles
+con `GRANT EXECUTE` para las cuatro del portal (deben ser únicamente `service_role`, excluyendo al
+dueño de la función). Verificado contra la base local: las seis en verde; se rompió a propósito dos
+veces (un `GRANT ... TO anon` sobre `portal_snapshot`, un rename de columna de `portal_login` vía
+`DROP`+`CREATE`) y las dos veces el script lo marcó en rojo, revertido después. Detalle completo,
+incluida la razón para excluir al dueño de la comparación de grants, en `docs/DECISIONES.md`,
+2026-09-13. **El siguiente prompt es la fase 4d** (los cinco Playwright de `portal.md`) — no se
+tocó `e2e/` en esta sesión, por instrucción explícita.
+
 **«Última actualización visible» ya no es indistinguible de «Estado actual», esta sesión.** Las
 dos cajas de `FaseActual` (`features/portal/componentes/fase-actual.tsx`) compartían fondo, tamaño
 y etiqueta — distinguirlas dependía de leer el texto. Ahora la de «Última actualización visible»

@@ -1478,3 +1478,43 @@ todavía no llegó, no una mala noticia. `--cota` para la franja izquierda — d
 dos cajas se distinguen a simple vista sin leer el texto. Ningún token nuevo — los cuatro que se
 usan (`--tenue`, `--linea`, `--color-tinta`, `carbon`) ya existían y ya se usaban en este mismo
 componente o en `LineaTiempo`.
+
+## 2026-09-13 — `scripts/verificar-contrato.mjs` compara nombres de columna de salida y grants, no solo parámetros
+
+**Contexto:** el script solo comparaba nombres de parámetro de `web.solicitar_asesor` y
+`web.registrar_evento`. No cubría ninguna de las cuatro funciones del portal, y ya había costado
+caro una vez (fase 4c: `pnpm gen:types` no corrió, se parchó `web.ts` a mano, y el `typecheck` en
+verde midió contra un tipo escrito a mano, no contra la firma real — ver `docs/ESTADO.md`,
+fase 4c). Un rename de columna de salida (`portal_login` devuelve `lead_id`, `nombre`,
+`debe_cambiar_clave`; `portal_document_path` devuelve `storage_path`, `tipo`) rompe en silencio
+porque el repositorio las lee por nombre (`fila.lead_id`, `fila.storage_path`), y un `GRANT EXECUTE`
+corrido a mano sobre `portal_snapshot` hacia `anon` abriría el expediente de cualquier lead a quien
+tenga su uuid — sin ninguna verificación que lo detecte hoy.
+**Decisión:** la lista de nombres de función ya no está hardcodeada dos veces (en `CONTRATO` y en
+el `proname in (...)` de la consulta): el `IN` se arma a partir de `Object.keys(CONTRATO)`. Se
+agregaron las cuatro funciones del portal con su firma real (confirmada contra la base local, no
+asumida). Se agregaron dos dimensiones: (1) para toda función que devuelve `TABLE(...)`, se compara
+también el nombre de cada columna vía `pg_get_function_result` — se aplicó no solo a las dos nuevas
+que lo pedían (`portal_login`, `portal_document_path`) sino también a `solicitar_asesor`, que ya
+devolvía `TABLE` y ya se leía por nombre de columna en `infra/repositorios/solicitudes.ts`, el mismo
+riesgo que motivó la dimensión; para las que devuelven un escalar (`portal_change_password`,
+`portal_snapshot`, `registrar_evento`) alcanza con comparar el tipo de retorno tal cual. (2) para las
+cuatro del portal se compara el conjunto de roles con `GRANT EXECUTE`, excluyendo al dueño de la
+función (`proowner`): Postgres siempre incluye al dueño en el ACL en cuanto existe un grant
+explícito sobre la función, así que compararlo tal cual habría exigido hardcodear `postgres` (o
+quien sea el dueño en cada entorno) en `CONTRATO`, acoplando el script a un detalle de quién corrió
+la migración en vez de a la regla real de `portal.md` («otorgadas únicamente a `service_role`»).
+**Alternativas:** decodificar también el jsonb de `portal_snapshot` campo por campo — descartado:
+`entities/portal/mapper.ts` ya es la única función que conoce esa forma y ya tiene test; duplicar
+esa validación acá es la clase de abstracción prematura que el proyecto evita, y el propio mapper
+revienta con una excepción visible si la forma cambia. Comparar tipos de parámetro y
+`DEFAULT` — descartado, mismo criterio que ya tenía el script: un parámetro nuevo al final con
+`DEFAULT` no rompe una llamada existente.
+**Consecuencia:** verificado contra la base local (`supabase_db_ip`): las seis funciones en verde.
+Se rompió a propósito dos veces, cada vez revertido al terminar: un `GRANT EXECUTE ... TO anon`
+sobre `portal_snapshot` (revocado después) y un `DROP`+`CREATE` de `portal_login` renombrando
+`lead_id` a `id_lead` (restaurado con la definición original completa, vía
+`pg_get_functiondef`, después). Las dos veces el script lo marcó en rojo con el detalle correcto;
+al revertir, volvió a verde. `psql` no está en el `PATH` de este sandbox — se usó el mismo shim que
+ya documentaba una entrada anterior de `docs/ESTADO.md` (`docker exec -i supabase_db_ip psql ...`),
+vive en el directorio de scratchpad de la sesión, no en el repositorio.
