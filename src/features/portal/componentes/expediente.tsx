@@ -1,5 +1,6 @@
 import type { Expediente as ExpedienteTipo } from '@/entities/portal/tipos'
 import { formatearDesde } from '@/shared/fecha'
+import { AvisoDescargaFallida } from './aviso-descarga-fallida'
 import { PanelAsesor } from './panel-asesor'
 import { SinVehiculos } from './sin-vehiculos'
 import { TarjetaVehiculoExpediente } from './tarjeta-vehiculo-expediente'
@@ -19,9 +20,16 @@ function Saludo({ cliente }: { cliente: ExpedienteTipo['cliente'] }) {
   )
 }
 
-export function Expediente({ expediente }: { expediente: ExpedienteTipo }) {
+export function Expediente({
+  expediente,
+  descargaFallida = false,
+}: {
+  expediente: ExpedienteTipo
+  descargaFallida?: boolean
+}) {
   return (
     <div className="flex flex-col gap-6">
+      {descargaFallida ? <AvisoDescargaFallida /> : null}
       <Saludo cliente={expediente.cliente} />
       <PanelAsesor asesor={expediente.asesor} />
 

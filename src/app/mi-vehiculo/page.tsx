@@ -21,6 +21,7 @@ export default async function Page({ searchParams }: PageProps<'/mi-vehiculo'>) 
 
   if (sesion) {
     const expediente = await portalRepositorio.obtenerExpediente(sesion.leadId)
+    const { d } = await searchParams
     return (
       <LaminaPortal
         kicker="Acceso de cliente"
@@ -28,7 +29,7 @@ export default async function Page({ searchParams }: PageProps<'/mi-vehiculo'>) 
         bajada="El seguimiento de tu importación, tal como lo carga tu asesor."
         ancho="expediente"
       >
-        <Expediente expediente={expediente} />
+        <Expediente expediente={expediente} descargaFallida={d === '1'} />
       </LaminaPortal>
     )
   }

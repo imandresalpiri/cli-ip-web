@@ -19,6 +19,24 @@ Grand Cherokee está en «Reservado», sin `client_label`) e `IPV-PRUEB` (para e
 comparación) — capturas de las dos cajas una junto a la otra, sin errores de consola. Detalle y
 alternativas descartadas (`--color-aviso`, `--cota`) en `docs/DECISIONES.md`, 2026-09-13.
 
+**El fallo de descarga ya no es un 404 seco, esta sesión.** Los siete caminos de fallo de
+`GET /mi-vehiculo/documentos/[id]` (sin sesión, `debeCambiarClave`, id mal formado, RPC sin filas,
+error de RPC, fallo de firma, `fetch` no-ok) devolvían `new NextResponse(null, { status: 404 })`:
+el cliente hace clic en «Descargar» desde un `<a>` normal (navegación de página completa), así que
+ese 404 vacío lo dejaba mirando una pantalla en blanco sin mensaje ni vuelta atrás — justo cuando
+algo anda mal de verdad. Ahora los siete redirigen (303) a `/mi-vehiculo?d=1`, mismo helper
+`redirigirA` que ya usa el login (`?e=1`). `Expediente` lee `?d=1` y muestra
+`AvisoDescargaFallida` (componente nuevo), mismo estilo `border-aviso` que ya usa `FormularioIngreso`
+para el error de login. Sigue siendo un único punto de fallo (`documentoNoDisponible()`), así que
+los siete caminos producen la misma respuesta byte a byte — no se relajó la regla de
+indistinguibilidad, solo cambió cuál es esa respuesta compartida. No contradice «streaming, nunca
+redirect a la signed URL» (`docs/DECISIONES.md`, 2026-09-12): ese redirect es siempre al destino
+fijo propio, nunca a Storage. `route.test.ts` reescrito para afirmar `303`/`location` en vez de
+`404`/cuerpo vacío. Verificado a mano forzando una descarga con un id de documento inexistente
+contra `pnpm dev` + Playwright headless. Detalle y alternativa descartada (una página de error
+renderizada a mano, como `/vehiculos/[origen]/[slug]/not-found.tsx`) en `docs/DECISIONES.md`,
+2026-09-13.
+
 **Pendiente, del prompt siguiente (sigue sin tocarse):** los cinco Playwright que pide
 `.claude/rules/portal.md` (fase 4d) — `e2e/` no se tocó en esta sesión tampoco, por instrucción
 explícita del usuario.

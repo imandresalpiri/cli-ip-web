@@ -35,9 +35,12 @@ function pedido(id: string) {
   })
 }
 
+const DESTINO_FALLIDO = 'http://localhost:3001/mi-vehiculo?d=1'
+
 function observable(respuesta: Response) {
   return {
     estado: respuesta.status,
+    destino: respuesta.headers.get('location'),
     contentType: respuesta.headers.get('content-type'),
     contentDisposition: respuesta.headers.get('content-disposition'),
   }
@@ -66,73 +69,78 @@ function resetearMocks() {
   spyConsoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 }
 
-describe('GET /mi-vehiculo/documentos/[id] — caminos que dan 404', () => {
+describe('GET /mi-vehiculo/documentos/[id] — caminos que vuelven al expediente', () => {
   beforeEach(resetearMocks)
 
-  it('sin sesión da 404 sin llamar al RPC', async () => {
+  it('sin sesión redirige a ?d=1 sin llamar al RPC', async () => {
     leerSesionActual.mockResolvedValue(null)
 
     const respuesta = await pedido(ID_DOCUMENTO)
 
-    expect(respuesta.status).toBe(404)
-    expect(await respuesta.text()).toBe('')
+    expect(respuesta.status).toBe(303)
+    expect(respuesta.headers.get('location')).toBe(DESTINO_FALLIDO)
     expect(rpc).not.toHaveBeenCalled()
   })
 
-  it('con debeCambiarClave en true da el mismo 404 sin llamar al RPC', async () => {
+  it('con debeCambiarClave en true da la misma redirección sin llamar al RPC', async () => {
     leerSesionActual.mockResolvedValue({ ...SESION_OK, debeCambiarClave: true })
 
     const respuesta = await pedido(ID_DOCUMENTO)
 
-    expect(respuesta.status).toBe(404)
+    expect(respuesta.status).toBe(303)
+    expect(respuesta.headers.get('location')).toBe(DESTINO_FALLIDO)
     expect(rpc).not.toHaveBeenCalled()
   })
 
-  it('un id con formato inválido da el mismo 404 sin llamar al RPC', async () => {
+  it('un id con formato inválido da la misma redirección sin llamar al RPC', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
 
     const respuesta = await pedido('no-es-un-uuid')
 
-    expect(respuesta.status).toBe(404)
+    expect(respuesta.status).toBe(303)
+    expect(respuesta.headers.get('location')).toBe(DESTINO_FALLIDO)
     expect(rpc).not.toHaveBeenCalled()
   })
 
   // Inexistente, de otro lead, no visible y tipo no permitido son, los
   // cuatro, cero filas de `web.portal_document_path`: un solo caso alcanza.
   // Es un resultado de AUTORIZACIÓN, no un fallo — no se loguea nada.
-  it('el RPC sin filas (inexistente, de otro lead, no visible o tipo no permitido) da el mismo 404, sin loguear', async () => {
+  it('el RPC sin filas (inexistente, de otro lead, no visible o tipo no permitido) da la misma redirección, sin loguear', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
     rpc.mockResolvedValue({ data: [], error: null })
 
     const respuesta = await pedido(ID_DOCUMENTO)
 
-    expect(respuesta.status).toBe(404)
+    expect(respuesta.status).toBe(303)
+    expect(respuesta.headers.get('location')).toBe(DESTINO_FALLIDO)
     expect(createSignedUrl).not.toHaveBeenCalled()
     expect(console.error).not.toHaveBeenCalled()
   })
 
-  it('un error real del RPC (no cero filas) da el mismo 404 pero lo deja logueado', async () => {
+  it('un error real del RPC (no cero filas) da la misma redirección pero lo deja logueado', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
     rpc.mockResolvedValue({ data: null, error: { message: 'conexión perdida' } })
 
     const respuesta = await pedido(ID_DOCUMENTO)
 
-    expect(respuesta.status).toBe(404)
+    expect(respuesta.status).toBe(303)
+    expect(respuesta.headers.get('location')).toBe(DESTINO_FALLIDO)
     expect(console.error).toHaveBeenCalled()
   })
 
-  it('un fallo al firmar la URL da el mismo 404 y lo deja logueado', async () => {
+  it('un fallo al firmar la URL da la misma redirección y lo deja logueado', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
     mockDocumentoEncontrado('Título de propiedad')
     createSignedUrl.mockResolvedValue({ data: null, error: { message: 'no autorizado' } })
 
     const respuesta = await pedido(ID_DOCUMENTO)
 
-    expect(respuesta.status).toBe(404)
+    expect(respuesta.status).toBe(303)
+    expect(respuesta.headers.get('location')).toBe(DESTINO_FALLIDO)
     expect(console.error).toHaveBeenCalled()
   })
 
-  it('un fetch que no responde ok da el mismo 404 y lo deja logueado', async () => {
+  it('un fetch que no responde ok da la misma redirección y lo deja logueado', async () => {
     leerSesionActual.mockResolvedValue(SESION_OK)
     mockDocumentoEncontrado('Título de propiedad')
     createSignedUrl.mockResolvedValue({
@@ -143,7 +151,8 @@ describe('GET /mi-vehiculo/documentos/[id] — caminos que dan 404', () => {
 
     const respuesta = await pedido(ID_DOCUMENTO)
 
-    expect(respuesta.status).toBe(404)
+    expect(respuesta.status).toBe(303)
+    expect(respuesta.headers.get('location')).toBe(DESTINO_FALLIDO)
     expect(console.error).toHaveBeenCalled()
   })
 

@@ -1418,6 +1418,39 @@ sí devuelven la misma respuesta (mismo `404`, mismo cuerpo vacío) pero no nece
 tiempo — no hace falta, porque ninguno de esos caminos expone información que valga la pena
 cronometrar.
 
+## 2026-09-13 — Descarga de documentos: el fallo redirige al expediente, no un 404 seco
+
+**Contexto:** los siete caminos de fallo de `GET /mi-vehiculo/documentos/[id]` (sin sesión,
+`debeCambiarClave`, id mal formado, RPC sin filas, error de RPC, fallo de firma, `fetch` no-ok)
+devolvían `new NextResponse(null, { status: 404 })`. El cliente hace clic en «Descargar» desde un
+`<a>` normal (`ListaDocumentos`, navegación de página completa, no `fetch`), así que ese 404 vacío
+navegaba el navegador a una pantalla en blanco sin mensaje ni forma de volver — justo el momento en
+que algo anda mal de verdad (Storage caído, firma que falla) es cuando menos hay que dejar al
+cliente mirando eso.
+**Decisión:** el mismo punto único de fallo (antes `respuestaNoEncontrada()`, ahora
+`documentoNoDisponible()`) pasa a `redirigirA(request, '/mi-vehiculo?d=1')` — el helper 303 que ya
+usa `acceso/route.ts` para el error de login (`?e=1`), mismo patrón, mismo archivo compartido
+(`app/mi-vehiculo/_http.ts`). La página `/mi-vehiculo` (con sesión) lee `?d=1` y le pasa
+`descargaFallida` a `Expediente`, que renderiza `AvisoDescargaFallida` — mismo estilo
+`border-aviso`/`bg-[#FDF7EE]` que ya usa `FormularioIngreso` para «El código o la clave no
+coinciden»: el tono de «no pudimos hacer esto ahora» ya estaba establecido en el portal, no hace
+falta uno nuevo.
+**Por qué esto NO contradice la entrada de arriba** («streaming, nunca un redirect a la signed
+URL»): esa decisión prohíbe redirigir a la URL firmada de Storage (expondría `storage_path` en la
+barra de direcciones). Este redirect es siempre al mismo destino fijo y propio,
+`/mi-vehiculo?d=1` — cero información de Storage, cero diferencia entre los siete motivos de fallo.
+**Alternativas:** una página de error renderizada a mano dentro del mismo route handler (el patrón
+que ya usa `/vehiculos/[origen]/[slug]/not-found.tsx` para un 404 de ficha) — descartada porque ese
+patrón resuelve "no hay contexto al que volver" (un visitante anónimo llegó por un enlace viejo),
+mientras que acá el clic siempre sale de dentro del propio expediente del cliente: hay un lugar
+mejor al que volver que cualquier pantalla nueva, y ya existe.
+**Consecuencia:** `route.test.ts` ya no puede afirmar «404 con cuerpo vacío»: ahora afirma
+`status === 303` y `location === '/mi-vehiculo?d=1'` en los siete caminos, y que siguen siendo
+indistinguibles entre sí byte a byte (mismo test `las respuestas de fallo son indistinguibles...`,
+ahora comparando también `location`). Sin sesión, el redirect cae en el formulario de login (no hay
+expediente al que mostrarle el aviso) — no es una fuga nueva: ya se sabe si se tiene sesión antes
+de intentar la descarga.
+
 ## 2026-09-13 — «Última actualización visible» se distingue de «Estado actual» apagando el color, no con un tono de alerta
 
 **Contexto:** `FaseActual` (`fase-actual.tsx`) tiene tres ramas — sin información, último hito de
