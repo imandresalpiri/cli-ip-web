@@ -17,6 +17,22 @@ if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 // 3001, no 3000: el CRM (../ip) ocupa el 3000 en desarrollo local.
 const BASE = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3001'
 
+// El job `e2e` de CI corre contra el proyecto de Supabase REAL (su `env:` en
+// .github/workflows/ci.yml usa secrets.NEXT_PUBLIC_SUPABASE_URL), no contra
+// una base local reseteada. Los seis códigos de prueba del portal (IPV-PRUEB
+// y compañía) solo existen en la base local: `../ip/supabase/seed/
+// 08_web_publica.sql` corre nada más que en un `supabase db reset` local, y
+// a propósito nunca en producción (`CLAUDE.md`: nunca correr un seed ahí).
+// Hasta que el job `e2e` tenga su propia base efímera, estos tres specs solo
+// pueden correr en local — en CI se excluyen en vez de fallar siempre por
+// datos que no pueden existir del otro lado.
+const SPECS_PORTAL_SERVIDOR = [
+  '**/portal-ingreso-fallido.spec.ts',
+  '**/portal-cookie-manipulada.spec.ts',
+]
+const SPECS_PORTAL_TODOS = ['**/portal-ingreso.spec.ts', ...SPECS_PORTAL_SERVIDOR]
+const SOLO_LOCAL = process.env['CI'] ? SPECS_PORTAL_TODOS : []
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -32,10 +48,18 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
+    { name: 'escritorio', use: { ...devices['Desktop Chrome'] }, testIgnore: SOLO_LOCAL },
     // El tráfico de este sitio viene de Facebook y TikTok: es mayoritariamente
     // móvil. Si un flujo solo funciona en escritorio, no funciona.
-    { name: 'movil', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'movil',
+      use: { ...devices['Pixel 7'] },
+      // SPECS_PORTAL_SERVIDOR siempre (verifican comportamiento de servidor
+      // con el request context de Playwright, no render — correrlos también
+      // acá no agrega cobertura real, solo duplica intentos de login contra
+      // los mismos accesos sembrados) + SOLO_LOCAL en CI.
+      testIgnore: [...new Set([...SOLO_LOCAL, ...SPECS_PORTAL_SERVIDOR])],
+    },
   ],
 
   // Levanta el sitio solo si no hay uno corriendo. Sin esto, el job de CI

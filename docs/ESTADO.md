@@ -4,7 +4,48 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-13
+**Última actualización:** 2026-09-14
+
+**Fase 4d, primera parte: tests 1, 2 y 4 de `.claude/rules/portal.md`, esta sesión.** Los tres
+viven en `e2e/`: `portal-ingreso.spec.ts` (código+clave válidos ven su propio expediente —F-150 y
+Silverado de `IPV-PRUEB`, nunca el Jeep Grand Cherokee de `IPV-HDN29`— y `IPV-CAMB2` no puede
+llegar a ningún lado que no sea `/mi-vehiculo/clave`, ni navegando ahí a mano), `portal-ingreso-
+fallido.spec.ts` (código inexistente, revocado, clave incorrecta y bloqueado dan la misma
+respuesta y el mismo piso de 700 ms, con margen ancho a propósito entre los cuatro — ver el
+comentario del propio test para por qué) y `portal-cookie-manipulada.spec.ts` (firma alterada,
+`lead_id` cambiado sin volver a firmar, y cookie vencida: ninguna abre nada y las tres dan la
+misma respuesta). Los tests 3 (bloqueo por cinco intentos) y 5 (documento no visible) quedan para
+el prompt siguiente, según lo acordado con el usuario: los dos necesitan escribir en la base entre
+corridas y eso tiene su propia decisión.
+
+Antes de escribir un test se confirmó la base: `supabase db reset` en `../ip`, `pnpm contrato` en
+verde (las seis funciones, sin rastro del `DROP`+`CREATE` de prueba de la sesión anterior sobre
+`web.portal_login`) y `pnpm seed:storage`. El test 2 necesitaba un acceso ya bloqueado que no
+existía entre los cinco sembrados —bloquear uno a mano lo habría dejado inutilizable 15 minutos
+para los demás tests—, así que se agregó un **sexto código de prueba, `IPV-BLQD2` / `bloqueada1`**,
+al bloque 4 de `../ip/supabase/seed/08_web_publica.sql`: ya bloqueado desde el `INSERT`
+(`is_enabled=true`, `failed_attempts=5`, `locked_until` cien años al futuro, no 15 minutos, para
+que sobreviva días entre resets). Detalle completo en `../ip/docs/DECISIONES.md`, 2026-09-14.
+
+**Los tres specs nuevos NO corren en el job `e2e` de CI**, a diferencia del resto de la suite:
+ese job apunta al proyecto de Supabase real (mismos secretos que el build de producción), y los
+seis códigos de prueba del portal solo existen en la base local reseteada. Se excluyen con
+`testIgnore` en `playwright.config.ts` cuando `process.env.CI` está presente — razón completa,
+alternativas descartadas y qué falta para que corran en CI algún día (una base efímera propia para
+ese job) en `docs/DECISIONES.md`, 2026-09-14. Mientras tanto, corren a mano con `pnpm test:e2e`
+contra la base local: verificado en verde (6 casos, contra un build real de `pnpm build && pnpm
+start`, no contra un `next dev` viejo que había quedado corriendo en el puerto 3001 de una sesión
+anterior — si `pnpm test:e2e` da resultados incoherentes entre corridas, `ss -ltnp | grep 3001` y
+matar cualquier proceso que no sea el que levantó esta corrida).
+
+**Encontrado de paso, sin tocar:** `recorrido-asesor.spec.ts` (el primer test, «...filtro
+sobrevive a recargar») falla contra el build actual — espera `page.getByLabel('Origen').
+selectOption(...)`, un `<select>`, pero la página del asesor ya renderiza ese filtro como un grupo
+de checkboxes (confirmado con el snapshot de Playwright: `group "Origen"` con checkboxes tipo
+«Subasta EE. UU. (8)»). No tiene relación con el portal ni con el reset de esta sesión —es un
+desajuste entre el test y un cambio de UI de otra sesión que nadie actualizó—, así que no se tocó:
+fuera del alcance de esta tarea. Queda como deuda para quien toque `/a/[handle]` o
+`recorrido-asesor.spec.ts` de nuevo.
 
 **`scripts/verificar-contrato.mjs` ahora vigila las cuatro funciones del portal, no solo
 `solicitar_asesor`/`registrar_evento`, esta sesión.** Cubre exactamente la barandilla que faltó en

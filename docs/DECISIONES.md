@@ -1518,3 +1518,49 @@ sobre `portal_snapshot` (revocado después) y un `DROP`+`CREATE` de `portal_logi
 al revertir, volvió a verde. `psql` no está en el `PATH` de este sandbox — se usó el mismo shim que
 ya documentaba una entrada anterior de `docs/ESTADO.md` (`docker exec -i supabase_db_ip psql ...`),
 vive en el directorio de scratchpad de la sesión, no en el repositorio.
+
+## 2026-09-14 — Los tres Playwright de /mi-vehiculo (fase 4d) se excluyen del job `e2e` de CI
+
+**Contexto:** al escribir los tests obligatorios 1, 2 y 4 de `.claude/rules/portal.md`
+(`e2e/portal-ingreso.spec.ts`, `e2e/portal-ingreso-fallido.spec.ts`,
+`e2e/portal-cookie-manipulada.spec.ts`), y antes de agregar las variables que parecían faltarle al
+job `e2e` de `.github/workflows/ci.yml` (`CLIENT_SESSION_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`), se
+encontró que ese job corre `pnpm test:e2e` con `NEXT_PUBLIC_SUPABASE_URL`/
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` apuntando al proyecto de Supabase **real** (los mismos
+secretos que usa el job `calidad` para el build de producción), no a una base local reseteada. Los
+seis códigos de prueba del portal (`IPV-PRUEB` y compañía) solo existen ahí: el bloque 4 de
+`../ip/supabase/seed/08_web_publica.sql` corre nada más que en un `supabase db reset` local, y a
+propósito nunca contra producción (`CLAUDE.md`: «Nunca... consultar una tabla del esquema `public`
+desde el sitio» es sobre lectura, pero el principio de fondo —nada de datos de prueba en
+producción— es el mismo que ya regía ese seed). Agregar solo las dos variables de entorno no
+arreglaba nada: el servidor las necesitaría igual para no tirar en cada request a `/mi-vehiculo`,
+pero los tres specs seguirían fallando porque esos códigos de acceso, sencillamente, no existen del
+otro lado.
+
+**Decisión:** los tres specs se excluyen del job `e2e` cuando `process.env.CI` está presente,
+vía `testIgnore` en `playwright.config.ts` (arreglo `SOLO_LOCAL`, vacío fuera de CI). No se tocó
+`.github/workflows/ci.yml`: sin estos tres specs corriendo ahí, el job no necesita
+`CLIENT_SESSION_SECRET` ni `SUPABASE_SERVICE_ROLE_KEY` — las rutas de `/mi-vehiculo` son 100%
+dinámicas (`ƒ`, nunca prerenderizadas), así que su ausencia no rompe `next build` tampoco.
+
+**Alternativas:** (1) agregar las dos variables al `env:` del job igual, dejando que los specs
+fallen contra la base real — descartado, es el rojo permanente que la propia guarda `hay_specs` de
+ese job ya existe para evitar («la gente aprendería a ignorar el rojo»). (2) hacer que los specs
+detecten con un `fetch` si `IPV-PRUEB` existe y usen `test.skip` si no (mismo patrón que
+`buscarAsesorPublicadoSinWhatsapp` en `recorrido-asesor.spec.ts`) — descartado para este caso: ese
+patrón sirve para un dato de negocio real que puede faltar por azar del seed; acá la ausencia es
+estructural y permanente contra producción, así que un `test.skip` silencioso escondería para
+siempre una categoría entera de test, no un caso raro. (3) levantar una Supabase local efímera
+dentro del job `e2e` (`supabase start` + aplicar migraciones + seed) — es la solución real para que
+estos tres tests corran en CI, pero es un cambio de infraestructura más grande que esta tarea, que
+además tiene que decidirse junto con el repositorio del CRM (dueño de las migraciones y el seed).
+Queda pendiente, no descartada.
+
+**Consecuencia:** los tres specs solo corren en local por ahora (`pnpm test:e2e`, contra la base
+reseteada de `../ip`) — verificado: los 6 casos (2 de ingreso × 2 proyectos, más los 2 de servidor
+solo en `escritorio`) pasan contra un build de producción real (`pnpm build && pnpm start`).
+`CI=true pnpm exec playwright test --list` confirma que el job de CI no los lista. El resto de la
+suite de e2e (asesores, contacto, guías) sigue corriendo en CI sin cambios. Se pierde cobertura de
+regresión automática de estos tres tests en cada PR hasta que exista la base efímera de la
+alternativa (3); mientras tanto, quien toque `src/app/mi-vehiculo/**` tiene que acordarse de correr
+`pnpm test:e2e` a mano contra la base local antes de mergear.
