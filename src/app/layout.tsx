@@ -64,7 +64,17 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
         <NuqsAdapter>
           <Cabecera
             botonContacto={
-              <BotonContactar accion={accionContactoCabecera} etiqueta="Contactar asesor" />
+              <BotonContactar
+                accion={accionContactoCabecera}
+                etiqueta={
+                  <>
+                    {/* Bajo `md`, el texto corto deja lugar al logo y al
+                        botón de menú en la misma fila sin que envuelva. */}
+                    <span className="md:hidden">Contactar</span>
+                    <span className="hidden md:inline">Contactar asesor</span>
+                  </>
+                }
+              />
             }
           />
           <main id="contenido">{children}</main>

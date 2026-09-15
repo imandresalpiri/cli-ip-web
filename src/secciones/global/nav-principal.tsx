@@ -2,12 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-
-const ENLACES = [
-  { href: '/', etiqueta: 'Inicio' },
-  { href: '/vehiculos', etiqueta: 'Vehículos' },
-  { href: '/asesores', etiqueta: 'Asesores' },
-] as const
+import { ENLACES_PRINCIPAL } from './enlaces-cabecera'
 
 export function NavPrincipal() {
   const pathname = usePathname()
@@ -15,7 +10,7 @@ export function NavPrincipal() {
   return (
     <nav aria-label="Principal">
       <ul className="flex items-center gap-8">
-        {ENLACES.map((enlace) => {
+        {ENLACES_PRINCIPAL.map((enlace) => {
           const activo = pathname === enlace.href
           return (
             <li key={enlace.href}>

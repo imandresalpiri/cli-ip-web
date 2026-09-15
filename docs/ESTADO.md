@@ -6,6 +6,57 @@
 
 **Última actualización:** 2026-09-14
 
+**La cabecera se pliega en un drawer lateral bajo 768px, esta sesión.** `secciones/global/
+cabecera.tsx` ya no envuelve (logo, nav de tres enlaces y botón de contacto peleando por el ancho a
+390px) ni pierde la tira de utilidades bajo `sm:`: bajo `md:` (768px, el mismo umbral que usa el
+catálogo), un botón de tres barras (`secciones/global/menu-movil.tsx`, `aria-label="Abrir menú"`,
+`md:hidden`) reemplaza al nav y abre un `Drawer` que entra desde la derecha con, en orden: los tres
+enlaces principales (misma marca de ruta activa que en escritorio, acá con borde izquierdo en rojo)
+y, tras una línea, los seis enlaces que antes vivían en la tira de utilidades (`hidden sm:block` →
+`hidden md:block`, mismo corte que el nav). `shared/ui/drawer.tsx` cierra acá su excepción de "un
+solo consumidor": este es el segundo real, dirección «derecha».
+
+- **A diferencia del drawer de filtros del catálogo, este NO usa `shared/dispositivo.ts`.** La
+  cabecera vive en el layout raíz, fuera de cualquier `Suspense` — un `headers()` ahí le cuesta el
+  prerender al sitio entero, no a una ruta. Se resuelve con CSS puro (`hidden md:block`/`md:hidden`),
+  igual que ya hacía la tira de utilidades. Razón completa en `docs/DECISIONES.md`.
+- **El botón de contacto no entra al drawer**: es el único CTA del sitio y se queda siempre visible
+  en la banda principal. Bajo `md:` el texto se acorta a «Contactar» (desde `md:`, «Contactar
+  asesor») para convivir con el logo y el botón de menú sin que la banda envuelva —
+  `boton-contactar.tsx` pasa su prop `etiqueta` de `string` a `ReactNode` para poder recibir los dos
+  `span` responsivos sin duplicar el componente. Decisión completa en `docs/DECISIONES.md`.
+- **Fuente única de los tres grupos de enlaces**: `secciones/global/enlaces-cabecera.ts`
+  (`ENLACES_PRINCIPAL`, `ORIGENES_CABECERA`, `ENLACES_UTILIDAD`) — antes vivían repartidos entre
+  `cabecera.tsx` y `nav-principal.tsx`; ahora los tres componentes que los necesitan (`NavPrincipal`,
+  `Cabecera`, `MenuMovil`) leen de ahí.
+- **Split de archivo**: `menu-movil.tsx` (el disparador y el `Drawer`) y `contenido-menu-movil.tsx`
+  (los enlaces de adentro, con su propio `usePathname`) — el archivo original pasaba el límite de
+  líneas por función del proyecto apenas se sumó el contenido completo.
+- **Ajustes de tamaño para que la banda no envuelva ni desborde hasta 320px de ancho**: el logo baja
+  de 125px a 92px bajo `md:` (`h-auto w-23 md:w-31.25`, vuelve a 125px desde `md:`), el botón de menú
+  baja de `h-12 w-12` a `h-10 w-10` (40px, sigue sobre el mínimo de 24px de WCAG 2.5.8), y los `gap`
+  de la banda principal se ajustaron a `gap-2`/`gap-3`. Sin estos ajustes, la fila desbordaba
+  (`scrollWidth` > viewport) por debajo de 375px — medido con Playwright, no a ojo.
+- **Verificado a mano** contra `pnpm build` + `pnpm start`, con Playwright: a 390×844 con
+  `user-agent` de iPhone 13 — botón de menú visible sin overflow horizontal, nav de escritorio fuera
+  del árbol de accesibilidad mientras el drawer está cerrado, «Inicio» marcado `aria-current="page"`
+  dentro del drawer, Escape/tocar el fondo/«Cerrar»/navegar por un enlace cierran el drawer (y
+  navegar además cambia de ruta), el foco vuelve al botón de menú al cerrar; a 320/360/375px de
+  ancho, sin overflow horizontal en ningún caso; en horizontal a 667×375 (un teléfono angosto en
+  landscape, donde la altura es el recurso escaso), el botón «Cerrar» del drawer sigue alcanzable
+  sin overflow; a 1440px sin `user-agent` móvil, el botón de menú no está, el nav y la tira de
+  utilidades de escritorio están, y el botón de contacto vuelve a decir «Contactar asesor» —
+  cero regresión de escritorio. `pnpm build` antes y después del cambio: la tabla de prerender es
+  idéntica, ninguna ruta cambia de `◐`/`○`/`ƒ`. `pnpm lint && typecheck && test (296 tests, 5
+nuevos) && build && presupuesto` en verde; como la cabecera es chrome de todo el sitio, el JS sube
+  ~3 KB en cada ruta (`/vehiculos` 74 KB, antes 71; `/a/[handle]` 72 KB, antes 69; el resto de rutas,
+  antes ~52 KB, ahora ~55 KB) — todas bien bajo el techo de 180 KB.
+- **Nada más para anotar en «visto y no tocado»**: además del hallazgo ya registrado en la entrada
+  anterior (el comparador solo existe en la vista Tabla), un recorrido completo de `/vehiculos` a
+  390px con la cabecera nueva —selector de orden, rejilla, paginación, pie— no mostró otro defecto
+  visual. El alcance de esta tarea era la cabecera; no se auditó el resto del sitio a fondo más allá
+  de esa pasada.
+
 **En móvil, el panel de filtros del catálogo es un drawer que entra desde abajo, y el default de
 `vista` pasa a `rejilla`, esta sesión.** Bajo 768px, `/vehiculos` y `/a/[handle]` ya no renderizan
 el panel lateral de escritorio: un botón «Filtros» fijo al fondo de la pantalla abre el mismo panel

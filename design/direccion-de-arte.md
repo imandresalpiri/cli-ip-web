@@ -194,12 +194,30 @@ Un lote sin `finSubastaUtc` dice «Sin fecha» (subasta) o «Stock» (China / of
 ### Chrome global
 
 **Cabecera, tres bandas.** (1) Tira de utilidades en `--color-noche-honda`, 34px, mono 11px al 62%:
-los tres orígenes a la izquierda, «Cómo funciona · Guías · Preguntas» a la derecha. (2) Banda
-principal en `--color-noche`: el logotipo **sobre una placa de `--color-papel`** con radio 9px y
-padding 9/15 —el manual permite apoyarlo sobre papel, y un PNG azul sobre noche no llega a
-contraste—, el nav en Archivo 600 13px con la ruta activa subrayada por un borde inferior de 2px en
-rojo, y el botón de acción rojo a la derecha con su punto que late. (3) **Barra de venta** en
+los tres orígenes a la izquierda, «Cómo funciona · Guías · Preguntas» a la derecha — visible desde
+`md:`, plegada en el drawer de móvil por debajo de ese ancho (ver más abajo). (2) Banda principal en
+`--color-noche`: el logotipo **sobre una placa de `--color-papel`** con radio 9px y padding 9/15
+—el manual permite apoyarlo sobre papel, y un PNG azul sobre noche no llega a contraste—, el nav en
+Archivo 600 13px con la ruta activa subrayada por un borde inferior de 2px en rojo (visible desde
+`md:`), y el botón de acción rojo a la derecha con su punto que late. (3) **Barra de venta** en
 `--color-noche-media`, solo en home / catálogo / ficha.
+
+**Bajo 768px (`md:`), el nav y la tira de utilidades se pliegan en un `Drawer` propio**
+(`shared/ui/drawer.tsx`, dirección «derecha» — el segundo consumidor real que `docs/ESTADO.md` ya
+anotaba como pendiente, así que la excepción de "un solo consumidor" queda cerrada). La tira de
+utilidades pasa de `sm:block` a `md:block`: mismo umbral que el nav, un solo corte para toda la
+cabecera en vez de dos. Un botón cuadrado de tres barras (`md:hidden`, `h-12 w-12`, sin ícono de
+librería — tres `span` con `bg-papel`, `aria-label="Abrir menú"`, `aria-expanded`) reemplaza al nav
+en la banda principal y abre el drawer con, en este orden: los tres enlaces principales (misma
+marca de ruta activa que en escritorio, acá con un borde izquierdo en rojo en vez de inferior —
+la lista vertical pide ese giro) y, debajo de una línea `--linea`, los seis enlaces de la tira de
+utilidades, mismo texto y mismo destino. Escape, tocar el fondo, el botón «Cerrar» o navegar por
+cualquiera de los enlaces cierran el drawer — mismo criterio que el drawer de filtros del catálogo.
+**El botón de contacto no entra al drawer**: es el único CTA del sitio y se queda siempre visible en
+la banda principal, a cualquier ancho — a propósito, para no restarle una pulsación de alcance
+plegándolo detrás de un menú. Bajo `md:` el texto visible se acorta a «Contactar» para convivir con
+el logo y el botón de menú sin que la banda envuelva; desde `md:` vuelve a «Contactar asesor». El
+punto que late sigue anclado al mismo botón, sin cambios.
 
 **Sin buscador en la cabecera.** El camino al inventario es el nav y los filtros; un autocompletado
 sobre 148 lotes es una interfaz que hay que mantener sin resolver un problema que exista.

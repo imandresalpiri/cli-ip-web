@@ -1782,3 +1782,47 @@ botón que hoy no necesita ninguno más que abrir el drawer.
 hay que actualizar el `bottom-12` de `BandejaComparacion` a mano — no hay ninguna prueba que lo
 detecte solo. Es un acoplamiento implícito entre dos archivos, documentado en el comentario de
 ambos y acá. `/a/[handle]` no tiene bandeja de comparación, así que no hereda este acoplamiento.
+
+## 2026-09-14 — La cabecera móvil se pliega con CSS puro (`md:`), no con la heurística de dispositivo del catálogo
+
+**Contexto:** el drawer de filtros del catálogo (esta misma sesión, entrada anterior) elige panel de
+escritorio o drawer en el servidor llamando a `shared/dispositivo.ts` (`headers()`). La cabecera
+vive en el layout raíz, fuera de cualquier `Suspense` — un acceso dinámico ahí saca del prerender no
+una ruta, sino el sitio entero, porque el layout raíz envuelve a todas.
+**Decisión:** el nav y la tira de utilidades se ocultan con clases `hidden md:block`/`md:hidden`
+— el mismo mecanismo que ya usaba la tira de utilidades (antes en `sm:`) — sin llamar a
+`esDispositivoMovil()` ni a `headers()` desde `cabecera.tsx` ni desde `app/layout.tsx`. El `Drawer`
+de `MenuMovil` es un componente cliente nuevo, pero su contenido cerrado no pesa HTML: un `<dialog>`
+sin `[open]` no se pinta.
+**Alternativas:** reusar `shared/dispositivo.ts` como en el catálogo, para que el servidor decida de
+entrada qué chrome mandar — descartada explícitamente por el motivo de arriba: ahí el costo es una
+ruta, acá sería el sitio entero. Ninguna alternativa real: el layout raíz es la excepción donde la
+heurística de dispositivo no aplica, así de simple.
+**Consecuencia:** en un teléfono ancho en horizontal (≥768px, poco común pero existe) la cabecera
+muestra el chrome de escritorio completo en vez del botón de menú — no es una degradación: a esa
+anchura el nav de tres enlaces, la tira de utilidades y el texto completo del botón de contacto
+entran sin envolver, así que no hace falta el drawer. A diferencia de la heurística de
+`user-agent` del catálogo, acá no hay ningún desajuste posible entre "lo que se sirve" y "lo que se
+ve": el corte es real CSS respondiendo al ancho real del viewport, no una adivinanza del servidor.
+
+## 2026-09-14 — El botón de contacto no entra al drawer de la cabecera
+
+**Contexto:** con el nav y la tira de utilidades plegados en `MenuMovil`, había que decidir si el
+botón de contacto (el único CTA del sitio) lo acompañaba adentro del drawer o se quedaba en la banda
+principal.
+**Decisión:** se queda en la banda principal, visible a cualquier ancho. Bajo `md:` el texto visible
+se acorta a «Contactar» (antes «Contactar asesor») para que quepa junto al logo y al botón de menú
+sin que la banda envuelva — mismo botón, mismo `accion`, solo cambia qué `span` muestra `md:hidden`/
+`hidden md:inline`. `boton-contactar.tsx` pasa su prop `etiqueta` de `string` a `ReactNode` para
+poder recibir esos dos `span` sin duplicar el componente ni tocar ningún otro lugar que lo usa con
+un `string` simple (que sigue siendo válido: `ReactNode` lo incluye).
+**Alternativas:** meter el botón de contacto dentro del drawer, junto al nav — descartada: es el
+único CTA del sitio, y esconderlo detrás de una pulsación adicional en el escenario donde más
+importa (alguien que llegó por el celular y quiere contactar ya) va en contra del propósito del
+botón. Acortar el texto en vez de mover el botón resuelve el problema real (que no entraba en la
+fila) sin pagar ese costo.
+**Consecuencia:** el punto que late (`aria-hidden`, `absolute -top-1 -right-1`) sigue ancorado al
+mismo botón sin cambios — no hay un segundo lugar que sincronizar. `boton-contactar.tsx` ahora acepta
+nodos arbitrarios como etiqueta, así que un futuro llamador podría pasar algo que rompa el contraste
+o el tono de voz del sitio si no tiene cuidado — no hay una guarda de tipos para eso, queda a
+criterio de quien lo use, igual que ya pasaba con el `string`.

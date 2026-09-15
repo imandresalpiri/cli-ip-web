@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { useRef, useState, useTransition } from 'react'
 import type { ResultadoSolicitud } from '@/entities/solicitud/tipos'
 import { leerOCrearVisitorToken } from '@/shared/visitante'
@@ -7,7 +8,11 @@ import { PantallaConfirmacion } from './pantalla-confirmacion'
 
 type Props = {
   accion: (entrada: { visitorToken: string }) => Promise<ResultadoSolicitud>
-  etiqueta?: string
+  /** Texto del botón — acepta nodo para que la cabecera pueda recortarlo bajo
+   * `md:` (dos `span` con `hidden md:inline` / `md:hidden`) sin duplicar el
+   * componente. Un `string` simple, el caso de todos los demás llamadores,
+   * sigue siendo válido: `ReactNode` lo incluye. */
+  etiqueta?: ReactNode
 }
 
 export function BotonContactar({ accion, etiqueta = 'Contactar asesor disponible' }: Props) {
