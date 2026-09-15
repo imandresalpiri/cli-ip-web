@@ -8,7 +8,7 @@ import {
 } from '../esquemas/filtros-pendientes'
 import type { EstadoUrlCatalogo, parsersFiltrosCatalogo } from '../esquemas/filtros'
 
-type SetFiltrosUrl = ReturnType<typeof useQueryStates<typeof parsersFiltrosCatalogo>>[1]
+export type SetFiltrosUrl = ReturnType<typeof useQueryStates<typeof parsersFiltrosCatalogo>>[1]
 
 const CAMPOS_A_LIMPIAR = {
   origen: null,

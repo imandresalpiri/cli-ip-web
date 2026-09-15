@@ -286,3 +286,91 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Drawer: <dialog> nativo, cuatro direcciones ──────────────────────────
+ * Ver shared/ui/drawer.tsx. Solo `transform` se anima — nunca `top`/`left`/
+ * `width`/`height`, que dispararían layout. `display` y `overlay` (el paso
+ * al/del "top layer" que usa showModal()) entran a la transición con
+ * `allow-discrete`: el elemento sigue pintado durante la salida en vez de
+ * desaparecer de un golpe, y `@starting-style` da el punto de partida del
+ * transform la primera vez que se muestra — así nace ya trasladado fuera de
+ * pantalla, nunca en opacity 0. Con `prefers-reduced-motion: reduce`, la
+ * regla de arriba baja toda `transition-duration` a 0.01ms: el drawer sigue
+ * entrando y saliendo por el mismo borde, pero sin desplazamiento
+ * perceptible — no hace falta una segunda regla acá.
+ */
+.drawer {
+  position: fixed;
+  margin: 0;
+  border: none;
+  background: var(--color-papel);
+  transition:
+    transform 240ms ease,
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+.drawer::backdrop {
+  background: color-mix(in srgb, var(--color-carbon) 60%, transparent);
+}
+
+.drawer[data-direccion='abajo'] {
+  inset: auto 0 0 0;
+  width: 100%;
+  max-height: 85vh;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  transform: translateY(0);
+}
+.drawer[data-direccion='abajo']:not([open]) {
+  transform: translateY(100%);
+}
+@starting-style {
+  .drawer[data-direccion='abajo'][open] {
+    transform: translateY(100%);
+  }
+}
+
+.drawer[data-direccion='arriba'] {
+  inset: 0 0 auto 0;
+  width: 100%;
+  max-height: 85vh;
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  transform: translateY(0);
+}
+.drawer[data-direccion='arriba']:not([open]) {
+  transform: translateY(-100%);
+}
+@starting-style {
+  .drawer[data-direccion='arriba'][open] {
+    transform: translateY(-100%);
+  }
+}
+
+.drawer[data-direccion='izquierda'] {
+  inset: 0 auto 0 0;
+  height: 100%;
+  max-width: 85vw;
+  transform: translateX(0);
+}
+.drawer[data-direccion='izquierda']:not([open]) {
+  transform: translateX(-100%);
+}
+@starting-style {
+  .drawer[data-direccion='izquierda'][open] {
+    transform: translateX(-100%);
+  }
+}
+
+.drawer[data-direccion='derecha'] {
+  inset: 0 0 0 auto;
+  height: 100%;
+  max-width: 85vw;
+  transform: translateX(0);
+}
+.drawer[data-direccion='derecha']:not([open]) {
+  transform: translateX(100%);
+}
+@starting-style {
+  .drawer[data-direccion='derecha'][open] {
+    transform: translateX(100%);
+  }
+}

@@ -1705,3 +1705,80 @@ positivos; el portal (`entities/portal/`), fuera de alcance de esta tarea, sigue
 campos a su propio cliente autenticado. `docs/SUPERFICIE-PUBLICA.md`, `.claude/rules/superficie-
 publica.md` y la línea de «Nunca» de `CLAUDE.md` sobre el VIN quedan actualizados en el mismo
 commit para no declarar publicable lo que ya no se publica.
+
+## 2026-09-14 — `esDispositivoMovil()`: `user-agent`, no un hecho, y por qué es aceptable acá
+
+**Contexto:** `vista` (tabla/rejilla/lista) y el panel de filtros (lateral/drawer) necesitan un
+default que dependa del dispositivo, y el servidor no tiene viewport. `headers()` es la única señal
+disponible del lado del servidor antes del primer paint — no hay forma de preguntarle al navegador
+el ancho de pantalla sin JavaScript, y `.claude/rules/secciones.md` pide justo lo contrario a un
+`resize` en cliente: no renderizar dos variantes y esconder una.
+**Decisión:** `shared/dispositivo.ts` matchea `user-agent` contra
+`/Android|iPhone|iPod|Mobile|Windows Phone/i`. Un iPad queda del lado de "escritorio" a propósito
+— iPadOS reporta un UA de escritorio desde la versión 13, así que tratarlo como móvil sería
+inconsistente con lo que Apple ya decidió. Un `?vista=` explícito en la URL manda siempre, en
+cualquier pantalla — la heurística **nunca** le gana a una elección real del visitante, solo llena
+el silencio de cuando no hay ninguna.
+**Alternativas:** `sec-ch-ua-mobile` (User-Agent Client Hints) — descartada porque Safari y Firefox
+no la mandan, así que la cobertura real sería peor que `user-agent`, no mejor. Renderizar las dos
+variantes (panel de escritorio + drawer, tabla + rejilla) y esconder una con CSS — la opción que
+`.claude/rules/secciones.md` prohíbe explícitamente para `vista` acá, y que se descartó también
+para el panel de filtros por el mismo motivo: son dos Client Components con sus propios hooks, no
+solo dos bloques de HTML — montar los dos duplica JS de verdad, no solo bytes de marcado.
+**Consecuencia:** un navegador de escritorio con un `user-agent` inusual (o spoofeado) puede recibir
+la variante equivocada — sin forma de arreglarlo sin JS, ese es el techo de cualquier heurística de
+servidor. La degradación es leve: el panel de escritorio sigue siendo usable en una pantalla angosta
+(ya lo era antes de esta tarea, con `flex-wrap`), y la tabla sigue siendo legible con scroll
+horizontal. Verificado que `headers()` no empeora el prerender: `/vehiculos` y `/a/[handle]` siguen
+`◐` (Partial Prerender) antes y después del cambio — `headers()` solo se llama dentro de los mismos
+límites de `Suspense` que ya dependían de `searchParams` y ya eran dinámicos, nunca en el shell
+estático de la página.
+
+## 2026-09-14 — El drawer de filtros descarta lo pendiente al cerrar, desmontando el formulario
+
+**Contexto:** el panel de filtros (sesión anterior) acumula ediciones en un estado local
+(`useFiltrosPendientes`) que solo llega a la URL con «Ver resultados». Dentro de un `Drawer` que se
+abre y cierra repetidas veces sin desmontarse, ese mismo estado sobreviviría a un cierre por Escape
+o por tocar el fondo — reabrir el drawer mostraría un cambio a medio hacer de la vez anterior, no la
+URL real.
+**Decisión:** `filtros-catalogo-movil.tsx` solo monta `ContenidoDrawerFiltros` (que es quien llama
+a `useFiltrosPendientes`) mientras `abierto` es `true` — `{abierto && <ContenidoDrawerFiltros ... />}`
+como hijo del `Drawer`. Cada apertura es un montaje nuevo del hook, así que `pendiente` siempre
+arranca igual a la URL aplicada en ese momento, sin importar qué había pendiente la vez anterior.
+**Alternativas:** una `key` que cambie en cada apertura, sobre un `ContenidoDrawerFiltros` montado
+siempre — funciona igual pero es más código para el mismo resultado: el montaje condicional ya
+fuerza el remonte por sí solo, no hace falta la `key` además. Sincronizar con un `useEffect` que
+resetee `pendiente` al detectar `abierto: true → false` — descartado por el mismo motivo que la
+sesión anterior descartó un `useEffect` para sincronizar `pendiente` con la URL: el patrón de
+"ajustar estado durante el render" (o acá, "no montar el estado") es más simple y no depende de que
+el efecto corra antes de que el visitante reabra.
+**Consecuencia:** el `<dialog>` en sí (`shared/ui/drawer.tsx`) nunca se desmonta — solo su
+contenido —, así que la transición de salida (`transform`, `@starting-style`/`allow-discrete`) sigue
+jugando sobre un elemento real. El contenido desaparece al inicio de esa transición, no al final
+(el evento nativo `close` es inmediato, no espera a que termine la animación CSS): una caja vacía
+sigue deslizándose los ~240ms restantes. Se aceptó el trade-off — no vale la complejidad de retrasar
+el desmontaje hasta `transitionend` por una diferencia visual menor a un cuarto de segundo.
+
+## 2026-09-14 — La bandeja de comparación se apila sobre el botón «Filtros» con un offset fijo, no medido
+
+**Contexto:** en móvil, la bandeja de comparación (`BandejaComparacion`, ya `fixed inset-x-0
+bottom-0`) y el disparador nuevo del drawer de filtros (`fixed inset-x-0 bottom-0`, `h-12`) quieren
+el mismo borde de la pantalla cuando conviven (2 o 3 lotes marcados). Son Server y Client Components
+en subárboles distintos de la página — no hay forma directa de que uno sepa la altura real del otro
+sin JS.
+**Decisión:** el botón «Filtros» tiene una altura fija que nunca cambia (`h-12`, una sola línea de
+texto, sin wrap posible). `BandejaComparacion` pasa de `bottom-0` a `bottom-12 md:bottom-0` — apilada
+exactamente esa altura arriba del botón en cualquier ancho menor a `md:`, sin necesidad de medir
+nada en el cliente ni de coordinar los dos componentes entre sí.
+**Alternativas:** `:has()` con combinador de hermano siguiente (`.disparador:has(~ .bandeja)`) para
+que el disparador reaccione a la presencia de la bandeja — descartada: los dos viven en subárboles
+del servidor distintos (el disparador en `FiltrosCatalogoConOpciones`, la bandeja adentro de
+`ResultadosCatalogo`), no son hermanos reales en el DOM, así que el selector no aplicaría sin
+reestructurar el layout de la página. Medir la altura de la bandeja en el cliente
+(`ResizeObserver`) y pasársela al disparador — descartada por invertir la dependencia (el elemento
+más simple, de altura fija, terminaría dependiendo del más variable) y por sumar JavaScript a un
+botón que hoy no necesita ninguno más que abrir el drawer.
+**Consecuencia:** si algún día el botón «Filtros» cambia de alto (dos líneas de texto, por ejemplo),
+hay que actualizar el `bottom-12` de `BandejaComparacion` a mano — no hay ninguna prueba que lo
+detecte solo. Es un acoplamiento implícito entre dos archivos, documentado en el comentario de
+ambos y acá. `/a/[handle]` no tiene bandeja de comparación, así que no hereda este acoplamiento.

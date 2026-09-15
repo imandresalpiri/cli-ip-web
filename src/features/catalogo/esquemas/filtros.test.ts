@@ -19,7 +19,7 @@ describe('parsersFiltrosCatalogo', () => {
     expect(parsersFiltrosCatalogo.orden.defaultValue).toBe('cierre')
   })
 
-  it('vista trae tabla como default', () => {
-    expect(parsersFiltrosCatalogo.vista.defaultValue).toBe('tabla')
+  it('vista no trae default: el servidor no sabe el viewport (shared/dispositivo.ts lo resuelve)', () => {
+    expect(parsersFiltrosCatalogo.vista.parse('')).toBeNull()
   })
 })

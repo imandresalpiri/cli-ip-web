@@ -12,7 +12,13 @@ type Props = { estado: EstadoUrlCatalogo; basePath: string; vehiculos: Vehiculo[
  * (`design/direccion-de-arte.md`). Server Component: no hace falta estado de
  * cliente, `×` y el botón final son enlaces como el resto del catálogo. La
  * etiqueta de la píldora usa el título real si el lote está en la página
- * actual, si no cae al slug legible — ver decisión 2 del plan. */
+ * actual, si no cae al slug legible — ver decisión 2 del plan.
+ *
+ * `bottom-12 md:bottom-0`: en móvil el botón «Filtros» de
+ * `filtros-catalogo-movil.tsx` ya ocupa `bottom-0` con `h-12` fijo, así que
+ * la bandeja se apila un nivel arriba en vez de superponerse — la altura del
+ * botón no cambia nunca, no hace falta medir nada en el cliente. En
+ * escritorio no hay botón «Filtros» con quien compartir el borde. */
 export function BandejaComparacion({ estado, basePath, vehiculos }: Props) {
   const comparar = estado.comparar ?? []
   if (comparar.length < 2) return null
@@ -20,7 +26,7 @@ export function BandejaComparacion({ estado, basePath, vehiculos }: Props) {
   const porId = new Map(vehiculos.map((v) => [`${v.origen}:${v.slug}`, v]))
 
   return (
-    <div className="bg-noche-media fixed inset-x-0 bottom-0 z-20">
+    <div className="bg-noche-media fixed inset-x-0 bottom-12 z-20 md:bottom-0">
       <div className="px-margen mx-auto flex max-w-(--ancho-max) flex-wrap items-center gap-3 py-3">
         <span className="etiqueta text-(--sobre-tinta)!">Comparando</span>
         <ul className="flex flex-wrap items-center gap-2">

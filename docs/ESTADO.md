@@ -6,6 +6,78 @@
 
 **Última actualización:** 2026-09-14
 
+**En móvil, el panel de filtros del catálogo es un drawer que entra desde abajo, y el default de
+`vista` pasa a `rejilla`, esta sesión.** Bajo 768px, `/vehiculos` y `/a/[handle]` ya no renderizan
+el panel lateral de escritorio: un botón «Filtros» fijo al fondo de la pantalla abre el mismo panel
+dentro de un `Drawer` nuevo (`shared/ui/drawer.tsx`). El servidor elige uno u otro —nunca los
+dos con uno escondido por CSS— vía `shared/dispositivo.ts` (`esDispositivoMovil()`, heurística de
+`user-agent`). La misma señal resuelve el default de `?vista=` cuando la URL no lo trae: `rejilla`
+en móvil, `tabla` en escritorio — un `?vista=` explícito sigue mandando siempre, en cualquier
+pantalla.
+
+- **`shared/ui/drawer.tsx` (nuevo): excepción documentada al criterio de "a `shared/ui` recién en
+  el segundo consumidor real"** (`docs/DECISIONES.md`, 2026-09-13, sobre `LaminaTecnica`/
+  `AvatarAsesor`). Hoy tiene un solo consumidor (el panel de filtros, dirección "abajo"), pero nace
+  con las cuatro direcciones (arriba/abajo/izquierda/derecha) porque el dueño las pidió así de
+  entrada y el segundo consumidor real —la cabecera en móvil— ya está anotado como el prompt
+  siguiente. `<dialog>` nativo + `showModal()`, mismo punto de partida que
+  `features/contacto/componentes/pantalla-confirmacion.tsx` (trampa de foco, fondo inerte, Escape,
+  todo de fábrica); lo escrito a mano es cerrar al tocar el fondo y sincronizar `abierto` con
+  `showModal()`/`close()`. Devolver el foco al disparador queda afuera del componente a propósito
+  —mismo criterio que `boton-contactar.tsx`—, cada consumidor lo resuelve él mismo.
+- **La animación es `transform` puro con `@starting-style` + `transition-behavior: allow-discrete`**
+  (`design/tokens.css`), sin JavaScript de por medio: el drawer nace ya trasladado fuera de
+  pantalla (nunca en opacity 0) y sale animado en vez de desaparecer de un golpe. `summary` se suma
+  al selector del anillo de foco global — es un elemento interactivo nuevo del sitio.
+- **jsdom no implementa `<dialog>`** (`showModal`/`close` no existen): `vitest.setup.ts` suma un
+  shim mínimo (mueve `open`, dispara el evento `close`) para que cualquier componente que use
+  `<dialog>` sea testeable — antes de esto, `pantalla-confirmacion.tsx` simplemente no tenía test.
+- **El panel dentro del drawer descarta lo pendiente al cerrar** (Escape, tocar el fondo, o
+  aplicar): `filtros-catalogo-movil.tsx` solo monta el formulario (`useFiltrosPendientes` incluido)
+  mientras el drawer está abierto, así que cada apertura es un estado nuevo, igual a la URL
+  aplicada — nunca un borrador de la vez anterior. «Ver resultados» aplica y además cierra el
+  drawer, se haya movido la URL o no. «LIMPIAR» solo vacía el panel, igual que en escritorio: no
+  cierra ni navega. Razón completa (y la alternativa de una `key`) en `docs/DECISIONES.md`.
+- **La bandeja de comparación y el botón «Filtros» conviven apilados, no superpuestos**: el botón
+  vive siempre en `bottom-0` con una altura fija (`h-12`) que nunca cambia, y la bandeja pasa de
+  `bottom-0` a `bottom-12 md:bottom-0` — un offset fijo, no medido en el cliente. `docs/
+DECISIONES.md` tiene las dos alternativas descartadas (`:has()` de hermano, `ResizeObserver`) y
+  el acoplamiento implícito que deja.
+- **`esquemas/filtros.ts`: `vista` pierde su default `'tabla'`** (`parseAsStringLiteral` sin
+  `.withDefault`), porque ahora depende del dispositivo, que el parser no conoce — `null` cuando la
+  URL no lo trae, resuelto en `app/vehiculos/page.tsx` (`vistaEfectiva()`, la única función nueva
+  que llama a `esDispositivoMovil()` en esa ruta, una vez por render de `ResultadosCatalogo` y de
+  `ControlesCatalogo`).
+- **Medido antes de decidir, como pedía el prompt**: `pnpm build` antes y después del cambio —
+  `/vehiculos` y `/a/[handle]` siguen `◐` (Partial Prerender) en los dos casos. `headers()` solo se
+  llama dentro de los `Suspense` que ya dependían de `searchParams` y ya eran dinámicos, nunca en
+  el shell estático.
+- **Encontrado de paso, sin tocar**: el comparador (casilla + bandeja) **solo existe en la vista
+  Tabla** — `RejillaVehiculos` y `ListaVehiculos` nunca tuvieron casilla de comparar, ya lo decía
+  `design/direccion-de-arte.md` antes de esta sesión. Con `rejilla` como default móvil nuevo, un
+  visitante de teléfono que no toque el selector de vista ya no ve el comparador por defecto —antes,
+  con `tabla` como default único, sí lo veía—. Es una consecuencia directa del pedido explícito del
+  dueño ("la vista con la que aterriza alguien desde el celular es Rejilla"), no un bug: el
+  comparador sigue alcanzable con `?vista=tabla` o tocando "Tabla" en el selector (escritorio) —en
+  móvil ese selector vive en la cabecera de la barra de controles, arriba de los resultados, no
+  dentro del drawer de filtros—. Anotado para quien decida si el comparador necesita una entrada
+  desde Rejilla algún día; no es parte de esta tarea.
+- **Verificado a mano** contra `pnpm build` + `pnpm start` con datos reales de la base local, con
+  Playwright a 390×844 y `user-agent` de iPhone 13, en `/vehiculos` y `/a/sofia-ramos`: filtros
+  pendientes descartados por Escape y por tocar el fondo, aplicar desde el drawer navega y cierra,
+  LIMPIAR vacía sin navegar ni cerrar, el drawer más largo que la pantalla resuelve con scroll
+  interno, «Ver resultados» sigue alcanzable con el viewport reducido a 380px de alto (teclado
+  simulado) sobre el campo de precio, el estado vacío filtrado a cero muestra el botón «Filtros»
+  igual, `?vista=tabla` fuerza la tabla en móvil, y la bandeja de comparación con 2 lotes queda
+  apilada arriba del botón sin superponerse. Un smoke test aparte a 1440px con user-agent de
+  escritorio confirmó que el panel lateral y la tabla por defecto siguen exactamente como antes.
+  `pnpm lint && typecheck && test (291 tests, 17 nuevos) && build && presupuesto` en verde;
+  `/vehiculos` queda en 71 KB de JS (antes 69 KB) y `/a/[handle]` en 69 KB (antes 67 KB), los dos
+  bien bajo el techo de 180 KB.
+- **Pendiente, explícito, no de esta tarea**: no se tocó la cabecera del sitio en móvil —el segundo
+  consumidor del `Drawer` es el prompt siguiente. `e2e/recorrido-asesor.spec.ts` sigue roto
+  (deuda preexistente, más abajo, «Encontrado de paso, sin tocar»), no se tocó `e2e/`.
+
 **El panel de filtros del catálogo acumula y aplica con un botón, esta sesión.** Tildar una casilla
 o tipear un precio en `FiltrosCatalogo` ya no navega solo (antes, cada `onCambiar` llamaba
 `setFiltros` de `nuqs` en el momento) — ahora edita un estado local (`pendiente`, nuevo hook

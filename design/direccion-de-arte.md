@@ -165,6 +165,13 @@ Mecánico. Nada rebota.
 **El revelado por scroll (`.revelar`, `animation-timeline: view()`) se retira.** En una página que
 se recorre comparando lotes, el fade-in de cada fila estorba.
 
+**Drawer** (`shared/ui/drawer.tsx`, `<dialog>` + `showModal()`): entra y sale por transform puro,
+240 ms `ease` — `translateY(100%)`↔`0` desde abajo, el espejo desde los otros tres bordes. Nunca nace
+en opacity 0: el punto de partida del transform es el estado cerrado (fuera de pantalla), no una
+transparencia. Con `prefers-reduced-motion: reduce` sigue entrando por el mismo borde, sin
+desplazamiento perceptible — la regla global ya baja toda `transition-duration` a 0.01 ms, no hace
+falta una excepción propia.
+
 ## El truco
 
 **La cuenta regresiva deja de ser única y pasa a ser un sistema.** La misma hora de cierre se
@@ -234,7 +241,10 @@ igual con `ajustes` en null — no depende de ningún dato de `web.ajustes`.
 
 ### `/vehiculos` — Catálogo
 
-**Tres vistas de los mismos datos**, en `nuqs` (`?vista=tabla|rejilla|lista`, default `tabla`):
+**Tres vistas de los mismos datos**, en `nuqs` (`?vista=tabla|rejilla|lista`). Sin `?vista=` en la
+URL, el default depende del dispositivo — `rejilla` en móvil, `tabla` en escritorio
+(`shared/dispositivo.ts`, heurística de `user-agent`) — pero un `?vista=` explícito manda siempre,
+en cualquier pantalla: la tabla sigue existiendo en el teléfono para quien la pida.
 
 - **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. Once columnas:
   casilla de comparar, Foto (70×48), Vehículo (+ origen en mono), **Año**, **Km**
@@ -248,8 +258,9 @@ igual con `ajustes` en null — no depende de ningún dato de `web.ajustes`.
 - **Lista** — fila de tres zonas: foto 150px, identidad con badges y detalle en mono, y bloque
   derecho con cierre y precio. Es la vista para leer, no para comparar.
 
-**Panel de filtros lateral, pegajoso a 24px**, `flex: 1 1 250px`, con el cuerpo colapsable como un
-todo. Cabecera en `--color-noche-media` con «Filtros», «LIMPIAR» y un tercer control de texto —
+**Desde 768px** (`md:`): panel de filtros lateral, pegajoso a 24px, `flex: 1 1 250px`, con el cuerpo
+colapsable como un todo. Cabecera en `--color-noche-media` con «Filtros», «LIMPIAR» y un tercer
+control de texto —
 «CONTRAER»/«MOSTRAR», mismo tratamiento tipográfico que «LIMPIAR» — que oculta o muestra el resto
 del panel sin desmontarlo (así una faceta que el visitante cerró a mano no se reabre sola al volver
 a mostrar el panel). Siete facetas, cada una un `<details>`/`<summary>` nativo abierto por
@@ -267,6 +278,23 @@ edita, por eso el botón dice «Ver resultados» a secas, sin un número. Navega
 camino (un chip, el orden, la paginación, atrás del navegador) descarta los cambios pendientes sin
 avisar: son ediciones de borrador que nunca llegaron a la URL, así que no hay nada que perder de
 forma sorpresiva.
+
+**Bajo 768px, el panel es un `Drawer` que entra desde abajo**, no el panel lateral — nunca los dos
+a la vez (uno u otro sale del servidor según `shared/dispositivo.ts`; renderizar los dos y esconder
+uno con CSS paga el HTML y el JS de los dos). Un botón «Filtros» fijo al fondo de la pantalla
+(`bg-tinta`, `h-12`, ancho completo, `md:hidden`) abre el drawer con las mismas siete facetas, el
+mismo estado pendiente y el mismo «Ver resultados» — que acá además cierra el drawer al aplicar.
+Escape o tocar el fondo también cierran, y descartan lo pendiente: reabrir el drawer siempre arranca
+desde la URL aplicada, nunca desde un borrador de la vez anterior. El contenido interno hace scroll
+propio (`overflow-y-auto`) cuando el panel completo no entra en `85vh` de alto — el botón «Ver
+resultados» siempre es alcanzable bajando, incluida la vez en que el teclado tapa la mitad de la
+pantalla sobre el campo de precio.
+
+**El botón «Filtros» y la bandeja de comparación comparten el fondo de la pantalla en móvil, apilados,
+no superpuestos**: «Filtros» siempre en `bottom-0`, la bandeja (cuando hay 2 o 3 lotes marcados) un
+nivel arriba, en `bottom-12` — la altura exacta del botón, que no cambia nunca, así que no hace falta
+medir nada en el cliente. En escritorio la bandeja vuelve a `bottom-0`: ahí no hay botón «Filtros»
+con quien compartir el borde.
 
 **Chips de filtro activo** sobre los resultados: píldora en `#E8F1F8` con borde `--cota` y una
 `×` en círculo de tinta. Cada uno quita su filtro; «QUITAR TODOS» en rojo los quita todos.
@@ -321,7 +349,9 @@ peso 500 sobre `#F6F9FC`. Ese contraste es toda la interfaz: no hay iconos de «
   verticales al 5% y una regla roja de 5px abajo; el avatar de 128px con borde de 5px en papel
   monta sobre ella (`margin-top:-56px`, `position:relative;z-index:1`). Identidad y `dl` a la
   izquierda, panel de contacto directo a la derecha. Debajo, el inventario completo con los mismos
-  filtros del catálogo.
+  filtros del catálogo — incluido el mismo `Drawer` bajo 768px. Sin bandeja de comparación acá (esta
+  pantalla nunca la tuvo), así que el botón «Filtros» no comparte el fondo con nada: siempre
+  `bottom-0`, sin el offset que sí necesita `/vehiculos`.
 
 ### `/como-funciona`
 

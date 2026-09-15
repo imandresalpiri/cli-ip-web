@@ -41,7 +41,11 @@ export const parsersFiltrosCatalogo = {
   pagina: parseAsInteger.withDefault(1),
   orden: parseAsStringLiteral(ORDENES_CATALOGO).withDefault('cierre'),
   comparar: parseAsArrayOf(parseAsString),
-  vista: parseAsStringLiteral(VISTAS_CATALOGO).withDefault('tabla'),
+  // Sin default acá: a diferencia de `pagina`/`orden`, el default de `vista`
+  // depende del dispositivo, que el parser no conoce. `null` cuando la URL
+  // no lo trae — `shared/dispositivo.ts` + `app/vehiculos/page.tsx` resuelven
+  // el valor efectivo ('rejilla' en móvil, 'tabla' si no).
+  vista: parseAsStringLiteral(VISTAS_CATALOGO),
 }
 
 /** El estado completo parseado de la URL del catálogo — filtros, orden,

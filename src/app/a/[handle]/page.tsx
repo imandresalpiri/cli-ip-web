@@ -8,6 +8,7 @@ import type { Asesor } from '@/entities/asesor/tipos'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { ChipsFiltroActivo } from '@/features/catalogo/componentes/chips-filtro-activo'
 import { FiltrosCatalogo } from '@/features/catalogo/componentes/filtros-catalogo'
+import { FiltrosCatalogoMovil } from '@/features/catalogo/componentes/filtros-catalogo-movil'
 import { PaginacionCatalogo } from '@/features/catalogo/componentes/paginacion-catalogo'
 import { SelectorOrden } from '@/features/catalogo/componentes/selector-orden'
 import { parsersFiltrosCatalogo } from '@/features/catalogo/esquemas/filtros'
@@ -21,6 +22,7 @@ import { CabeceraInventarioAsesor } from '@/secciones/perfil-asesor/cabecera-inv
 import { CabeceraPerfilAsesor } from '@/secciones/perfil-asesor/cabecera-perfil-asesor'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { idOrganizacion, urlSitio } from '@/shared/config'
+import { esDispositivoMovil } from '@/shared/dispositivo'
 import { paramsOValorInexistente } from '@/shared/params-estaticos'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../../_composicion/acciones'
@@ -116,6 +118,9 @@ async function ControlesInventario({
   )
 }
 
+// Uno u otro, nunca los dos: renderizar el panel de escritorio y el drawer
+// de móvil a la vez y esconder uno con CSS paga el HTML y el JS de los dos
+// (mismo criterio que `app/vehiculos/page.tsx`).
 async function FiltrosConOpciones({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const {
     pagina: _pagina,
@@ -124,11 +129,16 @@ async function FiltrosConOpciones({ searchParams }: { searchParams: Promise<Sear
     vista: _vista,
     ...filtros
   } = cacheDeFiltros.parse(await searchParams)
-  const [opciones, contadores] = await Promise.all([
+  const [opciones, contadores, movil] = await Promise.all([
     vehiculoRepositorio.opcionesDisponibles(),
     vehiculoRepositorio.contadoresFaceta(filtros),
+    esDispositivoMovil(),
   ])
-  return <FiltrosCatalogo opciones={opciones} contadores={contadores} />
+  return movil ? (
+    <FiltrosCatalogoMovil opciones={opciones} contadores={contadores} />
+  ) : (
+    <FiltrosCatalogo opciones={opciones} contadores={contadores} />
+  )
 }
 
 // Un handle que no está en `generateStaticParams` (recién publicado, o
@@ -192,7 +202,10 @@ async function PerfilAsesor({ params, searchParams }: Props) {
             <Suspense>
               <FiltrosConOpciones searchParams={searchParams} />
             </Suspense>
-            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+            {/* `pb-16`: deja libre, en móvil, el botón «Filtros» fijo al
+                fondo (48px) — este perfil no tiene bandeja de comparación,
+                así que no necesita el offset extra de `/vehiculos`. */}
+            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 pb-16 md:pb-0">
               <Suspense>
                 <ControlesInventario handle={asesor.handle} searchParams={searchParams} />
               </Suspense>
