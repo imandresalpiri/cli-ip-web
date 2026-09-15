@@ -63,8 +63,9 @@ devuelve siempre a esa persona con `es_directo = true`, y un handle inexistente 
 
 ## Fase 3 — Contenido y páginas legales
 
-Guías desde `web.guias` (`/guias`, `/guias/[slug]`, Markdown renderizado en servidor con
-sanitización), `/como-funciona` con las cuatro etapas en detalle, `/preguntas` desde `web.faqs`,
+Guías desde `web.guias` (`/guias`, `/guias/[slug]`, HTML ya sanitizado por el CRM al guardar,
+re-sanitizado e impreso, sin renderizar — ver `docs/DECISIONES.md`, 2026-09-15), `/como-funciona`
+con las cuatro etapas en detalle, `/preguntas` desde `web.faqs`,
 testimonios desde `web.testimonios`, y las cinco páginas legales como archivos del repositorio:
 términos de uso, política de privacidad, política de cookies, accesibilidad y aviso legal.
 

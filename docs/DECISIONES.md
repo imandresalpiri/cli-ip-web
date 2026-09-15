@@ -1826,3 +1826,43 @@ mismo botón sin cambios — no hay un segundo lugar que sincronizar. `boton-con
 nodos arbitrarios como etiqueta, así que un futuro llamador podría pasar algo que rompa el contraste
 o el tono de voz del sitio si no tiene cuidado — no hay una guarda de tipos para eso, queda a
 criterio de quien lo use, igual que ya pasaba con el `string`.
+
+## 2026-09-15 — El cuerpo de las guías deja de renderizarse: el CRM cambió a HTML, el sitio pasa a imprimir
+
+**Contexto:** el CRM (`../ip`) movió `web_articles.body_md` (Markdown) a `body_html`: el editor pasa
+a ser un WYSIWYG (Tiptap) que sanitiza y guarda HTML al confirmar, no texto para convertir en
+lectura. `web.guias` acompaña el cambio — `cuerpo` se renombra a `cuerpo_html` — y además reemplaza
+el `category` de texto libre por un catálogo (`web_article_categories`): la vista suma `categoria`
+(slug) y `categoria_etiqueta` (label), y deja de tener sentido el mapa `ETIQUETAS` hardcodeado que
+vivía en `entities/guia/categoria.ts`. Migración y razonamiento completo del lado del CRM en
+`../ip/docs/DECISIONES.md` (2026-09-15, «Cuerpo de las guías: HTML sanitizado en origen…») — no se
+duplica acá, solo lo que cambia de este lado.
+**Decisión:** `shared/markdown.ts` (`micromark`) se borra — el sitio ya no convierte nada, imprime
+`cuerpo` con `dangerouslySetInnerHTML` tal cual llega. Pero **no confía** en que ese HTML sea seguro:
+la clave de servicio, un `psql` o un bug del CRM no pasan por el sanitizador de escritura, y el sitio
+no tiene CSP. `shared/html-guia.ts` (`sanitizarCuerpoGuia`) es una segunda pasada, con su propia
+allowlist — `sanitizeHtml.defaults.allowedTags` más `h1`/`h2`/`img`, sin `class` ni `style` en ningún
+tag, esquemas acotados a `http`/`https`/`mailto`/`tel` — que es de **seguridad** ("nada que ejecute"),
+no de edición: más ancha que la del CRM y mucho más estable, no se toca cuando el CRM suma un botón.
+`entities/guia/categoria.ts` se borra entero: `mapper.ts` toma `categoria_etiqueta` de la vista
+directo como `Guia.categoria`, y `categoria` (el slug) no se baja al dominio, igual que `orden` —
+viaja en la vista para cuando la biblioteca filtre por categoría, pero hoy nadie lo usa.
+`eslint.config.mjs` gana una policy de `eslint-plugin-boundaries`: solo `shared` puede importar el
+paquete `sanitize-html`, para que no aparezca una segunda instancia del sanitizador con su propio
+allowlist en otra capa.
+**Alternativas:** mantener el editor apuntando a Markdown y sumar GFM en los dos repos — descartada
+del lado del CRM (ver su entrada), y acá hubiera significado seguir manteniendo un renderizador que
+la decisión de origen elimina a propósito. Aceptar el HTML del CRM tal cual, sin re-sanitizar —
+descartada: el sanitizador de escritura protege contra el editor, no contra `service_role` ni un
+`psql` directo, y este sitio es exactamente el que sirve esos bytes a un visitante anónimo sin CSP
+de por medio. Envolver las tablas en un `<div>` con `overflow-x` — descartada porque exigiría sumar
+`div`+`class` al allowlist solo para eso; el desborde en móvil se resuelve con
+`.cuerpo-guia table` bajo un `@media` en `design/tokens.css`, sin ampliar superficie del sanitizador.
+**Consecuencia:** la relación «allowlist de edición (CRM) ⊆ allowlist de seguridad (acá)» es una
+invariante que ningún test de este repositorio puede verificar contra el otro — no hay forma de leer
+un archivo de `../ip` desde acá. Si el CRM algún día se sale del superconjunto, el modo de falla es
+que una etiqueta desaparece en el sitio y no en la vista previa del CRM: ruidoso y visible, nunca un
+XSS silencioso, pero tampoco algo que esta suite detecte sola. Las imágenes intercaladas del cuerpo
+nunca pasan por `next/image` (son `<img>` crudas dentro del HTML guardado, como ya pasaba con el
+Markdown) — `next.config.ts` no necesitó ningún cambio, su `remotePatterns` ya cubre cualquier bucket
+público de Storage por patrón, y de cualquier forma no aplica a `<img>` fuera del optimizador.

@@ -121,6 +121,15 @@ export default defineConfig([
               from: { element: { type: 'shared' } },
               allow: [{ to: { element: { type: 'shared' } } }],
             },
+            // `sanitize-html` es la última red antes de `dangerouslySetInnerHTML`
+            // (`shared/html-guia.ts`, ver docs/DECISIONES.md). Que solo `shared`
+            // pueda importarla evita una segunda instancia con su propio
+            // allowlist en otra capa — hay una sola frontera de seguridad, no una
+            // por componente que la necesite.
+            {
+              from: { element: { type: '!shared' } },
+              disallow: [{ to: { module: { origin: 'external', source: 'sanitize-html' } } }],
+            },
           ],
         },
       ],

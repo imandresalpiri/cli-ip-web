@@ -2,7 +2,12 @@ export type Guia = {
   slug: string
   titulo: string
   resumen: string | null
-  /** Markdown crudo — se renderiza con `shared/markdown.ts`, nunca con `dangerouslySetInnerHTML` directo. */
+  /**
+   * HTML ya sanitizado por el CRM al guardar. El sitio no lo renderiza, lo
+   * imprime — pero antes vuelve a pasar por `shared/html-guia.ts`
+   * (`sanitizarCuerpoGuia`), la allowlist de seguridad del sitio. Nunca a
+   * `dangerouslySetInnerHTML` sin pasar por ahí.
+   */
   cuerpo: string
   portada: string | null
   categoria: string

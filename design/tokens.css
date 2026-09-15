@@ -176,9 +176,12 @@ p {
   text-wrap: pretty;
 }
 
-/* ── El cuerpo de una guía, único lugar del sitio con HTML generado desde
- * Markdown (`shared/markdown.ts`) en vez de JSX a mano. Mismos tokens de
- * siempre, aplicados a etiquetas que hasta ahora no existían acá.
+/* ── El cuerpo de una guía, único lugar del sitio que imprime HTML guardado
+ * (`shared/html-guia.ts` lo sanitiza primero) en vez de JSX a mano. Mismos
+ * tokens de siempre, aplicados a las etiquetas que produce el editor del
+ * CRM. La promesa con la vista previa de ip es estructura idéntica, no
+ * tipografía — cada repo tiene su propio bloque `.cuerpo-guia` sobre su
+ * propia dirección de arte (`docs/DECISIONES.md`, 2026-09-15).
  */
 .cuerpo-guia {
   display: flex;
@@ -245,6 +248,41 @@ p {
 .cuerpo-guia hr {
   border: none;
   border-top: 1px solid var(--linea);
+}
+.cuerpo-guia img {
+  /* Son `<img>` crudas dentro del HTML guardado, no `next/image`: sin este
+   * tope, el `width`/`height` que injecta el CRM (para el CLS, no para el
+   * layout) desborda cualquier viewport más angosto que la foto original.
+   */
+  max-width: 100%;
+  height: auto;
+}
+.cuerpo-guia table {
+  width: 100%;
+  max-width: 68ch;
+  border-collapse: collapse;
+}
+.cuerpo-guia th,
+.cuerpo-guia td {
+  border: 1px solid var(--linea);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.cuerpo-guia thead th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  background: var(--color-papel-hondo);
+}
+@media (max-width: 767px) {
+  /* Sin `<div>` envoltorio (fuera del allowlist del sanitizador a propósito,
+   * ver docs/DECISIONES.md): el desborde de una tabla ancha se resuelve acá,
+   * desplazando la tabla misma en vez de romper el layout de la página.
+   */
+  .cuerpo-guia table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
 
 /* ── Foco que sobrevive a cualquier fondo del sitio ──────────────────────

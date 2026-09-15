@@ -6,9 +6,10 @@ function filaBase(): FilaGuia {
     slug: 'como-importar-un-vehiculo',
     titulo: 'Cómo importar un vehículo',
     resumen: 'El proceso completo, paso a paso.',
-    cuerpo: '# Cómo importar\n\nEl proceso completo.',
+    cuerpo_html: '<h2>Cómo importar</h2><p>El proceso completo.</p>',
     portada: 'https://proyecto.supabase.co/storage/v1/object/public/guias/portada.webp',
     categoria: 'proceso',
+    categoria_etiqueta: 'Proceso',
     minutos: 6,
     seo_title: 'Cómo importar un vehículo a Bolivia',
     seo_description: 'Guía paso a paso del proceso de importación.',
@@ -27,7 +28,7 @@ describe('mapearFilaGuia', () => {
       slug: 'como-importar-un-vehiculo',
       titulo: 'Cómo importar un vehículo',
       resumen: 'El proceso completo, paso a paso.',
-      cuerpo: '# Cómo importar\n\nEl proceso completo.',
+      cuerpo: '<h2>Cómo importar</h2><p>El proceso completo.</p>',
       portada: 'https://proyecto.supabase.co/storage/v1/object/public/guias/portada.webp',
       categoria: 'Proceso',
       minutos: 6,
@@ -75,12 +76,17 @@ describe('mapearFilaGuia', () => {
     expect(() => mapearFilaGuia({ ...filaBase(), titulo: null })).toThrow()
   })
 
-  it('lanza si cuerpo llega null', () => {
-    expect(() => mapearFilaGuia({ ...filaBase(), cuerpo: null })).toThrow()
+  it('lanza si cuerpo_html llega null', () => {
+    expect(() => mapearFilaGuia({ ...filaBase(), cuerpo_html: null })).toThrow()
   })
 
-  it('lanza si categoria llega null', () => {
-    expect(() => mapearFilaGuia({ ...filaBase(), categoria: null })).toThrow()
+  it('acepta cuerpo_html vacío sin lanzar', () => {
+    const guia = mapearFilaGuia({ ...filaBase(), cuerpo_html: '' })
+    expect(guia.cuerpo).toBe('')
+  })
+
+  it('lanza si categoria_etiqueta llega null', () => {
+    expect(() => mapearFilaGuia({ ...filaBase(), categoria_etiqueta: null })).toThrow()
   })
 
   it('lanza si publicado_en llega null', () => {

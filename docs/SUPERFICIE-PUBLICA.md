@@ -89,9 +89,10 @@ CREATE VIEW web.guias AS
  SELECT a.slug,
     a.title AS titulo,
     a.excerpt AS resumen,
-    a.body_md AS cuerpo,
+    a.body_html AS cuerpo_html,
     a.cover_url AS portada,
-    a.category AS categoria,
+    c.slug AS categoria,
+    c.label AS categoria_etiqueta,
     a.reading_minutes AS minutos,
     a.seo_title,
     a.seo_description,
@@ -100,38 +101,45 @@ CREATE VIEW web.guias AS
     p.full_name AS autor,
     p.avatar_url AS autor_avatar,
     p.handle AS autor_handle
-   FROM public.web_articles a
+   FROM (public.web_articles a
+     JOIN public.web_article_categories c ON (c.id = a.category_id))
      LEFT JOIN public.profiles p ON p.id = a.author_id AND p.is_public_profile
   WHERE a.is_published;
 ```
 
 Confirmado contra la definición real (`pg_get_viewdef`) en la base local del CRM, no contra la
 migración fuente — igual que `web.faqs`, `20260901030000_web_contenido.sql` (`../ip`) quedó
-aplastada en `supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio.
+aplastada en `supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio. Esta
+forma sale de `20260915120000_web_articles_body_html_category_catalog.sql`, que reemplaza a la
+anterior (`cuerpo` era `body_md`, `categoria` era `a.category` directo).
 
-**El join exige `is_public_profile` desde `20260911180000_web_articles_cover_storage.sql`.** Antes
-no lo exigía (a diferencia de `web.asesores`, que sí filtra por esa columna): la condición vivía
-solo del lado del CRM. Ahora está en el `JOIN`, no en un `WHERE`, así que no cambia la cardinalidad:
-una guía con autor asignado que **deja de ser público** sigue publicándose, solo que
-`autor`/`autor_avatar`/`autor_handle` salen `NULL` — el mismo tratamiento que una guía sin autor
-asignado.
+**El join a `profiles` exige `is_public_profile`** desde `20260911180000_web_articles_cover_storage.sql`.
+Es `LEFT JOIN`, no cambia la cardinalidad: una guía con autor asignado que **deja de ser público**
+sigue publicándose, solo que `autor`/`autor_avatar`/`autor_handle` salen `NULL` — el mismo
+tratamiento que una guía sin autor asignado.
 
-| Columna           | De dónde sale         | Por qué es pública / nota                                                                                                                                                                                                                                     |
-| ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `slug`            | `web_articles.slug`   | La URL. Formato forzado por `web_articles_slug_format_chk` (`^[a-z0-9]+(-[a-z0-9]+)*$`)                                                                                                                                                                       |
-| `titulo`          | `title`               | —                                                                                                                                                                                                                                                             |
-| `resumen`         | `excerpt`             | Nullable. Bajada para el listado                                                                                                                                                                                                                              |
-| `cuerpo`          | `body_md`             | **Es Markdown, no texto plano ni HTML.** Ver «Freno» abajo                                                                                                                                                                                                    |
-| `portada`         | `cover_url`           | Nullable                                                                                                                                                                                                                                                      |
-| `categoria`       | `category`            | `guia` \| `proceso` \| `costos` \| `legal` \| `noticia` (`web_articles_category_chk`). Sí se muestra: identifica de qué trata cada guía en el listado y en su propio detalle, a diferencia de `categoria` en `web.faqs`, que solo organiza la carga en el CRM |
-| `minutos`         | `reading_minutes`     | Nullable, entero. Tiempo de lectura declarado al cargar la guía, no calculado                                                                                                                                                                                 |
-| `seo_title`       | `seo_title`           | Nullable. Para `generateMetadata`, no para el cuerpo visible                                                                                                                                                                                                  |
-| `seo_description` | `seo_description`     | Nullable. Ídem                                                                                                                                                                                                                                                |
-| `publicado_en`    | `published_at`        | No nulo si `is_published` (`web_articles_publicado_chk`). `lastModified` del sitemap                                                                                                                                                                          |
-| `orden`           | `sort_order`          | Orden de aparición en el listado. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                                                                                                                                         |
-| `autor`           | `profiles.full_name`  | La firma es parte del contenido editorial                                                                                                                                                                                                                     |
-| `autor_avatar`    | `profiles.avatar_url` | Ídem                                                                                                                                                                                                                                                          |
-| `autor_handle`    | `profiles.handle`     | Ídem — nunca su email ni su teléfono, que no están en esta vista                                                                                                                                                                                              |
+**El join a `web_article_categories` es `JOIN`, no `LEFT JOIN`, y es a propósito.**
+`web_articles.category_id` es `NOT NULL` con FK al catálogo: la fila existe demostrablemente, así
+que un inner join no puede perder una guía y la vista no necesita inventar una etiqueta con
+`coalesce`. Es un caso distinto del autor, que sí es nullable.
+
+| Columna              | De dónde sale                  | Por qué es pública / nota                                                                                                                                                                    |
+| -------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`               | `web_articles.slug`            | La URL. Formato forzado por `web_articles_slug_format_chk` (`^[a-z0-9]+(-[a-z0-9]+)*$`)                                                                                                      |
+| `titulo`             | `title`                        | —                                                                                                                                                                                            |
+| `resumen`            | `excerpt`                      | Nullable. Bajada para el listado                                                                                                                                                             |
+| `cuerpo_html`        | `body_html`                    | **HTML ya sanitizado por el CRM al guardar, no Markdown.** El sitio no lo renderiza: lo vuelve a sanitizar (`shared/html-guia.ts`) y lo imprime. Ver «El sitio no renderiza, sanitiza» abajo |
+| `portada`            | `cover_url`                    | Nullable                                                                                                                                                                                     |
+| `categoria`          | `web_article_categories.slug`  | Clave estable del catálogo. El sitio no filtra por categoría hoy, así que el mapper no la baja al dominio (igual que `orden`) — viaja para cuando la biblioteca la necesite                  |
+| `categoria_etiqueta` | `web_article_categories.label` | Lo único que el sitio muestra hoy (`cabecera-guia.tsx`, `banda-guia.tsx`). Reemplaza al mapa `ETIQUETAS` hardcodeado que vivía en `entities/guia/categoria.ts` (borrado)                     |
+| `minutos`            | `reading_minutes`              | Nullable, entero. Tiempo de lectura declarado al cargar la guía, no calculado                                                                                                                |
+| `seo_title`          | `seo_title`                    | Nullable. Para `generateMetadata`, no para el cuerpo visible                                                                                                                                 |
+| `seo_description`    | `seo_description`              | Nullable. Ídem                                                                                                                                                                               |
+| `publicado_en`       | `published_at`                 | No nulo si `is_published` (`web_articles_publicado_chk`). `lastModified` del sitemap                                                                                                         |
+| `orden`              | `sort_order`                   | Orden de aparición en el listado. No hay `ORDER BY` en la vista — lo pone la consulta del repositorio                                                                                        |
+| `autor`              | `profiles.full_name`           | La firma es parte del contenido editorial                                                                                                                                                    |
+| `autor_avatar`       | `profiles.avatar_url`          | Ídem                                                                                                                                                                                         |
+| `autor_handle`       | `profiles.handle`              | Ídem — nunca su email ni su teléfono, que no están en esta vista                                                                                                                             |
 
 `author_id` es `LEFT JOIN`: una guía sin autor asignado en el CRM igual sale, con las tres columnas
 de autor en `NULL`.
@@ -140,20 +148,39 @@ de autor en `NULL`.
 condición de fecha adicional (`published_at` ya está garantizado no nulo por el check constraint
 cuando `is_published` es verdadero).
 
-**`cuerpo` es Markdown, confirmado, no HTML crudo.** El comentario de la propia tabla en el
-repositorio del CRM lo declara sin ambigüedad:
+**El sitio no renderiza, sanitiza.** `cuerpo_html` llega como HTML que el CRM ya pasó por su propio
+sanitizador al guardar — su allowlist es de **edición** (lo que el botón de su editor puede
+producir). El sitio no confía en que ese HTML sea seguro (`service_role`, un `psql` o un bug del CRM
+no pasan por el sanitizador de escritura) y no tiene CSP (`next.config.ts` no declara `headers()`),
+así que vuelve a pasarlo por una allowlist propia, de **seguridad** — "nada que ejecute", no "lo que
+el editor sabe producir" — antes de `dangerouslySetInnerHTML`:
 
-> `COMMENT ON TABLE "public"."web_articles"`: _"Guías del sitio. body_md es Markdown, se renderiza
-> en el servidor de Next."_
+```ts
+// src/shared/html-guia.ts
+const ALLOWED_TAGS = [...sanitizeHtml.defaults.allowedTags, 'h1', 'h2', 'img'] // sin duplicados
+const ALLOWED_ATTRIBUTES = {
+  ...sanitizeHtml.defaults.allowedAttributes,
+  img: [...sanitizeHtml.defaults.allowedAttributes.img, 'decoding'],
+}
+// allowedSchemes: ['http', 'https', 'mailto', 'tel'], allowProtocolRelative: false,
+// disallowedTagsMode: 'discard'. Sin `class` ni `style` en ningún tag, a propósito.
+```
 
-La base local tiene la tabla vacía (`select count(*) from web_articles` → 0), así que no hubo una
-fila real para confirmar visualmente qué sintaxis de Markdown usa el CRM, pero el nombre de columna,
-el comentario de la tabla y el alias de la vista coinciden en lo mismo. Esto activó el freno de la
-skill `seccion` sobre dependencias nuevas (no el de HTML crudo: no hay riesgo de ejecutar en el
-navegador lo que alguien escriba en el CRM, es la elección de librería para convertir Markdown a
-HTML lo que el proyecto no agrega sin discutirlo). Se reportó, el dueño delegó la elección
-(«decidilo tu»), y `cuerpo` se renderiza con `micromark` (`shared/markdown.ts`) — ver
-`docs/DECISIONES.md`.
+La invariante que sostiene esto: **allowlist de edición (ip) ⊆ allowlist de seguridad (acá)**. Como
+la de acá se define por una regla («todo lo que no ejecuta») y no por una lista de features del
+editor, no hay que tocarla cuando el CRM agrega un botón nuevo — si algún día el CRM se saliera del
+superconjunto, el modo de falla es «una etiqueta desaparece en el sitio y no en la vista previa»:
+ruidoso y visible, no un XSS silencioso. Ver `docs/DECISIONES.md` (2026-09-15) para el razonamiento
+completo, incluyendo por qué no hay `<div>` envoltorio para las tablas (el desborde en móvil se
+resuelve en `design/tokens.css` con un `@media`) y por qué las imágenes intercaladas no pasan por
+`next/image` (son `<img>` dentro del blob de HTML — `.cuerpo-guia img { max-width: 100% }` es lo que
+evita que rompan el layout).
+
+**Las imágenes intercaladas comparten el bucket `web-articles`** con la portada — mismo dueño, misma
+audiencia, mismas policies. `next.config.ts` ya las permite sin cambios: su `remotePatterns` cubre
+cualquier bucket público de Storage por patrón (`**.supabase.co` + `/storage/v1/object/public/**`),
+y de cualquier forma estas imágenes nunca pasan por el optimizador de `next/image` — son `<img>`
+crudas dentro de `cuerpo_html`.
 
 ### `web.testimonios`
 

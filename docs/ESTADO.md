@@ -4,7 +4,35 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-14
+**Última actualización:** 2026-09-15
+
+**El cuerpo de las guías deja de ser Markdown: el CRM ahora guarda HTML, el sitio imprime en vez de
+renderizar.** El schema del CRM cambió (`../ip`, `docs/DECISIONES.md` de acá y de allá,
+2026-09-15): `web.guias.cuerpo` pasa a `cuerpo_html`, y suma `categoria` (slug) +
+`categoria_etiqueta` (label) desde un catálogo nuevo en vez de un `category` de texto libre.
+
+- `shared/markdown.ts` (`micromark`) se borró — ya no hay nada que convertir. `ContenidoGuia`
+  (`secciones/guias/contenido-guia.tsx`) imprime `cuerpo` con `dangerouslySetInnerHTML`, pero antes
+  pasa por `shared/html-guia.ts` (`sanitizarCuerpoGuia`), una segunda allowlist de **seguridad**
+  ("nada que ejecute"), más ancha que la de edición del CRM y a propósito: el sitio no tiene CSP y
+  no confía en que el HTML guardado sea inofensivo solo porque el CRM ya lo sanitizó una vez.
+- `entities/guia/categoria.ts` (el mapa `ETIQUETAS` hardcodeado) se borró: `mapper.ts` toma
+  `categoria_etiqueta` directo de la vista.
+- `eslint.config.mjs` suma una policy de `eslint-plugin-boundaries`: solo `shared` puede importar el
+  paquete `sanitize-html`, para que no aparezca una segunda instancia del sanitizador en otra capa.
+- `design/tokens.css`: `.cuerpo-guia` gana reglas para `img` (`max-width: 100%`, evita que el
+  `width`/`height` que inyecta el CRM desborde en móvil) y para `table`/`th`/`td` (con `@media
+(max-width: 767px)` que hace scrollear la tabla en vez de romper el layout — sin `<div>`
+  envoltorio, fuera del allowlist a propósito).
+- `next.config.ts` no necesitó ningún cambio: las imágenes intercaladas del cuerpo son `<img>`
+  crudas dentro del HTML guardado (nunca pasan por `next/image`), y `remotePatterns` ya cubre
+  cualquier bucket público de Storage por patrón, `web-articles` incluido.
+- Tipos regenerados con `pnpm gen:types:local` contra la base local del CRM (la migración
+  `20260915120000_web_articles_body_html_category_catalog.sql` ya estaba aplicada ahí).
+- **Verificado:** `pnpm typecheck && pnpm run lint && pnpm test` (300 tests) en verde,
+  `pnpm presupuesto` en verde (`/guias/[slug]` en 55 KB de JS, muy por debajo del techo — confirma
+  que `sanitize-html` no se coló al bundle del cliente), `pnpm contrato` y `pnpm superficie` en
+  verde contra la base local (los seis casos de `e2e/guias.spec.ts` también, en escritorio y móvil).
 
 **`e2e/recorrido-asesor.spec.ts` queda al día y suma "el filtrado del catálogo", esta sesión.**
 El primer test estaba roto desde hace varias sesiones —esperaba `page.getByLabel('Origen').
@@ -1869,3 +1897,8 @@ supuesto que ya sabemos falso.)_
     texto de la subasta vigente coincide con el que ya se ve en la tabla del catálogo — descartada
     una fila con temporizador en vivo porque `design/direccion-de-arte.md` no lo pide para esta
     pantalla y el arco trazado ya es "el único que se dibuja" en toda la ficha.
+16. **(2026-09-15)** El sitio deja de confiar en que el HTML de una guía sea seguro solo porque el
+    CRM ya lo sanitizó al guardar: `shared/html-guia.ts` es una segunda allowlist, de seguridad
+    ("nada que ejecute"), no de edición — más ancha que la del CRM y a propósito, porque el sitio no
+    tiene CSP. `eslint-plugin-boundaries` fuerza que solo `shared` pueda importar `sanitize-html`,
+    para que no aparezca una segunda instancia con su propio allowlist en otra capa.
