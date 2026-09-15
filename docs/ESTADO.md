@@ -6,6 +6,54 @@
 
 **Última actualización:** 2026-09-14
 
+**`e2e/recorrido-asesor.spec.ts` queda al día y suma "el filtrado del catálogo", esta sesión.**
+El primer test estaba roto desde hace varias sesiones —esperaba `page.getByLabel('Origen').
+selectOption('usa')`, un `<select>` que ya no existe (el filtro de origen es un grupo de casillas
+desde la sesión del acordeón) — y `recorrido-contacto.spec.ts` dice en su docblock que cubre
+"filtrar el catálogo" pero nunca llegó a ejercitarlo de verdad: era el único de los tres recorridos
+de Playwright que `playwright.config.ts` marca como no negociables sin cobertura real.
+
+- **El filtro de origen no se ubica con `getByRole('group', { name: 'Origen' })`.** Un snapshot real
+  de Playwright contra el panel de hoy (acordeón `<details>`/`<summary>` por faceta, sesión del
+  panel colapsable) muestra que el `<details>` llega **sin nombre accesible** al árbol — el
+  `<summary>` es un nodo `generic` aparte, no propaga su texto al `role=group` del padre. La nota
+  vieja de "Descubierto sobre la marcha" sobre `group "Origen"` describía el panel de ANTES del
+  acordeón; el de hoy no es lo mismo. Cada faceta se ubica ahora con un helper (`faceta`) que filtra
+  el `<details>` por el texto que contiene, no por rol+nombre.
+- **`panelFiltros`, el helper que sirve para las dos rutas.** `/a/[handle]` y `/vehiculos` comparten
+  el mismo `<form aria-label="Filtrar catálogo">` — visible directo en escritorio, adentro de un
+  `<dialog>` que abre el botón «Filtros» en móvil, nunca los dos a la vez. El helper abre el drawer
+  solo si el botón está ahí y siempre devuelve el mismo `form`, así un test no se escribe dos veces
+  por dispositivo ni se condiciona por el nombre del proyecto de Playwright — salvo el test que
+  verifica el drawer en sí, que por definición no tiene equivalente en escritorio y se salta ahí con
+  `test.skip(testInfo.project.name !== 'movil', …)`.
+- **Trampa real encontrada escribiendo el helper: `Locator.isVisible()` no reintenta.** Preguntar de
+  entrada "¿está el botón «Filtros»?" para decidir mobile-o-no fallaba de forma intermitente en
+  móvil: si el chequeo cae mientras el panel todavía está streameando (PPR), `isVisible()` lee "no
+  está" en ese instante exacto y el helper concluye escritorio por error, y el test se cuelga
+  buscando un `form` que no va a aparecer suelto. Arreglado esperando primero
+  `expect(botonFiltros.or(panelDirecto)).toBeVisible()` — recién ahí `isVisible()` lee un estado ya
+  asentado.
+- **Nuevo `test.describe('filtrado del catálogo (/vehiculos)')`** con las cuatro cosas pedidas, en
+  escritorio y en móvil: un filtro elegido se aplica con «Ver resultados» y sobrevive a recargar; un
+  cambio pendiente sin aplicar no llega a la URL ni a `ChipsFiltroActivo`; el drawer de móvil aplica
+  igual que el panel de escritorio (mismo `<form>` adentro, cierra solo al aplicar); la casilla de
+  comparar en Rejilla suma a la bandeja y «Ver comparación» lleva a `/comparar` con la tabla de al
+  menos dos lotes. El último caso navega con `?vista=rejilla` explícito para no depender de qué vista
+  trae cada proyecto de Playwright por defecto.
+- **`cerrarPanelSiEsDrawer`**: reabrir el drawer en móvil solo para verificar que la casilla persiste
+  tras `page.reload()` lo deja abierto — si el test sigue interactuando con algo fuera del panel (acá,
+  el botón «Contactar a `<Nombre>`»), el `<dialog>` modal sigue tapando la página entera y el click
+  siguiente queda interceptado por su propio fondo. El test del recorrido de asesor lo cierra antes
+  de seguir; los tests de `filtrado del catálogo` no lo necesitan porque terminan ahí.
+- **No se tocó `playwright.config.ts`**: los tres non-negotiable siguen corriendo en los dos
+  proyectos (`escritorio`, `movil`) sin exclusión nueva, y los cinco specs del portal no se tocaron.
+- **Verificado contra un build real** (`pnpm test:e2e e2e/recorrido-asesor.spec.ts`, que corre
+  `next build && next start -p 3001` como `webServer`, no un `next dev` colgado — `ss -ltnp | grep
+3001` limpio antes y después): 15 casos en verde en los dos proyectos, 3 saltados (el fixture de
+  asesor-sin-whatsapp que ya faltaba antes de esta sesión, ×2 por proyecto, y el test del drawer
+  saltado en escritorio, donde no aplica). `pnpm lint && typecheck && test (296 tests)` en verde.
+
 **La vista Rejilla gana la casilla de comparar, esta sesión.** Corrige el hallazgo anotado más
 abajo (sesión del drawer): con Rejilla como default móvil de `/vehiculos`, un visitante de celular
 que no tocara el selector de vista se quedaba sin comparador — antes lo encontraba porque Tabla era
