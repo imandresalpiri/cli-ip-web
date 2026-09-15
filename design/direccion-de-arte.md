@@ -272,9 +272,16 @@ en cualquier pantalla: la tabla sigue existiendo en el teléfono para quien la p
   el `<select>` de arriba — sin columna propia desde que se retiró «Lote», ver `docs/DECISIONES.md`).
   Fila de 66px, hover `#F6F9FC`, scroll horizontal a
   `min-width: 1080px` — la tabla no se desarma en móvil, se desplaza.
-- **Rejilla** — la tarjeta de la home, a `minmax(258px,1fr)`.
+- **Rejilla** — la tarjeta de la home, a `minmax(258px,1fr)`, más la casilla de comparar junto al
+  título: mismo enlace estirado que la tabla (`after:absolute after:inset-0` en el título, la
+  casilla hermana con `z-10`, nunca anidada dentro del enlace — `<a>` dentro de `<a>` es HTML
+  inválido). Rejilla es el default de `/vehiculos` en móvil desde que existe el drawer de filtros;
+  sin la casilla acá, quien aterriza desde el celular y no toca el selector de vista no encontraba
+  el comparador en ningún lado. La casilla es una prop opcional de `TarjetaVehiculo`: la tarjeta de
+  la home y la de «Lotes parecidos» de la ficha no la reciben, porque ninguna de esas dos pantallas
+  tiene comparador.
 - **Lista** — fila de tres zonas: foto 150px, identidad con badges y detalle en mono, y bloque
-  derecho con cierre y precio. Es la vista para leer, no para comparar.
+  derecho con cierre y precio. Es la vista para leer, no para comparar — la casilla no aplica acá.
 
 **Desde 768px** (`md:`): panel de filtros lateral, pegajoso a 24px, `flex: 1 1 250px`, con el cuerpo
 colapsable como un todo. Cabecera en `--color-noche-media` con «Filtros», «LIMPIAR» y un tercer

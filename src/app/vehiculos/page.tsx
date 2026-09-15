@@ -4,6 +4,7 @@ import { createSearchParamsCache } from 'nuqs/server'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { BandejaComparacion } from '@/features/catalogo/componentes/bandeja-comparacion'
+import { CasillaComparar } from '@/features/catalogo/componentes/casilla-comparar'
 import { ChipsFiltroActivo } from '@/features/catalogo/componentes/chips-filtro-activo'
 import {
   type EstadoUrlCatalogo,
@@ -56,7 +57,20 @@ function VistaResultados({
     case 'lista':
       return <ListaVehiculos vehiculos={datos} />
     case 'rejilla':
-      return <RejillaVehiculos vehiculos={datos} />
+      return (
+        <RejillaVehiculos
+          vehiculos={datos}
+          casillaComparar={(idComparacion, etiqueta) => (
+            <CasillaComparar
+              id={idComparacion}
+              comparar={estado.comparar ?? []}
+              estado={estado}
+              basePath={RUTA}
+              etiqueta={etiqueta}
+            />
+          )}
+        />
+      )
   }
 }
 

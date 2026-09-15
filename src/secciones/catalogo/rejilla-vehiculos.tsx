@@ -1,34 +1,51 @@
+import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { calcularBadgeCierre } from '@/shared/fecha'
 import { TarjetaVehiculo } from '@/shared/ui/tarjeta-vehiculo'
 
-/** Vista Rejilla: la tarjeta de la home, a `minmax(258px,1fr)`
- * (`design/direccion-de-arte.md`, `/vehiculos`). `new Date()` es seguro acá
- * sin `connection()`: este árbol ya cuelga de una rama dinámica por
- * `searchParams` (ver `app/vehiculos/page.tsx`). `Date.now()` directo
- * dispara `react-hooks/purity`; `new Date().getTime()` no. */
-export function RejillaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
+type Props = {
+  vehiculos: Vehiculo[]
+  /** Fábrica de la casilla de comparar, una por lote — `secciones` no puede
+   * importar `features/catalogo/componentes/casilla-comparar.tsx` (el lint
+   * de capas lo impide: depende del estado de URL de `nuqs`), así que quien
+   * arma el enlace es `app/vehiculos/page.tsx`, el único que conoce el
+   * estado y el `basePath`. Sin esta prop (home, «Lotes parecidos», el perfil
+   * de asesor) la tarjeta no lleva casilla. */
+  casillaComparar?: (idComparacion: string, etiqueta: string) => ReactNode
+}
+
+/** Vista Rejilla: la tarjeta de la home, a `minmax(258px,1fr)`, más la
+ * casilla de comparar (`design/direccion-de-arte.md`, `/vehiculos`).
+ * `new Date()` es seguro acá sin `connection()`: este árbol ya cuelga de una
+ * rama dinámica por `searchParams` (ver `app/vehiculos/page.tsx`).
+ * `Date.now()` directo dispara `react-hooks/purity`; `new Date().getTime()`
+ * no. */
+export function RejillaVehiculos({ vehiculos, casillaComparar }: Props) {
   const ahoraMs = new Date().getTime()
 
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(258px,1fr))] gap-6">
-      {vehiculos.map((vehiculo) => (
-        <TarjetaVehiculo
-          key={`${vehiculo.origen}-${vehiculo.id}`}
-          vehiculo={{
-            id: vehiculo.id,
-            slug: vehiculo.slug,
-            origen: vehiculo.origen,
-            titulo: vehiculo.titulo,
-            imagen: vehiculo.imagen,
-            precioUsd: vehiculo.precioUsd,
-            ubicacion: vehiculo.ubicacion,
-            enciendeYAnda: vehiculo.enciendeYAnda,
-            tieneLlave: vehiculo.tieneLlave,
-            badge: calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahoraMs),
-          }}
-        />
-      ))}
+      {vehiculos.map((vehiculo) => {
+        const idComparacion = `${vehiculo.origen}:${vehiculo.slug}`
+        return (
+          <TarjetaVehiculo
+            key={`${vehiculo.origen}-${vehiculo.id}`}
+            vehiculo={{
+              id: vehiculo.id,
+              slug: vehiculo.slug,
+              origen: vehiculo.origen,
+              titulo: vehiculo.titulo,
+              imagen: vehiculo.imagen,
+              precioUsd: vehiculo.precioUsd,
+              ubicacion: vehiculo.ubicacion,
+              enciendeYAnda: vehiculo.enciendeYAnda,
+              tieneLlave: vehiculo.tieneLlave,
+              badge: calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahoraMs),
+            }}
+            casillaComparar={casillaComparar?.(idComparacion, vehiculo.titulo)}
+          />
+        )
+      })}
     </ul>
   )
 }

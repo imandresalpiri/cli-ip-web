@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import type { BadgeCierre as BadgeCierreValor } from '@/shared/fecha'
 import { formatearPrecioUsd } from '@/shared/precio'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
@@ -28,16 +29,28 @@ export type LoteVehiculo = {
   badge: BadgeCierreValor | null
 }
 
-/** La tarjeta de lote del sitio entero: home (lotes destacados) y la vista
- * Rejilla de `/vehiculos` la reusan tal cual — el ancho de la rejilla que la
- * contiene es cosa del `<ul>` de quien la llama, no de la tarjeta. */
-export function TarjetaVehiculo({ vehiculo }: { vehiculo: LoteVehiculo }) {
+/** La tarjeta de lote del sitio entero: home (lotes destacados), «Lotes
+ * parecidos» de la ficha y la vista Rejilla de `/vehiculos` la reusan tal
+ * cual — el ancho de la rejilla que la contiene es cosa del `<ul>` de quien
+ * la llama, no de la tarjeta.
+ *
+ * `casillaComparar` es opcional y solo la pasa la vista Rejilla del
+ * catálogo (`design/direccion-de-arte.md`, `/vehiculos`) — home y «Lotes
+ * parecidos» no tienen comparador y no la reciben. La tarjeta entera sigue
+ * siendo clicable con un enlace estirado (`after:absolute after:inset-0`)
+ * en el título, no envolviendo toda la tarjeta: la casilla vive hermana del
+ * título con `z-10`, nunca anidada dentro de su `<a>` — mismo patrón que ya
+ * resolvió `features/catalogo/componentes/tabla-vehiculos.tsx`. */
+export function TarjetaVehiculo({
+  vehiculo,
+  casillaComparar,
+}: {
+  vehiculo: LoteVehiculo
+  casillaComparar?: ReactNode
+}) {
   return (
     <li>
-      <Link
-        href={`/vehiculos/${vehiculo.origen}/${vehiculo.slug}`}
-        className="border-(--linea) hover:shadow-(--shadow-alzada) rounded-(--radius-panel) block border p-3 transition-shadow duration-160"
-      >
+      <div className="border-(--linea) hover:shadow-(--shadow-alzada) rounded-(--radius-panel) relative border p-3 transition-shadow duration-160">
         <div className="bg-papel-hondo rounded-(--radius) relative aspect-4/3 w-full overflow-hidden">
           {vehiculo.imagen ? (
             <Image
@@ -61,14 +74,22 @@ export function TarjetaVehiculo({ vehiculo }: { vehiculo: LoteVehiculo }) {
             <BadgeCierre badge={vehiculo.badge} />
           </span>
         </div>
-        <p className="mt-3 font-semibold text-carbon">{vehiculo.titulo}</p>
+        <div className="mt-3 flex items-start justify-between gap-2">
+          <Link
+            href={`/vehiculos/${vehiculo.origen}/${vehiculo.slug}`}
+            className="after:absolute after:inset-0 font-semibold text-carbon"
+          >
+            {vehiculo.titulo}
+          </Link>
+          {casillaComparar}
+        </div>
         <div className="mt-1 flex items-center justify-between gap-2">
           {vehiculo.ubicacion ? (
             <span className="dato text-(--tenue)">{vehiculo.ubicacion}</span>
           ) : null}
           <span className="dato text-tinta">{formatearPrecioUsd(vehiculo.precioUsd)}</span>
         </div>
-      </Link>
+      </div>
     </li>
   )
 }

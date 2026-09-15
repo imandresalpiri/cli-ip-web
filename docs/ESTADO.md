@@ -6,6 +6,43 @@
 
 **Última actualización:** 2026-09-14
 
+**La vista Rejilla gana la casilla de comparar, esta sesión.** Corrige el hallazgo anotado más
+abajo (sesión del drawer): con Rejilla como default móvil de `/vehiculos`, un visitante de celular
+que no tocara el selector de vista se quedaba sin comparador — antes lo encontraba porque Tabla era
+el único default. Ahora Rejilla lo lleva en todos los tamaños; Lista sigue sin él («para leer, no
+para comparar», sin cambios). `design/direccion-de-arte.md` se corrigió primero, como pide la skill
+`seccion` — ya no dice que la casilla vive solo en la tabla.
+
+- **`shared/ui/tarjeta-vehiculo.tsx` deja de envolver la tarjeta entera en un `<Link>`.** Meter la
+  casilla adentro habría anidado un `<a>` dentro de otro `<a>` (HTML inválido, rompe el teclado).
+  Trajo el patrón "stretched link" que ya resolvía esto en
+  `features/catalogo/componentes/tabla-vehiculos.tsx`: el título lleva `after:absolute after:inset-0`
+  dentro de un contenedor `relative`, y la casilla es hermana con `z-10`, nunca anidada. La tarjeta
+  entera sigue siendo clicable (el pseudo-elemento cubre todo el `<div>` relativo, incluida la fila
+  de precio, verificado a mano) y Tab llega al título y a la casilla como paradas separadas.
+- **`casillaComparar` es una prop opcional de `TarjetaVehiculo` y una fábrica opcional de
+  `RejillaVehiculos`** (`(idComparacion, etiqueta) => ReactNode`), no un import directo de
+  `CasillaComparar`: `secciones/catalogo/rejilla-vehiculos.tsx` no puede importar
+  `features/catalogo/componentes/casilla-comparar.tsx` (el lint de capas lo impide, depende del
+  estado de URL de `nuqs`). Quien arma el enlace es `app/vehiculos/page.tsx`, el único punto que
+  conoce el estado y el `basePath` y puede importar ambas capas — mismo criterio que ya usaba
+  `Equipo` recibiendo `children` ya compuestos desde `app/page.tsx`.
+- **Home, «Lotes parecidos» de la ficha y `/a/[handle]` no reciben la prop** y siguen sin casilla:
+  ninguna de esas pantallas tiene comparador (`/a/[handle]` nunca lo tuvo, ver la nota ya anotada
+  más abajo, «este perfil no tiene bandeja de comparación»). Como es opcional, `TarjetaVehiculo` no
+  les exige pasar nada que no tenga sentido que conozcan.
+- **Verificado a mano** contra `pnpm build` + `pnpm start`, con Playwright: a 1440px, un click en la
+  esquina inferior de la tarjeta (zona de precio, lejos del título y de la casilla) navega igual a
+  la ficha; enfocar el título y presionar Tab una vez mueve el foco a la casilla
+  (`aria-label="Comparar <título>"`), parada separada del enlace del título. A 390px con
+  `user-agent` de iPhone, la vista default (sin `?vista=`) ya trae las casillas; marcar 3 lotes
+  muestra la bandeja de comparación conviviendo con el botón «Filtros» sin superponerse (mismo
+  offset fijo de la sesión anterior); un cuarto marcado expulsa al primero y el conteo se mantiene
+  en 3. Una tarjeta sin foto (`vehiculo.imagen: null`, simulada) no rompe el layout: el título y la
+  casilla siguen en su lugar. `pnpm lint && typecheck && test (296 tests) && build && presupuesto`
+  en verde; `/vehiculos` se mantiene en 74 KB de JS y `/` en 57 KB — sin componentes cliente nuevos,
+  la casilla ya existía como Server Component reusado, no una pieza nueva.
+
 **La cabecera se pliega en un drawer lateral bajo 768px, esta sesión.** `secciones/global/
 cabecera.tsx` ya no envuelve (logo, nav de tres enlaces y botón de contacto peleando por el ancho a
 390px) ni pierde la tira de utilidades bajo `sm:`: bajo `md:` (768px, el mismo umbral que usa el
