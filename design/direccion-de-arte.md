@@ -376,8 +376,17 @@ del panel sin desmontarlo (así una faceta que el visitante cerró a mano no se 
 a mostrar el panel). Siete facetas, cada una un `<details>`/`<summary>` nativo abierto por
 defecto — un acordeón propio por faceta, con el triángulo del navegador, sin glifo nuevo —: Origen,
 Marca, Daño principal, Código de título, Condición (enciende y anda / tiene llave), Carrocería y,
-ahora también como acordeón, Precio (USD) desde/hasta. Casilla y **contador por opción** en
-`--tenue` donde aplica; el borde de `input` de precio sigue en `--cota`.
+ahora también como acordeón, **Puesto en Bolivia (USD)** desde/hasta — mismo nombre que la etiqueta
+de la tarjeta, para que quede claro que filtran el mismo número. Casilla y **contador por opción**
+en `--tenue` donde aplica; el borde de `input` de precio sigue en `--cota`. Los dos campos son texto
+(no `type="number"`), con el valor formateado con separador de miles como el resto del sitio
+(`.dato`, `tabular-nums`) — un `input` numérico nativo no puede mostrar «15.000». Con un mínimo
+mayor que el máximo aparece un aviso en `--color-rojo` bajo los campos, sin bloquear «Ver
+resultados»: su copy queda pendiente de una decisión aparte. Con cualquiera de los dos campos puesto aparece además
+una casilla, tildada por defecto, «Incluir lotes sin precio publicado» — la mayoría de los lotes de
+subasta no tienen `precio_usd` cargado, y sin este control desaparecerían del rango sin que el
+visitante supiera por qué. Destildarla es la única forma de excluirlos; sin rango, la casilla no se
+muestra (ausente, no deshabilitada).
 
 **Los cambios se acumulan en el panel, no navegan solos.** Marcar una casilla, tipear un precio o
 tocar «LIMPIAR» solo cambia el panel — nada llega a la URL hasta el botón **«Ver resultados»** al

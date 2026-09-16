@@ -46,10 +46,18 @@ const CAMPOS_UNICOS: { clave: keyof FiltrosVehiculo; columna: string }[] = [
 ]
 
 // Un vehículo con precio_usd NULL ("Consultar precio") nunca se oculta por el
-// filtro de rango: gte/lte puro excluiría los NULL, así que se agrega con un
-// OR explícito. Ver docs/DECISIONES.md.
+// filtro de rango a menos que el visitante destilde "Incluir lotes sin precio
+// publicado" (`incluirSinPrecio === false`): gte/lte puro excluiría los NULL,
+// así que el caso por defecto se arma con un OR explícito. Ver
+// docs/DECISIONES.md, 2026-09-16.
 function aplicarRangoPrecio(consulta: Consulta, filtros: FiltrosVehiculo): Consulta {
   if (filtros.precioMin == null && filtros.precioMax == null) return consulta
+  if (filtros.incluirSinPrecio === false) {
+    let resultado = consulta
+    if (filtros.precioMin != null) resultado = resultado.gte('precio_usd', filtros.precioMin)
+    if (filtros.precioMax != null) resultado = resultado.lte('precio_usd', filtros.precioMax)
+    return resultado
+  }
   const rango: string[] = []
   if (filtros.precioMin != null) rango.push(`precio_usd.gte.${filtros.precioMin}`)
   if (filtros.precioMax != null) rango.push(`precio_usd.lte.${filtros.precioMax}`)

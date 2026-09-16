@@ -21,6 +21,10 @@ export type FiltrosVehiculo = {
   transmision?: string | null
   precioMin?: number | null
   precioMax?: number | null
+  /** Default `true` (o ausente): un lote sin `precio_usd` nunca se oculta
+   * por el rango. Solo `false` lo excluye — ver `docs/DECISIONES.md`,
+   * 2026-09-16. Sin efecto si no hay `precioMin` ni `precioMax`. */
+  incluirSinPrecio?: boolean | null
   /** Filtra por título, marca o modelo. Pasa por `normalizarBusqueda()`
    * antes de construir la consulta — una cadena vacía o de solo espacios no
    * filtra nada, igual que si no hubiera llegado. */

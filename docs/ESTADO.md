@@ -6,6 +6,43 @@
 
 **Última actualización:** 2026-09-16
 
+**El filtro de precio del panel deja de contradecir a la tarjeta, esta sesión.** El rango seguía
+llamándose «Precio (USD)» mientras la tarjeta ya mostraba el mismo `precio_usd` como «Puesto en
+Bolivia», y un lote sin precio nunca se ocultaba por el rango sin que nada en el panel lo avisara.
+
+- **La faceta y su chip se renombran a «Puesto en Bolivia (USD)»** (`facetas-usa.tsx`,
+  `chips-filtro-activo.tsx`) — mismo nombre que la etiqueta de la tarjeta y de las opciones de orden.
+- **`incluirSinPrecio?: boolean | null` (nuevo)** en `FiltrosVehiculo`/`EstadoUrlCatalogo`: `null`
+  (default, ausente de la URL) sigue incluyendo los lotes sin `precio_usd`, igual que siempre; solo
+  `false` los excluye. En el panel aparece como una casilla «Incluir lotes sin precio publicado»,
+  tildada por defecto, y solo cuando `precioMin` o `precioMax` está puesto — sin rango la pregunta no
+  aplica. `aplicarRangoPrecio()` (`infra/repositorios/vehiculos.ts`) bifurca entre el `OR
+precio_usd.is.null` de siempre y un `gte`/`lte` puro cuando la casilla se destilda. Quitar el chip
+  de precio limpia los dos campos y esta casilla junto con ellos — es un modificador del rango, no un
+  filtro aparte.
+- **`CampoPrecioNumero` (nuevo, `campos-filtro.tsx`)** reemplaza `type="number"` por un input de
+  texto que muestra el valor con el mismo separador de miles que el resto del sitio
+  (`formatearMiles()`, ahora exportada de `shared/precio.ts`) — un input numérico nativo no puede
+  mostrar «15.000». `CampoNumero` (genérico, sin formato) queda sin tocar.
+- **Un mínimo mayor que el máximo ya no produce cero resultados en silencio**: aparece un aviso bajo
+  los campos mientras la condición sea cierta, sin bloquear ni cambiar el copy de «Ver resultados»
+  (pendiente de una decisión aparte, fuera de esta tarea).
+- **Bug encontrado y corregido de paso**: el chip de precio armaba «$us X – $us Y» (un `$us` por
+  extremo, con `toLocaleString` en vez de `formatearMiles`) en vez de «$us X – Y» — visible recién al
+  poner los dos extremos a la vez. Corregido en el mismo archivo que ya se estaba tocando por la
+  misma razón (formato de precio consistente); test nuevo en `chips-filtro-activo.test.tsx` (no
+  existía antes).
+- **Verificado**: `pnpm lint && typecheck && test (365 tests, 14 nuevos) && build && presupuesto` en
+  verde — `/vehiculos` sube de 75 a 76 KB de JS (sin componente cliente nuevo: el mismo
+  `FiltrosCatalogo`/`FiltrosCatalogoMovil` de siempre gana lógica), `/a/[handle]` se mantiene en 73
+  KB, los dos bien bajo el techo de 180 KB. Sin browser real disponible en este entorno para un
+  Playwright interactivo: la interacción (tipear, tildar, ver el aviso aparecer/desaparecer) se
+  verificó con pruebas de componente (`facetas-usa.test.tsx`, nuevo) que ejercitan exactamente esos
+  eventos, y el resultado servido (SSR con los parámetros de URL aplicados) se verificó contra
+  `pnpm build && pnpm start` con `curl` en `/vehiculos` y `/a/sofia-ramos`.
+- **Dónde para:** no se tocó la tarjeta, ni Lista, ni el botón «Ver resultados» (su copy queda para
+  otra decisión), ni la franja de transparencia, ni `e2e/`.
+
 **El catálogo gana un buscador de texto, y `/a/[handle]` gana las tres vistas de `/vehiculos`, esta
 sesión.** La barra de controles (arriba de los resultados) queda idéntica en las dos rutas: buscador,
 chips de filtro activo, orden y vista — salvo la bandeja de comparación, que el perfil del asesor

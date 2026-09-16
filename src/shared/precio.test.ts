@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   calcularRangoPrecio,
+  formatearMiles,
   formatearMontoUsd,
   formatearPrecioBob,
   formatearPrecioUsd,
@@ -44,6 +45,20 @@ describe('formatearPrecioBob', () => {
 
   it('da el mismo tratamiento de rango que el precio en dólares', () => {
     expect(formatearPrecioBob(148000)).toBe('Bs 133.200 – 165.800')
+  })
+})
+
+describe('formatearMiles', () => {
+  it('agrega un punto cada tres dígitos', () => {
+    expect(formatearMiles(15000)).toBe('15.000')
+  })
+
+  it('no agrega separador antes de tres dígitos', () => {
+    expect(formatearMiles(500)).toBe('500')
+  })
+
+  it('redondea decimales', () => {
+    expect(formatearMiles(1250.6)).toBe('1.251')
   })
 })
 

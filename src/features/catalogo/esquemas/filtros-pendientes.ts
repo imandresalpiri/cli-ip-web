@@ -21,6 +21,17 @@ function listasIguales(
   return conjuntoA.size === conjuntoB.size && [...conjuntoA].every((valor) => conjuntoB.has(valor))
 }
 
+const CAMPOS_ESCALARES = [
+  'enciendeYAnda',
+  'tieneLlave',
+  'anio',
+  'combustible',
+  'transmision',
+  'precioMin',
+  'precioMax',
+  'incluirSinPrecio',
+] as const satisfies readonly (keyof FiltrosPendientes)[]
+
 /** Arrays comparados como conjunto, no en orden — tildar y destildar una
  * opción puede reordenar el array pendiente sin cambiar la selección real. */
 export function pendientesIguales(a: FiltrosPendientes, b: FiltrosPendientes): boolean {
@@ -30,12 +41,6 @@ export function pendientesIguales(a: FiltrosPendientes, b: FiltrosPendientes): b
     listasIguales(a.carroceria, b.carroceria) &&
     listasIguales(a.dano, b.dano) &&
     listasIguales(a.codigoTitulo, b.codigoTitulo) &&
-    a.enciendeYAnda === b.enciendeYAnda &&
-    a.tieneLlave === b.tieneLlave &&
-    a.anio === b.anio &&
-    a.combustible === b.combustible &&
-    a.transmision === b.transmision &&
-    a.precioMin === b.precioMin &&
-    a.precioMax === b.precioMax
+    CAMPOS_ESCALARES.every((campo) => a[campo] === b[campo])
   )
 }

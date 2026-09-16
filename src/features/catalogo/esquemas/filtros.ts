@@ -49,6 +49,11 @@ export const parsersFiltrosCatalogo = {
   transmision: parseAsString,
   precioMin: parseAsInteger,
   precioMax: parseAsInteger,
+  // `null` (ausente de la URL) es el default "incluir": los lotes sin
+  // `precio_usd` nunca desaparecen del catálogo por un rango
+  // (`.claude/rules/precios.md`). Solo `false` (el visitante destildó la
+  // casilla) los excluye. `docs/DECISIONES.md`, 2026-09-16.
+  incluirSinPrecio: parseAsBoolean,
   q: parseAsBusqueda,
   pagina: parseAsInteger.withDefault(1),
   orden: parseAsStringLiteral(ORDENES_CATALOGO).withDefault('cierre'),

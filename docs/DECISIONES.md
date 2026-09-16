@@ -2078,3 +2078,56 @@ pasa nada y las dos vistas se renderizan sin casilla, tal como pedía el prompt.
 **Consecuencia:** `tabla-vehiculos.tsx` deja de importar `CasillaComparar` directamente y pasa a
 recibir la misma fábrica opcional que ya usaba `RejillaVehiculos` — mismo contrato en las dos vistas,
 y la columna/celda de comparar desaparece del todo (no solo se vacía) cuando nadie la pasa.
+
+## 2026-09-16 — El filtro de precio del panel deja de contradecir a la tarjeta
+
+**Contexto:** el rango de precio del panel filtraba `precio_usd` — el mismo dato que la tarjeta
+rediseñada ya muestra etiquetado «Puesto en Bolivia» (`docs/DECISIONES.md`, entrada de la tarjeta) —
+pero el panel lo seguía llamando «Precio (USD)», sin decir que es el mismo número. Peor: por
+`docs/DECISIONES.md` (2026-09-01, «Filtro de precio del catálogo: nunca oculta lo que no tiene
+precio»), un lote sin `precio_usd` nunca se oculta por el rango — decisión que sigue siendo correcta,
+la mayoría del inventario de subasta no tiene precio cargado — pero nada en el panel avisaba que
+pasaba, así que quien pedía «hasta $us 15.000» recibía lotes en «Consultar precio» sin poder saber
+por qué.
+
+**Decisión 1 — renombrar la faceta y su chip.** «Precio (USD)» pasa a «Puesto en Bolivia (USD)» en
+`facetas-usa.tsx`, y el chip de `chips-filtro-activo.tsx` antepone la misma etiqueta al rango
+(`Puesto en Bolivia: $us X – Y`) en vez de mostrar solo el número. Es el mismo criterio que ya usan
+la tarjeta y las etiquetas de orden de precio (`docs/DECISIONES.md`, sesión anterior): si dos
+lugares del sitio muestran el mismo dato, lo nombran igual.
+
+**Decisión 2 — una casilla explícita, no un texto ni un ocultamiento.** Se agrega
+`incluirSinPrecio?: boolean | null` a `FiltrosVehiculo`/`EstadoUrlCatalogo`
+(`parseAsBoolean`, sin `.withDefault()`): `null` (ausente de la URL) sigue significando "incluir" —
+ningún comportamiento por defecto cambia, ninguna URL vieja con un rango puesto cambia de resultado
+— y solo `false` excluye los lotes sin precio. En el panel aparece como «Incluir lotes sin precio
+publicado», tildada por defecto, y solo cuando `precioMin` o `precioMax` está puesto (sin rango, la
+pregunta no tiene sentido: todos los lotes se muestran igual). `aplicarRangoPrecio()`
+(`infra/repositorios/vehiculos.ts`) bifurca: con `incluirSinPrecio !== false` arma el mismo
+`precio_usd.is.null OR (rango)` de siempre; con `false`, aplica `gte`/`lte` puros, que excluyen los
+`NULL` por comportamiento nativo de Postgres.
+**Alternativas:** una línea de texto que declare que los lotes sin precio están incluidos, sin
+casilla — descartada, informa pero no le da control a quien de verdad quiere ver solo lotes con
+precio cargado. Ocultar los lotes sin precio del rango — no es una alternativa válida, contradice
+`.claude/rules/precios.md` y la decisión de 2026-09-01 directamente. Un chip propio para esta
+casilla — descartado: es un modificador del rango, no un filtro independiente, así que quitar el
+chip de precio también limpia `incluirSinPrecio` (`chipDePrecio` en `chips-filtro-activo.tsx`); un
+chip aparte podría quedar activo sin rango que lo justifique.
+**Consecuencia:** `pendientesIguales()` y `CAMPOS_A_LIMPIAR` (`usar-filtros-pendientes.ts`) suman el
+campo nuevo para que «LIMPIAR» y "aplicar sin cambios" seguir funcionando igual que con cualquier
+otro campo del panel.
+
+**Decisión 3 — separador de miles en los campos de precio, sin tocar `type="number"` en el resto
+del sitio.** `<input type="number">` no puede mostrar «15.000»: el navegador exige un string
+numérico crudo sin puntuación. Se agrega `CampoPrecioNumero` (`campos-filtro.tsx`), un `input`
+`type="text"` `inputMode="numeric"` que muestra `formatearMiles()` (ahora exportada de
+`shared/precio.ts`, antes privada del módulo) y descarta todo lo que no sea dígito al escribir.
+`CampoNumero` (el genérico, sin formato) queda sin tocar por si algún filtro futuro no monetario lo
+necesita.
+**Alternativas:** formatear también en el `onBlur` en vez de en cada tecla — descartado por
+simplicidad; el campo es corto (como mucho siete dígitos) y el salto de cursor al cruzar un millar
+no justifica la complejidad de preservar la posición del caret.
+**Consecuencia:** un mínimo mayor que el máximo ya no produce cero resultados en silencio — aparece
+un aviso (`El mínimo no puede ser mayor que el máximo.`) bajo los campos mientras la condición sea
+cierta, sin bloquear ni cambiar el copy de «Ver resultados» (pendiente de otra decisión, fuera de
+esta tarea).

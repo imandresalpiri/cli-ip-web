@@ -1,3 +1,5 @@
+import { formatearMiles } from '@/shared/precio'
+
 export type OpcionCasilla = { valor: string; contador: number }
 
 export function conContador(
@@ -96,6 +98,33 @@ export function CampoNumero({ etiqueta, valor, onCambiar }: CampoNumeroProps) {
         min={0}
         value={valor ?? ''}
         onChange={(evento) => onCambiar(evento.target.value ? Number(evento.target.value) : null)}
+        className="dato h-10 w-full min-w-0 border border-(--cota) bg-papel px-2"
+      />
+    </label>
+  )
+}
+
+type CampoPrecioNumeroProps = {
+  etiqueta: string
+  valor: number | null
+  onCambiar: (valor: number | null) => void
+}
+
+// Un monto en dólares necesita el mismo separador de miles que el resto del
+// sitio (`shared/precio.ts#formatearMiles`) — `type="number"` no lo permite,
+// el navegador exige un string numérico crudo. Por eso es texto, no número.
+export function CampoPrecioNumero({ etiqueta, valor, onCambiar }: CampoPrecioNumeroProps) {
+  return (
+    <label className="etiqueta flex min-w-0 flex-1 flex-col gap-1">
+      {etiqueta}
+      <input
+        type="text"
+        inputMode="numeric"
+        value={valor != null ? formatearMiles(valor) : ''}
+        onChange={(evento) => {
+          const digitos = evento.target.value.replace(/\D/g, '')
+          onCambiar(digitos ? Number(digitos) : null)
+        }}
         className="dato h-10 w-full min-w-0 border border-(--cota) bg-papel px-2"
       />
     </label>

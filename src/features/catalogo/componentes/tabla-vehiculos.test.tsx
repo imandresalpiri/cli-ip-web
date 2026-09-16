@@ -65,6 +65,7 @@ const ESTADO: EstadoUrlCatalogo = {
   transmision: null,
   precioMin: null,
   precioMax: null,
+  incluirSinPrecio: null,
   q: null,
   pagina: 1,
   orden: 'cierre',

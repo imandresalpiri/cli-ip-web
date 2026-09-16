@@ -1,4 +1,5 @@
 import { createSerializer } from 'nuqs/server'
+import { formatearMiles } from '@/shared/precio'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
 import { type EstadoUrlCatalogo, parsersFiltrosCatalogo } from '../esquemas/filtros'
 
@@ -54,12 +55,23 @@ function chipsBooleanos(estado: EstadoUrlCatalogo, basePath: string): Chip[] {
 
 function chipDePrecio(estado: EstadoUrlCatalogo, basePath: string): Chip | null {
   if (estado.precioMin == null && estado.precioMax == null) return null
-  const desde = estado.precioMin != null ? `$us ${estado.precioMin.toLocaleString('es-BO')}` : ''
-  const hasta = estado.precioMax != null ? `$us ${estado.precioMax.toLocaleString('es-BO')}` : ''
+  const desde = estado.precioMin != null ? formatearMiles(estado.precioMin) : ''
+  const hasta = estado.precioMax != null ? formatearMiles(estado.precioMax) : ''
   return {
     id: 'precio',
-    etiqueta: [desde, hasta].filter(Boolean).join(' – '),
-    href: serializar(basePath, { ...estado, precioMin: null, precioMax: null, pagina: null }),
+    // Un solo `$us`, como `shared/precio.ts#formatearPrecioUsd` — no uno por
+    // extremo, que con los dos puestos leía "$us 20.000 – $us 10.000".
+    etiqueta: `Puesto en Bolivia: $us ${[desde, hasta].filter(Boolean).join(' – ')}`,
+    // `incluirSinPrecio` es un modificador del rango, no un filtro propio: no
+    // tiene chip aparte, y quitar el rango también lo limpia — si no,
+    // quedaría "activo" sin ningún chip que lo muestre.
+    href: serializar(basePath, {
+      ...estado,
+      precioMin: null,
+      precioMax: null,
+      incluirSinPrecio: null,
+      pagina: null,
+    }),
   }
 }
 
@@ -101,6 +113,7 @@ function hrefLimpiarTodo(estado: EstadoUrlCatalogo, basePath: string): string {
     transmision: null,
     precioMin: null,
     precioMax: null,
+    incluirSinPrecio: null,
     q: null,
     pagina: null,
   })

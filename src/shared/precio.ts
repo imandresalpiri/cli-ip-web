@@ -10,7 +10,10 @@ function redondearCentena(valor: number): number {
   return Math.round(valor / 100) * 100
 }
 
-function formatearMiles(valor: number): string {
+// Exportada para que un input de precio (features/catalogo) muestre el mismo
+// separador de miles mientras el visitante escribe, en vez de los dígitos
+// crudos que fuerza `<input type="number">`.
+export function formatearMiles(valor: number): string {
   return Math.round(valor)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')

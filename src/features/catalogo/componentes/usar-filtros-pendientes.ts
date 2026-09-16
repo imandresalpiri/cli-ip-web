@@ -20,6 +20,7 @@ const CAMPOS_A_LIMPIAR = {
   tieneLlave: null,
   precioMin: null,
   precioMax: null,
+  incluirSinPrecio: null,
 } as const
 
 /** El panel acumula ediciones en `pendiente` y solo las manda a la URL desde

@@ -1,7 +1,7 @@
 import type { ContadoresFaceta } from '@/entities/vehiculo/facetas'
 import type { OpcionesFiltro } from '@/entities/vehiculo/repositorio'
 import type { FiltrosPendientes, SetPendiente } from '../esquemas/filtros-pendientes'
-import { CampoBooleano, CampoCasillas, CampoNumero, conContador } from './campos-filtro'
+import { CampoBooleano, CampoCasillas, CampoPrecioNumero, conContador } from './campos-filtro'
 
 // Daño principal, código de título y condición solo aplican a `usa`: si el
 // filtro de origen PENDIENTE ya excluye `usa`, este bloque entero no se
@@ -68,20 +68,52 @@ export function CampoPrecio({
   pendiente: FiltrosPendientes
   setPendiente: SetPendiente
 }) {
+  // La casilla solo tiene sentido con un rango puesto: sin rango, todos los
+  // lotes (con precio o sin él) se muestran igual, así que preguntar por
+  // incluir los que no tienen precio no significa nada todavía. Ausente, no
+  // deshabilitada — mismo criterio que `FacetasUsa` con el origen pendiente.
+  const rangoActivo = pendiente.precioMin != null || pendiente.precioMax != null
+  const rangoInvertido =
+    pendiente.precioMin != null &&
+    pendiente.precioMax != null &&
+    pendiente.precioMin > pendiente.precioMax
+
   return (
     <details className="min-w-0" open>
-      <summary className="etiqueta cursor-pointer select-none py-1">Precio (USD)</summary>
-      <div className="mt-1.5 flex gap-2">
-        <CampoNumero
-          etiqueta="Desde"
-          valor={pendiente.precioMin}
-          onCambiar={(v) => setPendiente((anterior) => ({ ...anterior, precioMin: v }))}
-        />
-        <CampoNumero
-          etiqueta="Hasta"
-          valor={pendiente.precioMax}
-          onCambiar={(v) => setPendiente((anterior) => ({ ...anterior, precioMax: v }))}
-        />
+      <summary className="etiqueta cursor-pointer select-none py-1">
+        Puesto en Bolivia (USD)
+      </summary>
+      <div className="mt-1.5 flex flex-col gap-1.5">
+        <div className="flex gap-2">
+          <CampoPrecioNumero
+            etiqueta="Desde"
+            valor={pendiente.precioMin}
+            onCambiar={(v) => setPendiente((anterior) => ({ ...anterior, precioMin: v }))}
+          />
+          <CampoPrecioNumero
+            etiqueta="Hasta"
+            valor={pendiente.precioMax}
+            onCambiar={(v) => setPendiente((anterior) => ({ ...anterior, precioMax: v }))}
+          />
+        </div>
+        {rangoInvertido && (
+          <p className="dato text-rojo text-xs">El mínimo no puede ser mayor que el máximo.</p>
+        )}
+        {rangoActivo && (
+          <label className="dato flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={pendiente.incluirSinPrecio !== false}
+              onChange={(evento) =>
+                setPendiente((anterior) => ({
+                  ...anterior,
+                  incluirSinPrecio: evento.target.checked ? null : false,
+                }))
+              }
+            />
+            Incluir lotes sin precio publicado
+          </label>
+        )}
       </div>
     </details>
   )
