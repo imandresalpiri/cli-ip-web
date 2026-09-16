@@ -5,7 +5,7 @@ pre-commit:
   jobs:
     - name: lint
       glob: '*.{js,jsx,ts,tsx,mts,mjs}'
-      run: npx eslint --fix --max-warnings 0 {staged_files}
+      run: npx eslint --fix --max-warnings 0 --no-warn-ignored {staged_files}
       stage_fixed: true
     - name: format
       glob: '*.{ts,tsx,css,json,md,yml,yaml}'

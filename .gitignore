@@ -13,9 +13,6 @@ build
 next-env.d.ts
 tsconfig.tsbuildinfo
 
-# tipos generados
-src/shared/tipos/web.ts
-
 # tests
 /test-results
 /playwright-report
