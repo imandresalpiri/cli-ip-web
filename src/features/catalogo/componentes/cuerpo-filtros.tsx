@@ -63,7 +63,7 @@ export function CuerpoFiltros({ opciones, contadores, pendiente, setPendiente }:
       <CampoPrecio pendiente={pendiente} setPendiente={setPendiente} />
       <button
         type="submit"
-        className="etiqueta bg-tinta hover:bg-tinta-oscura w-full rounded-(--radius) px-5 py-3 text-papel"
+        className="etiqueta bg-tinta hover:bg-tinta-oscura w-full rounded-(--radius) px-5 py-3 !text-papel"
       >
         Ver resultados
       </button>
