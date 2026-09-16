@@ -67,11 +67,20 @@ test('el mismo recorrido, solo con teclado: abrir, operar, cerrar con Escape y v
   // showModal() puede pasar transitoriamente por <body> al envolver de un
   // extremo al otro, y eso no cuenta como fuga: lo que importa es que nunca
   // aterriza en un elemento real de la página.
+  //
+  // `dialog[open]`, no `dialog`: desde que la cabecera pliega su menú móvil
+  // en un `<dialog aria-label="Menú">` propio (`secciones/global/menu-movil.tsx`),
+  // ese segundo `<dialog>` vive siempre en el DOM, cerrado, en cualquier
+  // ancho — `document.querySelector('dialog')` sin filtro agarraba ese
+  // primero (aparece antes en el documento, en la cabecera) en vez del de
+  // confirmación, y cualquier foco real dentro del modal abierto se leía como
+  // fuga. `showModal()` es el único que agrega el atributo `open` en el
+  // `<dialog>` que de verdad está activo.
   for (let i = 0; i < 6; i++) {
     await page.keyboard.press('Tab')
     const fugaAContenido = await page.evaluate(() => {
       const el = document.activeElement
-      const dentroDelDialogo = document.querySelector('dialog')?.contains(el)
+      const dentroDelDialogo = document.querySelector('dialog[open]')?.contains(el)
       const esBody = el === document.body
       return !dentroDelDialogo && !esBody
     })
