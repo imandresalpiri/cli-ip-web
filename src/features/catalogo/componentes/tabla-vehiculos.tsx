@@ -2,19 +2,12 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { calcularBadgeCierre, finDeHoyEnLaPaz } from '@/shared/fecha'
-import { formatearPrecioUsd } from '@/shared/precio'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
 import { BadgeCondicion } from '@/shared/ui/badge-condicion'
+import { ChipEstadoOrigen, ETIQUETAS_ORIGEN } from '@/shared/ui/origen-vehiculo'
+import { AnclaPrecioLote, ReferenciaPrecioLote } from '@/shared/ui/precio-lote'
 import { columnasOrden, EncabezadoTabla } from './tabla-vehiculos-encabezado'
 import { type EstadoUrlCatalogo } from '../esquemas/filtros'
-
-// Copy de esta vista, no contrato de dominio (ver la misma nota en
-// `shared/ui/tarjeta-vehiculo.tsx`).
-const ETIQUETAS_ORIGEN: Record<OrigenVehiculo, string> = {
-  usa: 'Subasta EE. UU.',
-  china: 'Catálogo China',
-  oficina: 'Oficina',
-}
 
 type FabricaCasillaComparar = (idComparacion: string, etiqueta: string) => ReactNode
 
@@ -83,6 +76,33 @@ function CeldaTituloVehiculo({ vehiculo, ficha }: { vehiculo: Vehiculo; ficha: s
   )
 }
 
+function CeldasCondicionUsa({
+  enciendeYAnda,
+  tieneLlave,
+}: {
+  enciendeYAnda: boolean | null
+  tieneLlave: boolean | null
+}) {
+  return (
+    <>
+      <td className="px-3 py-2 whitespace-nowrap">
+        <BadgeCondicion
+          valor={enciendeYAnda}
+          etiquetaVerdadero="Enciende y anda"
+          etiquetaFalso="No enciende"
+        />
+      </td>
+      <td className="px-3 py-2 whitespace-nowrap">
+        <BadgeCondicion
+          valor={tieneLlave}
+          etiquetaVerdadero="Con llave"
+          etiquetaFalso="Sin llave"
+        />
+      </td>
+    </>
+  )
+}
+
 function CeldaCodigoTitulo({ codigoTitulo }: { codigoTitulo: string | null }) {
   if (!codigoTitulo) return <span className="dato text-tenue">—</span>
   return (
@@ -134,12 +154,19 @@ function FilaTabla({
       <td className="px-3 py-2">
         <CeldaCodigoTitulo codigoTitulo={vehiculo.codigoTitulo} />
       </td>
-      <td className="px-3 py-2">
-        <BadgeCondicion valor={vehiculo.enciendeYAnda} />
-      </td>
-      <td className="px-3 py-2">
-        <BadgeCondicion valor={vehiculo.tieneLlave} />
-      </td>
+      {vehiculo.origen === 'usa' ? (
+        <CeldasCondicionUsa
+          enciendeYAnda={vehiculo.enciendeYAnda}
+          tieneLlave={vehiculo.tieneLlave}
+        />
+      ) : (
+        // China y oficina no tienen R&A ni llave (estructuralmente `null`):
+        // en vez de dos guiones muestran su propio dato, igual que la
+        // tarjeta — una sola celda con `colSpan`, no dos vacías.
+        <td className="px-3 py-2" colSpan={2}>
+          <ChipEstadoOrigen origen={vehiculo.origen} condicion={vehiculo.condicion} />
+        </td>
+      )}
       <td className="dato px-3 py-2">
         {vehiculo.ubicacion ?? <span className="text-tenue">—</span>}
       </td>
@@ -151,8 +178,11 @@ function FilaTabla({
           finDeHoyUtc={finDeHoyUtc}
         />
       </td>
-      <td className="dato px-3 py-2 text-right font-bold">
-        {formatearPrecioUsd(vehiculo.precioUsd)}
+      <td className="px-3 py-2 text-right">
+        <ReferenciaPrecioLote vehiculo={vehiculo} />
+      </td>
+      <td className="px-3 py-2 text-right">
+        <AnclaPrecioLote vehiculo={vehiculo} />
       </td>
     </tr>
   )
@@ -179,7 +209,7 @@ export function TablaVehiculos({ vehiculos, estado, basePath, casillaComparar }:
       aria-label="Tabla de vehículos, desplazable horizontalmente"
       className="rounded-(--radius-panel) border-(--linea) overflow-x-auto border"
     >
-      <table className="w-full min-w-270 border-collapse">
+      <table className="w-full min-w-330 border-collapse">
         <EncabezadoTabla columnas={columnas} conComparador={casillaComparar != null} />
         <tbody>
           {vehiculos.map((vehiculo) => (

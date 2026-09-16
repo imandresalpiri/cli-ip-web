@@ -7,9 +7,8 @@
 type Props = {
   valor: boolean | null
   /** Cuando vienen, `true`/`false` dicen lo que son (`✓ Enciende y anda`) en
-   * vez del «SÍ»/«NO» genérico — hoy solo lo pasa `tarjeta-vehiculo.tsx`; sin
-   * estas dos props el resto de los consumidores (tabla, ficha, lista) no
-   * cambia. */
+   * vez del «SÍ»/«NO» genérico — la tarjeta, la Tabla y la Lista las pasan;
+   * la ficha sigue con el rótulo genérico (fuera de alcance). */
   etiquetaVerdadero?: string
   etiquetaFalso?: string
 }

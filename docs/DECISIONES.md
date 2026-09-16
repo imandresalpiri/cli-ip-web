@@ -2131,3 +2131,50 @@ no justifica la complejidad de preservar la posición del caret.
 un aviso (`El mínimo no puede ser mayor que el máximo.`) bajo los campos mientras la condición sea
 cierta, sin bloquear ni cambiar el copy de «Ver resultados» (pendiente de otra decisión, fuera de
 esta tarea).
+
+## 2026-09-16 — Lista y Tabla se convierten en variantes de densidad de la tarjeta, no en diseños propios
+
+**Contexto:** el pedido de esta sesión era que Lista y Tabla dejaran de tener su propia idea de
+«precio» y de «origen» y pasaran a compartir el ancla de precio, el sistema de color por origen y
+los badges declarativos que ya definió la sesión de la tarjeta (`docs/DECISIONES.md`, dos entradas
+de 2026-09-16 arriba). Eso obligaba tres decisiones puntuales que no estaban escritas en ningún lado.
+
+**Decisión 1 — el pie de precio se parte en dos piezas exportables, no una sola.** La tarjeta y
+Lista muestran referencia+ancla como un bloque contiguo (`BloquePrecioLote`), pero la Tabla los
+necesita en dos columnas separadas («Valor en origen», «Puesto en Bolivia»). En vez de duplicar la
+lógica de `formatearPrecioUsd`/`formatearMontoUsd` y el caso «Consultar precio» en la Tabla,
+`shared/ui/precio-lote.tsx` exporta las dos mitades (`ReferenciaPrecioLote`, `AnclaPrecioLote`) y
+el compuesto (`BloquePrecioLote = <><ReferenciaPrecioLote/><AnclaPrecioLote/></>`) para quien no
+necesita partirlas.
+
+**Decisión 2 — `ChipEstadoOrigen` también sale de la tarjeta, aunque el prompt solo nombraba el
+precio y los badges.** Point 1 del prompt no lo mencionaba explícitamente, pero point 2 (Lista lee
+el origen «por color y por su chip de estado») y point 3 (Tabla no muestra «—» en columnas que no
+aplican, «igual que la tarjeta») lo requieren los dos. Dejarlo duplicado en tres archivos era
+exactamente el error que el prompt pedía evitar («tres implementaciones del mismo precio... dicen
+cosas distintas»). Se extrae a `shared/ui/origen-vehiculo.tsx` junto con `ETIQUETAS_ORIGEN` y
+`COLOR_ORIGEN`, que ya no hace falta duplicar a propósito en cada consumidor.
+
+**Decisión 3 — en la Tabla, R&A y Llave se funden en una celda con `colSpan={2}` para China y
+oficina, no se dejan como dos celdas con «—».** Son estructuralmente `null` ahí (mismo caso que ya
+resolvió `.claude/rules/superficie-publica.md` para la ficha). La tarjeta resuelve esto mostrando
+un solo chip (`ChipEstadoOrigen`) en el lugar de los dos badges; la Tabla necesita las dos columnas
+de todos modos porque `usa` sí tiene dos datos reales, así que se fusionan solo en las filas donde
+no aplican, en vez de introducir una columna nueva.
+**Alternativas:** repetir el mismo chip en las dos celdas — descartado, dos copias del mismo dato
+invitan a que diverjan si alguna vez uno de los dos cambia de condición. Dejar «—»/«—» — es
+exactamente lo que el prompt pedía evitar.
+
+**Encontrado y corregido durante la pasada visual, no antes:** el primer intento de evitar que un
+badge declarativo (`✓ Enciende y anda`, más largo que el viejo «SÍ») se partiera a mitad de palabra
+en la Tabla agregó `whitespace-nowrap` directo en `shared/ui/badge-condicion.tsx`, el componente
+compartido. Funcionaba en la Tabla (que tiene scroll horizontal propio para absorber el ancho
+extra), pero rompía la Lista a 390px: la columna de identidad ahí mide ~126px, más angosta que un
+solo badge sin poder envolver, así que el badge se salía de su caja y se superponía visualmente al
+bloque de precio vecino — solo visible con Playwright real, invisible en los tests de componente
+(jsdom no mide overflow). Revertido del componente compartido; `whitespace-nowrap` quedó solo en
+las dos `<td>` de `CeldasCondicionUsa` (`tabla-vehiculos.tsx`), donde SÍ es seguro.
+**Consecuencia:** si algún otro consumidor futuro de `BadgeCondicion` con etiquetas declarativas
+vive en un contenedor angosto sin scroll horizontal, tiene el mismo riesgo — el `whitespace-nowrap`
+no es una propiedad del componente, es una decisión de cada lugar que lo usa según si puede
+absorber el overflow o no.

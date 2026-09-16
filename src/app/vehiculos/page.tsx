@@ -15,6 +15,7 @@ import { RegistradorEvento } from '@/features/medicion/componentes/registrador-e
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { CabeceraCatalogo } from '@/secciones/catalogo/cabecera-catalogo'
 import { CatalogoVacio } from '@/secciones/catalogo/catalogo-vacio'
+import { FranjaPuestoEnBolivia } from '@/secciones/catalogo/franja-puesto-en-bolivia'
 import { RejillaVehiculosCargando } from '@/secciones/catalogo/rejilla-vehiculos-cargando'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { urlSitio } from '@/shared/config'
@@ -102,6 +103,7 @@ export default function Page({ searchParams }: Props) {
           </Suspense>
         </div>
       </div>
+      <FranjaPuestoEnBolivia />
     </>
   )
 }

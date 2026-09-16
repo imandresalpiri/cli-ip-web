@@ -349,14 +349,22 @@ URL, el default depende del dispositivo — `rejilla` en móvil, `tabla` en escr
 (`shared/dispositivo.ts`, heurística de `user-agent`) — pero un `?vista=` explícito manda siempre,
 en cualquier pantalla: la tabla sigue existiendo en el teléfono para quien la pida.
 
-- **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. Once columnas:
-  casilla de comparar, Foto (70×48), Vehículo (+ origen en mono), **Año**, **Km**
-  (alineada a la derecha), Daño, Título (badge aviso), R&A (los tres badges de condición), Llave,
-  Ubicación, **Cierra** (rojo con punto si cierra hoy), **Precio** (derecha, Archivo 700).
-  Las cuatro en negrita son ordenables (`recientes`, el sexto criterio de orden, solo se elige desde
-  el `<select>` de arriba — sin columna propia desde que se retiró «Lote», ver `docs/DECISIONES.md`).
-  Fila de 66px, hover `#F6F9FC`, scroll horizontal a
-  `min-width: 1080px` — la tabla no se desarma en móvil, se desplaza.
+- **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. Trece columnas (doce sin
+  la casilla de comparar, que es opcional): Foto (70×48), Vehículo (+ origen en mono), **Año**, **Km**
+  (alineada a la derecha), Daño, Título (badge aviso), R&A y Llave — los dos badges de condición
+  declarativos de la tarjeta (`✓ Enciende y anda`/`✕ No enciende`, `✓ Con llave`/`✕ Sin llave`; en
+  China y oficina, donde son estructuralmente `null`, las dos celdas se funden en una con `colSpan`
+  y muestran el `ChipEstadoOrigen` de la tarjeta («0 km» / «Disponible») en vez de dos guiones — los
+  campos NULL de un origen que no aplica no se rellenan con «—», `.claude/rules/superficie-publica.md`
+  ya lo resolvió para la ficha y ahora también para la tabla) —, Ubicación, **Cierra** (rojo con
+  punto si cierra hoy), **Valor en origen** (el nivel de referencia de la tarjeta, mono chico en
+  `--tenue`, vacío cuando no hay dato) y **Puesto en Bolivia** (derecha, Archivo 700 a `--paso-1` —
+  el ancla de la tarjeta, visualmente por delante de «Valor en origen», que es la que hoy pesaba
+  igual sin ser la que importa). Las cuatro en negrita son ordenables (`recientes`, el sexto criterio
+  de orden, solo se elige desde el `<select>` de arriba — sin columna propia desde que se retiró
+  «Lote», ver `docs/DECISIONES.md`). Fila de 66px como piso — crece si «Puesto en Bolivia» trae
+  `precioNota`, las tablas no recortan una fila más alta que su `height` —, hover `#F6F9FC`, scroll
+  horizontal a `min-width: 1320px` — la tabla no se desarma en móvil, se desplaza.
 - **Rejilla** — la tarjeta de lote de arriba, a `minmax(258px,1fr)`, más la casilla de comparar junto al
   título: mismo enlace estirado que la tabla (`after:absolute after:inset-0` en el título, la
   casilla hermana con `z-10`, nunca anidada dentro del enlace — `<a>` dentro de `<a>` es HTML
@@ -365,8 +373,32 @@ en cualquier pantalla: la tabla sigue existiendo en el teléfono para quien la p
   el comparador en ningún lado. La casilla es una prop opcional de `TarjetaVehiculo`: la tarjeta de
   la home y la de «Lotes parecidos» de la ficha no la reciben, porque ninguna de esas dos pantallas
   tiene comparador.
-- **Lista** — fila de tres zonas: foto 150px, identidad con badges y detalle en mono, y bloque
-  derecho con cierre y precio. Es la vista para leer, no para comparar — la casilla no aplica acá.
+- **Lista** — fila de tres zonas: foto 150px, identidad (origen por color y por su chip de estado o
+  sus badges declarativos, igual que la tarjeta) con detalle en mono, y bloque derecho con cierre y
+  el mismo pie de precio de dos niveles de la tarjeta — «Puesto en Bolivia» es el número dominante
+  de la fila, la referencia (cuando existe) va chica y gris arriba. Es la vista para leer, no para
+  comparar — la casilla no aplica acá.
+
+**El bloque de precio de dos niveles y los badges de condición declarativos viven en
+`shared/ui/` (`precio-lote.tsx`, `badges-condicion-usa.tsx`, `origen-vehiculo.tsx`) desde que Lista y
+Tabla también los usan**, no solo la tarjeta: tres implementaciones del mismo precio es la forma
+garantizada de que dentro de dos meses digan cosas distintas. La Tabla usa las dos mitades del pie
+por separado, una por columna (`ReferenciaPrecioLote` en «Valor en origen», `AnclaPrecioLote` en
+«Puesto en Bolivia»); la tarjeta y Lista usan el compuesto `BloquePrecioLote`, las dos mitades juntas.
+
+**Franja «¿Qué incluye puesto en Bolivia?», al pie de la página — y solo acá**, ni en `/a/[handle]`
+ni en home: ninguna de esas dos pantallas necesita reabrir el argumento del precio, y la ficha ya
+tiene su propio panel de acción. Banda sólida `--color-noche-media`, no `--color-tinta`, para no
+confundirse con «Cómo funciona» de la home. Título con el mismo marcador cuadrado de 7px en
+`--color-rojo` que ya usan las tres promesas del hero — bloque, nunca glifo ni texto, sobre fondo
+oscuro. Cuatro pasos en el mismo layout que `shared/etapas-proceso.ts` (grid `sm:grid-cols-2
+lg:grid-cols-4`, separador de 1px al 18 %, número en mono 34px al 55 %): precio en origen, flete y
+seguro, impuestos e internación, trámites y placa — `shared/pasos-puesto-en-bolivia.ts`, fuente
+única. Copy fijo, sin ningún dato que el dueño no haya confirmado: cero números, cero porcentajes,
+cero plazos, cero cantidad de pasos de aduana — mismo criterio que `promesa-origen.ts`. Cierra con
+una línea en `--sobre-tinta`, separada por el mismo borde de 1px al 18 % que los pasos: «Es un
+estimado. El asesor confirma el monto final antes de ofertar» — sin signo de exclamación. Server
+Component puro, sin JS.
 
 **Desde 768px** (`md:`): panel de filtros lateral, pegajoso a 24px, `flex: 1 1 250px`, con el cuerpo
 colapsable como un todo. Cabecera en `--color-noche-media` con «Filtros», «LIMPIAR» y un tercer

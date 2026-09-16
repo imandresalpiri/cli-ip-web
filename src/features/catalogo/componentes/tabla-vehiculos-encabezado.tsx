@@ -36,7 +36,7 @@ function columnaPrecio(estado: EstadoUrlCatalogo, basePath: string): ColumnaOrde
   const activaDesc = estado.orden === 'precio_desc'
   const siguiente: OrdenCatalogo = activaAsc ? 'precio_desc' : 'precio_asc'
   return {
-    etiqueta: 'Precio',
+    etiqueta: 'Puesto en Bolivia',
     ariaSort: activaAsc ? 'ascending' : activaDesc ? 'descending' : 'none',
     href: serializar(basePath, { ...estado, orden: siguiente, pagina: null }),
     flecha: activaAsc ? '↑' : activaDesc ? '↓' : null,
@@ -128,6 +128,9 @@ export function EncabezadoTabla({
           Ubicación
         </th>
         <EncabezadoOrdenable columna={columnas.cierra} />
+        <th scope="col" className="px-3 py-2 text-right font-normal">
+          Valor en origen
+        </th>
         <EncabezadoOrdenable columna={columnas.precio} />
       </tr>
     </thead>

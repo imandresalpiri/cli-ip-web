@@ -6,6 +6,51 @@
 
 **Última actualización:** 2026-09-16
 
+**Lista y Tabla dejan de tener su propio diseño de precio y de origen: ahora son variantes de
+densidad de la jerarquía de la tarjeta, y `/vehiculos` gana la franja «¿Qué incluye puesto en
+Bolivia?» al pie, esta sesión.**
+
+- **El bloque de precio de dos niveles y el sistema de origen se extraen de la tarjeta a
+  `shared/ui/`**: `precio-lote.tsx` (`BloquePrecioLote`, y sus dos mitades por separado
+  `ReferenciaPrecioLote`/`AnclaPrecioLote`, que usa la Tabla en columnas distintas),
+  `badges-condicion-usa.tsx` y `origen-vehiculo.tsx` (`ETIQUETAS_ORIGEN`, `COLOR_ORIGEN`,
+  `ChipEstadoOrigen`). `shared/ui/tarjeta-vehiculo.tsx` queda igual por fuera (mismo test suite en
+  verde sin tocar un solo `expect`) pero importa las tres piezas en vez de definirlas.
+- **Lista** (`secciones/catalogo/lista-vehiculos.tsx`): el ancla «Puesto en Bolivia» es ahora el
+  número dominante de la fila (antes era `text-tinta` chico), la referencia va chica y gris arriba
+  cuando existe, y el origen se lee por color y por `ChipEstadoOrigen` en vez de dos badges
+  genéricos que en China/oficina mostraban «—»/«—».
+  Sigue sin casilla de comparar.
+- **Tabla** (`features/catalogo/componentes/tabla-vehiculos.tsx`): suma la columna **Valor en
+  origen** (el nivel de referencia, nueva) delante de **Puesto en Bolivia** (renombrada de
+  «Precio», visualmente por delante — Archivo 700 vs. mono chico en `--tenue`). R&A/Llave pasan a
+  los badges declarativos de la tarjeta; en China/oficina, donde son estructuralmente `null`, las
+  dos celdas se funden en una con `colSpan` y muestran el `ChipEstadoOrigen` en vez de dos guiones.
+  `min-width` de la tabla sube de 1080 a 1320px para las dos columnas nuevas.
+- **Franja «¿Qué incluye puesto en Bolivia?» (nueva, `secciones/catalogo/franja-puesto-en-bolivia.tsx`
+  - `shared/pasos-puesto-en-bolivia.ts`)**, al pie de `/vehiculos` únicamente. Cuatro pasos sin un
+    solo número (precio en origen, flete y seguro, impuestos e internación, trámites y placa), cierra
+    con «Es un estimado. El asesor confirma el monto final antes de ofertar» — sin exclamación. Server
+    Component puro. Diseñada en `design/direccion-de-arte.md` antes de escribirse.
+- **Bug encontrado y corregido durante la pasada visual**: un primer intento de evitar que los
+  badges declarativos («✓ Enciende y anda») se partieran a mitad de palabra en la Tabla usó
+  `whitespace-nowrap` dentro del componente compartido `BadgeCondicion` — funcionaba en la Tabla,
+  pero en la Lista a 390px el mismo cambio hacía que el badge, ya sin poder envolver, se saliera de
+  su columna angosta y se superpusiera al bloque de precio vecino. Revertido del componente
+  compartido; el `whitespace-nowrap` quedó solo en las dos `<td>` de la Tabla, donde el scroll
+  horizontal ya absorbe cualquier ancho extra.
+- **Verificado**: `pnpm lint && typecheck && test (365, sin tests nuevos — la extracción no cambia
+comportamiento y los componentes de `shared/ui/` nuevos no exportan función pura) && build &&
+presupuesto` en verde. `/vehiculos` se mantiene en 76 KB de JS, `/a/[handle]` en 73 KB — cero
+  `'use client'` nuevo. **Pasada visual con Playwright real** (sí había navegador disponible esta
+  vez): `pnpm build && pnpm start`, capturas a 1440 y 390px de `/vehiculos?vista=lista`,
+  `?vista=tabla`, `/a/sofia-ramos` con las dos vistas, y la franja — incluida la Tabla con scroll
+  horizontal propio a 390px sin romper el layout de la página. Las fotos de picsum.photos usadas por
+  el seed no cargan en este entorno sandboxeado sin salida a internet (400 en `/_next/image`): no es
+  un defecto del código, y no impidió verificar jerarquía, color, badges ni la franja.
+- **Dónde para:** no se tocó la tarjeta más allá de la extracción, ni el panel de filtros, ni el
+  copy del botón «Ver resultados», ni `e2e/`.
+
 **El filtro de precio del panel deja de contradecir a la tarjeta, esta sesión.** El rango seguía
 llamándose «Precio (USD)» mientras la tarjeta ya mostraba el mismo `precio_usd` como «Puesto en
 Bolivia», y un lote sin precio nunca se ocultaba por el rango sin que nada en el panel lo avisara.

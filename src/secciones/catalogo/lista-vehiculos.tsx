@@ -2,18 +2,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { calcularBadgeCierre } from '@/shared/fecha'
-import { formatearPrecioUsd } from '@/shared/precio'
-import type { OrigenVehiculo } from '@/shared/tipos/dominio'
 import { BadgeCierre } from '@/shared/ui/badge-cierre'
-import { BadgeCondicion } from '@/shared/ui/badge-condicion'
-
-// Copy de esta vista, no contrato de dominio — mismo valor que en
-// `shared/ui/tarjeta-vehiculo.tsx`, duplicado a propósito (ver esa nota).
-const ETIQUETAS_ORIGEN: Record<OrigenVehiculo, string> = {
-  usa: 'Subasta EE. UU.',
-  china: 'Catálogo China',
-  oficina: 'Oficina',
-}
+import { BadgesCondicionUsa } from '@/shared/ui/badges-condicion-usa'
+import { ChipEstadoOrigen, COLOR_ORIGEN, ETIQUETAS_ORIGEN } from '@/shared/ui/origen-vehiculo'
+import { BloquePrecioLote } from '@/shared/ui/precio-lote'
 
 function detalleMono(vehiculo: Vehiculo): string {
   return [
@@ -26,7 +18,12 @@ function detalleMono(vehiculo: Vehiculo): string {
 }
 
 /** Vista Lista: fila de tres zonas, para leer — no lleva casilla de
- * comparar (`design/direccion-de-arte.md`, `/vehiculos`). `new Date()`
+ * comparar (`design/direccion-de-arte.md`, `/vehiculos`). Misma jerarquía
+ * que la tarjeta (`shared/ui/tarjeta-vehiculo.tsx`): el ancla «Puesto en
+ * Bolivia» es el número dominante de la zona derecha, la referencia va chica
+ * y gris arriba cuando existe, y el origen se lee por color y por
+ * `ChipEstadoOrigen` en vez de un guion para `china`/`oficina`, donde los
+ * badges de condición de `usa` son estructuralmente `null`. `new Date()`
  * directo en vez de `Date.now()`: ver la nota de `rejilla-vehiculos.tsx`. */
 export function ListaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
   const ahoraMs = new Date().getTime()
@@ -54,22 +51,33 @@ export function ListaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="etiqueta text-(--tenue)">
+                  <span
+                    className="etiqueta"
+                    style={
+                      COLOR_ORIGEN[vehiculo.origen]
+                        ? { color: COLOR_ORIGEN[vehiculo.origen] }
+                        : undefined
+                    }
+                  >
                     {ETIQUETAS_ORIGEN[vehiculo.origen]}
                   </span>
-                  <BadgeCondicion valor={vehiculo.enciendeYAnda} />
-                  <BadgeCondicion valor={vehiculo.tieneLlave} />
+                  {vehiculo.origen === 'usa' ? (
+                    <BadgesCondicionUsa
+                      enciendeYAnda={vehiculo.enciendeYAnda}
+                      tieneLlave={vehiculo.tieneLlave}
+                    />
+                  ) : (
+                    <ChipEstadoOrigen origen={vehiculo.origen} condicion={vehiculo.condicion} />
+                  )}
                 </div>
                 <p className="mt-1 truncate font-semibold text-carbon">{vehiculo.titulo}</p>
                 {detalle ? <p className="dato mt-1 truncate text-(--tenue)">{detalle}</p> : null}
               </div>
-              <div className="flex w-24 shrink-0 flex-col items-end gap-1 text-right sm:w-32">
+              <div className="flex w-32 shrink-0 flex-col items-end gap-1 text-right sm:w-44">
                 <BadgeCierre
                   badge={calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahoraMs)}
                 />
-                <span className="dato text-tinta font-medium">
-                  {formatearPrecioUsd(vehiculo.precioUsd)}
-                </span>
+                <BloquePrecioLote vehiculo={vehiculo} />
               </div>
             </Link>
           </li>
