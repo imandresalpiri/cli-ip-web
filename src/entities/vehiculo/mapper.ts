@@ -173,7 +173,9 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
  * `infra/repositorios/vehiculos.ts#proyeccionFaceta`). */
 export type FilaProyeccionFaceta = {
   origen: string | null
+  titulo: string | null
   marca: string | null
+  modelo: string | null
   carroceria: string | null
   dano_principal: string | null
   codigo_titulo: string | null
@@ -187,7 +189,9 @@ export function mapearFilaFaceta(fila: FilaProyeccionFaceta): FilaFaceta {
   }
   return {
     origen: fila.origen,
+    titulo: fila.titulo,
     marca: fila.marca,
+    modelo: fila.modelo,
     carroceria: fila.carroceria,
     danoPrincipal: fila.dano_principal,
     codigoTitulo: fila.codigo_titulo,

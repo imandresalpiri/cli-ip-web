@@ -1,28 +1,20 @@
 import { Suspense } from 'react'
 import type { SearchParams } from 'nuqs/server'
 import { createSearchParamsCache } from 'nuqs/server'
-import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { BandejaComparacion } from '@/features/catalogo/componentes/bandeja-comparacion'
-import { CasillaComparar } from '@/features/catalogo/componentes/casilla-comparar'
+import { BuscadorCatalogo } from '@/features/catalogo/componentes/buscador-catalogo'
 import { ChipsFiltroActivo } from '@/features/catalogo/componentes/chips-filtro-activo'
-import {
-  type EstadoUrlCatalogo,
-  parsersFiltrosCatalogo,
-  type VistaCatalogo,
-} from '@/features/catalogo/esquemas/filtros'
+import { parsersFiltrosCatalogo } from '@/features/catalogo/esquemas/filtros'
 import { FiltrosCatalogo } from '@/features/catalogo/componentes/filtros-catalogo'
 import { FiltrosCatalogoMovil } from '@/features/catalogo/componentes/filtros-catalogo-movil'
 import { PaginacionCatalogo } from '@/features/catalogo/componentes/paginacion-catalogo'
 import { SelectorOrden } from '@/features/catalogo/componentes/selector-orden'
 import { SelectorVista } from '@/features/catalogo/componentes/selector-vista'
-import { TablaVehiculos } from '@/features/catalogo/componentes/tabla-vehiculos'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { CabeceraCatalogo } from '@/secciones/catalogo/cabecera-catalogo'
 import { CatalogoVacio } from '@/secciones/catalogo/catalogo-vacio'
-import { ListaVehiculos } from '@/secciones/catalogo/lista-vehiculos'
-import { RejillaVehiculos } from '@/secciones/catalogo/rejilla-vehiculos'
 import { RejillaVehiculosCargando } from '@/secciones/catalogo/rejilla-vehiculos-cargando'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { urlSitio } from '@/shared/config'
@@ -30,6 +22,8 @@ import { esDispositivoMovil } from '@/shared/dispositivo'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { BarraVentaConectada } from '../_composicion/barra-venta'
 import { registrarEvento, solicitarAsesor } from '../_composicion/acciones'
+import { vistaEfectiva } from '../_composicion/vista-catalogo'
+import { VistaResultados } from '../_composicion/vista-resultados'
 
 const RUTA = '/vehiculos'
 
@@ -41,48 +35,6 @@ const breadcrumb = construirBreadcrumbListJsonLd([
 const cacheDeFiltros = createSearchParamsCache(parsersFiltrosCatalogo)
 
 type Props = { searchParams: Promise<SearchParams> }
-
-function VistaResultados({
-  vista,
-  datos,
-  estado,
-}: {
-  vista: VistaCatalogo
-  datos: Vehiculo[]
-  estado: EstadoUrlCatalogo
-}) {
-  switch (vista) {
-    case 'tabla':
-      return <TablaVehiculos vehiculos={datos} estado={estado} basePath={RUTA} />
-    case 'lista':
-      return <ListaVehiculos vehiculos={datos} />
-    case 'rejilla':
-      return (
-        <RejillaVehiculos
-          vehiculos={datos}
-          casillaComparar={(idComparacion, etiqueta) => (
-            <CasillaComparar
-              id={idComparacion}
-              comparar={estado.comparar ?? []}
-              estado={estado}
-              basePath={RUTA}
-              etiqueta={etiqueta}
-            />
-          )}
-        />
-      )
-  }
-}
-
-// El servidor no conoce el viewport: sin `?vista=` en la URL, el default
-// depende de `esDispositivoMovil()` (heurística de `user-agent`, no un
-// hecho — design/direccion-de-arte.md, `/vehiculos`). Un `?vista=` explícito
-// siempre gana, en cualquier pantalla — por eso esto solo corre cuando
-// `vista` ya es `null`.
-async function vistaEfectiva(vista: EstadoUrlCatalogo['vista']): Promise<VistaCatalogo> {
-  if (vista) return vista
-  return (await esDispositivoMovil()) ? 'rejilla' : 'tabla'
-}
 
 async function ResultadosCatalogo({ searchParams }: Props) {
   const estadoBruto = cacheDeFiltros.parse(await searchParams)
@@ -109,7 +61,13 @@ async function ResultadosCatalogo({ searchParams }: Props) {
 
   return (
     <>
-      <VistaResultados vista={estado.vista} datos={datos} estado={estado} />
+      <VistaResultados
+        vista={estado.vista}
+        datos={datos}
+        estado={estado}
+        basePath={RUTA}
+        conComparador
+      />
       <PaginacionCatalogo estado={estado} total={total} basePath={RUTA} />
       <BandejaComparacion estado={estado} basePath={RUTA} vehiculos={datos} />
     </>
@@ -153,6 +111,7 @@ async function ControlesCatalogo({ searchParams }: Props) {
   const estado = { ...estadoBruto, vista: await vistaEfectiva(estadoBruto.vista) }
   return (
     <div className="flex flex-col gap-3">
+      <BuscadorCatalogo />
       <ChipsFiltroActivo estado={estado} basePath={RUTA} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SelectorOrden estado={estado} basePath={RUTA} />

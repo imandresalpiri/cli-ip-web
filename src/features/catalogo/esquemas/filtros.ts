@@ -4,6 +4,7 @@
 // este mismo objeto). El hook `useQueryStates` del componente cliente sí sigue
 // saliendo de `nuqs` — los parsers en sí son isomórficos.
 import {
+  createParser,
   parseAsArrayOf,
   parseAsBoolean,
   parseAsInteger,
@@ -11,8 +12,18 @@ import {
   parseAsStringLiteral,
   type inferParserType,
 } from 'nuqs/server'
+import { normalizarBusqueda } from '@/entities/vehiculo/busqueda'
 import { ORDENES_CATALOGO } from '@/entities/vehiculo/orden'
 import { ORIGENES_VEHICULO } from '@/shared/tipos/dominio'
+
+// `null` en vez de una cadena vacía o de solo espacios apenas se parsea la
+// URL: así ningún consumidor (filtrosActivos, el chip, la consulta al
+// repositorio) tiene que recordar normalizar `q` por su cuenta —
+// `docs/DECISIONES.md`, 2026-09-16.
+const parseAsBusqueda = createParser({
+  parse: (valor: string) => normalizarBusqueda(valor),
+  serialize: (valor: string) => valor,
+})
 
 /** Parsers isomórficos: los mismos en el servidor (nuqs/server) y en el cliente (useQueryStates).
  * `parseAsArrayOf` resuelve gratis la compatibilidad con una URL vieja de un
@@ -38,6 +49,7 @@ export const parsersFiltrosCatalogo = {
   transmision: parseAsString,
   precioMin: parseAsInteger,
   precioMax: parseAsInteger,
+  q: parseAsBusqueda,
   pagina: parseAsInteger.withDefault(1),
   orden: parseAsStringLiteral(ORDENES_CATALOGO).withDefault('cierre'),
   comparar: parseAsArrayOf(parseAsString),

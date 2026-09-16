@@ -89,13 +89,21 @@ function EncabezadoOrdenable({ columna }: { columna: ColumnaOrden }) {
   )
 }
 
-export function EncabezadoTabla({ columnas }: { columnas: ReturnType<typeof columnasOrden> }) {
+export function EncabezadoTabla({
+  columnas,
+  conComparador,
+}: {
+  columnas: ReturnType<typeof columnasOrden>
+  conComparador: boolean
+}) {
   return (
     <thead className="bg-noche-media text-papel/78 sticky top-0 z-10 text-[9.5px] uppercase tracking-[0.12em]">
       <tr>
-        <th scope="col" className="px-3 py-2">
-          <span className="sr-only">Comparar</span>
-        </th>
+        {conComparador ? (
+          <th scope="col" className="px-3 py-2">
+            <span className="sr-only">Comparar</span>
+          </th>
+        ) : null}
         <th scope="col" className="px-3 py-2 text-left font-normal">
           Foto
         </th>

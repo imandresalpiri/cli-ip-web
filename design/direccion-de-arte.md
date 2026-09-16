@@ -406,11 +406,21 @@ nivel arriba, en `bottom-12` — la altura exacta del botón, que no cambia nunc
 medir nada en el cliente. En escritorio la bandeja vuelve a `bottom-0`: ahí no hay botón «Filtros»
 con quien compartir el borde.
 
+**Buscador de texto**, arriba de los chips de filtro activo: un campo de una línea y un botón
+«Buscar», `border-(--cota)` como cualquier control interactivo de la dirección. No es el buscador
+global que la cabecera ya descarta (arriba, «Sin buscador en la cabecera») — es una faceta más de
+esta pantalla, filtra por título, marca y modelo con un solo criterio, y se aplica al enviar
+(Enter o el botón), nunca por tecla: mismo contrato que el panel de filtros, ningún componente
+cliente nuevo navega solo mientras alguien tipea. Cuenta como filtro activo y aparece como
+cualquier otro chip, con su propia forma de quitarlo.
+
 **Chips de filtro activo** sobre los resultados: píldora en `#E8F1F8` con borde `--cota` y una
 `×` en círculo de tinta. Cada uno quita su filtro; «QUITAR TODOS» en rojo los quita todos.
 
 **Orden y paginación**: `select` de seis criterios arriba a la derecha junto al selector de vista;
-abajo, «1–12 de 148 lotes» y paginación numérica con la actual en tinta sólida.
+abajo, «1–12 de 148 lotes» y paginación numérica con la actual en tinta sólida. Los dos criterios de
+precio nombran el número que muestran: «Puesto en Bolivia: menor a mayor» / «...: mayor a menor» —
+mismo dato de siempre (`precio_usd`), copy más claro sobre qué se está ordenando.
 
 **Bandeja de comparación**: aparece pegada al fondo en `--color-noche-media` cuando hay 2 o 3 lotes
 marcados. Máximo 3 — el cuarto empuja al primero.
@@ -459,8 +469,11 @@ peso 500 sobre `#F6F9FC`. Ese contraste es toda la interfaz: no hay iconos de «
   verticales al 5% y una regla roja de 5px abajo; el avatar de 128px con borde de 5px en papel
   monta sobre ella (`margin-top:-56px`, `position:relative;z-index:1`). Identidad y `dl` a la
   izquierda, panel de contacto directo a la derecha. Debajo, el inventario completo con los mismos
-  filtros del catálogo — incluido el mismo `Drawer` bajo 768px. Sin bandeja de comparación acá (esta
-  pantalla nunca la tuvo), así que el botón «Filtros» no comparte el fondo con nada: siempre
+  filtros del catálogo — incluido el mismo `Drawer` bajo 768px, el mismo buscador y las mismas tres
+  vistas (Tabla, Rejilla, Lista) de `/vehiculos`: la barra de controles es idéntica en las dos
+  rutas. La única diferencia real es la bandeja de comparación, que este perfil nunca tuvo y no va a
+  tener — Tabla y Rejilla se renderizan acá sin su casilla de comparar (prop opcional, igual que en
+  `/vehiculos` cuando no aplica), así que el botón «Filtros» no comparte el fondo con nada: siempre
   `bottom-0`, sin el offset que sí necesita `/vehiculos`.
 
 ### `/como-funciona`
@@ -566,7 +579,8 @@ doble; `prefers-reduced-motion`.
 
 - **JS de la ruta:** ≤ 120 KB objetivo, 180 KB techo, sin cambios. El selector de vista, las
   facetas, los chips y el comparador entran por `nuqs`, que ya está desplegado. La bandeja de
-  comparación y el selector de vista son los únicos componentes cliente nuevos.
+  comparación, el selector de vista y el campo de búsqueda son los únicos componentes cliente
+  nuevos del catálogo.
 - **Fuentes:** 2 familias, 2 archivos variables (Archivo y JetBrains Mono), ≤ 90 KB. Baja respecto
   de los 4 archivos de IBM Plex.
 - **Hero:** la foto del lote destacado, WebP, ≤ 200 KB, `priority` + `fetchpriority="high"`.

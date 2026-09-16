@@ -1,10 +1,10 @@
 import Image from 'next/image'
+import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { calcularBadgeCierre, finDeHoyEnLaPaz } from '@/shared/fecha'
 import { formatearPrecioUsd } from '@/shared/precio'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
 import { BadgeCondicion } from '@/shared/ui/badge-condicion'
-import { CasillaComparar } from './casilla-comparar'
 import { columnasOrden, EncabezadoTabla } from './tabla-vehiculos-encabezado'
 import { type EstadoUrlCatalogo } from '../esquemas/filtros'
 
@@ -16,7 +16,17 @@ const ETIQUETAS_ORIGEN: Record<OrigenVehiculo, string> = {
   oficina: 'Oficina',
 }
 
-type Props = { vehiculos: Vehiculo[]; estado: EstadoUrlCatalogo; basePath: string }
+type FabricaCasillaComparar = (idComparacion: string, etiqueta: string) => ReactNode
+
+type Props = {
+  vehiculos: Vehiculo[]
+  estado: EstadoUrlCatalogo
+  basePath: string
+  /** Sin esto (el perfil del asesor, que nunca tuvo bandeja de comparación),
+   * la columna entera desaparece, no solo se vacía — mismo contrato opcional
+   * que ya usa `RejillaVehiculos` (`docs/DECISIONES.md`, 2026-09-16). */
+  casillaComparar?: FabricaCasillaComparar
+}
 
 function CeldaCierra({
   finSubastaUtc,
@@ -87,16 +97,12 @@ function CeldaCodigoTitulo({ codigoTitulo }: { codigoTitulo: string | null }) {
 
 function FilaTabla({
   vehiculo,
-  comparar,
-  estado,
-  basePath,
+  casillaComparar,
   ahoraMs,
   finDeHoyUtc,
 }: {
   vehiculo: Vehiculo
-  comparar: string[]
-  estado: EstadoUrlCatalogo
-  basePath: string
+  casillaComparar?: FabricaCasillaComparar
   ahoraMs: number
   finDeHoyUtc: string
 }) {
@@ -105,15 +111,9 @@ function FilaTabla({
 
   return (
     <tr className="hover:bg-[#F6F9FC] relative h-16.5 border-t border-(--linea-2) transition-colors duration-120">
-      <td className="px-3 py-2">
-        <CasillaComparar
-          id={idComparacion}
-          comparar={comparar}
-          estado={estado}
-          basePath={basePath}
-          etiqueta={vehiculo.titulo}
-        />
-      </td>
+      {casillaComparar ? (
+        <td className="px-3 py-2">{casillaComparar(idComparacion, vehiculo.titulo)}</td>
+      ) : null}
       <td className="px-3 py-2">
         <CeldaFoto vehiculo={vehiculo} />
       </td>
@@ -160,15 +160,17 @@ function FilaTabla({
 
 /** Vista Tabla, default del catálogo y la más densa del sitio
  * (`design/direccion-de-arte.md`, `/vehiculos`). Vive en `features/` y no en
- * `secciones/` porque depende del estado de URL (orden, comparar) — el lint
- * de capas no deja que `secciones` importe `features`. `new Date()` en vez
- * de `Date.now()`: dispara `react-hooks/purity`, ver `rejilla-vehiculos.tsx`
- * en `secciones/catalogo/`. */
-export function TablaVehiculos({ vehiculos, estado, basePath }: Props) {
+ * `secciones/` porque depende del estado de URL (orden) — el lint de capas
+ * no deja que `secciones` importe `features`. `new Date()` en vez de
+ * `Date.now()`: dispara `react-hooks/purity`, ver `rejilla-vehiculos.tsx` en
+ * `secciones/catalogo/`. `casillaComparar` es opcional: `/a/[handle]` (que
+ * nunca tuvo bandeja de comparación) no la pasa, y la columna entera
+ * desaparece — `app/_composicion/vista-resultados.tsx` arma la fábrica una
+ * sola vez para esta vista y para `RejillaVehiculos`. */
+export function TablaVehiculos({ vehiculos, estado, basePath, casillaComparar }: Props) {
   const ahora = new Date()
   const ahoraMs = ahora.getTime()
   const finDeHoyUtc = finDeHoyEnLaPaz(ahora).toISOString()
-  const comparar = estado.comparar ?? []
   const columnas = columnasOrden(estado, basePath)
 
   return (
@@ -178,15 +180,13 @@ export function TablaVehiculos({ vehiculos, estado, basePath }: Props) {
       className="rounded-(--radius-panel) border-(--linea) overflow-x-auto border"
     >
       <table className="w-full min-w-270 border-collapse">
-        <EncabezadoTabla columnas={columnas} />
+        <EncabezadoTabla columnas={columnas} conComparador={casillaComparar != null} />
         <tbody>
           {vehiculos.map((vehiculo) => (
             <FilaTabla
               key={`${vehiculo.origen}-${vehiculo.id}`}
               vehiculo={vehiculo}
-              comparar={comparar}
-              estado={estado}
-              basePath={basePath}
+              casillaComparar={casillaComparar}
               ahoraMs={ahoraMs}
               finDeHoyUtc={finDeHoyUtc}
             />

@@ -15,6 +15,7 @@ const BASE: EstadoUrlCatalogo = {
   transmision: null,
   precioMin: null,
   precioMax: null,
+  q: null,
   pagina: 1,
   orden: 'cierre',
   comparar: null,

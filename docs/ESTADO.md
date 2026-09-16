@@ -6,6 +6,76 @@
 
 **Última actualización:** 2026-09-16
 
+**El catálogo gana un buscador de texto, y `/a/[handle]` gana las tres vistas de `/vehiculos`, esta
+sesión.** La barra de controles (arriba de los resultados) queda idéntica en las dos rutas: buscador,
+chips de filtro activo, orden y vista — salvo la bandeja de comparación, que el perfil del asesor
+nunca tuvo y no va a tener.
+
+- **`q` es un parámetro de URL más de `parsersFiltrosCatalogo`**, con un parser propio
+  (`createParser`, no `parseAsString`) que normaliza al vuelo: una cadena vacía o de solo espacios
+  se convierte en `null` en el momento de parsear, así que ningún consumidor (`filtrosActivos`, el
+  chip, la consulta al repositorio) tiene que acordarse de recortar espacios por su cuenta.
+- **`entities/vehiculo/busqueda.ts` (nuevo)** decide dos cosas: `normalizarBusqueda()` (el recorte de
+  arriba) y `filtroBusquedaVehiculo()`, el cuerpo del `.or()` de PostgREST que filtra por título,
+  marca o modelo. La trampa real: el término del visitante entra crudo en la sintaxis `or=(...)`, así
+  que una coma, un punto o un paréntesis cortarían o reabrirían la expresión en un lugar que nadie
+  pidió. Se resuelve envolviendo el valor en comillas dobles siempre (no solo cuando hace falta) y
+  escapando `\`/`"` adentro — la gramática de escape que la propia documentación de PostgREST define,
+  no una lista de caracteres prohibidos inventada acá. `ilike` sigue sin ignorar acentos: limitación
+  conocida, no se corrige (exigiría `unaccent()` en la vista del CRM). Detalle y alternativas
+  descartadas en `docs/DECISIONES.md`, 2026-09-16.
+- **Los conteos del panel de facetas ya no contradicen la búsqueda.** `proyeccionFaceta()` suma
+  `titulo` y `modelo` a su proyección (antes solo las columnas de faceta con casillas), y
+  `calcularContadoresFaceta()` filtra cada fila con `coincideBusqueda()` — la misma función de
+  `entities/vehiculo/busqueda.ts`, evaluada en memoria con `.includes()` en vez de `ilike`, pero el
+  mismo criterio exacto (substring, sin distinguir mayúsculas, sin ignorar acentos). `q` nunca es una
+  faceta con casillas propias: participa del conteo de todas las demás, nunca es el `excluir` de
+  ninguna.
+- **`BuscadorCatalogo` (nuevo, único componente cliente de esta sesión):** un `<form role="search">`
+  con `useQueryStates`, mismo contrato que el panel de filtros — se aplica al enviar (Enter o el
+  botón «Buscar»), nunca por tecla, y vuelve a la página 1. El campo se resincroniza durante el
+  render si `q` cambia por otro camino (un chip, «QUITAR TODOS», atrás del navegador), mismo patrón
+  que `useFiltrosPendientes`.
+- **`q` es un filtro activo más**: entra en el cálculo de `filtrosActivos` de las dos rutas sin
+  ningún cambio de código (ya viajaba dentro de `...filtros` al desestructurar `estado`), y
+  `ChipsFiltroActivo` suma `chipDeBusqueda()` — píldora `«término»`, se quita igual que cualquier
+  otro chip, y «QUITAR TODOS» también lo limpia.
+- **`vistaEfectiva()` y el interruptor Tabla/Rejilla/Lista (antes `VistaResultados`, una función local
+  de `app/vehiculos/page.tsx`) se mudan a `app/_composicion/`** (`vista-catalogo.ts` y
+  `vista-resultados.tsx`): con dos consumidores, ninguno de los dos podía vivir en `shared/` (solo
+  puede importar `shared/`, y ambos dependen de tipos de `features/catalogo/esquemas/filtros.ts`) ni
+  en `features/`/`secciones/` (el interruptor necesita `TablaVehiculos`/`CasillaComparar`, de
+  `features/`, **y** `RejillaVehiculos`/`ListaVehiculos`, de `secciones/`, que no pueden importarse
+  entre sí) — solo `app/`, la raíz de composición, puede armar los dos a la vez.
+- **`TablaVehiculos` deja de importar `CasillaComparar` directamente**: gana la misma fábrica opcional
+  que ya tenía `RejillaVehiculos` (`casillaComparar?: (id, etiqueta) => ReactNode`), y
+  `EncabezadoTabla` gana `conComparador: boolean`. Sin la fábrica, la columna entera desaparece (el
+  `<th>` y cada `<td>`), no solo se vacía — así se resuelve para `/a/[handle]`, que nunca tuvo bandeja
+  de comparación y ahora también renderiza Tabla.
+- **Las etiquetas de orden por precio nombran el número**: «Puesto en Bolivia: menor a mayor» /
+  «...: mayor a menor», mismos criterios `precio_asc`/`precio_desc` de siempre (ordenan por
+  `precio_usd`, sin tocar). Copy nada más.
+- **El comentario de `/a/[handle]/page.tsx` sobre por qué se descarta `vista` ya no dice que este
+  perfil carece de selector de vista** — dejó de ser cierto, ahora se descarta por la misma razón que
+  `pagina`/`orden`/`comparar`: no es una faceta, y su valor por defecto (nunca `null`) rompería el
+  cálculo de `filtrosActivos`.
+- **Verificado a mano** contra `pnpm build` + `pnpm start`, con Playwright a 1440px y 390px: en
+  `/vehiculos`, la barra completa en el orden pedido (buscador, chips, orden, vista), tipear sin
+  enviar no navega, enviar «Toyota, (2020)» (coma y paréntesis) manda `q=Toyota,+(2020)` sin error
+  500 y con la píldora `«Toyota, (2020)»` activa; la Tabla de `/vehiculos` conserva su columna
+  «Comparar» con casillas intacta. En `/a/sofia-ramos`, la misma barra completa (antes solo tenía
+  chips y orden), su Tabla **sin** columna ni casillas de comparar, su Rejilla sin casillas en las
+  tarjetas, y la misma búsqueda con coma y paréntesis sin error. A 390px, sin desborde horizontal.
+  Consola sin errores nuevos (los 400 de `picsum.photos` son el hueco de `remotePatterns` ya
+  documentado en sesiones previas). `pnpm lint && typecheck && test (351 tests, 26 nuevos) &&
+build && presupuesto` en verde — `/vehiculos` sube de 74 a 75 KB de JS y `/a/[handle]` de 72 a 73 KB
+  (el único componente cliente nuevo, `BuscadorCatalogo`; `SelectorVista` en `/a/[handle]` es
+  server-rendered, no suma JS), los dos bien bajo el techo de 180 KB.
+- **Dónde para:** no se tocó el panel de filtros ni el rango de precio, no se agregó la franja de
+  transparencia ni el buscador global de la cabecera (`design/direccion-de-arte.md` lo sigue
+  descartando ahí a propósito), no se tocó `e2e/`. No se agregó medición de búsqueda (`filtro_uso`
+  existe pero es otra tarea).
+
 **`shared/ui/tarjeta-vehiculo.tsx` pasa a ser la tarjeta del rediseño, esta sesión.** Las cuatro
 superficies que la reusan (home, «Lotes parecidos» de la ficha, la Rejilla de `/vehiculos` y el
 inventario de `/a/[handle]`) cambian a la vez, sin variante por pantalla — `design/direccion-de-arte.md`

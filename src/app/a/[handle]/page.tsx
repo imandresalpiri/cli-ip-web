@@ -6,17 +6,18 @@ import { createSearchParamsCache } from 'nuqs/server'
 import { construirPersonJsonLd } from '@/entities/asesor/jsonld'
 import type { Asesor } from '@/entities/asesor/tipos'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
+import { BuscadorCatalogo } from '@/features/catalogo/componentes/buscador-catalogo'
 import { ChipsFiltroActivo } from '@/features/catalogo/componentes/chips-filtro-activo'
 import { FiltrosCatalogo } from '@/features/catalogo/componentes/filtros-catalogo'
 import { FiltrosCatalogoMovil } from '@/features/catalogo/componentes/filtros-catalogo-movil'
 import { PaginacionCatalogo } from '@/features/catalogo/componentes/paginacion-catalogo'
 import { SelectorOrden } from '@/features/catalogo/componentes/selector-orden'
+import { SelectorVista } from '@/features/catalogo/componentes/selector-vista'
 import { parsersFiltrosCatalogo } from '@/features/catalogo/esquemas/filtros'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { asesorRepositorio } from '@/infra/repositorios/asesores'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { CatalogoVacio } from '@/secciones/catalogo/catalogo-vacio'
-import { RejillaVehiculos } from '@/secciones/catalogo/rejilla-vehiculos'
 import { RejillaVehiculosCargando } from '@/secciones/catalogo/rejilla-vehiculos-cargando'
 import { CabeceraInventarioAsesor } from '@/secciones/perfil-asesor/cabecera-inventario-asesor'
 import { CabeceraPerfilAsesor } from '@/secciones/perfil-asesor/cabecera-perfil-asesor'
@@ -26,6 +27,8 @@ import { esDispositivoMovil } from '@/shared/dispositivo'
 import { paramsOValorInexistente } from '@/shared/params-estaticos'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../../_composicion/acciones'
+import { vistaEfectiva } from '../../_composicion/vista-catalogo'
+import { VistaResultados } from '../../_composicion/vista-resultados'
 
 const cacheDeFiltros = createSearchParamsCache(parsersFiltrosCatalogo)
 
@@ -67,11 +70,13 @@ async function ResultadoInventario({
   searchParams: Promise<SearchParams>
 }) {
   const rutaOrigen = `/a/${asesor.handle}`
-  const estado = cacheDeFiltros.parse(await searchParams)
+  const estadoBruto = cacheDeFiltros.parse(await searchParams)
+  const estado = { ...estadoBruto, vista: await vistaEfectiva(estadoBruto.vista) }
   // `pagina`, `orden`, `comparar` y `vista` no son facetas: se sacan antes de
   // calcular `filtrosActivos`, si no sus valores por defecto (nunca `null`)
-  // lo dejarían siempre en `true`. Este perfil no tiene selector de vista —
-  // `vista` solo se descarta acá para no romper ese cálculo.
+  // lo dejarían siempre en `true`. `vista` se descarta acá por eso, no porque
+  // este perfil carezca de selector de vista — desde esta sesión tiene las
+  // mismas tres que `/vehiculos` (`docs/DECISIONES.md`, 2026-09-16).
   const { pagina, orden, comparar: _comparar, vista: _vista, ...filtros } = estado
   const { datos, total } = await vehiculoRepositorio.listar(filtros, { pagina, orden })
   const filtrosActivos = Object.values(filtros).some((valor) => valor != null)
@@ -95,7 +100,7 @@ async function ResultadoInventario({
 
   return (
     <>
-      <RejillaVehiculos vehiculos={datos} />
+      <VistaResultados vista={estado.vista} datos={datos} estado={estado} basePath={rutaOrigen} />
       <PaginacionCatalogo estado={estado} total={total} basePath={rutaOrigen} />
     </>
   )
@@ -108,12 +113,17 @@ async function ControlesInventario({
   handle: string
   searchParams: Promise<SearchParams>
 }) {
-  const estado = cacheDeFiltros.parse(await searchParams)
+  const estadoBruto = cacheDeFiltros.parse(await searchParams)
+  const estado = { ...estadoBruto, vista: await vistaEfectiva(estadoBruto.vista) }
   const rutaOrigen = `/a/${handle}`
   return (
     <div className="flex flex-col gap-3">
+      <BuscadorCatalogo />
       <ChipsFiltroActivo estado={estado} basePath={rutaOrigen} />
-      <SelectorOrden estado={estado} basePath={rutaOrigen} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SelectorOrden estado={estado} basePath={rutaOrigen} />
+        <SelectorVista estado={estado} basePath={rutaOrigen} />
+      </div>
     </div>
   )
 }

@@ -63,6 +63,15 @@ function chipDePrecio(estado: EstadoUrlCatalogo, basePath: string): Chip | null 
   }
 }
 
+function chipDeBusqueda(estado: EstadoUrlCatalogo, basePath: string): Chip | null {
+  if (!estado.q) return null
+  return {
+    id: 'q',
+    etiqueta: `«${estado.q}»`,
+    href: serializar(basePath, { ...estado, q: null, pagina: null }),
+  }
+}
+
 function construirChips(estado: EstadoUrlCatalogo, basePath: string): Chip[] {
   return [
     ...chipsDeLista(estado, basePath, 'origen', (v) => ETIQUETAS_ORIGEN[v as OrigenVehiculo]),
@@ -71,7 +80,9 @@ function construirChips(estado: EstadoUrlCatalogo, basePath: string): Chip[] {
     ...chipsDeLista(estado, basePath, 'dano'),
     ...chipsDeLista(estado, basePath, 'codigoTitulo'),
     ...chipsBooleanos(estado, basePath),
-    ...[chipDePrecio(estado, basePath)].filter((chip): chip is Chip => chip != null),
+    ...[chipDePrecio(estado, basePath), chipDeBusqueda(estado, basePath)].filter(
+      (chip): chip is Chip => chip != null,
+    ),
   ]
 }
 
@@ -90,6 +101,7 @@ function hrefLimpiarTodo(estado: EstadoUrlCatalogo, basePath: string): string {
     transmision: null,
     precioMin: null,
     precioMax: null,
+    q: null,
     pagina: null,
   })
 }

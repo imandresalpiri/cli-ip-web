@@ -4,7 +4,9 @@ import { calcularContadoresFaceta, type FilaFaceta } from './facetas'
 function fila(datos: Partial<FilaFaceta>): FilaFaceta {
   return {
     origen: 'usa',
+    titulo: null,
     marca: null,
+    modelo: null,
     carroceria: null,
     danoPrincipal: null,
     codigoTitulo: null,
@@ -15,10 +17,25 @@ function fila(datos: Partial<FilaFaceta>): FilaFaceta {
 }
 
 const filas: FilaFaceta[] = [
-  fila({ marca: 'Toyota', carroceria: 'Sedán', danoPrincipal: 'Frontal' }),
-  fila({ marca: 'Toyota', carroceria: 'SUV', danoPrincipal: 'Lateral' }),
-  fila({ marca: 'Honda', carroceria: 'Sedán', danoPrincipal: 'Frontal' }),
-  fila({ origen: 'china', marca: 'BYD', carroceria: 'SUV' }),
+  fila({
+    titulo: 'Toyota Corolla 2019',
+    marca: 'Toyota',
+    carroceria: 'Sedán',
+    danoPrincipal: 'Frontal',
+  }),
+  fila({
+    titulo: 'Toyota RAV4 2020',
+    marca: 'Toyota',
+    carroceria: 'SUV',
+    danoPrincipal: 'Lateral',
+  }),
+  fila({
+    titulo: 'Honda Civic 2018',
+    marca: 'Honda',
+    carroceria: 'Sedán',
+    danoPrincipal: 'Frontal',
+  }),
+  fila({ titulo: 'BYD Song 2022', origen: 'china', marca: 'BYD', carroceria: 'SUV' }),
 ]
 
 describe('calcularContadoresFaceta', () => {
@@ -42,5 +59,22 @@ describe('calcularContadoresFaceta', () => {
   it('dano y codigoTitulo excluyen naturalmente china/oficina, sin lógica de origen aparte', () => {
     const contadores = calcularContadoresFaceta(filas, {})
     expect(contadores.dano).toEqual({ Frontal: 2, Lateral: 1 })
+  })
+
+  it('q recorta el conteo de todas las facetas, nunca solo la que se está contando', () => {
+    const contadores = calcularContadoresFaceta(filas, { q: 'toyota' })
+    expect(contadores.marca).toEqual({ Toyota: 2 })
+    expect(contadores.carroceria).toEqual({ Sedán: 1, SUV: 1 })
+  })
+
+  it('q nunca se excluye a sí mismo: no es una faceta con casillas propias', () => {
+    const contadores = calcularContadoresFaceta(filas, { q: 'rav4', marca: ['Toyota'] })
+    // Sigue exigiendo marca=Toyota (fuera del "excluir" de marca) Y el texto.
+    expect(contadores.marca).toEqual({ Toyota: 1 })
+  })
+
+  it('q vacío o de solo espacios no recorta nada', () => {
+    const contadores = calcularContadoresFaceta(filas, { q: '   ' })
+    expect(contadores.marca).toEqual({ Toyota: 2, Honda: 1, BYD: 1 })
   })
 })

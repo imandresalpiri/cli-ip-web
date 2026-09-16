@@ -6,8 +6,8 @@ const serializar = createSerializer(parsersFiltrosCatalogo)
 
 const ETIQUETAS_ORDEN: Record<OrdenCatalogo, string> = {
   cierre: 'Cierre más próximo',
-  precio_asc: 'Precio: menor a mayor',
-  precio_desc: 'Precio: mayor a menor',
+  precio_asc: 'Puesto en Bolivia: menor a mayor',
+  precio_desc: 'Puesto en Bolivia: mayor a menor',
   anio: 'Año',
   km: 'Kilometraje',
   recientes: 'Recién publicados',

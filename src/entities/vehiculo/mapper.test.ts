@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapearFilaVehiculo, type FilaVehiculo } from './mapper'
+import { mapearFilaFaceta, mapearFilaVehiculo, type FilaVehiculo } from './mapper'
 
 function filaBase(origen: string): FilaVehiculo {
   return {
@@ -87,5 +87,39 @@ describe('mapearFilaVehiculo', () => {
 
   it('lanza ante un origen desconocido', () => {
     expect(() => mapearFilaVehiculo(filaBase('bolivia'))).toThrow()
+  })
+})
+
+describe('mapearFilaFaceta', () => {
+  it('mapea titulo y modelo, que el buscador necesita y ninguna faceta con casillas usaba antes', () => {
+    const fila = mapearFilaFaceta({
+      origen: 'usa',
+      titulo: 'Toyota Corolla 2019',
+      marca: 'Toyota',
+      modelo: 'Corolla',
+      carroceria: 'Sedán',
+      dano_principal: null,
+      codigo_titulo: null,
+      enciende_y_anda: true,
+      tiene_llave: null,
+    })
+    expect(fila.titulo).toBe('Toyota Corolla 2019')
+    expect(fila.modelo).toBe('Corolla')
+  })
+
+  it('lanza ante un origen desconocido', () => {
+    expect(() =>
+      mapearFilaFaceta({
+        origen: 'bolivia',
+        titulo: null,
+        marca: null,
+        modelo: null,
+        carroceria: null,
+        dano_principal: null,
+        codigo_titulo: null,
+        enciende_y_anda: null,
+        tiene_llave: null,
+      }),
+    ).toThrow()
   })
 })

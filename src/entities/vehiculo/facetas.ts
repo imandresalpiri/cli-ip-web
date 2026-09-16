@@ -1,10 +1,15 @@
+import { coincideBusqueda } from './busqueda'
 import type { OrigenVehiculo } from './tipos'
 
 /** Proyección mínima de columnas de faceta para todo el inventario visible —
- * la única forma que necesita `calcularContadoresFaceta`, no la fila entera. */
+ * la única forma que necesita `calcularContadoresFaceta`, no la fila entera.
+ * `titulo` y `modelo` existen acá solo para que el buscador de texto pueda
+ * filtrar el conteo — ninguno de los dos es una faceta con casillas propias. */
 export type FilaFaceta = {
   origen: OrigenVehiculo
+  titulo: string | null
   marca: string | null
+  modelo: string | null
   carroceria: string | null
   danoPrincipal: string | null
   codigoTitulo: string | null
@@ -14,7 +19,9 @@ export type FilaFaceta = {
 
 /** Subconjunto de `FiltrosVehiculo` que de verdad participa del conteo por
  * faceta — separado para que este archivo no dependa de `repositorio.ts`
- * (que a su vez importa `ContadoresFaceta` de acá). */
+ * (que a su vez importa `ContadoresFaceta` de acá). `q` no es una faceta con
+ * opciones propias: participa del conteo de todas las demás, nunca es el
+ * `excluir` de ninguna (docs/DECISIONES.md, 2026-09-16). */
 export type FiltrosFaceta = {
   origen?: OrigenVehiculo[] | null
   marca?: string[] | null
@@ -23,6 +30,7 @@ export type FiltrosFaceta = {
   codigoTitulo?: string[] | null
   enciendeYAnda?: boolean | null
   tieneLlave?: boolean | null
+  q?: string | null
 }
 
 export type ContadoresFaceta = {
@@ -75,7 +83,10 @@ export function calcularContadoresFaceta(
       },
       { clave: 'tieneLlave', cumple: coincideBooleano(filtros.tieneLlave, fila.tieneLlave) },
     ]
-    return chequeos.every(({ clave, cumple }) => clave === excluir || cumple)
+    return (
+      coincideBusqueda(filtros.q, fila) &&
+      chequeos.every(({ clave, cumple }) => clave === excluir || cumple)
+    )
   }
 
   function contarPorValor(

@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache'
+import { filtroBusquedaVehiculo, normalizarBusqueda } from '@/entities/vehiculo/busqueda'
 import { calcularContadoresFaceta } from '@/entities/vehiculo/facetas'
 import { mapearFilaFaceta, mapearFilaVehiculo } from '@/entities/vehiculo/mapper'
 import { criterioDeOrden } from '@/entities/vehiculo/orden'
@@ -44,6 +45,26 @@ const CAMPOS_UNICOS: { clave: keyof FiltrosVehiculo; columna: string }[] = [
   { clave: 'transmision', columna: 'transmision' },
 ]
 
+// Un vehículo con precio_usd NULL ("Consultar precio") nunca se oculta por el
+// filtro de rango: gte/lte puro excluiría los NULL, así que se agrega con un
+// OR explícito. Ver docs/DECISIONES.md.
+function aplicarRangoPrecio(consulta: Consulta, filtros: FiltrosVehiculo): Consulta {
+  if (filtros.precioMin == null && filtros.precioMax == null) return consulta
+  const rango: string[] = []
+  if (filtros.precioMin != null) rango.push(`precio_usd.gte.${filtros.precioMin}`)
+  if (filtros.precioMax != null) rango.push(`precio_usd.lte.${filtros.precioMax}`)
+  return consulta.or(`precio_usd.is.null,and(${rango.join(',')})`)
+}
+
+// Un segundo `.or()` en la misma consulta: postgrest-js agrega cada uno como
+// un parámetro `or` propio (no lo reemplaza), y PostgREST los combina con AND
+// entre sí y con el resto de los filtros — igual que si fueran dos `.eq()`
+// encadenados. `docs/DECISIONES.md`, 2026-09-16.
+function aplicarBusqueda(consulta: Consulta, filtros: FiltrosVehiculo): Consulta {
+  const termino = normalizarBusqueda(filtros.q)
+  return termino ? consulta.or(filtroBusquedaVehiculo(termino)) : consulta
+}
+
 function construirConsulta(filtros: FiltrosVehiculo) {
   let consulta: Consulta = baseConsulta()
 
@@ -59,15 +80,8 @@ function construirConsulta(filtros: FiltrosVehiculo) {
     if (valor != null) consulta = consulta.eq(columna, valor as string | number)
   }
 
-  // Un vehículo con precio_usd NULL ("Consultar precio") nunca se oculta por el
-  // filtro de rango: gte/lte puro excluiría los NULL, así que se agrega con un
-  // OR explícito. Ver docs/DECISIONES.md.
-  if (filtros.precioMin != null || filtros.precioMax != null) {
-    const rango: string[] = []
-    if (filtros.precioMin != null) rango.push(`precio_usd.gte.${filtros.precioMin}`)
-    if (filtros.precioMax != null) rango.push(`precio_usd.lte.${filtros.precioMax}`)
-    consulta = consulta.or(`precio_usd.is.null,and(${rango.join(',')})`)
-  }
+  consulta = aplicarRangoPrecio(consulta, filtros)
+  consulta = aplicarBusqueda(consulta, filtros)
 
   return consulta
 }
@@ -109,7 +123,7 @@ async function proyeccionFaceta() {
   const { data } = await supabasePublico
     .from('vehiculos')
     .select(
-      'origen, marca, anio, carroceria, combustible, transmision, dano_principal, codigo_titulo, enciende_y_anda, tiene_llave',
+      'origen, titulo, marca, modelo, anio, carroceria, combustible, transmision, dano_principal, codigo_titulo, enciende_y_anda, tiene_llave',
     )
   return data ?? []
 }

@@ -21,6 +21,10 @@ export type FiltrosVehiculo = {
   transmision?: string | null
   precioMin?: number | null
   precioMax?: number | null
+  /** Filtra por título, marca o modelo. Pasa por `normalizarBusqueda()`
+   * antes de construir la consulta — una cadena vacía o de solo espacios no
+   * filtra nada, igual que si no hubiera llegado. */
+  q?: string | null
 }
 
 export type OpcionesFiltro = {

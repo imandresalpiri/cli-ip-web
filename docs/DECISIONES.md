@@ -2015,3 +2015,66 @@ tocar.
 revisión de oficina — sumar cualquiera de los tres es editar esa constante. Cualquier futura sesión
 que toque `BadgeCondicion` o el patrón `etiqueta` + color debería grepear `etiqueta.*text-\(--`
 primero, no solo `etiqueta.*text-\[color`, que es lo que ya advertía la entrada de 2026-09-10.
+
+## 2026-09-16 — El buscador escapa el valor para PostgREST en vez de sanearlo, y los conteos de faceta suman título y modelo
+
+**Contexto:** el catálogo suma un campo de búsqueda de texto libre sobre `titulo`, `marca` y
+`modelo`, con un solo `.or()` de `ilike` (medido en la entrada anterior de este mismo día: 1,26 ms
+al volumen real, sin necesitar el índice trigram del CRM, que además es inusable desde PostgREST
+por estar sobre una expresión con `f_unaccent`). Dos problemas reales antes de escribir la consulta.
+
+**Decisión 1 — escapar, no sanear.** El valor que tipea el visitante entra crudo en la sintaxis
+`or=(columna.operador.valor,...)` de PostgREST: una coma abre una condición nueva, un punto se
+confunde con el separador `columna.operador.valor`, y un paréntesis abre o cierra un grupo. En vez
+de despojar esos caracteres del término de búsqueda (lo que le cambiaría el significado a quien
+busca «Corolla, 2019» o «modelo (importado)»), `entities/vehiculo/busqueda.ts` envuelve **siempre**
+el valor en comillas dobles y escapa `\` y `"` adentro — la gramática de escape que la propia
+documentación de PostgREST define para esto. Se envuelve siempre, no solo cuando aparece un
+caracter especial: es más simple de razonar y un término común como `corolla` da exactamente el
+mismo resultado envuelto o no.
+**Alternativas:** stripear `,`, `.`, `(`, `)` y `'` del término — descartada, cambia lo que la
+persona buscó sin avisarle. Codificar el valor con `encodeURIComponent` antes de mandarlo —
+descartada, resuelve el URL-encoding de la petición HTTP (que `fetch`/postgrest-js ya hacen solos)
+y no toca el problema real, que es la sintaxis interna de `or=(...)` una vez decodificada.
+**Consecuencia:** `titulo.ilike."%a,b%"` es una condición válida y única, sin importar qué ponga el
+visitante entre las comillas — verificado con test para coma, paréntesis, punto y comilla doble
+(`entities/vehiculo/busqueda.test.ts`). `ilike` sigue sin ignorar acentos (`Camión` no aparece al
+buscar `Camion`): es una limitación conocida de Postgres, no de este código, y no se corrige acá —
+arreglarla exigiría `unaccent()` en la vista, que es una migración de `../ip` fuera de esta tarea.
+
+**Decisión 2 — el conteo de cada faceta también filtra por `q`.** `contadoresFaceta()` calcula sus
+números sobre `proyeccionFaceta()`, una proyección aparte de columnas que no traía `titulo` ni
+`modelo` porque ninguna faceta del panel los necesitaba hasta hoy. Sin ellos, activar una búsqueda
+dejaría los contadores del panel calculados sobre el inventario completo — mostrando, por ejemplo,
+«Toyota (12)» cuando la búsqueda ya bajó el total a 3. Se agregan `titulo` y `modelo` a esa
+proyección (`infra/repositorios/vehiculos.ts`) y a `FilaFaceta`/`mapearFilaFaceta`, y
+`calcularContadoresFaceta()` filtra cada fila con `coincideBusqueda()` — la misma función de
+`entities/vehiculo/busqueda.ts`, evaluada en memoria con `.includes()` en vez de `ilike` en SQL,
+pero exactamente el mismo criterio (substring, sin distinguir mayúsculas, sin ignorar acentos): las
+dos superficies tienen que estar de acuerdo en qué es "coincidir", o los conteos y los resultados se
+contradicen por una razón distinta a la que este cambio arregla.
+**Alternativas:** no tocar la proyección y dejar que el panel muestre conteos sin `q` aplicado —
+descartada, es exactamente la contradicción que el prompt pidió resolver: un conteo nunca promete un
+resultado que el filtro aplicado no va a devolver. Recalcular los conteos con una consulta a la base
+en vez de en memoria — descartada, `contadoresFaceta()` ya trae toda la proyección de una sola vez
+por diseño (`docs/ESTADO.md`) y bifurcar ese camino solo para `q` duplica el patrón sin necesidad.
+**Consecuencia:** `proyeccionFaceta()` trae dos columnas más por fila del inventario completo —
+costo despreciable frente al resto de la proyección, y sigue siendo una sola lectura cacheada
+(`'use cache'`, `cacheTag('catalogo')`). `q` nunca aparece como una faceta del panel (no tiene
+casillas que contar): participa del cálculo de cada faceta existente como un filtro más, igual que
+ya hacían `enciendeYAnda`/`tieneLlave`, nunca como el `excluir` de ninguna.
+
+**`vistaEfectiva()` se muda de `app/vehiculos/page.tsx` a `app/_composicion/vista-catalogo.ts`,** y
+el interruptor Tabla/Rejilla/Lista (antes una función local `VistaResultados` en la misma página) a
+`app/_composicion/vista-resultados.tsx` — los dos ahora tienen dos consumidores (`/vehiculos` y
+`/a/[handle]`). Ninguno podía mudarse a `shared/` (que solo puede importar `shared/`, y los dos
+dependen de tipos de `features/catalogo/esquemas/filtros.ts`) ni a `features/`/`secciones/` (el
+interruptor necesita `TablaVehiculos`/`CasillaComparar`, de `features/`, **y**
+`RejillaVehiculos`/`ListaVehiculos`, de `secciones/` — ninguna de las dos capas puede importar a la
+otra, así que solo `app/`, la raíz de composición, puede armar los dos). `VistaResultados` gana
+`conComparador?: boolean` (default `false`): arma la fábrica de `CasillaComparar` una sola vez y se
+la pasa a `TablaVehiculos`/`RejillaVehiculos` solo cuando `/vehiculos` la pide — `/a/[handle]` no
+pasa nada y las dos vistas se renderizan sin casilla, tal como pedía el prompt.
+**Consecuencia:** `tabla-vehiculos.tsx` deja de importar `CasillaComparar` directamente y pasa a
+recibir la misma fábrica opcional que ya usaba `RejillaVehiculos` — mismo contrato en las dos vistas,
+y la columna/celda de comparar desaparece del todo (no solo se vacía) cuando nadie la pasa.
