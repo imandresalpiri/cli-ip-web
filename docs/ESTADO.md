@@ -6,6 +6,62 @@
 
 **Última actualización:** 2026-09-16
 
+**La suite de Playwright cubre el inventario rediseñado, y el rediseño del catálogo queda cerrado:
+no falta nada de `docs/PLAN.md` en esa fase.** Las cinco piezas de las últimas sesiones —tarjeta de
+precio de dos niveles y color por origen, Lista/Tabla como variantes de densidad, filtro de precio
+renombrado con «incluir sin precio», buscador de texto, y las tres vistas en `/a/[handle]`— ya
+estaban en `src/`; lo que faltaba era que `e2e/` las ejercitara de verdad. Esta sesión no tocó
+`src/` salvo el bug real que encontró un test, anotado más abajo.
+
+- **`e2e/recorrido-catalogo.spec.ts` (nuevo)** cubre, en los dos proyectos de Playwright (escritorio
+  y móvil): el buscador (no navega hasta enviar, sobrevive a recargar, convive con una faceta en la
+  URL y en los chips, resetea a la página 1 al buscar desde la 3, una coma y un paréntesis no rompen
+  la consulta, sin resultados cae en el vacío con «Buscalo por mí»); las tres vistas de
+  `/a/[handle]` (se alcanzan desde el selector, ninguna muestra casilla de comparar ni bandeja — a
+  diferencia de la Tabla de `/vehiculos`, que sí); la faceta «Puesto en Bolivia (USD)» (el nombre, y
+  que la casilla «Incluir lotes sin precio publicado» aparece recién con un rango puesto); y que la
+  franja «¿Qué incluye puesto en Bolivia?» está solo al pie de `/vehiculos`, nunca en `/a/[handle]`
+  ni en home. `Toyota` es el término de búsqueda de todos estos casos porque es real: varios lotes
+  `usa` publicados de la base local lo llevan en el título, confirmado antes de escribir el spec.
+- **`e2e/ayudas-panel-filtros.ts` (nuevo):** `panelFiltros`/`faceta`/`cerrarPanelSiEsDrawer` se mudan
+  acá desde `recorrido-asesor.spec.ts` para que el spec nuevo los reuse sin duplicarlos —
+  `recorrido-asesor.spec.ts` hubiera pasado las 300 líneas del proyecto sumando ahí las cuatro cosas
+  nuevas en vez de a un archivo propio.
+- **Dos casos quedan escritos pero saltados, a propósito, con la misma decisión para los dos:**
+  «destildar "incluir sin precio" saca el lote sin precio de los resultados» y «un lote sin
+  `precio_usd` muestra "Consultar precio"». Hoy, tras un `supabase db reset` local, los 26 lotes
+  publicados (8 usa, 4 china, 14 oficina) tienen `precio_usd` no nulo — confirmado contra la base
+  local, no solo contra la nota ya existente sobre los 8 de usa. **Decisión:** no se siembra un lote
+  sin precio para forzar el caso — tocaría el seed del CRM, otro repositorio, fuera de esta tarea,
+  aunque exista el precedente de haberlo hecho ahí para el sexto/séptimo código del portal. Queda
+  anotado en `docs/PENDIENTES-CRM.md` y los dos tests se saltan solos con un mensaje explícito,
+  mismo criterio que el asesor sin whatsapp de `recorrido-asesor.spec.ts` — no es un fallo
+  silencioso. La lógica de «Consultar precio» ya tenía test de componente (`shared/precio.test.ts`,
+  `shared/ui/tarjeta-vehiculo.test.tsx`) que sí simulan `precioUsd: null`.
+- **Bug real encontrado y corregido en el test, no en `src/`:** `recorrido-contacto.spec.ts`
+  («cerrar con Escape y volver») fallaba de forma reproducible (no un flake) desde que la cabecera
+  plegó su menú móvil en un `<dialog aria-label="Menú">` propio (sesión anterior, «La cabecera se
+  pliega en un drawer lateral»). Ese `<dialog>` vive siempre en el DOM, cerrado, a cualquier ancho —
+  `document.querySelector('dialog')` sin filtro agarraba ese primero (aparece antes en el documento,
+  en la cabecera) en vez del de confirmación abierto, y leía como "fuga de foco" un foco que en
+  realidad estaba bien atrapado. La trampa de foco real nunca estuvo rota. Corregido a
+  `document.querySelector('dialog[open]')`.
+- **Verificado contra un build real** (`pnpm test:e2e`, que corre `next build && next start -p
+3001`, `ss -ltnp | grep 3001` limpio antes y después): 21 casos nuevos en `recorrido-catalogo.spec.ts`
+  en verde en los dos proyectos, 4 saltados con su razón (los dos de arriba, ×2 proyectos);
+  `recorrido-asesor.spec.ts` y `recorrido-contacto.spec.ts` en verde en los dos proyectos tras el
+  fix; el resto de `e2e/` en verde también (los tres specs de portal que exigen `SUPABASE_DB_URL`
+  fallan en este entorno de shell por no tenerla seteada — no relacionado con este cambio, y
+  `docs/PLAN.md` prohíbe tocar esos cinco specs). `pnpm lint && typecheck && test (365 tests, sin
+tests nuevos — no se tocó `src/`) && presupuesto` en verde; `/vehiculos` sigue en 76 KB de JS,
+  `/a/[handle]` en 73 KB, sin cambio (`e2e/` no cuenta para el presupuesto).
+- **Revisión de notas viejas pedida al cerrar esta fase:** ninguna quedó falsa. El comparador de
+  Rejilla, el default de vista por dispositivo y el copy de «Ver resultados» sin conteo ya estaban
+  corregidos en sesiones anteriores (entradas correspondientes más abajo) y siguen siendo ciertos.
+- **Dónde para:** no se tocaron los cinco specs del portal, ni `playwright.config.ts` (sin
+  `testIgnore` nuevo), ni ninguna ruta de `src/` fuera del fix puntual de arriba — que es `e2e/`, no
+  `src/`. No se empezó ninguna fase nueva de `docs/PLAN.md`.
+
 **Lista y Tabla dejan de tener su propio diseño de precio y de origen: ahora son variantes de
 densidad de la jerarquía de la tarjeta, y `/vehiculos` gana la franja «¿Qué incluye puesto en
 Bolivia?» al pie, esta sesión.**

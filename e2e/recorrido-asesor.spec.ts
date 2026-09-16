@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { cerrarPanelSiEsDrawer, faceta, panelFiltros } from './ayudas-panel-filtros'
 
 // El recorrido de asesores (docs/PLAN.md, fase 2): /asesores → abrir un perfil
 // → filtrar su inventario → contactar directo a esa persona → terminar en la
@@ -13,8 +14,11 @@ import { expect, type Locator, type Page, test } from '@playwright/test'
 // pero nunca llegó a ejercitarlo, y el panel de filtros se reescribió entero
 // (estado pendiente + «Ver resultados», drawer en móvil) sin que ningún spec
 // quedara al día. `/a/[handle]` y `/vehiculos` comparten el mismo componente
-// de filtros (`design/direccion-de-arte.md`), así que el helper
-// `panelFiltros` de abajo sirve para las dos rutas.
+// de filtros (`design/direccion-de-arte.md`), así que los helpers de
+// `e2e/ayudas-panel-filtros.ts` (`panelFiltros`, `faceta`,
+// `cerrarPanelSiEsDrawer`) sirven para las dos rutas — y para
+// `e2e/recorrido-catalogo.spec.ts`, que suma el buscador, las vistas de
+// `/a/[handle]`, la faceta de precio y la franja de transparencia.
 //
 // Necesita al menos un asesor publicado con `public_whatsapp` en
 // `web.asesores` — mismo requisito de datos que
@@ -25,46 +29,6 @@ import { expect, type Locator, type Page, test } from '@playwright/test'
 // viejo en el puerto 3001 (`ss -ltnp | grep 3001`).
 
 const COPY_NO_DISPONIBLE = 'Este perfil no está disponible'
-
-// El panel de filtros es el mismo `<form aria-label="Filtrar catálogo">` en
-// escritorio (siempre visible, pegajoso) y en móvil (adentro de un
-// `<dialog>` que abre el botón «Filtros», `md:hidden`) — nunca los dos a la
-// vez, el servidor elige uno según `shared/dispositivo.ts`. Abrir el drawer
-// solo si el botón está ahí deja un solo helper que sirve para las dos
-// vistas, sin condicionar el test por el nombre del proyecto de Playwright.
-async function panelFiltros(page: Page) {
-  const botonFiltros = page.getByRole('button', { name: 'Filtros' })
-  const panelDirecto = page.getByRole('form', { name: 'Filtrar catálogo' })
-  // `isVisible()` no reintenta — a diferencia de un `expect(...).toBeVisible()`,
-  // resuelve con el DOM de ese instante. Sin esperar antes a que uno de los
-  // dos aparezca, un chequeo disparado mientras el panel todavía está
-  // streameando (PPR) puede leer "ninguno de los dos está" y concluir mal
-  // que estamos en escritorio.
-  await expect(botonFiltros.or(panelDirecto)).toBeVisible()
-  if (await botonFiltros.isVisible()) await botonFiltros.click()
-  return panelDirecto
-}
-
-// Cada faceta es un `<details>`/`<summary>` nativo (design/direccion-de-arte.md,
-// `/vehiculos`) — confirmado contra un snapshot real de Playwright, el
-// `<summary>` no propaga su texto al nombre accesible del `<details>` (el
-// `<details>` llega sin nombre al árbol de accesibilidad; el `<summary>` es
-// un nodo aparte), así que `getByRole('group', { name: … })` nunca matchea.
-// Se ubica por el texto del bloque entero en vez de por rol+nombre.
-function faceta(scope: Locator, etiqueta: string): Locator {
-  return scope.locator('details').filter({ hasText: etiqueta }).first()
-}
-
-// `panelFiltros` deja el drawer abierto en móvil (para poder mirar adentro).
-// Cuando el test sigue interactuando con algo fuera del panel, hace falta
-// cerrarlo primero: el `<dialog>` modal tapa el resto de la página y
-// cualquier click ahí queda interceptado por su propio fondo.
-async function cerrarPanelSiEsDrawer(page: Page) {
-  const botonCerrar = page
-    .getByRole('dialog', { name: 'Filtrar catálogo' })
-    .getByRole('button', { name: 'Cerrar' })
-  if (await botonCerrar.isVisible().catch(() => false)) await botonCerrar.click()
-}
 
 test('un visitante abre un perfil desde /asesores, filtra el inventario, contacta directo y el filtro sobrevive a recargar', async ({
   page,

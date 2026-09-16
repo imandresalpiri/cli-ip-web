@@ -65,6 +65,19 @@ select cron.schedule('web-expirar', '*/5 * * * *',
 > con `public_whatsapp` en `NULL` (o sin tocarlo) resuelve esto. Mientras no exista, ese caso del
 > spec se salta solo con un mensaje explícito — no es un fallo silencioso.
 
+> **Falta un fixture en el seed local para ejercitar «Consultar precio» y la casilla «Incluir
+> lotes sin precio publicado» de punta a punta.** Hoy, tras un `supabase db reset` local, los 26
+> lotes publicados del catálogo (8 `usa`, 4 `china`, 14 `oficina`) tienen `precio_usd` no nulo —
+> confirmado contra la base local, 2026-09-16 (`web.vehiculos`, `precio_usd=is.null` → cero filas).
+> `elimportador-web/e2e/recorrido-catalogo.spec.ts` necesita al menos un lote publicado con
+> `precio_usd` en `NULL` para probar dos cosas de punta a punta: que la tarjeta muestra «Consultar
+> precio» (no `$0` ni un guion) y que destildar «Incluir lotes sin precio publicado» de verdad saca
+> ese lote de los resultados. Mientras no exista, los dos casos se saltan solos con un mensaje
+> explícito — no es un fallo silencioso. La cobertura de que «Consultar precio» se calcula y se
+> pinta bien ya existe a nivel de componente (`shared/precio.test.ts`,
+> `shared/ui/tarjeta-vehiculo.test.tsx`), que sí simulan `precioUsd: null`; lo que falta es el dato
+> real para la vuelta completa por HTTP.
+
 > **`/api/revalidar` ya no depende de un webhook de Supabase configurado a mano.** El aviso lo manda
 > un trigger propio del CRM (`public.notify_web_content_revalidate()`, `FOR EACH STATEMENT`, con
 > `EXCEPTION WHEN OTHERS` para no abortar la escritura que lo disparó) sobre `web_settings`,
