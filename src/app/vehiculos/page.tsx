@@ -113,9 +113,11 @@ async function ControlesCatalogo({ searchParams }: Props) {
   const estado = { ...estadoBruto, vista: await vistaEfectiva(estadoBruto.vista) }
   return (
     <div className="flex flex-col gap-3">
-      <BuscadorCatalogo />
       <ChipsFiltroActivo estado={estado} basePath={RUTA} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-40 flex-1">
+          <BuscadorCatalogo />
+        </div>
         <SelectorOrden estado={estado} basePath={RUTA} />
         <SelectorVista estado={estado} basePath={RUTA} />
       </div>

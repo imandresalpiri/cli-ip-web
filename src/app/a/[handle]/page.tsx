@@ -118,9 +118,11 @@ async function ControlesInventario({
   const rutaOrigen = `/a/${handle}`
   return (
     <div className="flex flex-col gap-3">
-      <BuscadorCatalogo />
       <ChipsFiltroActivo estado={estado} basePath={rutaOrigen} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-40 flex-1">
+          <BuscadorCatalogo />
+        </div>
         <SelectorOrden estado={estado} basePath={rutaOrigen} />
         <SelectorVista estado={estado} basePath={rutaOrigen} />
       </div>

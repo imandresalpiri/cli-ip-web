@@ -52,8 +52,10 @@ export function CampoCasillas({
               disabled={contador === 0}
               onChange={() => alternar(valor)}
             />
-            {formatearEtiqueta ? formatearEtiqueta(valor) : valor}
-            <span className="text-(--tenue)">({contador})</span>
+            <span className="min-w-0 flex-1 wrap-break-word">
+              {formatearEtiqueta ? formatearEtiqueta(valor) : valor}
+            </span>
+            <span className="text-(--tenue) shrink-0">({contador})</span>
           </label>
         ))}
       </div>

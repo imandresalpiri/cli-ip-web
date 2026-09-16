@@ -2178,3 +2178,30 @@ las dos `<td>` de `CeldasCondicionUsa` (`tabla-vehiculos.tsx`), donde SÍ es seg
 vive en un contenedor angosto sin scroll horizontal, tiene el mismo riesgo — el `whitespace-nowrap`
 no es una propiedad del componente, es una decisión de cada lugar que lo usa según si puede
 absorber el overflow o no.
+
+## 2026-09-16 — El panel de filtros pasa a ancho fijo, y la Tabla pierde la columna «Ubicación»
+
+**Contexto:** a 1440px el panel declaraba `flex-[1_1_250px]` (base 250px, pero con `flex-grow: 1`)
+y terminaba ocupando 617.8px de 1440 — le ganaba el reparto a los resultados, que quedaban en
+687.8px. La Tabla, con trece columnas sin presupuesto explícito, forzaba `min-width: 1320px` y
+«Puesto en Bolivia» quedaba siempre fuera de pantalla sin scrollear, incluso en escritorio grande.
+Medido con Playwright antes de tocar nada.
+**Decisión:** panel a ancho fijo de 270px (`w-67.5 shrink-0`, sin `flex-grow`). Presupuesto
+explícito de columnas para la Tabla (nueve en vez de trece, `table-fixed` + `<colgroup>`), con una
+regla dura: «Puesto en Bolivia» nunca se sacrifica. Año y Km se funden en la ficha bajo el título
+(pierden columna y flecha de orden propia); Daño y Código de título se funden en «Condición»; R&A y
+Llave se funden en una celda. **Ubicación se elimina de la Tabla** — no se funde, se saca — porque
+«Puesto en Bolivia» ya incluye flete, aduana y póliza sin importar el estado de origen del lote, así
+que ese dato no cambia la decisión de compra a esta densidad, y porque la vista Lista tampoco lo
+muestra hoy (la Tabla quedaba como la única vista con esa asimetría).
+**Alternativas:** fundir Ubicación en otra celda (por ejemplo, junto a «Cierra») — descartado, son
+dos datos sin relación semántica y combinarlos hubiera sido forzado. Mantener las trece columnas y
+aceptar que la Tabla siempre scrollee en escritorio — es exactamente lo que el prompt pedía evitar,
+y con `min-width: 1320px` tampoco resolvía el problema real (el panel elástico).
+**Consecuencia:** Ubicación sigue disponible en la ficha del vehículo y en la tarjeta de Rejilla; si
+el dueño la pide de vuelta en la Tabla, es sumar una columna al presupuesto ya documentado en
+`design/direccion-de-arte.md`, no reabrir el diseño. Ordenar por Año, Km o «Recién publicados» ya no
+tiene encabezado de columna con flecha — solo el `<summary>` de `SelectorOrden`, que además dejó de
+ser una lista de seis enlaces en línea (no cabía junto al buscador y el selector de vista en una
+sola fila) y pasó a `<details>`/`<summary>` nativo, mismo patrón que cada faceta del panel, cero
+`'use client'` nuevo.

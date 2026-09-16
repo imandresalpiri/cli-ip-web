@@ -6,6 +6,55 @@
 
 **Última actualización:** 2026-09-16
 
+**`/vehiculos` y `/a/[handle]` ya no desbordan a 1440/1280px: el panel de filtros tenía ancho
+elástico, no fijo, y le ganaba el reparto a los resultados.** Medido con Playwright antes de tocar
+nada (pedido explícito del prompt): a 1440px el panel medía 617.8px de 1440 (declaraba
+`flex-[1_1_250px]`, no una base fija), los resultados quedaban en 687.8px, la tabla forzaba
+`scrollWidth` de 1320px contra un `clientWidth` de 686px, y «Puesto en Bolivia» quedaba a 633px
+fuera de pantalla siempre — no solo en móvil.
+
+- **Panel de filtros a ancho fijo de 270px** (`w-67.5 shrink-0`, `filtros-catalogo.tsx`), ya no
+  elástico. Las etiquetas largas de faceta ahora envuelven dentro de los 270px en vez de ensanchar
+  la columna (`campos-filtro.tsx`, un `<span>` con `min-w-0` alrededor del texto de cada opción).
+- **Una sola barra de controles**: buscador, orden y vista en la misma fila desde 768px
+  (`app/vehiculos/page.tsx`, `app/a/[handle]/page.tsx`). El orden pasa de ser una lista de seis
+  enlaces en línea (no cabía) a un `<details>`/`<summary>` nativo (`selector-orden.tsx`) — mismo
+  patrón que cada faceta del panel, cero `'use client'` nuevo, el `<summary>` muestra el criterio
+  activo. Se le subió el `z-index` al desplegable (`z-20`) porque el `thead` pegajoso de la Tabla
+  (`z-10`) le tapaba la primera fila.
+- **Presupuesto de columnas de la Tabla**, documentado en `design/direccion-de-arte.md` antes de
+  escribirse: nueve columnas en vez de trece, con `table-fixed` y un `<colgroup>` de anchos
+  explícitos (`ColgroupTabla`, `tabla-vehiculos-encabezado.tsx`) en vez de dejar que el contenido
+  decida. Año y Km se funden en una línea de ficha bajo el título (pierden su columna y su flecha de
+  orden propia — se ordena igual, solo que desde el `<summary>` de arriba); Daño y Código de título
+  se funden en «Condición»; R&A y Llave se funden en una celda con los dos badges declarativos uno
+  debajo del otro. Ubicación pierde su columna en esta vista únicamente (sigue en la ficha y en la
+  tarjeta de Rejilla) — «Puesto en Bolivia» ya la compensa en el precio final, y esto alinea a la
+  Tabla con la vista Lista, que tampoco la muestra. La regla dura: «Puesto en Bolivia» nunca se
+  sacrifica, todo lo demás se funde o se recorta primero.
+  - **Encontrado midiendo, no adivinando**: los primeros anchos de columna (a ojo) desbordaban en la
+    práctica — el badge «✓ Enciende y anda» sin envolver mide 168px, no los ~110px estimados, y el
+    texto de daño más largo del inventario real (`Minor Dent/Scratches`) rompía a mitad de palabra
+    con `overflow-wrap: break-word` en una celda de 72px de contenido. La celda de R&A/Llave subió a
+    192px (sigue siendo menos que las dos columnas separadas de antes) y la de Daño/Título pasa a
+    truncar con `…` y `title` en vez de envolver — una columna de condición no necesita la misma
+    tolerancia a dos líneas que el título del vehículo.
+- **Verificado con Playwright contra `pnpm build && pnpm start`**, a 1440/1280/1024/390px en las dos
+  rutas: a 1440 y 1280, `scrollWidth === clientWidth` en `<html>`, «Puesto en Bolivia» visible sin
+  scrollear (874px de tabla contra 876px de resultados a 1280 — ajustado), panel en sus 270px, barra
+  de controles en una fila. A 1024, deliberado: los resultados quedan en ~640px y la tabla (mínimo
+  860px) se desplaza sola con su propio `overflow-x-auto`, sin overflow de página. A 390 con user
+  agent móvil real (Playwright con UA de escritorio no dispara `esDispositivoMovil()`, que es
+  heurística de servidor): drawer intacto, sin overflow de página, la barra de controles pasa a
+  varias filas como permite el diseño. `pnpm lint && typecheck && test (365, sin tests nuevos — no
+se tocó `entities/`ni`shared/precio.ts`) && presupuesto` en verde; `/vehiculos` se mantiene en
+  76 KB de JS, `/a/[handle]` sube de 73 a 74 KB (bytes de markup, cero JS nuevo). `pnpm test:e2e`:
+  73 pasan en escritorio y móvil (incluida toda `recorrido-catalogo.spec.ts`), los mismos tres specs
+  de portal que ya fallaban por falta de `SUPABASE_DB_URL` en este entorno siguen fallando por lo
+  mismo — no relacionado con este cambio. No se tocó `e2e/`.
+- **Dónde para:** no se rediseñó Lista ni Rejilla (el ancho fijo del panel no las rompió). No se
+  tocó `e2e/`. No se empezó ninguna fase nueva de `docs/PLAN.md`.
+
 **La suite de Playwright cubre el inventario rediseñado, y el rediseño del catálogo queda cerrado:
 no falta nada de `docs/PLAN.md` en esa fase.** Las cinco piezas de las últimas sesiones —tarjeta de
 precio de dos niveles y color por origen, Lista/Tabla como variantes de densidad, filtro de precio

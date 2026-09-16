@@ -25,7 +25,7 @@ export function FiltrosCatalogo({ opciones, contadores }: Props) {
     <form
       aria-label="Filtrar catálogo"
       onSubmit={aplicar}
-      className="dato md:sticky md:top-6 flex min-w-0 flex-[1_1_250px] flex-col gap-5 self-start rounded-(--radius-panel) border border-(--cota) bg-papel shadow-(--shadow-carta)"
+      className="dato md:sticky md:top-6 flex w-67.5 shrink-0 flex-col gap-5 self-start rounded-(--radius-panel) border border-(--cota) bg-papel shadow-(--shadow-carta)"
     >
       <div
         className="etiqueta flex items-center justify-between gap-3 rounded-t-(--radius-panel) px-4 py-3 text-papel"

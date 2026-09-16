@@ -43,29 +43,14 @@ function columnaPrecio(estado: EstadoUrlCatalogo, basePath: string): ColumnaOrde
   }
 }
 
-// Las cuatro columnas ordenables mapean a cinco de los seis `ORDENES_CATALOGO`
-// que ya existen (ver docs/DECISIONES.md): "Precio" alterna entre sus dos. El
-// sexto criterio, `recientes` ("Recién publicados"), ya no tiene un encabezado
-// de tabla propio desde que se retiró la columna "Lote" — sigue alcanzable
-// desde `SelectorOrden`, el `<select>` de orden que ya lista los seis.
+// Solo dos columnas propias quedan ordenables por encabezado desde el
+// presupuesto de columnas de `design/direccion-de-arte.md`: Año y Km
+// perdieron su columna (se funden en la ficha bajo el título) y con ella su
+// flecha — se ordenan igual, pero solo desde el `<summary>` de
+// `SelectorOrden`, mismo camino que ya tenía `recientes` desde que se retiró
+// "Lote" (docs/DECISIONES.md).
 export function columnasOrden(estado: EstadoUrlCatalogo, basePath: string) {
   return {
-    anio: columnaSimple({
-      estado,
-      basePath,
-      orden: 'anio',
-      etiqueta: 'Año',
-      direccion: 'descending',
-      flecha: '↓',
-    }),
-    km: columnaSimple({
-      estado,
-      basePath,
-      orden: 'km',
-      etiqueta: 'Km',
-      direccion: 'ascending',
-      flecha: '↑',
-    }),
     cierra: columnaSimple({
       estado,
       basePath,
@@ -89,6 +74,28 @@ function EncabezadoOrdenable({ columna }: { columna: ColumnaOrden }) {
   )
 }
 
+// `table-fixed` con anchos explícitos, no `auto`: con `auto` el contenido
+// decide (una etiqueta larga de faceta o un badge sin partir ensancha la
+// columna) y eso es justo lo que desbordaba la tabla a `min-width: 1320px`.
+// Presupuesto completo, decidido junto al ancho fijo del panel, en
+// `design/direccion-de-arte.md` (`/vehiculos`, «Tabla»). Vehículo es la única
+// columna sin ancho propio: en `table-fixed`, la columna sin `width` se queda
+// con lo que sobra del total.
+export function ColgroupTabla({ conComparador }: { conComparador: boolean }) {
+  return (
+    <colgroup>
+      {conComparador ? <col className="w-8" /> : null}
+      <col className="w-12" />
+      <col />
+      <col className="w-22" />
+      <col className="w-48" />
+      <col className="w-21" />
+      <col className="w-22" />
+      <col className="w-42" />
+    </colgroup>
+  )
+}
+
 export function EncabezadoTabla({
   columnas,
   conComparador,
@@ -100,35 +107,24 @@ export function EncabezadoTabla({
     <thead className="bg-noche-media text-papel/78 sticky top-0 z-10 text-[9.5px] uppercase tracking-[0.12em]">
       <tr>
         {conComparador ? (
-          <th scope="col" className="px-3 py-2">
+          <th scope="col" className="px-2 py-2">
             <span className="sr-only">Comparar</span>
           </th>
         ) : null}
-        <th scope="col" className="px-3 py-2 text-left font-normal">
+        <th scope="col" className="px-2 py-2 text-left font-normal">
           Foto
         </th>
         <th scope="col" className="px-3 py-2 text-left font-normal">
           Vehículo
         </th>
-        <EncabezadoOrdenable columna={columnas.anio} />
-        <EncabezadoOrdenable columna={columnas.km} />
-        <th scope="col" className="px-3 py-2 text-left font-normal">
-          Daño
+        <th scope="col" className="px-2 py-2 text-left font-normal">
+          Condición
         </th>
         <th scope="col" className="px-3 py-2 text-left font-normal">
-          Título
-        </th>
-        <th scope="col" className="px-3 py-2 text-left font-normal">
-          R&amp;A
-        </th>
-        <th scope="col" className="px-3 py-2 text-left font-normal">
-          Llave
-        </th>
-        <th scope="col" className="px-3 py-2 text-left font-normal">
-          Ubicación
+          R&amp;A / Llave
         </th>
         <EncabezadoOrdenable columna={columnas.cierra} />
-        <th scope="col" className="px-3 py-2 text-right font-normal">
+        <th scope="col" className="px-2 py-2 text-right font-normal">
           Valor en origen
         </th>
         <EncabezadoOrdenable columna={columnas.precio} />

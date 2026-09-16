@@ -349,22 +349,61 @@ URL, el default depende del dispositivo — `rejilla` en móvil, `tabla` en escr
 (`shared/dispositivo.ts`, heurística de `user-agent`) — pero un `?vista=` explícito manda siempre,
 en cualquier pantalla: la tabla sigue existiendo en el teléfono para quien la pida.
 
-- **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. Trece columnas (doce sin
-  la casilla de comparar, que es opcional): Foto (70×48), Vehículo (+ origen en mono), **Año**, **Km**
-  (alineada a la derecha), Daño, Título (badge aviso), R&A y Llave — los dos badges de condición
-  declarativos de la tarjeta (`✓ Enciende y anda`/`✕ No enciende`, `✓ Con llave`/`✕ Sin llave`; en
-  China y oficina, donde son estructuralmente `null`, las dos celdas se funden en una con `colSpan`
-  y muestran el `ChipEstadoOrigen` de la tarjeta («0 km» / «Disponible») en vez de dos guiones — los
-  campos NULL de un origen que no aplica no se rellenan con «—», `.claude/rules/superficie-publica.md`
-  ya lo resolvió para la ficha y ahora también para la tabla) —, Ubicación, **Cierra** (rojo con
-  punto si cierra hoy), **Valor en origen** (el nivel de referencia de la tarjeta, mono chico en
-  `--tenue`, vacío cuando no hay dato) y **Puesto en Bolivia** (derecha, Archivo 700 a `--paso-1` —
-  el ancla de la tarjeta, visualmente por delante de «Valor en origen», que es la que hoy pesaba
-  igual sin ser la que importa). Las cuatro en negrita son ordenables (`recientes`, el sexto criterio
-  de orden, solo se elige desde el `<select>` de arriba — sin columna propia desde que se retiró
-  «Lote», ver `docs/DECISIONES.md`). Fila de 66px como piso — crece si «Puesto en Bolivia» trae
-  `precioNota`, las tablas no recortan una fila más alta que su `height` —, hover `#F6F9FC`, scroll
-  horizontal a `min-width: 1320px` — la tabla no se desarma en móvil, se desplaza.
+- **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. **Presupuesto explícito
+  de columnas**, decidido junto con el ancho fijo del panel (arriba): con el panel en 270px, los
+  resultados quedan en ~1035px a 1440px y ~875px a 1280px — las trece columnas de antes (doce sin
+  comparar) no entraban ahí ni cerca; la tabla se desbordaba a `min-width: 1320px` y «Puesto en
+  Bolivia» quedaba fuera de pantalla siempre, no solo en móvil. **Regla que no se negocia: «Puesto
+  en Bolivia» es la columna que nunca se sacrifica** — todo lo demás se funde o se recorta antes que
+  tocarla. Nueve columnas (ocho sin comparar, que sigue opcional), con `table-fixed` y un `<colgroup>`
+  de anchos explícitos en vez de dejar que el contenido decida:
+
+  1. Comparar (32px, opcional).
+  2. Foto (48px; miniatura de 32×24 — se achica desde los 70×48 de antes, pero no desaparece).
+  3. **Vehículo** (el resto del ancho, es la única columna elástica): título + origen en mono, igual
+     que antes, más una línea nueva de ficha en mono `--tenue` que funde **Año** y **Km** — las dos
+     tenían columna propia y encabezado ordenable; ahora se ordena por ellas solo desde el `<summary>`
+     de orden de arriba, mismo camino que ya tenía `recientes` desde que se retiró «Lote» (ver
+     `docs/DECISIONES.md`). El título usa `line-clamp-2`: nunca una tercera línea — antes, sin este
+     límite ni la columna angosta, una fila podía llegar a ~150px de alto y arruinaba la densidad,
+     que es la única razón de ser de esta vista.
+  4. **Condición** (88px): funde Daño y Título (badge aviso), uno debajo del otro. El daño trunca a
+     una línea con `…` y `title` con el texto completo — a este ancho, dejarlo envolver partía
+     palabras («Minor Dent/Scratches» rompía en «Scr»/«atches») o se salía de la celda y pisaba la
+     columna vecina; una columna de condición no necesita la misma tolerancia a dos líneas que el
+     título del vehículo.
+  5. **R&A / Llave** (192px): los dos badges declarativos de la tarjeta (`✓ Enciende y anda`/
+     `✕ No enciende`, `✓ Con llave`/`✕ Sin llave`), uno debajo del otro en la misma celda en vez de
+     una columna cada uno — siguen con `whitespace-nowrap`, la columna es lo bastante ancha para el
+     más largo de los dos sin partir palabra (`docs/ESTADO.md` ya documentó por qué esto no puede
+     resolverse envolviendo el texto: «✓ Enciende y anda» mide 168px sin envolver, de ahí el ancho).
+     En China y oficina, donde son estructuralmente `null`, la celda entera muestra el
+     `ChipEstadoOrigen` de la tarjeta («0 km» / «Disponible») en vez de dos guiones — ya no hace
+     falta `colSpan`: es una columna, no dos.
+  6. **Cierra** (84px, ordenable): rojo con punto si cierra hoy.
+  7. **Valor en origen** (88px): el nivel de referencia de la tarjeta, mono chico en `--tenue`,
+     vacío cuando no hay dato.
+  8. **Puesto en Bolivia** (168px, ordenable, derecha): Archivo 700 a `--paso-1` — el ancla de la
+     tarjeta, visualmente por delante de «Valor en origen».
+
+  **Ubicación deja de tener columna propia en esta vista** — es la única columna que se elimina en
+  vez de fundirse. «Puesto en Bolivia» ya incluye flete, aduana y póliza sin importar el estado de
+  origen, así que no cambia la decisión de compra a esta densidad; sigue visible en la ficha del
+  vehículo y en la tarjeta de Rejilla, y la vista Lista tampoco la muestra hoy — esto la alinea con
+  Lista en vez de ser la única vista con ese dato. Si el dueño la pide de vuelta, es una columna más
+  del presupuesto, no una regla rota.
+
+  Solo dos columnas ordenables ahora (Cierra, Puesto en Bolivia) más las cuatro sin columna propia
+  (Año, Km, Precio ascendente/descendente comparten el mismo criterio de Puesto en Bolivia,
+  Recientes) alcanzables desde el `<summary>` de orden. Fila de 66px como piso — crece si «Puesto en
+  Bolivia» trae `precioNota`, las tablas no recortan una fila más alta que su `height` —, hover
+  `#F6F9FC`. La suma de columnas fijas más un mínimo razonable para Vehículo pide 860px
+  (`min-width` de la tabla) — cabe justo en los ~875px de resultados a 1280px, con margen en los
+  ~1035px a 1440px. La tabla sigue con su propio scroll horizontal (`overflow-x-auto` en el
+  contenedor) como red de seguridad bajo 1280px: a 1024px los resultados quedan en ~640px, menos que
+  esos 860px, y la tabla se desplaza sola — deliberado, sin romper el scroll de la página; a
+  1440/1280px no hace falta.
+
 - **Rejilla** — la tarjeta de lote de arriba, a `minmax(258px,1fr)`, más la casilla de comparar junto al
   título: mismo enlace estirado que la tabla (`after:absolute after:inset-0` en el título, la
   casilla hermana con `z-10`, nunca anidada dentro del enlace — `<a>` dentro de `<a>` es HTML
@@ -400,8 +439,12 @@ una línea en `--sobre-tinta`, separada por el mismo borde de 1px al 18 % que lo
 estimado. El asesor confirma el monto final antes de ofertar» — sin signo de exclamación. Server
 Component puro, sin JS.
 
-**Desde 768px** (`md:`): panel de filtros lateral, pegajoso a 24px, `flex: 1 1 250px`, con el cuerpo
-colapsable como un todo. Cabecera en `--color-noche-media` con «Filtros», «LIMPIAR» y un tercer
+**Desde 768px** (`md:`): panel de filtros lateral, pegajoso a 24px, **ancho fijo de 270px
+(`w-67.5 shrink-0`), no elástico** — antes tenía `flex: 1 1 250px` y le ganaba el reparto a los
+resultados (a 1440px llegaba a ocupar ~620px de los ~1340 disponibles, dejando la tabla sin sitio y
+forzando scroll horizontal de página). Una etiqueta de faceta larga corta o envuelve dentro de esos
+270px, nunca ensancha la columna. El cuerpo es colapsable como un todo. Cabecera en
+`--color-noche-media` con «Filtros», «LIMPIAR» y un tercer
 control de texto —
 «CONTRAER»/«MOSTRAR», mismo tratamiento tipográfico que «LIMPIAR» — que oculta o muestra el resto
 del panel sin desmontarlo (así una faceta que el visitante cerró a mano no se reabre sola al volver
@@ -458,10 +501,20 @@ cualquier otro chip, con su propia forma de quitarlo.
 **Chips de filtro activo** sobre los resultados: píldora en `#E8F1F8` con borde `--cota` y una
 `×` en círculo de tinta. Cada uno quita su filtro; «QUITAR TODOS» en rojo los quita todos.
 
-**Orden y paginación**: `select` de seis criterios arriba a la derecha junto al selector de vista;
-abajo, «1–12 de 148 lotes» y paginación numérica con la actual en tinta sólida. Los dos criterios de
+**Una sola barra de controles**, no tres filas apiladas: buscador (se estira, `flex-1`), orden y
+selector de vista en la misma fila desde 768px — bajo ese ancho, dos filas (buscador arriba,
+orden + vista abajo). Los chips de filtro activo van arriba de esta barra, como ya estaban.
+
+**Orden**: seis criterios, pero ya no una lista de enlaces en línea — «Puesto en Bolivia: mayor a
+menor» no cabe junto a los otros cinco en una fila de escritorio, y menos compartiendo fila con el
+buscador. Es un `<details>`/`<summary>` nativo, mismo patrón que cada faceta del panel: el
+`<summary>` muestra el criterio activo («Ordenar: Cierre más próximo»), así el estado se lee sin
+abrir nada, y los seis enlaces server-rendered de siempre viven adentro. Cero componente cliente
+nuevo — el anillo de foco de `summary` ya está resuelto en `design/tokens.css`. Los dos criterios de
 precio nombran el número que muestran: «Puesto en Bolivia: menor a mayor» / «...: mayor a menor» —
-mismo dato de siempre (`precio_usd`), copy más claro sobre qué se está ordenando.
+mismo dato de siempre (`precio_usd`), copy más claro sobre qué se está ordenando. Junto a él, el
+selector de vista de siempre. Abajo de los resultados, «1–12 de 148 lotes» y paginación numérica con
+la actual en tinta sólida.
 
 **Bandeja de comparación**: aparece pegada al fondo en `--color-noche-media` cuando hay 2 o 3 lotes
 marcados. Máximo 3 — el cuarto empuja al primero.
