@@ -2,7 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { BadgeCierre as BadgeCierreValor } from '@/shared/fecha'
-import { formatearPrecioUsd } from '@/shared/precio'
+import { formatearMontoUsd, formatearPrecioUsd } from '@/shared/precio'
+import { promesaOrigen } from '@/shared/promesa-origen'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
 import { BadgeCierre } from './badge-cierre'
 import { BadgeCondicion } from './badge-condicion'
@@ -16,6 +17,16 @@ const ETIQUETAS_ORIGEN: Record<OrigenVehiculo, string> = {
   oficina: 'Oficina',
 }
 
+// Cada origen tiene su color (`design/direccion-de-arte.md`, «La tarjeta de
+// lote»). Inline, no clase de Tailwind: `.etiqueta` fija su `color` fuera de
+// cualquier `@layer` y le gana a cualquier utilidad que no lleve `!`
+// (`docs/DECISIONES.md`, 2026-09-10) — un `style` siempre gana, sin pelearse
+// con capas. `usa` es el default de `.etiqueta`, no necesita entrada acá.
+const COLOR_ORIGEN: Partial<Record<OrigenVehiculo, string>> = {
+  china: 'var(--color-violeta)',
+  oficina: 'var(--color-ok)',
+}
+
 export type LoteVehiculo = {
   id: string
   slug: string
@@ -23,16 +34,91 @@ export type LoteVehiculo = {
   titulo: string
   imagen: string | null
   precioUsd: number | null
+  precioNota: string | null
+  compraInmediataUsd: number | null
+  valorMercadoUsaUsd: number | null
+  condicion: string | null
   ubicacion: string | null
   enciendeYAnda: boolean | null
   tieneLlave: boolean | null
   badge: BadgeCierreValor | null
 }
 
+/** El chip que ocupa la esquina de la foto donde antes iban, sin sentido,
+ * los badges de condición de `china`/`oficina` (siempre `null` ahí): «0 km»
+ * cuando `condicion === 'new'`, «Disponible» siempre en oficina, nada en
+ * `usa` (sus dos badges de condición reales van debajo del título). */
+function ChipEstadoOrigen({ vehiculo }: { vehiculo: LoteVehiculo }) {
+  if (vehiculo.origen === 'oficina') {
+    return (
+      <span
+        className="etiqueta rounded-(--radius-chico) px-1.5 py-0.5"
+        style={{ background: '#E7F3ED', color: 'var(--color-ok)' }}
+      >
+        Disponible
+      </span>
+    )
+  }
+
+  if (vehiculo.origen === 'china' && vehiculo.condicion === 'new') {
+    return (
+      <span
+        className="etiqueta rounded-(--radius-chico) px-1.5 py-0.5"
+        style={{ background: '#F1ECFB', color: 'var(--color-violeta)' }}
+      >
+        0 km
+      </span>
+    )
+  }
+
+  return null
+}
+
+/** El pie de la tarjeta: hasta dos renglones de referencia (datos de la
+ * subasta, etiquetados como tales) y el ancla — lo que cuesta puesto en
+ * Bolivia, o «Consultar precio» sin `precioUsd`. Nunca `.etiqueta`/`.dato`
+ * sin `!` para el color: se arma con utilidades sueltas para no depender del
+ * orden de capas (`docs/DECISIONES.md`, 2026-09-16). */
+function BloquePrecioLote({ vehiculo }: { vehiculo: LoteVehiculo }) {
+  const referencias: { etiqueta: string; valor: number }[] = []
+  if (vehiculo.valorMercadoUsaUsd != null) {
+    referencias.push({
+      etiqueta: 'Valor de mercado en EE. UU.',
+      valor: vehiculo.valorMercadoUsaUsd,
+    })
+  }
+  if (vehiculo.compraInmediataUsd != null) {
+    referencias.push({
+      etiqueta: 'Compra inmediata en subasta',
+      valor: vehiculo.compraInmediataUsd,
+    })
+  }
+
+  return (
+    <div className="mt-2">
+      {referencias.map((referencia) => (
+        <p
+          key={referencia.etiqueta}
+          className="font-mono text-(length:--paso--2) tabular-nums text-(--tenue)"
+        >
+          {referencia.etiqueta} {formatearMontoUsd(referencia.valor)}
+        </p>
+      ))}
+      <p className="etiqueta text-(--tenue)! mt-1">Puesto en Bolivia</p>
+      <p className="text-(length:--paso-1) font-bold tabular-nums">
+        {formatearPrecioUsd(vehiculo.precioUsd)}
+      </p>
+      {vehiculo.precioNota ? (
+        <p className="mt-0.5 text-(length:--paso--2) text-(--tenue)">{vehiculo.precioNota}</p>
+      ) : null}
+    </div>
+  )
+}
+
 /** La tarjeta de lote del sitio entero: home (lotes destacados), «Lotes
- * parecidos» de la ficha y la vista Rejilla de `/vehiculos` la reusan tal
- * cual — el ancho de la rejilla que la contiene es cosa del `<ul>` de quien
- * la llama, no de la tarjeta.
+ * parecidos» de la ficha, la vista Rejilla de `/vehiculos` y el inventario
+ * de `/a/[handle]` la reusan tal cual — el ancho de la rejilla que la
+ * contiene es cosa del `<ul>` de quien la llama, no de la tarjeta.
  *
  * `casillaComparar` es opcional y solo la pasa la vista Rejilla del
  * catálogo (`design/direccion-de-arte.md`, `/vehiculos`) — home y «Lotes
@@ -48,6 +134,8 @@ export function TarjetaVehiculo({
   vehiculo: LoteVehiculo
   casillaComparar?: ReactNode
 }) {
+  const promesa = promesaOrigen(vehiculo.origen)
+
   return (
     <li>
       <div className="border-(--linea) hover:shadow-(--shadow-alzada) rounded-(--radius-panel) relative border p-3 transition-shadow duration-160">
@@ -62,12 +150,16 @@ export function TarjetaVehiculo({
             />
           ) : null}
           <div className="absolute inset-x-2 top-2 flex items-center gap-1.5">
-            <span className="etiqueta bg-papel/90 rounded-(--radius-chico) px-1.5 py-0.5">
+            <span
+              className="etiqueta bg-papel/90 rounded-(--radius-chico) px-1.5 py-0.5"
+              style={
+                COLOR_ORIGEN[vehiculo.origen] ? { color: COLOR_ORIGEN[vehiculo.origen] } : undefined
+              }
+            >
               {ETIQUETAS_ORIGEN[vehiculo.origen]}
             </span>
-            <span className="ml-auto flex items-center gap-1">
-              <BadgeCondicion valor={vehiculo.enciendeYAnda} />
-              <BadgeCondicion valor={vehiculo.tieneLlave} />
+            <span className="ml-auto">
+              <ChipEstadoOrigen vehiculo={vehiculo} />
             </span>
           </div>
           <span className="absolute right-2 bottom-2">
@@ -83,12 +175,26 @@ export function TarjetaVehiculo({
           </Link>
           {casillaComparar}
         </div>
-        <div className="mt-1 flex items-center justify-between gap-2">
-          {vehiculo.ubicacion ? (
-            <span className="dato text-(--tenue)">{vehiculo.ubicacion}</span>
-          ) : null}
-          <span className="dato text-tinta">{formatearPrecioUsd(vehiculo.precioUsd)}</span>
-        </div>
+        {vehiculo.origen === 'usa' ? (
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <BadgeCondicion
+              valor={vehiculo.enciendeYAnda}
+              etiquetaVerdadero="Enciende y anda"
+              etiquetaFalso="No enciende"
+            />
+            <BadgeCondicion
+              valor={vehiculo.tieneLlave}
+              etiquetaVerdadero="Con llave"
+              etiquetaFalso="Sin llave"
+            />
+          </div>
+        ) : null}
+        {(vehiculo.ubicacion ?? promesa) ? (
+          <p className="mt-1 font-mono text-(length:--paso--2) text-(--tenue)">
+            {vehiculo.ubicacion ?? promesa}
+          </p>
+        ) : null}
+        <BloquePrecioLote vehiculo={vehiculo} />
       </div>
     </li>
   )

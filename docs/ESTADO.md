@@ -4,7 +4,64 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-15
+**Última actualización:** 2026-09-16
+
+**`shared/ui/tarjeta-vehiculo.tsx` pasa a ser la tarjeta del rediseño, esta sesión.** Las cuatro
+superficies que la reusan (home, «Lotes parecidos» de la ficha, la Rejilla de `/vehiculos` y el
+inventario de `/a/[handle]`) cambian a la vez, sin variante por pantalla — `design/direccion-de-arte.md`
+(«La tarjeta de lote») documenta el diseño antes de este commit, como pide la skill `seccion`.
+
+- **Precio de dos niveles.** El nivel de referencia (arriba, chico, `--tenue`) muestra
+  `valorMercadoUsaUsd` («Valor de mercado en EE. UU.») y `compraInmediataUsd` («Compra inmediata en
+  subasta») cuando existen — hasta dos renglones, uno por dato presente, nunca fusionados. El ancla
+  (abajo) sigue siendo «Puesto en Bolivia» + `formatearPrecioUsd`, o «Consultar precio» al mismo
+  tamaño y color cuando no hay `precioUsd`. Esto **revierte un punto puntual** de la entrada de
+  `docs/DECISIONES.md` de este mismo día que excluía `valorMercadoUsaUsd` de la tarjeta — el pedido
+  de esta sesión lo pide explícitamente, y está en 8 de 8 lotes `usa` publicados (no es el caso raro
+  ahí, aunque siga ausente en `china`/`oficina`). Nueva función `formatearMontoUsd` en
+  `shared/precio.ts` (monto único, sin margen, para estos dos datos de subasta — nunca se les aplica
+  el rango de `calcularRangoPrecio`, que es solo para `precioUsd`/`precioBob`).
+- **El origen ya no es un chip gris.** Color por origen: `usa` sigue en `--color-tinta` (ya era el
+  default de `.etiqueta`), `oficina` toma `--color-ok`, `china` estrena `--color-violeta` (token
+  nuevo en `design/tokens.css`, 8.14:1 sobre papel, medido antes de escribirlo). La esquina de la
+  foto que antes llevaba, sin sentido, los badges de condición de `china`/`oficina` (siempre `null`
+  ahí) ahora muestra un chip propio: «0 km» en China cuando `condicion === 'new'`, «Disponible»
+  siempre en oficina (garantizado por el `status = 'available'` de la vista, sin dato nuevo). Los
+  badges de condición reales de `usa` se mueven debajo del título y pasan de «SÍ»/«NO» a
+  `✓ Enciende y anda`/`✕ No enciende` y `✓ Con llave`/`✕ Sin llave` — `shared/ui/badge-condicion.tsx`
+  gana dos props opcionales (`etiquetaVerdadero`/`etiquetaFalso`) que solo pasa esta tarjeta; sin
+  ellas, la tabla, la ficha, la lista y el hero de home siguen exactamente igual.
+- **`shared/promesa-origen.ts` (nuevo):** la constante de copy fijo por origen que ya preveía
+  `docs/DECISIONES.md` (2026-09-16), acotada a lo verificable hoy — solo `china` tiene texto
+  («Unidad 0 km a pedido, directo de fábrica»); `usa` y `oficina` quedan en `null` hasta que el dueño
+  confirme garantía, plazo de entrega o el contenido real de una revisión de oficina. La tarjeta usa
+  esta promesa en el lugar donde iría la ubicación cuando el lote no tiene ubicación (hoy, solo
+  `china`, que nunca la trae).
+- **`LoteVehiculo` suma cuatro campos** (`precioNota`, `compraInmediataUsd`, `valorMercadoUsaUsd`,
+  `condicion`) — ya vivían en `Vehiculo` sin ninguna migración. Los tres puntos de composición que
+  arman esta lista (`app/_composicion/lotes-destacados.tsx`, `app/_composicion/lotes-parecidos.tsx`,
+  `secciones/catalogo/rejilla-vehiculos.tsx`, este último cubre tanto `/vehiculos` como
+  `/a/[handle]`) se actualizan a la vez.
+- **Encontrado de paso, sin tocar:** `.etiqueta` sigue fijando su color fuera de cualquier `@layer`
+  (`docs/DECISIONES.md`, 2026-09-10), y el estado `null` de `BadgeCondicion` (`etiqueta
+text-(--tenue)` sin `!`) pinta el guion en tinta, no en tenue — igual que `badge-cierre.tsx` y
+  otros consumidores del mismo patrón. El código nuevo de esta tarjeta evita el problema (usa `!`
+  donde necesita `.etiqueta`, o prescinde de esa clase para las cifras de precio); no se tocó el
+  resto porque son consumidores fuera de alcance de este prompt (tabla, lista). Detalle completo en
+  `docs/DECISIONES.md`, 2026-09-16.
+- **Verificado a mano** contra `pnpm build` + `pnpm start` con datos reales de la base local, con
+  Playwright a 1440px y a 390px: home, `/vehiculos?vista=rejilla`, `/a/sofia-ramos` y «Lotes
+  parecidos» de una ficha `usa` — el enlace estirado sigue navegando, ninguna tarjeta muestra `$0` ni
+  un guion suelto, los colores de origen se miden distintos por `computed style`
+  (usa `rgb(18,82,126)`, china `rgb(93,58,150)`, oficina `rgb(22,112,74)`), China sin `condicion:
+'new'` no muestra «0 km» pero conserva su promesa, y a 390px `scrollWidth === innerWidth` en las
+  dos rutas de rejilla — sin desborde horizontal. Consola sin errores nuevos (los 400 de
+  `picsum.photos` son el hueco de `remotePatterns` ya documentado en sesiones previas, no relacionado
+  con este cambio). `pnpm lint && typecheck && test (325 tests, 27 nuevos) && build && presupuesto`
+  en verde; `/vehiculos` se mantiene en 74 KB de JS y `/` en 57 KB — sin componentes cliente nuevos.
+- **Dónde para:** no se tocó `tabla-vehiculos.tsx`, `lista-vehiculos.tsx`, el panel de filtros, los
+  selectores de vista/orden, los chips de filtro activo ni `e2e/`. El buscador y la franja de
+  transparencia quedan para los próximos prompts.
 
 **El cuerpo de las guías deja de ser Markdown: el CRM ahora guarda HTML, el sitio imprime en vez de
 renderizar.** El schema del CRM cambió (`../ip`, `docs/DECISIONES.md` de acá y de allá,

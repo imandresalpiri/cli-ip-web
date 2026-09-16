@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { calcularRangoPrecio, formatearPrecioBob, formatearPrecioUsd } from './precio'
+import {
+  calcularRangoPrecio,
+  formatearMontoUsd,
+  formatearPrecioBob,
+  formatearPrecioUsd,
+} from './precio'
 
 describe('formatearPrecioUsd', () => {
   it('da el rango formateado para un valor normal', () => {
@@ -39,5 +44,15 @@ describe('formatearPrecioBob', () => {
 
   it('da el mismo tratamiento de rango que el precio en dólares', () => {
     expect(formatearPrecioBob(148000)).toBe('Bs 133.200 – 165.800')
+  })
+})
+
+describe('formatearMontoUsd', () => {
+  it('formatea un monto único, sin margen ni rango', () => {
+    expect(formatearMontoUsd(18810)).toBe('$us 18.810')
+  })
+
+  it('redondea decimales', () => {
+    expect(formatearMontoUsd(24899.6)).toBe('$us 24.900')
   })
 })

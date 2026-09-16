@@ -33,3 +33,12 @@ export function formatearPrecioBob(precioBob: number | null): string | null {
   const { minimo, maximo } = calcularRangoPrecio(precioBob)
   return `Bs ${formatearMiles(minimo)} – ${formatearMiles(maximo)}`
 }
+
+const FORMATEADOR_MONTO = new Intl.NumberFormat('es-BO')
+
+// Un monto único, no un rango: para datos de la subasta (`compraInmediataUsd`,
+// `valorMercadoUsaUsd`) que se muestran etiquetados como lo que son, nunca
+// como si fueran el precio del lote (`.claude/rules/precios.md`).
+export function formatearMontoUsd(valor: number): string {
+  return `$us ${FORMATEADOR_MONTO.format(Math.round(valor))}`
+}

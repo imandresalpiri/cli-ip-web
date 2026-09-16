@@ -19,21 +19,22 @@ sigue siendo el argumento; cambia que ahora se puede **comparar** de un vistazo,
 
 ### Color
 
-| Rol                    | Valor     | Uso                                                                        |
-| ---------------------- | --------- | -------------------------------------------------------------------------- |
-| `--color-tinta`        | `#12527E` | Azul del logotipo. Bandas sólidas, enlaces, cifras de precio               |
-| `--color-tinta-oscura` | `#0D3F63` | Hover de superficies en tinta                                              |
-| `--color-noche`        | `#061524` | Chrome: cabecera y pie                                                     |
-| `--color-noche-media`  | `#0C2337` | Barra de venta, `thead` de la tabla, panel de lote                         |
-| `--color-noche-borde`  | `#16354F` | Bordes y separadores dentro del chrome oscuro                              |
-| `--color-noche-honda`  | `#04101C` | Tira de utilidades sobre la cabecera                                       |
-| `--color-rojo`         | `#C22630` | **Solo lo que está vivo:** cierre de lote, punto que late, botón de acción |
-| `--color-rojo-oscuro`  | `#A11D26` | Hover del botón de acción                                                  |
-| `--color-papel`        | `#FBFCFD` | Fondo del sitio                                                            |
-| `--color-papel-hondo`  | `#F1F5F9` | Bandas alternas, hover de fila, chips neutros                              |
-| `--color-carbon`       | `#0B2033` | Texto. 16.12:1 sobre papel                                                 |
-| `--color-ok`           | `#16704A` | Badge afirmativo. 5.4:1 sobre `#E7F3ED`                                    |
-| `--color-aviso`        | `#8A5806` | Badge de código de título y avisos de dato faltante                        |
+| Rol                    | Valor     | Uso                                                                              |
+| ---------------------- | --------- | -------------------------------------------------------------------------------- |
+| `--color-tinta`        | `#12527E` | Azul del logotipo. Bandas sólidas, enlaces, cifras de precio                     |
+| `--color-tinta-oscura` | `#0D3F63` | Hover de superficies en tinta                                                    |
+| `--color-noche`        | `#061524` | Chrome: cabecera y pie                                                           |
+| `--color-noche-media`  | `#0C2337` | Barra de venta, `thead` de la tabla, panel de lote                               |
+| `--color-noche-borde`  | `#16354F` | Bordes y separadores dentro del chrome oscuro                                    |
+| `--color-noche-honda`  | `#04101C` | Tira de utilidades sobre la cabecera                                             |
+| `--color-rojo`         | `#C22630` | **Solo lo que está vivo:** cierre de lote, punto que late, botón de acción       |
+| `--color-rojo-oscuro`  | `#A11D26` | Hover del botón de acción                                                        |
+| `--color-papel`        | `#FBFCFD` | Fondo del sitio                                                                  |
+| `--color-papel-hondo`  | `#F1F5F9` | Bandas alternas, hover de fila, chips neutros                                    |
+| `--color-carbon`       | `#0B2033` | Texto. 16.12:1 sobre papel                                                       |
+| `--color-ok`           | `#16704A` | Badge afirmativo. 5.4:1 sobre `#E7F3ED`                                          |
+| `--color-aviso`        | `#8A5806` | Badge de código de título y avisos de dato faltante                              |
+| `--color-violeta`      | `#5D3A96` | Origen `china` en la tarjeta de lote. 8.14:1 sobre papel, 7.22:1 sobre `#F1ECFB` |
 
 Derivados en `:root`:
 
@@ -248,14 +249,98 @@ igual con `ajustes` en null — no depende de ningún dato de `web.ajustes`.
   título, kilometraje, daño, ubicación, cierre en rojo y rango de precio.
 - **Tira «Cierran hoy»**: scroll horizontal de tarjetas de 268px, badge rojo de cierre sobre la foto.
 - **Lotes destacados**: rejilla `auto-fill minmax(272px,1fr)`, foto 4:3, badges de origen y R&A
-  sobre la imagen, badge de cierre abajo a la derecha, y pie de tarjeta con precio en tinta y
-  ubicación en mono.
+  sobre la imagen, badge de cierre abajo a la derecha, y pie de tarjeta con los dos niveles de
+  precio y la ubicación en mono — ver «La tarjeta de lote» abajo.
 - **Cómo funciona**: banda sólida `--color-tinta`, las cuatro etapas de `shared/etapas-proceso.ts`
   **textuales** (`numero`, `titulo`, `texto` — no se reescriben acá), separadas por 1px de
   `rgba(251,252,253,.18)`, número en mono 34px al 55%.
 - **Tres orígenes**: tres tarjetas con borde izquierdo de 4px en tinta, el conteo real en Archivo
   700 30px, y un enlace al catálogo prefiltrado.
 - **Equipo**: cuatro tarjetas con avatar de 62px sobre `--color-papel-hondo`.
+
+### La tarjeta de lote
+
+Un solo componente para **cuatro** pantallas: «Lotes destacados» de la home, la vista **Rejilla** de
+`/vehiculos`, «Lotes parecidos» de la ficha y el inventario de `/a/[handle]` (que reusa la misma
+Rejilla del catálogo, `docs/DECISIONES.md` 2026-09-10). El ancho lo pone la rejilla que la contiene,
+no la tarjeta. La casilla de comparar es una prop opcional que solo pasa la Rejilla de `/vehiculos`.
+
+**El pie de la tarjeta lleva dos niveles de precio, no uno.** Es el argumento entero del sitio
+puesto en dos renglones: arriba lo que el lote vale o cuesta en origen, abajo lo que cuesta en la
+puerta.
+
+| Nivel                   | Contenido                                                                                                                                                              | Tipografía                                                               | Color                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| **Referencia** (arriba) | Hasta dos renglones, uno por dato presente: «Valor de mercado en EE. UU.» + `$us 24.900` y «Compra inmediata en subasta» + `$us 18.810», etiqueta y cifra en una línea | `.dato` bajado a `--paso--2`, `tabular-nums`                             | `--tenue` (5.57:1), los dos                          |
+| **Ancla** (abajo)       | «Puesto en Bolivia» sobre `$us 19.300 – 24.000`, etiqueta **antes** del número, en su propio renglón                                                                   | Etiqueta `.etiqueta`; cifra **Archivo 700 a `--paso-1`**, `tabular-nums` | Etiqueta `--tenue`, cifra `--color-carbon` (16.12:1) |
+
+La etiqueta va antes del número en los dos niveles y nunca se omite: sin ella, los renglones son
+cifras sin explicación, y el visitante no tiene cómo saber cuál ya incluye flete, aduana y póliza.
+La cifra ancla es lo más oscuro y lo más grande de la tarjeta después del título — es el único
+lugar del pie donde entra `--color-carbon`; el resto del pie vive en `--tenue`. Ninguno de los dos
+renglones de referencia es «el precio del lote»: son datos de la subasta (`valorMercadoUsaUsd`,
+`compraInmediataUsd`), y por eso llevan su etiqueta puesta — `.claude/rules/precios.md` prohíbe
+mostrarlos sin rotular.
+
+**El nivel de referencia depende del dato, no del origen entero.** `valorMercadoUsaUsd` está en 8
+de 8 lotes `usa` publicados hoy — es el caso común ahí, no la excepción — y `compraInmediataUsd` en
+1 de 8. Ninguno de los dos existe nunca en `china` ni en `oficina` (ver `docs/SUPERFICIE-PUBLICA.md`
+y `docs/DECISIONES.md`, 2026-09-16): esos dos orígenes se quedan siempre con un solo nivel, y la
+tarjeta tiene que leerse bien así — es el caso mayoritario del catálogo completo, aunque no lo sea
+dentro de `usa`. Sin ningún renglón de referencia, el ancla no sube ni cambia de tamaño; el pie
+arranca directo en la etiqueta «Puesto en Bolivia». Nada de reservar el hueco con un guion, una raya
+ni un renglón vacío.
+
+**Cuando no hay número:**
+
+| Caso                                             | Qué se muestra                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sin `precioUsd`                                  | **«Consultar precio»** en el lugar del ancla, con la misma Archivo 700 a `--paso-1` y el mismo `--color-carbon`. Es el caso mayoritario en cuanto crezca el inventario publicado, así que se diseña como estado normal, no como error: sin badge, sin icono, sin bajarle el contraste |
+| Sin `precioUsd` **y** sin nivel de referencia    | Solo «Consultar precio». La tarjeta no se oculta ni se degrada                                                                                                                                                                                                                        |
+| Sin `precioUsd` pero **con** nivel de referencia | El o los renglones de referencia siguen arriba, «Consultar precio» abajo. El rango de subasta **nunca** sube al lugar del ancla                                                                                                                                                       |
+
+Nunca `$0`, nunca `—`, nunca una tarjeta escondida por no tener precio: `.claude/rules/precios.md`.
+
+**El origen ya no es un chip gris: cada origen tiene su color.** `usa` se queda con `--color-tinta`
+(ya era el color por defecto de `.etiqueta`, nada que cambiar). `oficina` toma `--color-ok` — el
+mismo verde afirmativo que ya usa la tarjeta para "disponible", así que origen y estado cuentan la
+misma historia. `china` necesitaba un color nuevo (ninguno de los existentes describe "catálogo
+importado"): `--color-violeta` (`#5D3A96`, 8.14:1 sobre `--color-papel`, 7.22:1 sobre su propio
+tinte de fondo `#F1ECFB`) — mismo orden de contraste que `--color-tinta` (8.07:1), medido antes de
+escribirlo, no elegido a ojo. Los tres siguen aplicados como texto sobre el chip blanco/90 de
+siempre, nunca como glifo ni relleno sólido: la única restricción real es que `--color-rojo` sobre
+fondo oscuro siga yendo solo como bloque o fondo de badge, y estos tres tonos no son ese caso.
+
+**El origen también decide qué chip ocupa la esquina de la foto que antes era de los badges de
+condición.** `enciendeYAnda`/`tieneLlave` solo existen en `usa` — en `china` y en `oficina` son
+estructuralmente `null`, y mostrar dos guiones ahí es el mismo error que ya corrigió
+`.claude/rules/superficie-publica.md` para la tabla («los campos NULL de China... son correctos, la
+ficha se adapta al origen, no rellena con guiones»). Por origen:
+
+- **`usa`**: los dos badges de condición, debajo del título — ver más abajo, dicen lo que son, no
+  «SÍ»/«NO» sueltos.
+- **`china`**: un chip **«0 km»** (tinte `#F1ECFB`, texto `--color-violeta`) cuando `condicion ===
+'new'` — hoy las 4 filas china lo son. Si algún día entra una fila `used`, el chip simplemente no
+  aparece: nunca se inventa un kilometraje.
+- **`oficina`**: un chip **«Disponible»** (mismo tinte `#E7F3ED`/`--color-ok` que el badge
+  afirmativo de condición), siempre — toda fila `oficina` que el sitio ve ya pasó el
+  `status = 'available'` de la vista, así que se puede afirmar sin consultar nada más.
+
+**Los badges de condición dicen lo que son.** Solo en esta tarjeta (la tabla y la ficha siguen con
+su «SÍ»/«NO» genérico, fuera de alcance): `✓ Enciende y anda` / `✕ No enciende`,
+`✓ Con llave` / `✕ Sin llave`. El estado `null` sigue en `—`, con la misma presencia visual que los
+otros dos — más texto en `true`/`false` no es más contraste, es la misma regla de siempre con
+palabras completas en vez de una sigla.
+
+**Copy fijo por origen, y sin números todavía.** `docs/DECISIONES.md` (2026-09-16) ya había decidido
+que la garantía y el plazo de entrega de China, y la revisión de oficina, son copy fijo del
+componente, no columnas. Esta sesión acota qué de eso se puede escribir hoy: **«Unidad 0 km a
+pedido, directo de fábrica»** (China, siempre, debajo del título) sí — es verificable y no promete
+una fecha. «Llega en 45–60 días», «garantía de fábrica» y «revisión de 42 puntos» **no**, hasta que
+el dueño los confirme: ninguno tiene respaldo hoy, ni en la base ni en `web.ajustes`. La constante
+vive en `shared/promesa-origen.ts`, una entrada por origen (`usa` y `oficina` en `null` por ahora);
+sumar el plazo cuando se confirme es escribir esa cadena y nada más. La disponibilidad de oficina
+**no** es parte de esta constante — es dato real (el chip de arriba), no promesa.
 
 ### `/vehiculos` — Catálogo
 
@@ -272,7 +357,7 @@ en cualquier pantalla: la tabla sigue existiendo en el teléfono para quien la p
   el `<select>` de arriba — sin columna propia desde que se retiró «Lote», ver `docs/DECISIONES.md`).
   Fila de 66px, hover `#F6F9FC`, scroll horizontal a
   `min-width: 1080px` — la tabla no se desarma en móvil, se desplaza.
-- **Rejilla** — la tarjeta de la home, a `minmax(258px,1fr)`, más la casilla de comparar junto al
+- **Rejilla** — la tarjeta de lote de arriba, a `minmax(258px,1fr)`, más la casilla de comparar junto al
   título: mismo enlace estirado que la tabla (`after:absolute after:inset-0` en el título, la
   casilla hermana con `z-10`, nunca anidada dentro del enlace — `<a>` dentro de `<a>` es HTML
   inválido). Rejilla es el default de `/vehiculos` en móvil desde que existe el drawer de filtros;

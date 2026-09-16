@@ -47,6 +47,7 @@
 
   --color-ok: #16704a; /* 5.4:1 sobre #E7F3ED, el fondo del badge afirmativo */
   --color-aviso: #8a5806; /* badge de código de título, avisos de dato faltante */
+  --color-violeta: #5d3a96; /* origen `china` en la tarjeta de lote. 8.14:1 sobre papel, 7.22:1 sobre su tinte #F1ECFB */
 
   /* ── Espaciado y retícula ──────────────────────────────────────────────
    * Sin cambios en esta tarea: la dirección nueva pide márgenes fijos de

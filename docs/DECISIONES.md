@@ -1866,3 +1866,152 @@ XSS silencioso, pero tampoco algo que esta suite detecte sola. Las imágenes int
 nunca pasan por `next/image` (son `<img>` crudas dentro del HTML guardado, como ya pasaba con el
 Markdown) — `next.config.ts` no necesitó ningún cambio, su `remotePatterns` ya cubre cualquier bucket
 público de Storage por patrón, y de cualquier forma no aplica a `<img>` fuera del optimizador.
+
+## 2026-09-16 — «Puesto en Bolivia» ya es `precio_usd`: la tarjeta de dos niveles no necesita ninguna migración
+
+**Contexto:** el rediseño de la tarjeta de lote pide dos niveles de precio — el de origen chico y
+en gris arriba, el costo final puesto en Bolivia grande y en negro abajo, con la etiqueta antes del
+número. Hoy `shared/ui/tarjeta-vehiculo.tsx` imprime un solo `formatearPrecioUsd(precioUsd)` sin
+etiqueta, y no estaba escrito en ningún lado de qué columna sale cada nivel. Hacía falta contestarlo
+contra el esquema del CRM antes de tocar el componente, no después.
+
+**Decisión:** tres respuestas, todas contra las migraciones de `../ip` y contra la base local.
+
+1. **`precio_usd` ya es el costo puesto en Bolivia, en los tres orígenes.** No es el precio en
+   origen y no hay que derivarlo de nada. Lo dice el esquema, columna por columna:
+
+   | Origen    | `precio_usd` mapea a                | Qué significa en `public`                                                                                                                                         |
+   | --------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `usa`     | `vehicles.public_price_usd`         | Comentario de la columna, literal: «Precio "puesto en Bolivia" que se muestra en la web, en USD. NULL = la ficha dice "Cotizar" […] lo escribe un asesor o admin» |
+   | `china`   | `catalog_vehicles.public_price_usd` | «Precio de venta al público en USD. NO confundir con `fob_usd` ni `purchase_price_china`, que son costo y jamás salen de `public`»                                |
+   | `oficina` | `office_vehicles.price_usd`         | La tabla es «vehículos que ya están físicamente en la oficina y se venden en plaza»: el vehículo ya está nacionalizado, el precio es en Bolivia por construcción  |
+
+   Los datos lo corroboran: las cuatro filas `usa` con `precio_nota` dicen «Precio estimado, puesto
+   en Santa Cruz», y la única fila con `compra_inmediata_usd` la tiene en 18.810 contra un
+   `precio_usd` de 30.200 — el puesto en Bolivia está por encima del martillo, que es justo lo que
+   tiene que pasar. Entonces el número ancla de la tarjeta es
+   `formatearPrecioUsd(vehiculo.precioUsd)` con la etiqueta «Puesto en Bolivia» delante, y se acabó.
+
+2. **El nivel de origen es condicional, no estructural, y solo existe para `usa`.** El único dato
+   de precio en origen publicable es `compra_inmediata_usd` (`vehicles.buy_now_price`, el precio de
+   compra inmediata de la subasta, ya público en Copart/IAAI). China y oficina **no tienen ninguno**:
+   el suyo es `fob_usd`, `purchase_price_china` y `min_price_usd`, las tres en «Lo que nunca sale»
+   de `docs/SUPERFICIE-PUBLICA.md`. Así que en esos dos orígenes la tarjeta se queda con un solo
+   nivel, y no se inventa uno. `valor_mercado_usa_usd` **tampoco** sirve de nivel de origen: es
+   `estimated_retail_value`, lo que cuesta un equivalente sano en el mercado minorista de EE. UU.,
+   no lo que cuesta este lote — sigue siendo dato de la ficha, etiquetado como lo que es, no un
+   precio.
+
+3. **Sin `precio_usd`, «Consultar precio» ocupa el lugar del ancla**, al tamaño y en el color del
+   número que reemplaza. No se promueve el rango de subasta al ancla. En la base local las 8 filas
+   `usa` publicadas tienen precio, pero eso es el seed siendo prolijo: de las 66 filas vivas de
+   `public.vehicles`, 58 están en un estado con `is_public_listing = false` y **ninguna de esas 58
+   tiene `public_price_usd`**. El día que alguien marque un estado más como publicable, el NULL pasa
+   a ser el caso mayoritario del catálogo, no la excepción.
+
+4. **El buscador de texto no necesita migración.** `.or()` con tres `ilike` sobre `titulo`, `marca`
+   y `modelo` corre en **1,26 ms** de ejecución contra las 26 filas reales — y la planificación de
+   la vista unión sola cuesta **5,41 ms**, cuatro veces más que todo lo demás junto. El predicado
+   además **baja a las tablas base** (se ve en el `EXPLAIN`: `Filter: (name ~~* '%…%' OR brand ~~*
+… OR model ~~* …)` dentro del `Seq Scan on vehicles`), así que un índice sería _utilizable_; es
+   que no hace falta. Medido aparte sobre 50.000 filas sintéticas, los tres `ilike` cuestan 56 ms
+   en total: ~1 µs por fila. Este inventario está tres órdenes de magnitud lejos de que el filtro
+   sea el costo.
+
+5. **Los datos de China y de oficina que pide la tarjeta nueva son copy fijo por origen, salvo
+   uno.** Columna por columna:
+
+   | Dato pedido        | Origen  | ¿Existe?                                                                                                                                                                                                                         |
+   | ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | 0 km               | china   | **Sí, derivable de una columna que ya sale.** `condicion` (`catalog_vehicles.condition`) vale `new`/`used`; con `new` la vista fuerza `km` a NULL por un `CASE`. Las 4 filas china son `new`. Es `condicion === 'new'`, no copy  |
+   | Garantía           | china   | **No existe.** Ni columna en `catalog_vehicles`, ni campo en `web.ajustes`, ni en `web_settings`. Solo `custom_fields` (jsonb libre), que ninguna vista expone y que está vacío en las 12 filas                                  |
+   | Tiempo de llegada  | china   | **No existe.** Ninguna columna de ETA ni de lead time en ninguna de las tres tablas base. `dimensions` y `qty_per_40hq` son datos de contenedor, no de plazo, y no salen                                                         |
+   | Revisión           | oficina | **No existe** como columna de inspección. Lo más cercano es `has_plates` (si ya está placado/nacionalizado), que la vista **no** expone                                                                                          |
+   | Disponibilidad hoy | oficina | **Sí, pero como filtro de la vista, no como columna.** `web.vehiculos_oficina` exige `status = 'available'`: toda fila que el sitio ve está disponible por construcción. La tarjeta no necesita ningún dato nuevo para afirmarlo |
+
+   O sea: «0 km» sale de `condicion`, «disponible» lo garantiza el `WHERE` de la vista, y garantía,
+   tiempo de llegada y revisión son copy fijo por origen escrito en el componente. Ninguno de los
+   tres justifica una migración hoy: son promesas del negocio iguales para todo el origen, no
+   atributos por vehículo, y meterlos en la base antes de que varíen por vehículo es inventar una
+   columna para guardar una constante.
+
+**Alternativas:** _Recalcular el puesto en Bolivia en el sitio_ a partir del precio de subasta —
+descartada de entrada por `.claude/rules/precios.md`: correr la fórmula de importación acá publica
+el margen, y el motor (`quote_formula_versions`) existe justamente para no hacerlo a mano. _Dejar el
+rango de subasta como ancla cuando no hay `precio_usd`_ — descartada: poner `compra_inmediata_usd`
+en el lugar del número grande es usarlo «como si fuera el precio», que es la prohibición textual de
+la misma regla, y encima le enseña al visitante un número que no incluye flete, aduana ni póliza en
+el único renglón que la tarjeta dedica a decir que sí los incluye. _Índice trigram en las tablas
+base del CRM_ — descartada por innecesaria a este volumen, y de paso no sería gratis: `public.vehicles`
+ya tiene `idx_vehicles_search_trgm`, pero sobre `f_unaccent(lower(name || ' ' || lot))`, una
+expresión que un `titulo ilike '%x%'` de PostgREST no puede aparear, así que no se reusa; y el
+`titulo` de `web.vehiculos_china` es un `COALESCE`/`CASE` sobre `brand`/`model`/`description`, que
+exigiría un índice de expresión calcado. Serían tres índices nuevos en el esquema `public` —
+justo lo que este repositorio no puede tocar — para ahorrar un milisegundo. _Columnas nuevas para
+garantía, plazo de llegada y revisión_ — descartada por ahora: son migraciones del CRM, y hasta que
+el negocio diga que varían por vehículo, el valor es el mismo para todo el origen.
+
+**Consecuencia:** la tarjeta nueva se puede construir **sin tocar la base, sin tocar el mapper y sin
+tocar el repositorio**: `Vehiculo` ya trae `precioUsd`, `precioNota`, `compraInmediataUsd`,
+`condicion` y `origen`, que es todo lo que los dos niveles necesitan. A cambio, el nivel superior
+aparece hoy en **1 de cada 8 lotes `usa`** y en ninguno de los otros dos orígenes (15 de 66 en la
+tabla base), así que la tarjeta de dos niveles va a verse como una de un nivel la mayor parte del
+tiempo: el diseño tiene que leerse bien sin el renglón de arriba, no tratarlo como el caso normal.
+Y queda una deuda anotada: el día que garantía o plazo de llegada dejen de ser iguales para todo el
+origen, el copy fijo se vuelve mentira en algunas fichas sin que nada falle ni avise — no hay test
+que pueda detectarlo desde este repositorio.
+
+## 2026-09-16 — La tarjeta de lote suma `valorMercadoUsaUsd` al nivel de referencia, y `china` gana color propio
+
+**Contexto:** la entrada anterior de este mismo día decidió que `valorMercadoUsaUsd` **no** entraba
+a la tarjeta ("es dato de la ficha, etiquetado, no un precio"). El pedido de esta sesión lo pide
+explícitamente ahí, etiquetado «Valor de mercado en EE. UU.», junto a `compraInmediataUsd`
+(«Compra inmediata en subasta») — ambos como nivel de referencia, nunca como si fueran el precio del
+lote. Medido contra la base local: `valorMercadoUsaUsd` está en 8 de 8 lotes `usa` publicados,
+`compraInmediataUsd` en 1 de 8; ninguno de los dos existe en `china` ni en `oficina`.
+
+**Decisión:** se revierte ese punto puntual de la entrada anterior. El nivel de referencia pasa a
+admitir hasta dos renglones (uno por dato presente, mismo tratamiento tipográfico para los dos), y
+`LoteVehiculo` (`shared/ui/tarjeta-vehiculo.tsx`) suma `valorMercadoUsaUsd`, `compraInmediataUsd`,
+`precioNota` y `condicion` — los cuatro ya viven en `Vehiculo` sin ninguna migración, igual que ya
+concluía la entrada original. El resto de esa entrada (que `precio_usd` ya es el costo puesto en
+Bolivia, y que garantía/plazo/revisión son copy fijo sin confirmar) sigue vigente sin cambios.
+
+De paso, el origen deja de ser un chip gris uniforme: `design/direccion-de-arte.md` («La tarjeta de
+lote») define un color por origen (`usa` → `--color-tinta`, ya el default de `.etiqueta`; `oficina`
+→ `--color-ok`, reusado del badge afirmativo porque "disponible" es la misma idea que "sí"; `china`
+→ `--color-violeta`, token nuevo — medido antes de escribirlo: 8.14:1 sobre papel, mismo orden que
+`--color-tinta`) y un chip por origen en la esquina de la foto que antes ocupaban, sin sentido, los
+badges de condición de `china`/`oficina` (siempre `null` ahí): «0 km» cuando `condicion === 'new'`
+para China, «Disponible» siempre para oficina (garantizado por el `status = 'available'` de la
+vista). Los badges de condición de `usa`, que sí llevan dato real, pasan de «SÍ»/«NO» a
+`✓ Enciende y anda`/`✕ No enciende` y `✓ Con llave`/`✕ Sin llave` — solo en esta tarjeta; la tabla y
+la ficha siguen con el rótulo genérico, que sigue siendo el default de `shared/ui/badge-condicion.tsx`
+cuando no se le pasan las etiquetas nuevas (props opcionales, sin romper a nadie más).
+
+**Alternativas:** _Mantener `valorMercadoUsaUsd` fuera de la tarjeta_ — descartada por el pedido
+explícito del dueño, y porque a diferencia de `compraInmediataUsd` (1/8) es el dato más común de
+`usa` (8/8): dejarlo fuera de la tarjeta y solo en la ficha ocultaba el dato que más a menudo hay
+para mostrar. _Un color de origen improvisado sin medir contraste_ — descartado, es exactamente lo
+que la sesión de accesibilidad de 2026-09-10 ya identificó como el error a no repetir ("medido, no
+recordado"). _Cambiar el rótulo de `BadgeCondicion` globalmente_ — descartado: la tabla
+(`tabla-vehiculos.tsx`) y la ficha (`dano-condicion.tsx`) están fuera de alcance de este prompt, y el
+componente ya sirve a las dos formas con dos props opcionales en vez de una condicional interna.
+
+**Encontrado de paso, sin tocar:** `.etiqueta` sigue fijando su color fuera de cualquier `@layer`
+(`docs/DECISIONES.md`, 2026-09-10, «Cerrar las tres escaladas de accesibilidad»), así que cualquier
+combinación `etiqueta` + `text-(--tenue)` **sin** el modificador `!` pierde contra el color por
+defecto (`--color-tinta`) sin avisar. El código nuevo de esta sesión usa `!` donde hace falta (la
+etiqueta «Puesto en Bolivia») o evita `.etiqueta`/`.dato` por completo con utilidades sueltas (las
+cifras de precio) para no depender del orden de capas. El bug preexistente en el estado `null` de
+`BadgeCondicion` (`etiqueta text-(--tenue)` sin `!`, así que el guion «—» se pinta en tinta, no en
+tenue) y en `badge-cierre.tsx`/`lista-vehiculos.tsx`/otros no se tocó: son consumidores fuera de
+alcance de este prompt («Dónde parar»), el defecto es sutil (tinta igual pasa 4.5:1 contra papel, no
+es un fallo de accesibilidad) y arreglarlo cambia el render de superficies que el prompt pidió no
+tocar.
+
+**Consecuencia:** `shared/promesa-origen.ts` nace con una sola entrada real (`china`); `usa` y
+`oficina` quedan en `null` hasta que el dueño confirme garantía, plazo o el contenido real de una
+revisión de oficina — sumar cualquiera de los tres es editar esa constante. Cualquier futura sesión
+que toque `BadgeCondicion` o el patrón `etiqueta` + color debería grepear `etiqueta.*text-\(--`
+primero, no solo `etiqueta.*text-\[color`, que es lo que ya advertía la entrada de 2026-09-10.
