@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { useEffect, useRef } from 'react'
 import type { ResultadoSolicitud } from '@/entities/solicitud/tipos'
 import { construirEnlaceWhatsApp } from '@/shared/whatsapp'
@@ -38,12 +37,14 @@ export function PantallaConfirmacion({ resultado, onCerrar }: Props) {
       {resultado.referencia ? <p className="etiqueta">#{resultado.referencia}</p> : null}
       <div className="mt-4 flex items-center gap-4">
         {resultado.asesor?.avatar ? (
-          <Image
+          <img
             src={resultado.asesor.avatar}
             alt=""
             width={56}
             height={56}
-            className="rounded-full"
+            loading="lazy"
+            decoding="async"
+            className="rounded-full object-cover"
           />
         ) : null}
         <div>

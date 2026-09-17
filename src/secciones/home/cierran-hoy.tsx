@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
 import type { BadgeCierre as BadgeCierreValor } from '@/shared/fecha'
@@ -35,12 +34,12 @@ export function CierranHoy({ vehiculos }: { vehiculos: LoteCierraHoy[] }) {
               >
                 <div className="bg-papel-hondo rounded-(--radius) relative aspect-4/3 w-full overflow-hidden">
                   {vehiculo.imagen ? (
-                    <Image
+                    <img
                       src={vehiculo.imagen}
                       alt={vehiculo.titulo}
-                      fill
-                      sizes="268px"
-                      className="object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
                   ) : null}
                   <span className="absolute right-2 bottom-2">

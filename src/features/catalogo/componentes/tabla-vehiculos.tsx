@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { calcularBadgeCierre, finDeHoyEnLaPaz } from '@/shared/fecha'
@@ -53,12 +52,14 @@ function CeldaFoto({ vehiculo }: { vehiculo: Vehiculo }) {
   return (
     <div className="bg-papel-hondo rounded-chico relative h-6 w-8 overflow-hidden">
       {vehiculo.imagen ? (
-        <Image
+        <img
           src={vehiculo.imagen}
           alt={vehiculo.titulo}
-          fill
-          sizes="32px"
-          className="object-cover"
+          width={32}
+          height={24}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       ) : null}
     </div>

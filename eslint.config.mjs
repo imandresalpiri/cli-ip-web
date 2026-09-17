@@ -18,7 +18,9 @@ export default defineConfig([
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
+      '@next/next/no-img-element': 'off',
       // --- lo que atrapa bugs reales que la IA comete seguido ---
+
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/await-thenable': 'error',

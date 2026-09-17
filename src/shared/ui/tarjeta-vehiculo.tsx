@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { BadgeCierre as BadgeCierreValor } from '@/shared/fecha'
@@ -48,12 +47,12 @@ export function TarjetaVehiculo({
       <div className="border-(--linea) hover:shadow-(--shadow-alzada) rounded-(--radius-panel) relative border p-3 transition-shadow duration-160">
         <div className="bg-papel-hondo rounded-(--radius) relative aspect-4/3 w-full overflow-hidden">
           {vehiculo.imagen ? (
-            <Image
+            <img
               src={vehiculo.imagen}
               alt={vehiculo.titulo}
-              fill
-              sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-cover"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           ) : null}
           <div className="absolute inset-x-2 top-2 flex items-center gap-1.5">

@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { calcularBadgeCierre, type BadgeCierre as BadgeCierreValor } from '@/shared/fecha'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
@@ -50,7 +49,13 @@ function Miniatura({
         className="relative block h-13.5 w-19 shrink-0 border-2 border-transparent data-[activa=true]:border-tinta"
         data-activa={activa}
       >
-        <Image src={imagen} alt="" fill sizes="76px" className="object-cover" />
+        <img
+          src={imagen}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       </button>
     </li>
   )
@@ -86,13 +91,12 @@ export function Galeria({ imagenes, titulo, origen, finSubastaUtc }: Props) {
     <div>
       <div className="relative aspect-16/10 w-full overflow-hidden rounded-(--radius-panel)">
         {activa ? (
-          <Image
+          <img
             src={activa}
             alt={titulo}
-            fill
-            priority={indice === 0}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
+            loading={indice === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         ) : null}
         <div className="absolute inset-x-2 top-2 flex items-center gap-1.5">

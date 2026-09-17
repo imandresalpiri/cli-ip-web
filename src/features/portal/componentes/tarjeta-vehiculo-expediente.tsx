@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import type { VehiculoExpediente } from '@/entities/portal/tipos'
 import { BloqueEmbarqueAduana } from './bloque-embarque-aduana'
 import { FaseActual } from './fase-actual'
@@ -19,11 +18,13 @@ function CabeceraVehiculo({ vehiculo }: { vehiculo: VehiculoExpediente }) {
       style={{ background: 'var(--color-noche-media)' }}
     >
       {vehiculo.imagenes[0] ? (
-        <Image
+        <img
           src={vehiculo.imagenes[0]}
           alt=""
           width={120}
           height={90}
+          loading="lazy"
+          decoding="async"
           className="h-[90px] w-[120px] shrink-0 rounded-(--radius) object-cover"
         />
       ) : null}

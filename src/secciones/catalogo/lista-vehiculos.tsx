@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { calcularBadgeCierre } from '@/shared/fecha'
@@ -40,12 +39,14 @@ export function ListaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
             >
               <div className="bg-papel-hondo rounded-(--radius) relative aspect-4/3 w-20 shrink-0 overflow-hidden sm:w-37.5">
                 {vehiculo.imagen ? (
-                  <Image
+                  <img
                     src={vehiculo.imagen}
                     alt={vehiculo.titulo}
-                    fill
-                    sizes="(min-width: 640px) 150px, 80px"
-                    className="object-cover"
+                    width={150}
+                    height={100}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover"
                   />
                 ) : null}
               </div>

@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
@@ -108,14 +107,13 @@ export function Hero({ vehiculo, totalLotes, botonContacto }: Props) {
         {vehiculo ? (
           <div className="relative min-h-96 basis-[480px] grow">
             {vehiculo.imagen ? (
-              <Image
+              <img
                 src={vehiculo.imagen}
                 alt={vehiculo.titulo}
-                fill
-                priority
+                loading="eager"
                 fetchPriority="high"
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             ) : null}
             <div

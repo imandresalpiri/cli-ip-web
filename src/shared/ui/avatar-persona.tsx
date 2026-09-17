@@ -1,5 +1,3 @@
-import Image from 'next/image'
-
 type Props = {
   nombre: string
   avatarUrl: string | null
@@ -25,11 +23,13 @@ export function AvatarPersona({ nombre, avatarUrl, tamano = 88 }: Props) {
 
   if (avatarUrl) {
     return (
-      <Image
+      <img
         src={avatarUrl}
         alt=""
         width={tamano}
         height={tamano}
+        loading="lazy"
+        decoding="async"
         style={estilo}
         className="ring-(--velo) shrink-0 rounded-full object-cover object-top ring-1"
       />

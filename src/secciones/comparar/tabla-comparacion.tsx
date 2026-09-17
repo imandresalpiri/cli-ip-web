@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { construirFilasComparacion } from '@/entities/vehiculo/filas-comparacion'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { formatearPrecioUsd } from '@/shared/precio'
@@ -12,12 +11,12 @@ function CabeceraColumna({ vehiculo }: { vehiculo: Vehiculo }) {
     <th scope="col" className="bg-noche-media px-4 py-4 text-left align-top font-normal text-papel">
       <div className="rounded-(--radius) relative h-32 w-full overflow-hidden bg-noche-honda">
         {vehiculo.imagen ? (
-          <Image
+          <img
             src={vehiculo.imagen}
             alt={vehiculo.titulo}
-            fill
-            sizes="224px"
-            className="object-cover"
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         ) : null}
       </div>
