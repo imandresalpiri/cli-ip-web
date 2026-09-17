@@ -18,9 +18,10 @@ function filaBase(origen: string): FilaVehiculo {
     cilindros: null,
     tipo: null,
     precio_usd: null,
+    precio_hasta_usd: null,
     precio_bob: null,
+    precio_bob_hasta: null,
     precio_nota: null,
-    compra_inmediata_usd: null,
     valor_mercado_usa_usd: null,
     destacado: false,
     ubicacion: null,
@@ -56,7 +57,6 @@ describe('mapearFilaVehiculo', () => {
     })
     if (vehiculo.origen !== 'usa') throw new Error('esperaba origen usa')
     expect(vehiculo.finSubastaUtc).toBe('2026-01-05T18:00:00Z')
-    expect(vehiculo.precioBob).toBeNull()
     expect(vehiculo.categoria).toBeNull()
   })
 
@@ -78,6 +78,30 @@ describe('mapearFilaVehiculo', () => {
     expect(vehiculo.negociable).toBe(true)
     expect(vehiculo.aceptaPermuta).toBe(false)
     expect(vehiculo.precioBob).toBe(150000)
+  })
+
+  it('mapea precio_bob en los tres orígenes, ya no solo en oficina', () => {
+    for (const origen of ['usa', 'china', 'oficina']) {
+      const vehiculo = mapearFilaVehiculo({ ...filaBase(origen), precio_bob: 150000 })
+      expect(vehiculo.precioBob).toBe(150000)
+    }
+  })
+
+  it('mapea precio_hasta_usd y precio_bob_hasta, el techo del rango', () => {
+    const vehiculo = mapearFilaVehiculo({
+      ...filaBase('oficina'),
+      precio_usd: 18000,
+      precio_hasta_usd: 22000,
+      precio_bob: 128000,
+      precio_bob_hasta: 149000,
+    })
+    expect(vehiculo.precioHastaUsd).toBe(22000)
+    expect(vehiculo.precioBobHasta).toBe(149000)
+  })
+
+  it('precio_hasta_usd null (show_price_ranges apagado) se mapea tal cual, sin inventar un techo', () => {
+    const vehiculo = mapearFilaVehiculo({ ...filaBase('usa'), precio_usd: 21400 })
+    expect(vehiculo.precioHastaUsd).toBeNull()
   })
 
   it('nunca deja imagenes en null', () => {

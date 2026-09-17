@@ -23,6 +23,7 @@ function vehiculoOficina(campos: Partial<VehiculoOficina> = {}): VehiculoOficina
     marca: null,
     modelo: null,
     precioUsd: 21400,
+    precioHastaUsd: null,
     precioNota: null,
     destacado: false,
     imagen: null,
@@ -32,10 +33,10 @@ function vehiculoOficina(campos: Partial<VehiculoOficina> = {}): VehiculoOficina
     publicadoEn: '2026-01-01T00:00:00Z',
     actualizadoEn: '2026-01-01T00:00:00Z',
     precioBob: null,
+    precioBobHasta: null,
     categoria: null,
     negociable: null,
     aceptaPermuta: null,
-    compraInmediataUsd: null,
     valorMercadoUsaUsd: null,
     ubicacion: null,
     fechaSubasta: null,
@@ -97,15 +98,27 @@ describe('PanelAccion', () => {
     expect(screen.queryByText(/^Bs /)).not.toBeInTheDocument()
   })
 
-  it('muestra compraInmediataUsd y valorMercadoUsaUsd solo cuando existen', () => {
-    renderPanel(vehiculoUsa({ compraInmediataUsd: 12500, valorMercadoUsaUsd: null }))
-    expect(screen.getByText('Compra inmediata')).toBeInTheDocument()
-    expect(screen.queryByText('Valor de mercado EE. UU.')).not.toBeInTheDocument()
+  it('con precioHastaUsd y precioBobHasta muestra el rango real en las dos monedas', () => {
+    renderPanel(
+      vehiculoOficina({
+        precioUsd: 18000,
+        precioHastaUsd: 22000,
+        precioBob: 128000,
+        precioBobHasta: 149000,
+      }),
+      { mostrarBob: true },
+    )
+    expect(screen.getByText('$us 18.000 – 22.000')).toBeInTheDocument()
+    expect(screen.getByText('Bs 128.000 – 149.000')).toBeInTheDocument()
   })
 
-  it('no muestra filas de referencia para china/oficina', () => {
+  it('muestra valorMercadoUsaUsd solo cuando existe', () => {
+    renderPanel(vehiculoUsa({ valorMercadoUsaUsd: 24900 }))
+    expect(screen.getByText('Valor de mercado EE. UU.')).toBeInTheDocument()
+  })
+
+  it('no muestra fila de referencia para china/oficina', () => {
     renderPanel(vehiculoOficina())
-    expect(screen.queryByText('Compra inmediata')).not.toBeInTheDocument()
     expect(screen.queryByText('Valor de mercado EE. UU.')).not.toBeInTheDocument()
   })
 

@@ -37,13 +37,15 @@ function CabeceraPanel({ vehiculo }: { vehiculo: Vehiculo }) {
 }
 
 function BloquePrecioPanel({ vehiculo, mostrarBob }: { vehiculo: Vehiculo; mostrarBob: boolean }) {
-  const precioBob = mostrarBob ? formatearPrecioBob(vehiculo.precioBob) : null
+  const precioBob = mostrarBob
+    ? formatearPrecioBob(vehiculo.precioBob, vehiculo.precioBobHasta)
+    : null
 
   return (
     <div>
       <p className="etiqueta">Puesto en Bolivia</p>
       <p className="display mt-1 text-3xl font-extrabold text-carbon">
-        {formatearPrecioUsd(vehiculo.precioUsd)}
+        {formatearPrecioUsd(vehiculo.precioUsd, vehiculo.precioHastaUsd)}
       </p>
       {precioBob ? <p className="dato mt-1 text-(--tenue)">{precioBob}</p> : null}
       {vehiculo.precioNota ? (
@@ -122,7 +124,6 @@ export function PanelAccion({
         ) : null}
 
         <BloquePrecioPanel vehiculo={vehiculo} mostrarBob={mostrarBob} />
-        <FilaReferencia etiqueta="Compra inmediata" valor={vehiculo.compraInmediataUsd} />
         <FilaReferencia etiqueta="Valor de mercado EE. UU." valor={vehiculo.valorMercadoUsaUsd} />
 
         {botonContacto}

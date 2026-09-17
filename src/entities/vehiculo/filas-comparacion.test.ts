@@ -21,6 +21,7 @@ function vehiculoUsa(campos: Partial<VehiculoUsa> = {}): VehiculoUsa {
     marca: null,
     modelo: null,
     precioUsd: 21400,
+    precioHastaUsd: null,
     precioNota: null,
     destacado: false,
     imagen: null,
@@ -30,10 +31,10 @@ function vehiculoUsa(campos: Partial<VehiculoUsa> = {}): VehiculoUsa {
     publicadoEn: '2026-01-01T00:00:00Z',
     actualizadoEn: '2026-01-01T00:00:00Z',
     precioBob: null,
+    precioBobHasta: null,
     categoria: null,
     negociable: null,
     aceptaPermuta: null,
-    compraInmediataUsd: null,
     valorMercadoUsaUsd: null,
     ubicacion: 'Dallas, TX',
     fechaSubasta: null,
@@ -69,6 +70,7 @@ function vehiculoChina(campos: Partial<VehiculoChina> = {}): VehiculoChina {
     marca: null,
     modelo: null,
     precioUsd: 24000,
+    precioHastaUsd: null,
     precioNota: null,
     destacado: false,
     imagen: null,
@@ -78,10 +80,10 @@ function vehiculoChina(campos: Partial<VehiculoChina> = {}): VehiculoChina {
     publicadoEn: '2026-01-01T00:00:00Z',
     actualizadoEn: '2026-01-01T00:00:00Z',
     precioBob: null,
+    precioBobHasta: null,
     categoria: null,
     negociable: null,
     aceptaPermuta: null,
-    compraInmediataUsd: null,
     valorMercadoUsaUsd: null,
     ubicacion: null,
     fechaSubasta: null,
@@ -187,6 +189,15 @@ describe('construirFilasComparacion', () => {
     const filas = construirFilasComparacion([vehiculoUsa({ precioUsd: null })], AHORA_MS)
     const precio = filas.find((f) => f.etiqueta === 'Rango puesto en Bolivia')!
     expect(precio.valores).toEqual(['Consultar precio'])
+  })
+
+  it('rango puesto en bolivia usa precioHastaUsd cuando viene, no el margen del precio único', () => {
+    const filas = construirFilasComparacion(
+      [vehiculoUsa({ precioUsd: 18000, precioHastaUsd: 22000 })],
+      AHORA_MS,
+    )
+    const precio = filas.find((f) => f.etiqueta === 'Rango puesto en Bolivia')!
+    expect(precio.valores).toEqual(['$us 18.000 – 22.000'])
   })
 
   it('acepta un solo vehículo (todas las filas coinciden consigo mismas)', () => {

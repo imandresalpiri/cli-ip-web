@@ -269,18 +269,19 @@ no la tarjeta. La casilla de comparar es una prop opcional que solo pasa la Reji
 puesto en dos renglones: arriba lo que el lote vale o cuesta en origen, abajo lo que cuesta en la
 puerta.
 
-| Nivel                   | Contenido                                                                                                                                                              | Tipografía                                                               | Color                                                |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
-| **Referencia** (arriba) | Hasta dos renglones, uno por dato presente: «Valor de mercado en EE. UU.» + `$us 24.900` y «Compra inmediata en subasta» + `$us 18.810», etiqueta y cifra en una línea | `.dato` bajado a `--paso--2`, `tabular-nums`                             | `--tenue` (5.57:1), los dos                          |
-| **Ancla** (abajo)       | «Puesto en Bolivia» sobre `$us 19.300 – 24.000`, etiqueta **antes** del número, en su propio renglón                                                                   | Etiqueta `.etiqueta`; cifra **Archivo 700 a `--paso-1`**, `tabular-nums` | Etiqueta `--tenue`, cifra `--color-carbon` (16.12:1) |
+| Nivel                   | Contenido                                                                                               | Tipografía                                                               | Color                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| **Referencia** (arriba) | Un renglón cuando hay dato: «Valor de mercado en EE. UU.» + `$us 24.900», etiqueta y cifra en una línea | `.dato` bajado a `--paso--2`, `tabular-nums`                             | `--tenue` (5.57:1)                                   |
+| **Ancla** (abajo)       | «Puesto en Bolivia» sobre `$us 19.300 – 24.000`, etiqueta **antes** del número, en su propio renglón    | Etiqueta `.etiqueta`; cifra **Archivo 700 a `--paso-1`**, `tabular-nums` | Etiqueta `--tenue`, cifra `--color-carbon` (16.12:1) |
 
 La etiqueta va antes del número en los dos niveles y nunca se omite: sin ella, los renglones son
 cifras sin explicación, y el visitante no tiene cómo saber cuál ya incluye flete, aduana y póliza.
 La cifra ancla es lo más oscuro y lo más grande de la tarjeta después del título — es el único
-lugar del pie donde entra `--color-carbon`; el resto del pie vive en `--tenue`. Ninguno de los dos
-renglones de referencia es «el precio del lote»: son datos de la subasta (`valorMercadoUsaUsd`,
-`compraInmediataUsd`), y por eso llevan su etiqueta puesta — `.claude/rules/precios.md` prohíbe
-mostrarlos sin rotular.
+lugar del pie donde entra `--color-carbon`; el resto del pie vive en `--tenue`. El renglón de
+referencia nunca es «el precio del lote»: es un dato de la subasta (`valorMercadoUsaUsd`), y por eso
+lleva su etiqueta puesta — `.claude/rules/precios.md` prohíbe mostrarlo sin rotular.
+`compraInmediataUsd` («Compra inmediata en subasta») ya no tiene renglón: `web.vehiculos` lo manda
+`NULL` siempre desde la migración de precio público (`docs/DECISIONES.md`).
 
 **El nivel de referencia depende del dato, no del origen entero.** `valorMercadoUsaUsd` está en 8
 de 8 lotes `usa` publicados hoy — es el caso común ahí, no la excepción — y `compraInmediataUsd` en

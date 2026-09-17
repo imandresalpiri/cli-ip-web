@@ -26,9 +26,10 @@ export type FilaVehiculo = {
   cilindros: string | null
   tipo: string | null
   precio_usd: number | null
+  precio_hasta_usd: number | null
   precio_bob: number | null
+  precio_bob_hasta: number | null
   precio_nota: string | null
-  compra_inmediata_usd: number | null
   valor_mercado_usa_usd: number | null
   destacado: boolean | null
   ubicacion: string | null
@@ -82,6 +83,9 @@ function mapearBase(fila: FilaVehiculo) {
     marca: fila.marca,
     modelo: fila.modelo,
     precioUsd: fila.precio_usd,
+    precioHastaUsd: fila.precio_hasta_usd,
+    precioBob: fila.precio_bob,
+    precioBobHasta: fila.precio_bob_hasta,
     precioNota: fila.precio_nota,
     destacado: fila.destacado ?? false,
     imagen: fila.imagen,
@@ -104,11 +108,9 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
       return {
         ...base,
         origen: 'usa',
-        precioBob: null,
         categoria: null,
         negociable: null,
         aceptaPermuta: null,
-        compraInmediataUsd: fila.compra_inmediata_usd,
         valorMercadoUsaUsd: fila.valor_mercado_usa_usd,
         ubicacion: fila.ubicacion,
         fechaSubasta: fila.fecha_subasta,
@@ -126,11 +128,9 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
       return {
         ...base,
         origen: 'china',
-        precioBob: null,
         categoria: fila.categoria,
         negociable: null,
         aceptaPermuta: null,
-        compraInmediataUsd: null,
         valorMercadoUsaUsd: null,
         ubicacion: null,
         fechaSubasta: null,
@@ -148,11 +148,9 @@ export function mapearFilaVehiculo(fila: FilaVehiculo): Vehiculo {
       return {
         ...base,
         origen: 'oficina',
-        precioBob: fila.precio_bob,
         categoria: null,
         negociable: fila.negociable,
         aceptaPermuta: fila.acepta_permuta,
-        compraInmediataUsd: null,
         valorMercadoUsaUsd: null,
         ubicacion: fila.ubicacion,
         fechaSubasta: null,

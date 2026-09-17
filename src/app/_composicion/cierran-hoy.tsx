@@ -28,6 +28,7 @@ export async function CierranHoyConectada() {
     titulo: vehiculo.titulo,
     imagen: vehiculo.imagen,
     precioUsd: vehiculo.precioUsd,
+    precioHastaUsd: vehiculo.precioHastaUsd,
     ubicacion: vehiculo.ubicacion,
     badge: calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahoraMs),
   }))

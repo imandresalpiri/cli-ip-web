@@ -201,6 +201,8 @@ export type Database = {
           nota_subasta: string | null
           origen: string | null
           precio_bob: number | null
+          precio_bob_hasta: number | null
+          precio_hasta_usd: number | null
           precio_nota: string | null
           precio_usd: number | null
           publicado_en: string | null
@@ -250,6 +252,8 @@ export type Database = {
           nota_subasta: string | null
           origen: string | null
           precio_bob: number | null
+          precio_bob_hasta: number | null
+          precio_hasta_usd: number | null
           precio_nota: string | null
           precio_usd: number | null
           publicado_en: string | null
@@ -299,6 +303,8 @@ export type Database = {
           nota_subasta: string | null
           origen: string | null
           precio_bob: number | null
+          precio_bob_hasta: number | null
+          precio_hasta_usd: number | null
           precio_nota: string | null
           precio_usd: number | null
           publicado_en: string | null
@@ -311,98 +317,6 @@ export type Database = {
           ubicacion: string | null
           valor_mercado_usa_usd: number | null
           vin_parcial: string | null
-        }
-        Insert: {
-          acepta_permuta?: boolean | null
-          actualizado_en?: string | null
-          anio?: number | null
-          banderas_subasta?: never
-          carroceria?: string | null
-          categoria?: never
-          cilindros?: never
-          codigo_titulo?: never
-          color?: string | null
-          combustible?: never
-          compra_inmediata_usd?: never
-          condicion?: string | null
-          dano_principal?: never
-          dano_secundario?: never
-          descripcion?: string | null
-          destacado?: boolean | null
-          enciende_y_anda?: never
-          estado_subasta?: never
-          fecha_subasta?: never
-          fin_subasta_utc?: never
-          id?: string | null
-          imagen?: never
-          imagenes?: never
-          km?: number | null
-          lote?: never
-          marca?: string | null
-          modelo?: string | null
-          motor?: string | null
-          negociable?: boolean | null
-          nota_subasta?: never
-          origen?: never
-          precio_bob?: never
-          precio_nota?: never
-          precio_usd?: number | null
-          publicado_en?: never
-          slug?: string | null
-          tiene_llave?: never
-          tipo?: never
-          titulo?: string | null
-          traccion?: string | null
-          transmision?: never
-          ubicacion?: string | null
-          valor_mercado_usa_usd?: never
-          vin_parcial?: never
-        }
-        Update: {
-          acepta_permuta?: boolean | null
-          actualizado_en?: string | null
-          anio?: number | null
-          banderas_subasta?: never
-          carroceria?: string | null
-          categoria?: never
-          cilindros?: never
-          codigo_titulo?: never
-          color?: string | null
-          combustible?: never
-          compra_inmediata_usd?: never
-          condicion?: string | null
-          dano_principal?: never
-          dano_secundario?: never
-          descripcion?: string | null
-          destacado?: boolean | null
-          enciende_y_anda?: never
-          estado_subasta?: never
-          fecha_subasta?: never
-          fin_subasta_utc?: never
-          id?: string | null
-          imagen?: never
-          imagenes?: never
-          km?: number | null
-          lote?: never
-          marca?: string | null
-          modelo?: string | null
-          motor?: string | null
-          negociable?: boolean | null
-          nota_subasta?: never
-          origen?: never
-          precio_bob?: never
-          precio_nota?: never
-          precio_usd?: number | null
-          publicado_en?: never
-          slug?: string | null
-          tiene_llave?: never
-          tipo?: never
-          titulo?: string | null
-          traccion?: string | null
-          transmision?: never
-          ubicacion?: string | null
-          valor_mercado_usa_usd?: never
-          vin_parcial?: never
         }
         Relationships: []
       }
@@ -440,6 +354,8 @@ export type Database = {
           nota_subasta: string | null
           origen: string | null
           precio_bob: number | null
+          precio_bob_hasta: number | null
+          precio_hasta_usd: number | null
           precio_nota: string | null
           precio_usd: number | null
           publicado_en: string | null

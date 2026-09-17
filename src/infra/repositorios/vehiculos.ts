@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import { filtroBusquedaVehiculo, normalizarBusqueda } from '@/entities/vehiculo/busqueda'
 import { calcularContadoresFaceta } from '@/entities/vehiculo/facetas'
+import { condicionesSolapamientoPrecio } from '@/entities/vehiculo/filtro-precio'
 import { mapearFilaFaceta, mapearFilaVehiculo } from '@/entities/vehiculo/mapper'
 import { criterioDeOrden } from '@/entities/vehiculo/orden'
 import { paginaValida, TAMANO_PAGINA_CATALOGO } from '@/entities/vehiculo/paginacion'
@@ -52,16 +53,11 @@ const CAMPOS_UNICOS: { clave: keyof FiltrosVehiculo; columna: string }[] = [
 // docs/DECISIONES.md, 2026-09-16.
 function aplicarRangoPrecio(consulta: Consulta, filtros: FiltrosVehiculo): Consulta {
   if (filtros.precioMin == null && filtros.precioMax == null) return consulta
+  const condiciones = condicionesSolapamientoPrecio(filtros).join(',')
   if (filtros.incluirSinPrecio === false) {
-    let resultado = consulta
-    if (filtros.precioMin != null) resultado = resultado.gte('precio_usd', filtros.precioMin)
-    if (filtros.precioMax != null) resultado = resultado.lte('precio_usd', filtros.precioMax)
-    return resultado
+    return consulta.or(`and(${condiciones})`)
   }
-  const rango: string[] = []
-  if (filtros.precioMin != null) rango.push(`precio_usd.gte.${filtros.precioMin}`)
-  if (filtros.precioMax != null) rango.push(`precio_usd.lte.${filtros.precioMax}`)
-  return consulta.or(`precio_usd.is.null,and(${rango.join(',')})`)
+  return consulta.or(`precio_usd.is.null,and(${condiciones})`)
 }
 
 // Un segundo `.or()` en la misma consulta: postgrest-js agrega cada uno como

@@ -4,7 +4,58 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-16
+**Última actualización:** 2026-09-17
+
+**El sitio ya sabe pintar y filtrar el precio como rango real cuando el CRM prenda el switch, esta
+sesión — pero el switch (`web_settings.show_price_ranges`) sigue apagado y este repositorio no lo
+tocó.** El CRM (`../ip`) migró `web.vehiculos`: `precio_usd` pasa a ser el PISO de un rango sellado
+contra fórmula y tipo de cambio, suma `precio_hasta_usd` (techo, NULL sin rango) y publica
+`precio_bob`/`precio_bob_hasta` en los tres orígenes (antes solo oficina); `compra_inmediata_usd`
+pasa a NULL siempre. Detalle completo y las cuatro decisiones no obvias en `docs/DECISIONES.md`,
+2026-09-17.
+
+- **Tipos regenerados** (`pnpm gen:types:local` contra la base local de `ip`, que ya tenía la
+  migración aplicada) — `src/shared/tipos/web.ts`.
+- **`entities/vehiculo/mapper.ts` y `tipos.ts`** mapean `precioHastaUsd`/`precioBobHasta`;
+  `precioBob`/`precioBobHasta` se mueven a `VehiculoBase` (ya no difieren por origen);
+  `compraInmediataUsd` se elimina del dominio entero, no solo del mapper.
+- **`shared/precio.ts`: `formatearPrecioUsd`/`formatearPrecioBob` ganan un segundo parámetro
+  opcional** (el techo). Con techo, se muestra el rango real tal cual, sin el margen de
+  `calcularRangoPrecio` (que sigue existiendo para cuando el techo es NULL — switch apagado, o un
+  vehículo cuyo sello no coincide). Formato sin cambios: `$us`/`Bs`, mismo separador de miles.
+- **Todos los puntos donde el sitio pinta un precio** pasan el techo nuevo: `precio-lote.tsx`
+  (tarjeta/lista/tabla), `panel-accion.tsx` (ficha, las dos monedas), `cierran-hoy.tsx`,
+  `tabla-comparacion.tsx`/`filas-comparacion.ts` (comparador). La línea «Compra inmediata» de la
+  tarjeta y de la ficha desaparece (código muerto, ya no dato oculto) — `design/direccion-de-arte.md`
+  corregido primero, como pide la skill `seccion`.
+- **`entities/vehiculo/filtro-precio.ts` (nuevo): el filtro de precio pasa a solapamiento de
+  intervalos** (`precio_usd <= precioMax AND precio_hasta_usd >= precioMin`, con `precio_usd` de
+  respaldo cuando el techo es NULL). Vive en `entities/`, no en `infra/repositorios/vehiculos.ts`
+  que la consume, porque ese archivo instancia `supabasePublico` a nivel de módulo y explota en
+  Vitest sin credenciales — la función es pura, no necesita esa base para testearse.
+  `infra/repositorios/vehiculos.ts#aplicarRangoPrecio` la usa para las dos ramas
+  (`incluirSinPrecio` en `true`/`false`); el `OR precio_usd.is.null` que preserva los lotes sin
+  precio se mantiene igual.
+- **`entities/vehiculo/orden.ts`**: comentario nuevo, cero cambio de código — ordenar por precio
+  ahora ordena por el piso del rango.
+- **Verificado:** `pnpm typecheck && pnpm lint && pnpm test (378 tests, 20 nuevos) && pnpm
+presupuesto` (que corre `next build`) en verde — `/vehiculos` se mantiene en 75 KB de JS,
+  `/a/[handle]` en 73 KB, sin componente cliente nuevo. `entities/vehiculo/filtro-precio.test.ts`
+  trae un intérprete mínimo del subconjunto de sintaxis PostgREST usado (`and`/`or`/`gte`/`lte`/
+  `is.null`) para fijar la SEMÁNTICA de solapamiento contra filas simuladas, no solo el string —
+  incluye el caso que el prompt pidió (rango 18.000–22.000, filtro «hasta 20.000», aparece) y el
+  caso espejo que sí falla contra un filtro de un solo valor (rango 18.000–22.000, filtro «desde
+  21.000», aparece por el techo aunque el piso quede debajo). **Revisión visual con Playwright real**
+  contra `pnpm build && pnpm start` con datos de la base local (todas las filas con `_hasta` en NULL
+  hoy, confirmado por consulta directa): `/vehiculos` en Tabla y Rejilla, una ficha `usa` y una
+  `oficina` (bolivianos incluidos) se ven idénticas a antes de esta sesión — ninguna columna `_hasta`
+  llena disponible para probar sin prender el switch o insertar datos en la base compartida de `ip`,
+  ninguna de las dos autorizada por el prompt; el caso "rango lleno" se verificó con tests de
+  componente (`tarjeta-vehiculo.test.tsx`, `panel-accion.test.tsx`, `filas-comparacion.test.ts`) que
+  sí controlan `precioHastaUsd`/`precioBobHasta` a mano.
+- **Dónde para:** no se prendió `show_price_ranges` (vive en la base, lo prende el dueño), no se
+  tocó el repositorio `ip` ni se aplicó nada contra producción. No se agregó automatización de CSS
+  crítico ni de LCP (fase 5, sin relación con esta tarea).
 
 **`/vehiculos` y `/a/[handle]` ya no desbordan a 1440/1280px: el panel de filtros tenía ancho
 elástico, no fijo, y le ganaba el reparto a los resultados.** Medido con Playwright antes de tocar

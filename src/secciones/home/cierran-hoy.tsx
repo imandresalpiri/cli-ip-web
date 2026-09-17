@@ -11,6 +11,7 @@ export type LoteCierraHoy = {
   titulo: string
   imagen: string | null
   precioUsd: number | null
+  precioHastaUsd: number | null
   ubicacion: string | null
   badge: BadgeCierreValor | null
 }
@@ -51,7 +52,9 @@ export function CierranHoy({ vehiculos }: { vehiculos: LoteCierraHoy[] }) {
                   {vehiculo.ubicacion ? (
                     <span className="dato text-(--tenue)">{vehiculo.ubicacion}</span>
                   ) : null}
-                  <span className="dato text-tinta">{formatearPrecioUsd(vehiculo.precioUsd)}</span>
+                  <span className="dato text-tinta">
+                    {formatearPrecioUsd(vehiculo.precioUsd, vehiculo.precioHastaUsd)}
+                  </span>
                 </div>
               </Link>
             </li>

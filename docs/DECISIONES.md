@@ -2227,3 +2227,47 @@ que auditar.
 estar en la ruta), pero las imágenes de catálogo ya no tienen `srcset` automático — si el
 presupuesto de imagen empieza a fallar por dispositivo, hay que revisar si conviene generar
 variantes de tamaño a mano en vez de reintroducir el optimizador.
+
+## 2026-09-17 — Precio público como rango real (`precio_hasta_usd`/`precio_bob_hasta`), filtro por solapamiento
+
+**Contexto:** el CRM (`../ip`) migró `web.vehiculos` para que `precio_usd` pase a ser el PISO de un
+rango real (sellado contra fórmula y tipo de cambio) y sume `precio_hasta_usd` (techo, NULL sin
+rango) y `precio_bob`/`precio_bob_hasta` en los tres orígenes (antes solo oficina). El interruptor
+`web_settings.show_price_ranges` vive en la base, apagado hoy: mientras esté apagado, las dos
+columnas `_hasta` llegan NULL y `precio_usd` sigue significando lo mismo que antes de esta tarea —
+confirmado contra la base local, no solo contra el contrato escrito.
+**Decisión:** cuatro piezas no obvias.
+
+1. **El filtro de precio del panel deja de comparar contra un solo valor y compara SOLAPAMIENTO de
+   intervalos** (`entities/vehiculo/filtro-precio.ts`, nuevo): `precio_usd <= precioMax` (el piso no
+   supera el tope pedido) `AND` `precio_hasta_usd >= precioMin` (el techo no queda debajo del
+   mínimo pedido). Cuando `precio_hasta_usd` es NULL (switch apagado, o un vehículo cuyo sello no
+   coincide), el propio `precio_usd` hace de techo — sin este `OR` de reserva, apagar el switch
+   habría roto el filtro `precioMin` para el 100 % del catálogo hoy mismo.
+2. **La función vive en `entities/`, no en `infra/repositorios/vehiculos.ts`, aunque solo la usa la
+   consulta.** Es pura (recibe `FiltrosVehiculo`, devuelve strings de filtro PostgREST, cero I/O), y
+   `infra/repositorios/vehiculos.ts` importa `supabasePublico` a nivel de módulo — testearla desde
+   ahí instancia el cliente de Supabase y explota en Vitest por falta de credenciales. Sacarla a
+   `entities/` la vuelve testeable sin mocks y sigue la regla del proyecto ("toda función exportada
+   de `entities/` lleva test").
+3. **`precioBob`/`precioBobHasta` se mueven a `VehiculoBase`** en vez de seguir declarados por
+   separado en `VehiculoUsa`/`VehiculoChina`/`VehiculoOficina`: con bolivianos en los tres orígenes
+   ya no hay diferencia de tipo entre ellos (antes `usa`/`china` forzaban `precioBob: null` a mano
+   en el mapper, que ahora sería directamente incorrecto para dos de los tres).
+4. **`compraInmediataUsd` se elimina del dominio entero** (`Vehiculo`, `FilaVehiculo`,
+   `DatosPrecioLote`, `LoteVehiculo`, `LoteCierraHoy` y su renglón en `precio-lote.tsx`/
+   `panel-accion.tsx`), no solo se deja de mapear. `web.vehiculos.compra_inmediata_usd` pasa a NULL
+   siempre en todas las filas — un campo que estructuralmente nunca puede traer dato es código
+   muerto, no una rama que "por las dudas" queda funcionando; la columna sigue en la vista (nadie
+   tocó la migración) pero ya no tiene ningún lector en este repositorio.
+   **Alternativas:** dejar `compraInmediataUsd` en el dominio tipado como `null` en vez de borrarlo —
+   descartado, revivir el dato el día que el negocio lo pida es un `git revert`, y mientras tanto es
+   una superficie más para desalinear (tipos, fixtures de test, tres componentes) sin ningún beneficio.
+   Probar el solapamiento contra la base local de `ip` insertando una fila de prueba o prendiendo el
+   switch — descartado: el prompt pide explícitamente no tocar `ip` ni prender el switch, y una
+   función pura con un intérprete mínimo del subconjunto de sintaxis PostgREST usado
+   (`filtro-precio.test.ts`) fija la semántica sin tocar ninguna base compartida.
+   **Consecuencia:** con el switch apagado (hoy) el sitio no cambia una sola línea visible — verificado
+   con Playwright contra `pnpm build && pnpm start` con datos reales de la base local. El día que el
+   dueño prenda `show_price_ranges`, el sitio ya sabe pintar el rango real y filtrar por solapamiento
+   sin ningún otro cambio de código en este repositorio.

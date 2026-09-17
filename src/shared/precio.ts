@@ -25,23 +25,40 @@ export function calcularRangoPrecio(precio: number): RangoPrecio {
   return { minimo, maximo }
 }
 
-export function formatearPrecioUsd(precioUsd: number | null): string {
+// `precioHastaUsd` es el techo real del rango que ahora manda el CRM (sellado
+// contra fórmula y tipo de cambio): cuando viene, se muestra tal cual, sin el
+// margen de `calcularRangoPrecio`, que sigue existiendo solo para el precio
+// único de siempre (`precioHastaUsd` NULL — `show_price_ranges` apagado, o un
+// vehículo cuyo sello no coincide).
+export function formatearPrecioUsd(
+  precioUsd: number | null,
+  precioHastaUsd?: number | null,
+): string {
   if (precioUsd == null || precioUsd <= 0) return 'Consultar precio'
+  if (precioHastaUsd != null) {
+    return `$us ${formatearMiles(precioUsd)} – ${formatearMiles(precioHastaUsd)}`
+  }
   const { minimo, maximo } = calcularRangoPrecio(precioUsd)
   return `$us ${formatearMiles(minimo)} – ${formatearMiles(maximo)}`
 }
 
-export function formatearPrecioBob(precioBob: number | null): string | null {
+export function formatearPrecioBob(
+  precioBob: number | null,
+  precioBobHasta?: number | null,
+): string | null {
   if (precioBob == null || precioBob <= 0) return null
+  if (precioBobHasta != null) {
+    return `Bs ${formatearMiles(precioBob)} – ${formatearMiles(precioBobHasta)}`
+  }
   const { minimo, maximo } = calcularRangoPrecio(precioBob)
   return `Bs ${formatearMiles(minimo)} – ${formatearMiles(maximo)}`
 }
 
 const FORMATEADOR_MONTO = new Intl.NumberFormat('es-BO')
 
-// Un monto único, no un rango: para datos de la subasta (`compraInmediataUsd`,
-// `valorMercadoUsaUsd`) que se muestran etiquetados como lo que son, nunca
-// como si fueran el precio del lote (`.claude/rules/precios.md`).
+// Un monto único, no un rango: para datos de la subasta (`valorMercadoUsaUsd`)
+// que se muestran etiquetados como lo que son, nunca como si fueran el precio
+// del lote (`.claude/rules/precios.md`).
 export function formatearMontoUsd(valor: number): string {
   return `$us ${FORMATEADOR_MONTO.format(Math.round(valor))}`
 }

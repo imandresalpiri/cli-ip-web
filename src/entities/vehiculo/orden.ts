@@ -21,6 +21,9 @@ export function criterioDeOrden(orden: OrdenCatalogo): CriterioOrden {
       // Los lotes sin fin_subasta_utc (China, oficina, o usa sin fecha) van al
       // final del orden, no al principio: nullsFirst en false.
       return { columna: 'fin_subasta_utc', ascending: true, nullsFirst: false }
+    // `precio_usd` es el piso del rango desde la migración de precio público
+    // (`docs/DECISIONES.md`): ordenar por precio ordena por el piso, no por un
+    // precio único ni por el techo. El código no cambia, solo el significado.
     case 'precio_asc':
       return { columna: 'precio_usd', ascending: true, nullsFirst: false }
     case 'precio_desc':

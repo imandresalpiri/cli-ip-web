@@ -56,7 +56,10 @@ const CAMPOS: CampoComparacion[] = [
       calcularBadgeCierre(v.finSubastaUtc, v.origen, ahoraMs)?.texto ?? SIN_DATO,
   },
   { etiqueta: 'Fotos publicadas', valor: (v) => textoFotosPublicadas(v.imagenes) },
-  { etiqueta: 'Rango puesto en Bolivia', valor: (v) => formatearPrecioUsd(v.precioUsd) },
+  {
+    etiqueta: 'Rango puesto en Bolivia',
+    valor: (v) => formatearPrecioUsd(v.precioUsd, v.precioHastaUsd),
+  },
 ]
 
 /**

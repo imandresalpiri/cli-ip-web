@@ -17,6 +17,9 @@ type VehiculoBase = {
   marca: string | null
   modelo: string | null
   precioUsd: number | null
+  precioHastaUsd: number | null
+  precioBob: number | null
+  precioBobHasta: number | null
   precioNota: string | null
   destacado: boolean
   imagen: string | null
@@ -29,11 +32,9 @@ type VehiculoBase = {
 
 export type VehiculoUsa = VehiculoBase & {
   origen: 'usa'
-  precioBob: null
   categoria: null
   negociable: null
   aceptaPermuta: null
-  compraInmediataUsd: number | null
   valorMercadoUsaUsd: number | null
   ubicacion: string | null
   fechaSubasta: string | null
@@ -50,11 +51,9 @@ export type VehiculoUsa = VehiculoBase & {
 
 export type VehiculoChina = VehiculoBase & {
   origen: 'china'
-  precioBob: null
   categoria: string | null
   negociable: null
   aceptaPermuta: null
-  compraInmediataUsd: null
   valorMercadoUsaUsd: null
   ubicacion: null
   fechaSubasta: null
@@ -71,11 +70,9 @@ export type VehiculoChina = VehiculoBase & {
 
 export type VehiculoOficina = VehiculoBase & {
   origen: 'oficina'
-  precioBob: number | null
   categoria: null
   negociable: boolean | null
   aceptaPermuta: boolean | null
-  compraInmediataUsd: null
   valorMercadoUsaUsd: null
   ubicacion: string | null
   fechaSubasta: null

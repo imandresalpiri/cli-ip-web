@@ -25,7 +25,9 @@ function CabeceraColumna({ vehiculo }: { vehiculo: Vehiculo }) {
           {vehiculo.titulo}
         </a>
       </p>
-      <p className="dato mt-1 font-bold text-papel">{formatearPrecioUsd(vehiculo.precioUsd)}</p>
+      <p className="dato mt-1 font-bold text-papel">
+        {formatearPrecioUsd(vehiculo.precioUsd, vehiculo.precioHastaUsd)}
+      </p>
     </th>
   )
 }

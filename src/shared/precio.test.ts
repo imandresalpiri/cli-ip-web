@@ -36,6 +36,18 @@ describe('formatearPrecioUsd', () => {
       expect(maximo).toBeGreaterThanOrEqual(minimo)
     }
   })
+
+  it('con precioHastaUsd muestra el rango real, sin aplicar el margen', () => {
+    expect(formatearPrecioUsd(18500, 21500)).toBe('$us 18.500 – 21.500')
+  })
+
+  it('precioHastaUsd igual al piso sigue siendo un rango, no colapsa a un solo número', () => {
+    expect(formatearPrecioUsd(20000, 20000)).toBe('$us 20.000 – 20.000')
+  })
+
+  it('dice "Consultar precio" con precioUsd NULL aunque venga precioHastaUsd', () => {
+    expect(formatearPrecioUsd(null, 21500)).toBe('Consultar precio')
+  })
 })
 
 describe('formatearPrecioBob', () => {
@@ -45,6 +57,10 @@ describe('formatearPrecioBob', () => {
 
   it('da el mismo tratamiento de rango que el precio en dólares', () => {
     expect(formatearPrecioBob(148000)).toBe('Bs 133.200 – 165.800')
+  })
+
+  it('con precioBobHasta muestra el rango real, sin aplicar el margen', () => {
+    expect(formatearPrecioBob(128000, 149000)).toBe('Bs 128.000 – 149.000')
   })
 })
 

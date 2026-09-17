@@ -9,8 +9,8 @@ const BASE: LoteVehiculo = {
   titulo: 'Toyota Hilux 2020',
   imagen: null,
   precioUsd: null,
+  precioHastaUsd: null,
   precioNota: null,
-  compraInmediataUsd: null,
   valorMercadoUsaUsd: null,
   condicion: null,
   ubicacion: null,
@@ -34,7 +34,6 @@ describe('TarjetaVehiculo — precio', () => {
   it('sin nivel de referencia no muestra ningún renglón de arriba', () => {
     render(<TarjetaVehiculo vehiculo={{ ...BASE, precioUsd: 21400 }} />)
     expect(screen.queryByText(/Valor de mercado/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Compra inmediata/)).not.toBeInTheDocument()
   })
 
   it('con valorMercadoUsaUsd lo muestra etiquetado, nunca como el precio del lote', () => {
@@ -43,25 +42,15 @@ describe('TarjetaVehiculo — precio', () => {
     expect(screen.getByText(/\$us 24\.900/)).toBeInTheDocument()
   })
 
-  it('con los dos datos de referencia muestra los dos renglones', () => {
-    render(
-      <TarjetaVehiculo
-        vehiculo={{
-          ...BASE,
-          valorMercadoUsaUsd: 24900,
-          compraInmediataUsd: 18810,
-          precioUsd: 30200,
-        }}
-      />,
-    )
+  it('sin precioUsd pero con referencia, el rango de subasta nunca sube al lugar del ancla', () => {
+    render(<TarjetaVehiculo vehiculo={{ ...BASE, valorMercadoUsaUsd: 24900 }} />)
     expect(screen.getByText(/Valor de mercado en EE\. UU\./)).toBeInTheDocument()
-    expect(screen.getByText(/Compra inmediata en subasta/)).toBeInTheDocument()
+    expect(screen.getByText('Consultar precio')).toBeInTheDocument()
   })
 
-  it('sin precioUsd pero con referencia, el rango de subasta nunca sube al lugar del ancla', () => {
-    render(<TarjetaVehiculo vehiculo={{ ...BASE, compraInmediataUsd: 18810 }} />)
-    expect(screen.getByText(/Compra inmediata en subasta/)).toBeInTheDocument()
-    expect(screen.getByText('Consultar precio')).toBeInTheDocument()
+  it('con precioHastaUsd muestra el rango real, sin el margen del precio único', () => {
+    render(<TarjetaVehiculo vehiculo={{ ...BASE, precioUsd: 18000, precioHastaUsd: 22000 }} />)
+    expect(screen.getByText('$us 18.000 – 22.000')).toBeInTheDocument()
   })
 
   it('precioNota se muestra debajo del ancla cuando viene', () => {

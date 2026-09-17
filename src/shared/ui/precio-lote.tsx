@@ -2,8 +2,8 @@ import { formatearMontoUsd, formatearPrecioUsd } from '@/shared/precio'
 
 export type DatosPrecioLote = {
   precioUsd: number | null
+  precioHastaUsd: number | null
   precioNota: string | null
-  compraInmediataUsd: number | null
   valorMercadoUsaUsd: number | null
 }
 
@@ -15,20 +15,16 @@ function referenciasPrecioLote(vehiculo: DatosPrecioLote): { etiqueta: string; v
       valor: vehiculo.valorMercadoUsaUsd,
     })
   }
-  if (vehiculo.compraInmediataUsd != null) {
-    referencias.push({
-      etiqueta: 'Compra inmediata en subasta',
-      valor: vehiculo.compraInmediataUsd,
-    })
-  }
   return referencias
 }
 
-/** El nivel de referencia del pie de precio: hasta dos renglones, uno por
- * dato presente, nunca «el precio del lote» (`.claude/rules/precios.md`) —
- * son datos de la subasta, etiquetados como tales. `null` cuando no hay
- * ninguno: el llamador nunca reserva el hueco con un guion ni un renglón
- * vacío (`design/direccion-de-arte.md`, «La tarjeta de lote»). */
+/** El nivel de referencia del pie de precio: un renglón cuando hay valor de
+ * mercado EE. UU., nunca «el precio del lote» (`.claude/rules/precios.md`) —
+ * es un dato de la subasta, etiquetado como tal. `compra_inmediata_usd` llega
+ * `null` siempre desde `web.vehiculos` (`docs/DECISIONES.md`), así que ya no
+ * tiene renglón propio. `null` cuando no hay ninguno: el llamador nunca
+ * reserva el hueco con un guion ni un renglón vacío
+ * (`design/direccion-de-arte.md`, «La tarjeta de lote»). */
 export function ReferenciaPrecioLote({ vehiculo }: { vehiculo: DatosPrecioLote }) {
   const referencias = referenciasPrecioLote(vehiculo)
   if (referencias.length === 0) return null
@@ -54,13 +50,13 @@ export function ReferenciaPrecioLote({ vehiculo }: { vehiculo: DatosPrecioLote }
 export function AnclaPrecioLote({
   vehiculo,
 }: {
-  vehiculo: Pick<DatosPrecioLote, 'precioUsd' | 'precioNota'>
+  vehiculo: Pick<DatosPrecioLote, 'precioUsd' | 'precioHastaUsd' | 'precioNota'>
 }) {
   return (
     <>
       <p className="etiqueta text-(--tenue)! mt-1">Puesto en Bolivia</p>
       <p className="text-(length:--paso-1) font-bold tabular-nums">
-        {formatearPrecioUsd(vehiculo.precioUsd)}
+        {formatearPrecioUsd(vehiculo.precioUsd, vehiculo.precioHastaUsd)}
       </p>
       {vehiculo.precioNota ? (
         <p className="mt-0.5 text-(length:--paso--2) text-(--tenue)">{vehiculo.precioNota}</p>
