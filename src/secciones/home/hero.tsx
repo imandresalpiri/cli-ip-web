@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
-import { formatearPrecioUsd } from '@/shared/precio'
 import { BadgeCondicion } from '@/shared/ui/badge-condicion'
+import { AnclaPrecioLote } from '@/shared/ui/precio-lote'
 import { ETIQUETAS_ORIGEN } from './etiquetas-origen'
 
 const PROMESAS = [
@@ -40,11 +40,11 @@ function TarjetaFlotante({ vehiculo }: { vehiculo: Vehiculo }) {
         ) : null}
       </div>
       <p className="mt-2 font-semibold text-carbon">{vehiculo.titulo}</p>
-      <dl className="dato mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-(--tenue)">
+      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-(length:--paso--2) text-(--tenue)">
         {km ? (
           <div className="flex justify-between gap-2">
             <dt>Km</dt>
-            <dd className="text-carbon">{km}</dd>
+            <dd className="tabular-nums text-carbon">{km}</dd>
           </div>
         ) : null}
         {vehiculo.origen === 'usa' && vehiculo.danoPrincipal ? (
@@ -63,9 +63,9 @@ function TarjetaFlotante({ vehiculo }: { vehiculo: Vehiculo }) {
       {vehiculo.origen === 'usa' && vehiculo.fechaSubasta ? (
         <p className="dato text-rojo mt-2">Cierra {vehiculo.fechaSubasta}</p>
       ) : null}
-      <p className="dato text-tinta mt-2 text-base font-bold">
-        {formatearPrecioUsd(vehiculo.precioUsd)}
-      </p>
+      <div className="mt-2">
+        <AnclaPrecioLote vehiculo={vehiculo} />
+      </div>
     </div>
   )
 }
