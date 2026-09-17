@@ -2205,3 +2205,25 @@ tiene encabezado de columna con flecha — solo el `<summary>` de `SelectorOrden
 ser una lista de seis enlaces en línea (no cabía junto al buscador y el selector de vista en una
 sola fila) y pasó a `<details>`/`<summary>` nativo, mismo patrón que cada faceta del panel, cero
 `'use client'` nuevo.
+
+## 2026-09-17 — Las fotos de vehículos y avatares dejan `next/image` por `<img>` nativo
+
+**Contexto:** AVIF ya está desactivado en `next.config.ts` por el parche de seguridad de agosto de
+2026 (GHSA-2xp9-vwfh-vxw4), así que el optimizador de `next/image` ya solo servía WebP — lo mismo
+que sirve Supabase Storage directo, sin el costo de la ruta de optimización de Next ni la necesidad
+de mantener `images.remotePatterns` abierto hacia ese bucket.
+**Decisión:** las fotos de catálogo (`hero`, `TarjetaVehiculo`, galería de ficha, tabla, comparador,
+guías, portal) y los avatares de asesor pasan a `<img loading="lazy" decoding="async">` (o `eager`/
+`fetchPriority="high"` en el LCP del hero). `images.remotePatterns` se elimina de `next.config.ts`
+porque ya no hay nada que optimizar de forma remota, y con él se elimina
+`next.config.test.ts`: el candado existía para que `picsum.photos` no reapareciera fuera del gate
+de desarrollo dentro de `remotePatterns`, y sin `remotePatterns` no hay nada que vigilar.
+`eslint.config.mjs` apaga `@next/next/no-img-element` en consecuencia. El logo (asset local, no
+Supabase) es lo único que sigue en `next/image`.
+**Alternativas:** mantener `next/image` con `remotePatterns` solo para el bucket de Supabase —
+descartado porque no había ninguna ganancia real sin AVIF, y mantenía superficie de proxy abierto
+que auditar.
+**Consecuencia:** una fila menos de presupuesto que vigilar a mano (el optimizador de Next dejó de
+estar en la ruta), pero las imágenes de catálogo ya no tienen `srcset` automático — si el
+presupuesto de imagen empieza a fallar por dispositivo, hay que revisar si conviene generar
+variantes de tamaño a mano en vez de reintroducir el optimizador.

@@ -2216,3 +2216,8 @@ supuesto que ya sabemos falso.)_
     ("nada que ejecute"), no de edición — más ancha que la del CRM y a propósito, porque el sitio no
     tiene CSP. `eslint-plugin-boundaries` fuerza que solo `shared` pueda importar `sanitize-html`,
     para que no aparezca una segunda instancia con su propio allowlist en otra capa.
+17. **(2026-09-17)** Las fotos de vehículos y avatares pasan de `next/image` a `<img>` nativo: con
+    AVIF ya desactivado (GHSA-2xp9-vwfh-vxw4) el optimizador no aportaba nada sobre WebP servido
+    directo desde Supabase Storage. `images.remotePatterns` se elimina de `next.config.ts` junto
+    con su candado (`next.config.test.ts`, que ya no tenía nada que vigilar) porque next/image
+    ya no procesa esas URLs — el logo local es lo único que sigue usando `next/image`.
