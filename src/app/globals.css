@@ -17,6 +17,30 @@
   }
 }
 
+/* «Mostrar solo lo que cambia» de `/comparar` (`design/arquitectura-
+   informacion-catalogo.md`, E.2): una casilla nativa y `:has()`, sin JS ni
+   navegación. Con ella tildada se ocultan las filas que coinciden
+   (`data-coincide`) y las secciones que se quedan sin ninguna fila que
+   difiera (la fila del rótulo lleva `data-seccion`). Apagada, las filas que
+   coinciden se siguen distinguiendo por fondo y peso. `.sin-diferencias` es
+   el aviso para cuando coinciden todas. */
+.comparador:has(.solo-cambios:checked) tr[data-coincide] {
+  display: none;
+}
+
+.comparador:has(.solo-cambios:checked) tbody:not(:has(tr:not([data-coincide], [data-seccion]))) {
+  display: none;
+}
+
+.sin-diferencias {
+  display: none;
+}
+
+.comparador:has(.solo-cambios:checked):not(:has(tbody tr:not([data-coincide], [data-seccion])))
+  .sin-diferencias {
+  display: block;
+}
+
 /* Fila de la vista Lista (`design/arquitectura-informacion-catalogo.md`,
    C.4): cuatro tramos según el ancho de la columna de resultados, no de la
    ventana. El orden en el DOM es el orden de lectura (origen y estado,

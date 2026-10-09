@@ -660,6 +660,12 @@ vehículo**: la última fila (`<tfoot>`) lleva un «Contactar asesor disponible�
 siendo `listado`, sin fuente nueva ni migración. «Volver al catálogo», de solo borde, conserva
 `?comparar=`.
 
+**«Mostrar solo lo que cambia»** es una casilla nativa, apagada de entrada, sobre la tabla (44 px de
+alto de toque, nombre accesible por su `<label>`). Se resuelve con CSS (`:has()` sobre la casilla,
+sin JS ni navegación, `/comparar` no pesa un byte más): tildada, oculta las filas que coinciden
+(`data-coincide`) y las secciones que se quedan sin ninguna fila que difiera; si coinciden todas,
+una línea lo dice. Apagada, las filas que coinciden siguen distinguiéndose por fondo y peso.
+
 ### `/asesores` y `/a/[handle]`
 
 - **Listado**: cabecera en banda sólida `--color-tinta` con el botón de cola, y **tarjetas** (no

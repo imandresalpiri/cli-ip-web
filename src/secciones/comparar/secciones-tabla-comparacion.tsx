@@ -45,7 +45,10 @@ function FilaCampo({
   const peso = fila.coincide ? 'font-normal text-(--tenue)' : 'font-medium text-carbon'
 
   return (
-    <tr className={`${fondo} border-t border-(--linea-2)`}>
+    <tr
+      data-coincide={fila.coincide ? '' : undefined}
+      className={`${fondo} border-t border-(--linea-2)`}
+    >
       <th
         scope="row"
         className={`dato sticky left-0 z-10 px-2 py-3 text-left font-semibold text-carbon @min-[640px]:px-4 ${fondo}`}
@@ -78,7 +81,7 @@ export function SeccionTabla({
 }) {
   return (
     <tbody>
-      <tr className="border-t border-(--linea-2)">
+      <tr data-seccion="" className="border-t border-(--linea-2)">
         <th scope="rowgroup" colSpan={columnas} className="bg-papel-hondo p-0 text-left">
           {/* El rótulo se ancla a la izquierda para seguir a la vista cuando
               la tabla desplaza en horizontal. */}

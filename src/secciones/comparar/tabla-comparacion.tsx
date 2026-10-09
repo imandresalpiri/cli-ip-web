@@ -208,7 +208,7 @@ export function TablaComparacion({ vehiculos, ahoraMs, botonContacto }: Props) {
     // El `@container` es el envoltorio, no la región con scroll: así las
     // consultas de contenedor valen también para las líneas de arriba y de
     // abajo de la tabla.
-    <div className="@container">
+    <div className="comparador @container">
       {conAgregar ? null : (
         <>
           <p className="mb-3 text-(--tenue)">Máximo 3 vehículos. Quitá uno para sumar otro.</p>
@@ -217,6 +217,10 @@ export function TablaComparacion({ vehiculos, ahoraMs, botonContacto }: Props) {
           </p>
         </>
       )}
+      <label className="mb-3 inline-flex min-h-11 cursor-pointer items-center gap-3">
+        <input type="checkbox" className="solo-cambios size-5 accent-[var(--color-tinta)]" />
+        <span className="dato text-carbon">Mostrar solo lo que cambia</span>
+      </label>
       <div
         role="region"
         aria-labelledby={ID_TITULO}
@@ -256,6 +260,9 @@ export function TablaComparacion({ vehiculos, ahoraMs, botonContacto }: Props) {
           />
         </table>
       </div>
+      <p className="sin-diferencias dato mt-3 text-(--tenue)">
+        Los vehículos coinciden en todo lo que se compara.
+      </p>
       {hrefAgregar ? (
         <p className="mt-4 @min-[640px]:hidden">
           <a
