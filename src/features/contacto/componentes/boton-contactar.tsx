@@ -13,9 +13,22 @@ type Props = {
    * componente. Un `string` simple, el caso de todos los demás llamadores,
    * sigue siendo válido: `ReactNode` lo incluye. */
   etiqueta?: ReactNode
+  /** `columna`: llena el ancho de su celda y deja que la etiqueta envuelva en
+   * dos o tres renglones. Es el de `/comparar`, donde hay un botón por
+   * vehículo en columnas de 112 px; el resto de las pantallas usa `natural`. */
+  ancho?: 'natural' | 'columna'
 }
 
-export function BotonContactar({ accion, etiqueta = 'Contactar asesor disponible' }: Props) {
+const CLASES_ANCHO = {
+  natural: 'h-12 px-6',
+  columna: 'min-h-12 w-full px-2 py-2 text-center',
+} as const
+
+export function BotonContactar({
+  accion,
+  etiqueta = 'Contactar asesor disponible',
+  ancho = 'natural',
+}: Props) {
   const [resultado, setResultado] = useState<ResultadoSolicitud | null>(null)
   const [hayError, setHayError] = useState(false)
   const [pendiente, iniciarTransicion] = useTransition()
@@ -50,7 +63,7 @@ export function BotonContactar({ accion, etiqueta = 'Contactar asesor disponible
         type="button"
         onClick={contactar}
         disabled={pendiente}
-        className="etiqueta flex h-12 items-center justify-center bg-[color:var(--color-rojo)] px-6 text-papel! hover:bg-[color:var(--color-rojo-oscuro)] disabled:opacity-60"
+        className={`etiqueta flex items-center justify-center bg-[color:var(--color-rojo)] text-papel! hover:bg-[color:var(--color-rojo-oscuro)] disabled:opacity-60 ${CLASES_ANCHO[ancho]}`}
       >
         {pendiente ? 'Buscando asesor…' : etiqueta}
       </button>

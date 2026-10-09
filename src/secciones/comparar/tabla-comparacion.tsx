@@ -1,11 +1,22 @@
+import type { ReactNode } from 'react'
 import {
-  construirSeccionesComparacion,
-  type CeldaComparacion,
-  type FilaComparacion,
-} from '@/entities/vehiculo/filas-comparacion'
+  construirIdComparacion,
+  hrefCatalogoConSeleccion,
+  hrefQuitarDeComparacion,
+  TOPE_COMPARACION,
+} from '@/entities/vehiculo/comparacion'
+import { construirSeccionesComparacion } from '@/entities/vehiculo/filas-comparacion'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
+import { SeccionTabla } from './secciones-tabla-comparacion'
 
-type Props = { vehiculos: Vehiculo[]; ahoraMs: number }
+type Props = {
+  vehiculos: Vehiculo[]
+  ahoraMs: number
+  /** El `<BotonContactar>` de un vehículo, ya ligado a su `vehiculoId` en
+   * `app/`: `secciones` no puede importar `features`. Uno por columna, para
+   * que el asesor sepa cuál es el lote. */
+  botonContacto: (vehiculo: Vehiculo) => ReactNode
+}
 
 // El recorte de la foto de cabecera (`design/arquitectura-informacion-catalogo.md`,
 // E.5): 4:3, 96 px de alto desde el tramo medio (64 en estrecho). Los
@@ -42,17 +53,38 @@ function FotoCabecera({ vehiculo }: { vehiculo: Vehiculo }) {
   )
 }
 
-function CabeceraColumna({ vehiculo }: { vehiculo: Vehiculo }) {
+/** «Quitar»: un enlace de servidor de 44×44 de toque con el aspa chica sobre
+ * una placa clara (texto sobre foto, siempre sobre placa). */
+function Quitar({ vehiculo, href }: { vehiculo: Vehiculo; href: string }) {
+  return (
+    <a
+      href={href}
+      aria-label={`Quitar ${vehiculo.titulo} de la comparación`}
+      className="absolute right-0 top-0 z-10 flex size-11 items-center justify-center"
+    >
+      <span
+        aria-hidden="true"
+        className="bg-papel/90 flex size-6 items-center justify-center rounded-full text-lg leading-none text-carbon"
+      >
+        ×
+      </span>
+    </a>
+  )
+}
+
+function CabeceraColumna({ vehiculo, ids }: { vehiculo: Vehiculo; ids: string[] }) {
   const ficha = `/vehiculos/${vehiculo.origen}/${vehiculo.slug}`
   const total = vehiculo.imagenes.length
+  const hrefQuitar = hrefQuitarDeComparacion(ids, construirIdComparacion(vehiculo))
 
   return (
     <th
       scope="col"
-      className="bg-noche-media px-2 py-4 text-left align-top font-normal text-papel @min-[640px]:px-4"
+      className="bg-noche-media relative px-2 py-4 text-left align-top font-normal text-papel @min-[640px]:px-4"
     >
+      <Quitar vehiculo={vehiculo} href={hrefQuitar} />
       <FotoCabecera vehiculo={vehiculo} />
-      <p className="mt-1 font-semibold text-papel">
+      <p className="mt-1 line-clamp-2 font-semibold text-papel">
         <a href={ficha} className="hover:underline">
           {vehiculo.titulo}
         </a>
@@ -72,50 +104,81 @@ function CabeceraColumna({ vehiculo }: { vehiculo: Vehiculo }) {
   )
 }
 
-function ValorCelda({ celda, ancla }: { celda: CeldaComparacion; ancla: boolean }) {
-  if (celda.tipo !== 'valor') {
-    return <span className="text-(--tenue) font-normal">{celda.texto}</span>
-  }
-  if (celda.urgente) {
-    return (
-      <span className="text-rojo flex items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          className="bg-rojo motion-safe:animate-[latir_1.9s_infinite] inline-block size-[7px] shrink-0 rounded-full"
-        />
-        {celda.texto}
-      </span>
-    )
-  }
-  // `div` y no `p`: la regla global `p { text-wrap: pretty }` de `tokens.css`
-  // no tiene capa y le gana a cualquier utilidad de espacio en blanco.
-  if (ancla) {
-    return <div className="text-(length:--paso-1) font-bold tabular-nums">{celda.texto}</div>
-  }
-  return <span>{celda.texto}</span>
+/** La columna «Agregar otro vehículo» (E.2): una lámina de borde punteado
+ * en la cabecera, y celdas vacías debajo para que la tabla tenga siempre tres
+ * columnas de vehículo. En estrecho su `<col>` mide 0 y la lámina no se
+ * dibuja: el enlace pasa al pie (`EnlaceAgregarEstrecho`). Es `<td>`, no
+ * `<th>` (E.4). */
+function CabeceraAgregar({ href }: { href: string }) {
+  return (
+    <td className="bg-noche-media p-0 align-top @min-[640px]:px-4 @min-[640px]:py-4">
+      <a
+        href={href}
+        className="border-(--velo) rounded-(--radius) hidden min-h-24 items-center justify-center border border-dashed px-2 text-center text-papel @min-[640px]:flex"
+      >
+        Agregar otro vehículo
+      </a>
+    </td>
+  )
 }
 
-function FilaCampo({ fila, vehiculos }: { fila: FilaComparacion; vehiculos: Vehiculo[] }) {
-  const fondo = fila.coincide ? 'bg-papel' : 'bg-[#F6F9FC]'
-  const peso = fila.coincide ? 'font-normal text-(--tenue)' : 'font-medium text-carbon'
-
+function EncabezadoTabla({
+  vehiculos,
+  ids,
+  hrefAgregar,
+}: {
+  vehiculos: Vehiculo[]
+  ids: string[]
+  hrefAgregar: string | null
+}) {
   return (
-    <tr className={`${fondo} border-t border-(--linea-2)`}>
-      <th
-        scope="row"
-        className={`dato sticky left-0 z-10 px-2 py-3 text-left font-semibold text-carbon @min-[640px]:px-4 ${fondo}`}
-      >
-        {fila.etiqueta}
-      </th>
-      {fila.celdas.map((celda, indice) => (
-        <td
-          key={vehiculos[indice]?.id ?? indice}
-          className={`${fila.ancla ? '' : 'dato'} px-2 py-3 align-top @min-[640px]:px-4 ${fila.ancla ? 'text-carbon' : peso}`}
+    <thead>
+      <tr>
+        <td className="bg-noche-media sticky left-0 z-20 px-2 py-4 @min-[640px]:px-4" />
+        {vehiculos.map((vehiculo) => (
+          <CabeceraColumna
+            key={`${vehiculo.origen}-${vehiculo.id}`}
+            vehiculo={vehiculo}
+            ids={ids}
+          />
+        ))}
+        {hrefAgregar ? <CabeceraAgregar href={hrefAgregar} /> : null}
+      </tr>
+    </thead>
+  )
+}
+
+/** Una fila al pie con un botón de contacto por vehículo, para que el asesor
+ * sepa cuál es el lote (E.2). */
+function PieContacto({
+  vehiculos,
+  conAgregar,
+  botonContacto,
+}: {
+  vehiculos: Vehiculo[]
+  conAgregar: boolean
+  botonContacto: Props['botonContacto']
+}) {
+  return (
+    <tfoot>
+      <tr className="border-t border-(--linea-2)">
+        <th
+          scope="row"
+          className="dato bg-papel sticky left-0 z-10 px-2 py-3 text-left font-semibold text-carbon @min-[640px]:px-4"
         >
-          <ValorCelda celda={celda} ancla={fila.ancla} />
-        </td>
-      ))}
-    </tr>
+          Contacto
+        </th>
+        {vehiculos.map((vehiculo) => (
+          <td
+            key={`${vehiculo.origen}-${vehiculo.id}`}
+            className="px-2 py-3 align-top @min-[640px]:px-4"
+          >
+            {botonContacto(vehiculo)}
+          </td>
+        ))}
+        {conAgregar ? <td className="p-0" /> : null}
+      </tr>
+    </tfoot>
   )
 }
 
@@ -130,63 +193,79 @@ function FilaCampo({ fila, vehiculos }: { fila: FilaComparacion; vehiculos: Vehi
  *
  * Cuatro secciones, cada una en su `<tbody>` con un `<th scope="rowgroup">`
  * (`design/arquitectura-informacion-catalogo.md`, E.1 y E.4). La esquina
- * superior izquierda es un `<td>` vacío: no encabeza nada.
+ * superior izquierda es un `<td>` vacío: no encabeza nada. Quitar, Agregar y
+ * el contacto por vehículo son enlaces y botones de servidor (E.2).
  */
-export function TablaComparacion({ vehiculos, ahoraMs }: Props) {
+export function TablaComparacion({ vehiculos, ahoraMs, botonContacto }: Props) {
   const secciones = construirSeccionesComparacion(vehiculos, ahoraMs)
+  const ids = vehiculos.map((vehiculo) => construirIdComparacion(vehiculo))
+  const conAgregar = vehiculos.length < TOPE_COMPARACION
+  const hrefAgregar = conAgregar ? hrefCatalogoConSeleccion(ids) : null
+  // La columna «Agregar» es una columna más de la tabla.
+  const columnas = vehiculos.length + 1 + (conAgregar ? 1 : 0)
 
   return (
-    <div
-      role="region"
-      aria-labelledby={ID_TITULO}
-      tabIndex={0}
-      className="rounded-(--radius-panel) border-(--linea) @container overflow-x-auto border"
-    >
-      <table
-        className="w-full table-fixed border-collapse"
-        style={{ minWidth: (vehiculos.length + 1) * MINIMO_COLUMNA_PX }}
+    // El `@container` es el envoltorio, no la región con scroll: así las
+    // consultas de contenedor valen también para las líneas de arriba y de
+    // abajo de la tabla.
+    <div className="@container">
+      {conAgregar ? null : (
+        <>
+          <p className="mb-3 text-(--tenue)">Máximo 3 vehículos. Quitá uno para sumar otro.</p>
+          <p className="dato mb-3 text-(--tenue) @min-[640px]:hidden">
+            Deslizá para ver los 3 vehículos.
+          </p>
+        </>
+      )}
+      <div
+        role="region"
+        aria-labelledby={ID_TITULO}
+        tabIndex={0}
+        className="rounded-(--radius-panel) border-(--linea) overflow-x-auto border"
       >
-        <caption
-          id={ID_TITULO}
-          className="etiqueta bg-papel-hondo px-2 py-3 text-left @min-[640px]:px-4"
+        <table
+          className="w-full table-fixed border-collapse"
+          style={{ minWidth: (vehiculos.length + 1) * MINIMO_COLUMNA_PX }}
         >
-          Comparación de {vehiculos.length} vehículos
-        </caption>
-        <colgroup>
-          <col className="w-28 @min-[640px]:w-40 @min-[860px]:w-44" />
-          {vehiculos.map((vehiculo) => (
-            <col key={`${vehiculo.origen}-${vehiculo.id}`} />
-          ))}
-        </colgroup>
-        <thead>
-          <tr>
-            <td className="bg-noche-media sticky left-0 z-20 px-2 py-4 @min-[640px]:px-4" />
+          <caption
+            id={ID_TITULO}
+            className="etiqueta bg-papel-hondo px-2 py-3 text-left @min-[640px]:px-4"
+          >
+            Comparación de {vehiculos.length} vehículos
+          </caption>
+          <colgroup>
+            <col className="w-28 @min-[640px]:w-40 @min-[860px]:w-44" />
             {vehiculos.map((vehiculo) => (
-              <CabeceraColumna key={`${vehiculo.origen}-${vehiculo.id}`} vehiculo={vehiculo} />
+              <col key={`${vehiculo.origen}-${vehiculo.id}`} />
             ))}
-          </tr>
-        </thead>
-        {secciones.map((seccion) => (
-          <tbody key={seccion.titulo}>
-            <tr className="border-t border-(--linea-2)">
-              <th
-                scope="rowgroup"
-                colSpan={vehiculos.length + 1}
-                className="bg-papel-hondo p-0 text-left"
-              >
-                {/* El rótulo se ancla a la izquierda para seguir a la vista
-                    cuando la tabla desplaza en horizontal. */}
-                <span className="etiqueta sticky left-0 inline-block px-2 py-2 @min-[640px]:px-4">
-                  {seccion.titulo}
-                </span>
-              </th>
-            </tr>
-            {seccion.filas.map((fila) => (
-              <FilaCampo key={fila.etiqueta} fila={fila} vehiculos={vehiculos} />
-            ))}
-          </tbody>
-        ))}
-      </table>
+            {conAgregar ? <col className="w-0 @min-[640px]:w-auto" /> : null}
+          </colgroup>
+          <EncabezadoTabla vehiculos={vehiculos} ids={ids} hrefAgregar={hrefAgregar} />
+          {secciones.map((seccion) => (
+            <SeccionTabla
+              key={seccion.titulo}
+              seccion={seccion}
+              vehiculos={vehiculos}
+              columnas={columnas}
+            />
+          ))}
+          <PieContacto
+            vehiculos={vehiculos}
+            conAgregar={conAgregar}
+            botonContacto={botonContacto}
+          />
+        </table>
+      </div>
+      {hrefAgregar ? (
+        <p className="mt-4 @min-[640px]:hidden">
+          <a
+            href={hrefAgregar}
+            className="etiqueta border-(--cota) flex h-12 items-center justify-center border px-6"
+          >
+            Agregar otro vehículo
+          </a>
+        </p>
+      ) : null}
     </div>
   )
 }

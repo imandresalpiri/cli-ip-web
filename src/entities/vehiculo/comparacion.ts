@@ -1,6 +1,8 @@
 import { ORIGENES_VEHICULO, type OrigenVehiculo } from '@/shared/tipos/dominio'
 
 export const TOPE_COMPARACION = 3
+/** Menos de esto no hay nada que comparar: `/comparar` redirige al catálogo. */
+export const MINIMO_COMPARACION = 2
 
 /** Agrega o saca `id` de la selección de comparar. Al superar el tope, el más
  * antiguo sale para dejar sitio al nuevo (FIFO), nunca se rechaza el nuevo. */
@@ -38,4 +40,29 @@ export function descomponerIdComparacion(
   const slug = id.slice(separador + 1)
   if (!slug || !(ORIGENES_VEHICULO as readonly string[]).includes(origen)) return null
   return { origen: origen as OrigenVehiculo, slug }
+}
+
+/** El enlace a `ruta` con la selección en `?comparar=`. Sin lotes, la ruta
+ * sola: nunca un `?comparar=` vacío. Mismo formato que escribe la bandeja del
+ * catálogo (`ids` separados por coma), así que `/vehiculos` y `/comparar` lo
+ * leen igual. */
+export function hrefConSeleccion(ruta: '/comparar' | '/vehiculos', ids: string[]): string {
+  if (ids.length === 0) return ruta
+  return `${ruta}?comparar=${ids.map((id) => encodeURIComponent(id)).join(',')}`
+}
+
+/** Adónde lleva «Quitar» en la columna de `id`. Con dos o más lotes que
+ * quedan, sigue en la comparación; con uno solo (`/comparar` no existe con
+ * menos de 2) va directo al catálogo con ese lote marcado, sin pasar por
+ * una redirección. */
+export function hrefQuitarDeComparacion(actuales: string[], id: string): string {
+  const quedan = actuales.filter((actual) => actual !== id)
+  return hrefConSeleccion(quedan.length >= MINIMO_COMPARACION ? '/comparar' : '/vehiculos', quedan)
+}
+
+/** El catálogo con la selección actual ya marcada: es lo que abren «Agregar
+ * otro vehículo» y «Volver al catálogo», y adonde redirige `/comparar` con
+ * menos de 2 lotes. Nunca pierde `?comparar=`. */
+export function hrefCatalogoConSeleccion(ids: string[]): string {
+  return hrefConSeleccion('/vehiculos', ids)
 }

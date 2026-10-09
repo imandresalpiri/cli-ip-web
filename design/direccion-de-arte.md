@@ -645,6 +645,21 @@ coinciden se distinguen por fondo y peso, no por contraste de texto**: la tinta 
 `--tenue` (5.57:1) sobre `--color-papel` y peso 400; las que difieren van en `--color-carbon`
 peso 500 sobre `#F6F9FC`. Ese contraste es toda la interfaz: no hay iconos de «mejor» ni puntajes.
 
+**Quitar, agregar y contactar son acciones de servidor, sin JS nuevo.** Cada columna lleva un
+**Quitar** (× de 44×44 de toque sobre una placa clara en la esquina de la foto, nombre accesible
+«Quitar <título> de la comparación»): con tres lotes actualiza la comparación y con dos lleva al
+catálogo (`/vehiculos?comparar=<el que queda>`), porque con uno `/comparar` no existe. Con menos de
+tres lotes, la última columna es **«Agregar otro vehículo»**: una lámina de borde punteado en la
+cabecera (una `<td>`, no un `<th>`) cuyo enlace abre el catálogo con la selección actual ya marcada;
+en estrecho esa columna mide 0 y el enlace pasa al pie de la tabla. Con tres lotes no hay columna
+y una línea dice «Máximo 3 vehículos. Quitá uno para sumar otro.» (más «Deslizá para ver los 3
+vehículos.» en estrecho). Una URL que llega con menos de 2 lotes que resuelvan redirige a
+`/vehiculos?comparar=<los que resolvieron>`: no se pierde la selección. **El contacto es por
+vehículo**: la última fila (`<tfoot>`) lleva un «Contactar asesor disponible» por columna, ligado al
+`vehiculoId` y al `origen` del lote para que el asesor sepa cuál es; la fuente de la solicitud sigue
+siendo `listado`, sin fuente nueva ni migración. «Volver al catálogo», de solo borde, conserva
+`?comparar=`.
+
 ### `/asesores` y `/a/[handle]`
 
 - **Listado**: cabecera en banda sólida `--color-tinta` con el botón de cola, y **tarjetas** (no

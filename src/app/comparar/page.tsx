@@ -1,9 +1,15 @@
-import type { Metadata } from 'next'
+import type { Metadata, Route } from 'next'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import type { SearchParams } from 'nuqs/server'
 import { createSearchParamsCache } from 'nuqs/server'
-import { descomponerIdComparacion, TOPE_COMPARACION } from '@/entities/vehiculo/comparacion'
+import {
+  construirIdComparacion,
+  descomponerIdComparacion,
+  hrefCatalogoConSeleccion,
+  MINIMO_COMPARACION,
+  TOPE_COMPARACION,
+} from '@/entities/vehiculo/comparacion'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { parsersFiltrosCatalogo } from '@/features/catalogo/esquemas/filtros'
@@ -48,7 +54,11 @@ export default async function Page({ searchParams }: Props) {
   const { comparar } = cacheDeComparar.parse(await searchParams)
   const ids = (comparar ?? []).slice(0, TOPE_COMPARACION)
   const vehiculos = await resolverVehiculos(ids)
-  if (vehiculos.length < 2) redirect('/vehiculos')
+  // Con menos de 2 lotes que resuelvan no hay nada que comparar: al catálogo,
+  // con lo que sí resolvió todavía marcado (no se pierde la selección).
+  const idsResueltos = vehiculos.map((vehiculo) => construirIdComparacion(vehiculo))
+  if (vehiculos.length < MINIMO_COMPARACION)
+    redirect(hrefCatalogoConSeleccion(idsResueltos) as Route)
 
   // `await connection()` antes de `new Date()`: aunque la ruta ya es
   // bloqueante (`instant = false`), `cacheComponents` sigue marcando
@@ -57,16 +67,29 @@ export default async function Page({ searchParams }: Props) {
   await connection()
   const ahoraMs = new Date().getTime()
   const accionEvento = registrarEvento.bind(null, { tipo: 'page_view', rutaOrigen: RUTA })
-  const accionContacto = solicitarAsesor.bind(null, { fuente: 'listado', rutaOrigen: RUTA })
+  // Un contacto por vehículo: el origen es `listado` (el CHECK de la base y
+  // `FUENTES_SOLICITUD` son una lista cerrada) y el lote viaja en
+  // `vehiculoId` + `origen`, que es lo que el RPC usa para armar el mensaje.
+  const botonContacto = (vehiculo: Vehiculo) => (
+    <BotonContactar
+      ancho="columna"
+      accion={solicitarAsesor.bind(null, {
+        fuente: 'listado',
+        rutaOrigen: RUTA,
+        vehiculoId: vehiculo.id,
+        origen: vehiculo.origen,
+      })}
+    />
+  )
 
   return (
     <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
       <RegistradorEvento accion={accionEvento} />
       <h1 className="display text-carbon">Comparar vehículos</h1>
       <div className="mt-6">
-        <TablaComparacion vehiculos={vehiculos} ahoraMs={ahoraMs} />
+        <TablaComparacion vehiculos={vehiculos} ahoraMs={ahoraMs} botonContacto={botonContacto} />
       </div>
-      <AccionesComparacion botonContacto={<BotonContactar accion={accionContacto} />} />
+      <AccionesComparacion hrefCatalogo={hrefCatalogoConSeleccion(idsResueltos)} />
     </div>
   )
 }

@@ -1,20 +1,22 @@
+import type { Route } from 'next'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
 
 type Props = {
-  /** `<BotonContactar>` ya compuesto en `app/`: `secciones` no puede importar `features`. */
-  botonContacto: ReactNode
+  /** El catálogo con la selección actual ya marcada (`?comparar=`): volver no
+   * pierde lo que la persona venía comparando. */
+  hrefCatalogo: string
 }
 
-/** Los dos botones al final de `/comparar`: contacto rojo y volver de solo
- * borde, mismo par que `catalogo-vacio.tsx` (`design/direccion-de-arte.md`). */
-export function AccionesComparacion({ botonContacto }: Props) {
+/** El cierre de `/comparar`: solo «Volver al catálogo», de solo borde. El
+ * contacto ya no vive acá: hay un botón por vehículo en el pie de la tabla,
+ * ligado al lote (`design/arquitectura-informacion-catalogo.md`, E.2). */
+export function AccionesComparacion({ hrefCatalogo }: Props) {
   return (
-    <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-      {botonContacto}
+    <div className="mt-8">
       <Link
-        href="/vehiculos"
-        className="etiqueta border-(--cota) flex h-12 items-center justify-center border px-6"
+        // `as Route`: la selección va en el query y `typedRoutes` no la conoce.
+        href={hrefCatalogo as Route}
+        className="etiqueta border-(--cota) inline-flex h-12 items-center justify-center border px-6"
       >
         Volver al catálogo
       </Link>

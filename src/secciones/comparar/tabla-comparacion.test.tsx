@@ -1,82 +1,24 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { VehiculoOficina, VehiculoUsa } from '@/entities/vehiculo/tipos'
 import { TablaComparacion } from './tabla-comparacion'
-
-const AHORA_MS = Date.parse('2026-10-09T12:00:00Z')
-
-function vehiculoUsa(campos: Partial<VehiculoUsa> = {}): VehiculoUsa {
-  return {
-    origen: 'usa',
-    id: 'id-usa',
-    slug: 'toyota-corolla-2021',
-    titulo: 'Toyota Corolla 2021',
-    anio: 2021,
-    color: null,
-    km: 58000,
-    transmision: null,
-    combustible: null,
-    carroceria: null,
-    traccion: null,
-    motor: null,
-    cilindros: null,
-    tipo: null,
-    marca: null,
-    modelo: null,
-    precioUsd: 21400,
-    precioHastaUsd: null,
-    precioNota: null,
-    destacado: false,
-    imagen: 'https://fotos.test/corolla.webp',
-    imagenes: ['https://fotos.test/corolla.webp'],
-    descripcion: null,
-    condicion: null,
-    publicadoEn: '2026-01-01T00:00:00Z',
-    actualizadoEn: '2026-01-01T00:00:00Z',
-    precioBob: null,
-    precioBobHasta: null,
-    categoria: null,
-    negociable: null,
-    aceptaPermuta: null,
-    valorMercadoUsaUsd: null,
-    ubicacion: 'Dallas, TX',
-    fechaSubasta: null,
-    finSubastaUtc: '2026-10-20T00:00:00.000Z',
-    estadoSubasta: null,
-    banderasSubasta: null,
-    danoPrincipal: null,
-    danoSecundario: null,
-    codigoTitulo: null,
-    enciendeYAnda: null,
-    tieneLlave: null,
-    notaSubasta: null,
-    ...campos,
-  }
-}
-
-function vehiculoOficina(campos: Partial<VehiculoOficina> = {}): VehiculoOficina {
-  return {
-    ...vehiculoUsa(),
-    origen: 'oficina',
-    id: 'id-oficina',
-    slug: 'nissan-frontier-pro4x',
-    titulo: 'Nissan Frontier PRO4X',
-    ubicacion: 'Santa Cruz',
-    finSubastaUtc: null,
-    ...campos,
-  } as VehiculoOficina
-}
-
-function cabeceras() {
-  const tabla = screen.getByRole('table')
-  const encabezado = tabla.querySelector('thead')
-  if (!encabezado) throw new Error('la tabla no tiene thead')
-  return within(encabezado)
-}
+import {
+  AHORA_MS,
+  cabeceras,
+  contacto,
+  vehiculoChina,
+  vehiculoOficina,
+  vehiculoUsa,
+} from './tabla-comparacion.fixtures'
 
 describe('TablaComparacion — ancho', () => {
   it('declara width 100% con layout fijo: sin ancho, el navegador ignora table-fixed', () => {
-    render(<TablaComparacion vehiculos={[vehiculoUsa(), vehiculoOficina()]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[vehiculoUsa(), vehiculoOficina()]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
     const tabla = screen.getByRole('table')
     expect(tabla).toHaveClass('w-full')
     expect(tabla).toHaveClass('table-fixed')
@@ -88,14 +30,20 @@ describe('TablaComparacion — ancho', () => {
       vehiculoOficina(),
       vehiculoUsa({ id: 'id-3', slug: 'otro', titulo: 'Otro' }),
     ]
-    render(<TablaComparacion vehiculos={tres} ahoraMs={AHORA_MS} />)
+    render(<TablaComparacion vehiculos={tres} ahoraMs={AHORA_MS} botonContacto={contacto} />)
     expect(screen.getByRole('table')).toHaveStyle({ minWidth: '448px' })
   })
 })
 
 describe('TablaComparacion — foto de cabecera', () => {
   it('con imagen: carga inmediata y con dimensiones explícitas', () => {
-    render(<TablaComparacion vehiculos={[vehiculoUsa(), vehiculoOficina()]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[vehiculoUsa(), vehiculoOficina()]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
     const fotos = cabeceras().getAllByRole('img')
     expect(fotos).toHaveLength(2)
     for (const foto of fotos) {
@@ -108,7 +56,13 @@ describe('TablaComparacion — foto de cabecera', () => {
 
   it('sin imagen: dice «Sin foto» en texto y no deja una caja vacía sin <img>', () => {
     const sinFoto = vehiculoOficina({ imagen: null, imagenes: [] })
-    render(<TablaComparacion vehiculos={[vehiculoUsa(), sinFoto]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[vehiculoUsa(), sinFoto]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
 
     expect(
       within(cabeceras().getByRole('columnheader', { name: /Nissan Frontier/ })).getByText(
@@ -121,24 +75,16 @@ describe('TablaComparacion — foto de cabecera', () => {
   })
 
   it('«Sin foto» no aparece en el lote que sí tiene imagen', () => {
-    render(<TablaComparacion vehiculos={[vehiculoUsa(), vehiculoOficina()]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[vehiculoUsa(), vehiculoOficina()]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
     expect(screen.queryByText('Sin foto')).not.toBeInTheDocument()
   })
 })
-
-function vehiculoChina(campos: Partial<VehiculoOficina> = {}): VehiculoOficina {
-  return {
-    ...vehiculoUsa(),
-    origen: 'china',
-    id: 'id-china',
-    slug: 'byd-yuan-up',
-    titulo: 'BYD Yuan Up',
-    ubicacion: null,
-    finSubastaUtc: null,
-    danoPrincipal: null,
-    ...campos,
-  } as unknown as VehiculoOficina
-}
 
 function rotulosDeSeccion(): string[] {
   const tabla = screen.getByRole('table')
@@ -160,6 +106,7 @@ describe('TablaComparacion — secciones', () => {
       <TablaComparacion
         vehiculos={[vehiculoUsa({ danoPrincipal: 'Frontal' }), vehiculoOficina()]}
         ahoraMs={AHORA_MS}
+        botonContacto={contacto}
       />,
     )
     expect(rotulosDeSeccion()).toEqual([
@@ -171,17 +118,30 @@ describe('TablaComparacion — secciones', () => {
     const tabla = screen.getByRole('table')
     expect(tabla.querySelectorAll('tbody')).toHaveLength(4)
     for (const th of tabla.querySelectorAll('th[scope="rowgroup"]')) {
-      expect(th).toHaveAttribute('colspan', '3')
+      // Etiquetas + 2 vehículos + la columna «Agregar».
+      expect(th).toHaveAttribute('colspan', '4')
     }
   })
 
   it('sin ningún lote de subasta la sección de condición no existe', () => {
-    render(<TablaComparacion vehiculos={[vehiculoChina(), vehiculoOficina()]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[vehiculoChina(), vehiculoOficina()]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
     expect(rotulosDeSeccion()).not.toContain('Condición de subasta')
   })
 
   it('la tabla tiene caption visible y la región se nombra con él', () => {
-    render(<TablaComparacion vehiculos={[vehiculoUsa(), vehiculoOficina()]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[vehiculoUsa(), vehiculoOficina()]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
     expect(screen.getByRole('table', { name: 'Comparación de 2 vehículos' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Comparación de 2 vehículos' })).toHaveAttribute(
       'tabindex',
@@ -190,7 +150,13 @@ describe('TablaComparacion — secciones', () => {
   })
 
   it('la esquina superior izquierda es una celda vacía, no un encabezado «Campo»', () => {
-    render(<TablaComparacion vehiculos={[vehiculoUsa(), vehiculoOficina()]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[vehiculoUsa(), vehiculoOficina()]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
     expect(screen.queryByText('Campo')).not.toBeInTheDocument()
     expect(cabeceras().getAllByRole('columnheader')).toHaveLength(2)
   })
@@ -202,6 +168,7 @@ describe('TablaComparacion — «No aplica» y «Sin dato»', () => {
       <TablaComparacion
         vehiculos={[vehiculoUsa({ danoPrincipal: 'Frontal' }), vehiculoOficina()]}
         ahoraMs={AHORA_MS}
+        botonContacto={contacto}
       />,
     )
     expect(celdaDe('Daño principal', 0)).toHaveTextContent('Frontal')
@@ -216,6 +183,7 @@ describe('TablaComparacion — «No aplica» y «Sin dato»', () => {
           vehiculoUsa({ id: 'b', slug: 'b', danoPrincipal: null }),
         ]}
         ahoraMs={AHORA_MS}
+        botonContacto={contacto}
       />,
     )
     expect(celdaDe('Daño principal', 1)).toHaveTextContent('Sin dato')
@@ -229,6 +197,7 @@ describe('TablaComparacion — precio y valores técnicos', () => {
       <TablaComparacion
         vehiculos={[vehiculoUsa({ precioUsd: 21400 }), vehiculoOficina({ precioUsd: null })]}
         ahoraMs={AHORA_MS}
+        botonContacto={contacto}
       />,
     )
     expect(cabeceras().queryByText(/\$us/)).not.toBeInTheDocument()
@@ -247,6 +216,7 @@ describe('TablaComparacion — precio y valores técnicos', () => {
           vehiculoOficina({ transmision: 'robotizada', combustible: 'plugin_hybrid' }),
         ]}
         ahoraMs={AHORA_MS}
+        botonContacto={contacto}
       />,
     )
     expect(celdaDe('Transmisión', 0)).toHaveTextContent('Automática')
@@ -262,14 +232,26 @@ describe('TablaComparacion — precio y valores técnicos', () => {
     const conSeis = vehiculoUsa({
       imagenes: ['1', '2', '3', '4', '5', '6'].map((n) => `https://fotos.test/${n}.webp`),
     })
-    render(<TablaComparacion vehiculos={[conSeis, vehiculoOficina()]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[conSeis, vehiculoOficina()]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
     expect(screen.queryByRole('rowheader', { name: 'Fotos publicadas' })).not.toBeInTheDocument()
     const enlace = cabeceras().getByRole('link', { name: 'Ver las 6 fotos en la ficha' })
     expect(enlace).toHaveAttribute('href', '/vehiculos/usa/toyota-corolla-2021')
   })
 
   it('con una sola foto no hay enlace de fotos: el título ya lleva a la ficha', () => {
-    render(<TablaComparacion vehiculos={[vehiculoUsa(), vehiculoOficina()]} ahoraMs={AHORA_MS} />)
+    render(
+      <TablaComparacion
+        vehiculos={[vehiculoUsa(), vehiculoOficina()]}
+        ahoraMs={AHORA_MS}
+        botonContacto={contacto}
+      />,
+    )
     expect(cabeceras().queryByRole('link', { name: /fotos en la ficha/ })).not.toBeInTheDocument()
   })
 })

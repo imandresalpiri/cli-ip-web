@@ -4,6 +4,9 @@ import {
   construirIdComparacion,
   descomponerIdComparacion,
   formatearIdComparacion,
+  hrefCatalogoConSeleccion,
+  hrefConSeleccion,
+  hrefQuitarDeComparacion,
 } from './comparacion'
 
 describe('alternarComparacion', () => {
@@ -66,5 +69,53 @@ describe('descomponerIdComparacion', () => {
 
   it('sin origen antes de los dos puntos, null', () => {
     expect(descomponerIdComparacion(':corolla-2019')).toBeNull()
+  })
+})
+
+describe('hrefConSeleccion', () => {
+  it('escribe los ids separados por coma, cada uno codificado', () => {
+    expect(hrefConSeleccion('/comparar', ['usa:a', 'oficina:b'])).toBe(
+      '/comparar?comparar=usa%3Aa,oficina%3Ab',
+    )
+  })
+
+  it('sin lotes, la ruta sola: nunca un ?comparar= vacío', () => {
+    expect(hrefConSeleccion('/vehiculos', [])).toBe('/vehiculos')
+  })
+})
+
+describe('hrefQuitarDeComparacion', () => {
+  it('con 2 lotes, lleva al catálogo con el que queda marcado', () => {
+    expect(hrefQuitarDeComparacion(['usa:a', 'oficina:b'], 'usa:a')).toBe(
+      '/vehiculos?comparar=oficina%3Ab',
+    )
+  })
+
+  it('con 3 lotes, sigue en la comparación con los dos que quedan, en su orden', () => {
+    expect(hrefQuitarDeComparacion(['usa:a', 'oficina:b', 'china:c'], 'oficina:b')).toBe(
+      '/comparar?comparar=usa%3Aa,china%3Ac',
+    )
+  })
+
+  it('un id que no estaba no cambia la selección', () => {
+    expect(hrefQuitarDeComparacion(['usa:a', 'oficina:b', 'china:c'], 'usa:z')).toBe(
+      '/comparar?comparar=usa%3Aa,oficina%3Ab,china%3Ac',
+    )
+  })
+})
+
+describe('hrefCatalogoConSeleccion', () => {
+  it('abre el catálogo con la selección actual conservada, en su orden', () => {
+    expect(hrefCatalogoConSeleccion(['usa:a', 'china:c'])).toBe(
+      '/vehiculos?comparar=usa%3Aa,china%3Ac',
+    )
+  })
+
+  it('con un solo lote (redirección por menos de 2) conserva ?comparar=', () => {
+    expect(hrefCatalogoConSeleccion(['usa:a'])).toBe('/vehiculos?comparar=usa%3Aa')
+  })
+
+  it('sin ningún lote, el catálogo a secas', () => {
+    expect(hrefCatalogoConSeleccion([])).toBe('/vehiculos')
   })
 })
