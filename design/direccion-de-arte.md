@@ -611,7 +611,7 @@ Dos zonas con `flex-wrap`: contenido `flex: 5 1 480px`, panel `flex: 2 1 310px` 
 
 ### `/comparar` — Comparador (ruta nueva)
 
-Tabla de 2 o 3 lotes con la primera columna pegajosa y **`table-layout: fixed` con `width: 100%`**
+Tabla de 2 o 3 lotes, con `<caption>` visible («Comparación de 2 vehículos») y su contenedor como región enfocable, con la primera columna pegajosa y **`table-layout: fixed` con `width: 100%`**
 —con `auto`, un nombre de modelo más largo ensancha su columna, la portada de `aspect-ratio` crece
 con ella y las tarjetas de cabecera quedan desalineadas: justo lo que esta pantalla existe para
 evitar. Sin un `width` distinto de `auto` el navegador ni siquiera aplica el algoritmo fijo, y la
@@ -622,10 +622,25 @@ de 112 px, así que con tres lotes en un teléfono la tabla desplaza en vez de a
 lleva `height` fija (64 px en estrecho, 96 desde medio), no `aspect-ratio`, con `width` y `height`
 explícitos, `loading="eager"` (son tres como máximo y están en la primera pantalla) y, sin
 `imagen`, la lámina punteada de «Vacíos y 404» con «Sin foto» en lugar de una caja oscura que
-parezca rota. Cabecera de columna en `--color-noche-media` con foto, título y precio. Doce filas de campo, salvo las que se
-ocultan: **una fila se oculta solo si ninguna columna tiene el dato** (todas en `—`) — ahí no hay
-nada que comparar y es ruido. Si al menos una columna sí lo tiene, la fila se queda, con sus `—`
-incluidos: ahí el hueco compara. **Las filas donde los lotes
+parezca rota. Cabecera de columna en `--color-noche-media` con foto, título y, cuando el lote tiene
+más de una foto, el enlace «Ver las N fotos en la ficha»; **sin precio** (vive una sola vez, en la
+sección Precio) y sin fila de «Fotos publicadas».
+
+**Las filas van en cuatro secciones**, cada una un `<tbody>` con su `<th scope="rowgroup">` (el
+rótulo en mono de versales, fondo `--color-papel-hondo`, pegado a la izquierda cuando la tabla
+desplaza): **Precio** (Puesto en Bolivia, Valor de mercado en EE. UU., Nota de precio),
+**Disponibilidad** (Origen, Estado, Ubicación), **Vehículo** (Año, Kilometraje, Transmisión,
+Combustible, Tracción, Motor) y **Condición de subasta** (Daño principal, Daño secundario, Código de
+título, Enciende y anda, Tiene llave). El «Puesto en Bolivia» es la única cifra en Archivo 700 a
+`--paso-1`; el resto va en mono. El «Estado» dice «Cierra en 9h 12m» (rojo con punto que late solo
+si cierra hoy), «Sin fecha», «Cerrada», «Disponible en Santa Cruz» o «0 km a pedido».
+
+**«No aplica» no es «Sin dato».** Un campo que el origen no tiene (el daño de un lote de China o de
+oficina, el valor de mercado de uno que no es de subasta) dice «No aplica»; uno que el origen sí
+tiene y vino vacío dice «Sin dato». Los dos en `--tenue`. **Una fila se oculta solo si ningún lote
+tiene el dato** — todos en «No aplica» o «Sin dato», mezclados o no: ahí no hay nada que comparar y
+es ruido. Si al menos un lote sí lo tiene, la fila se queda con sus huecos: ahí el hueco compara.
+Una sección sin filas visibles se oculta entera. **Las filas donde los lotes
 coinciden se distinguen por fondo y peso, no por contraste de texto**: la tinta se queda en
 `--tenue` (5.57:1) sobre `--color-papel` y peso 400; las que difieren van en `--color-carbon`
 peso 500 sobre `#F6F9FC`. Ese contraste es toda la interfaz: no hay iconos de «mejor» ni puntajes.
