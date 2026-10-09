@@ -1,11 +1,10 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import type { EstadoRemate } from '@/entities/vehiculo/estado-remate'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { etiquetaTransmision } from '@/shared/etiquetas-tecnicas'
 import { calcularBadgeCierre } from '@/shared/fecha'
 import { formatearPrecioUsd } from '@/shared/precio'
-import { promesaOrigen } from '@/shared/promesa-origen'
-import { BadgesCondicionUsa } from '@/shared/ui/badges-condicion-usa'
+import { CondicionLote } from '@/shared/ui/condicion-lote'
 import { ChipEstadoOrigen, ETIQUETAS_ORIGEN } from '@/shared/ui/origen-vehiculo'
 import { ReferenciaPrecioLote } from '@/shared/ui/precio-lote'
 
@@ -66,10 +65,12 @@ export function CeldaVehiculo({
             el renglón corta entre segmentos, nunca deja «·» al principio. */}
         <p className="dato text-tenue">
           {segmentos.map((segmento, posicion) => (
-            <span key={segmento} className="whitespace-nowrap">
-              {segmento}
-              {posicion < segmentos.length - 1 ? ' ·' : ''}{' '}
-            </span>
+            <Fragment key={segmento}>
+              <span className="whitespace-nowrap">
+                {segmento}
+                {posicion < segmentos.length - 1 ? ' ·' : ''}
+              </span>{' '}
+            </Fragment>
           ))}
           {transmision ? (
             <span className="hidden whitespace-nowrap @min-[1024px]:inline">· {transmision}</span>
@@ -146,57 +147,8 @@ export function CeldaEstado({
   }
 }
 
-function textoSiNo(valor: boolean | null, si: string, no: string): string | null {
-  if (valor == null) return null
-  return valor ? si : no
-}
-
-/** Condición, según el origen: `usa` dice daño, título, enciende y llave;
- * `china` su promesa de origen; `oficina` negociable y permuta cuando
- * vienen, y si no, nada. */
+/** Condición, la misma redacción que la Lista (`CondicionLote`), en la
+ * disposición de columna de la Tabla. */
 export function CeldaCondicion({ vehiculo }: { vehiculo: Vehiculo }) {
-  if (vehiculo.origen === 'usa') {
-    return (
-      <div className="dato flex min-w-0 flex-col items-start gap-1">
-        <span className="block w-full min-w-0 truncate" title={vehiculo.danoPrincipal ?? undefined}>
-          {vehiculo.danoPrincipal ?? <span className="text-tenue">—</span>}
-        </span>
-        <div className="flex flex-col items-start gap-1 @min-[1024px]:flex-row @min-[1024px]:flex-wrap @min-[1024px]:items-center">
-          {vehiculo.codigoTitulo ? (
-            <span
-              className="etiqueta rounded-chico px-1.5 py-0.5"
-              style={{ background: '#FDF7EE', color: 'var(--color-aviso)' }}
-            >
-              {vehiculo.codigoTitulo}
-            </span>
-          ) : null}
-          <BadgesCondicionUsa
-            enciendeYAnda={vehiculo.enciendeYAnda}
-            tieneLlave={vehiculo.tieneLlave}
-          />
-        </div>
-      </div>
-    )
-  }
-
-  if (vehiculo.origen === 'china') {
-    const promesa = promesaOrigen('china')
-    return promesa ? <p className="dato text-tenue">{promesa}</p> : null
-  }
-
-  const atributos = [
-    textoSiNo(vehiculo.negociable, 'Negociable', 'No negociable'),
-    textoSiNo(vehiculo.aceptaPermuta, 'Acepta permuta', 'No acepta permuta'),
-  ].filter((atributo) => atributo != null)
-  if (atributos.length === 0) return null
-
-  return (
-    <p className="dato text-tenue">
-      {atributos.map((atributo) => (
-        <span key={atributo} className="block">
-          {atributo}
-        </span>
-      ))}
-    </p>
-  )
+  return <CondicionLote vehiculo={vehiculo} disposicion="columna" />
 }

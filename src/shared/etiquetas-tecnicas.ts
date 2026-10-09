@@ -29,3 +29,28 @@ export function etiquetaTransmision(valor: string | null): string | null {
   if (normalizado === '') return null
   return TRANSMISIONES[normalizado] ?? valor
 }
+
+// `combustible` llega con los valores del enum `catalog_fuel_type` del CRM
+// («gasoline», «electric»…) en China y oficina, y como texto libre en español
+// («Gasolina», «Diésel») en subasta. Mismos rótulos que el CRM; lo que no
+// conocemos —incluido el español que ya viene escrito— se devuelve tal cual.
+const COMBUSTIBLES: Record<string, string> = {
+  gasoline: 'Gasolina',
+  hybrid: 'Híbrido',
+  plugin_hybrid: 'Híbrido enchufable',
+  diesel: 'Diésel',
+  electric: 'Eléctrico',
+  other: 'Otro',
+  gnv: 'GNV',
+  glp: 'GLP',
+  hidrogeno: 'Hidrógeno',
+}
+
+/** El combustible en español, con la misma regla que `etiquetaTransmision`:
+ * desconocido tal cual, `null` o en blanco → `null`. */
+export function etiquetaCombustible(valor: string | null): string | null {
+  if (valor == null) return null
+  const normalizado = valor.trim().toLowerCase()
+  if (normalizado === '') return null
+  return COMBUSTIBLES[normalizado] ?? valor
+}

@@ -58,7 +58,7 @@ export function VistaResultados({
         />
       )
     case 'lista':
-      return <ListaVehiculos vehiculos={datos} />
+      return <ListaVehiculos vehiculos={datos} casillaComparar={casillaComparar} />
     case 'rejilla':
       return <RejillaVehiculos vehiculos={datos} casillaComparar={casillaComparar} />
   }

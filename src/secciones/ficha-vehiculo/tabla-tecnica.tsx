@@ -1,5 +1,5 @@
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
-import { etiquetaTransmision } from '@/shared/etiquetas-tecnicas'
+import { etiquetaCombustible, etiquetaTransmision } from '@/shared/etiquetas-tecnicas'
 
 type Fila = { etiqueta: string; valor: string | null }
 
@@ -14,7 +14,7 @@ function filasComunes(vehiculo: Vehiculo): Fila[] {
       valor: vehiculo.km != null ? `${vehiculo.km.toLocaleString('es-BO')} km` : null,
     },
     { etiqueta: 'Transmisión', valor: etiquetaTransmision(vehiculo.transmision) },
-    { etiqueta: 'Combustible', valor: vehiculo.combustible },
+    { etiqueta: 'Combustible', valor: etiquetaCombustible(vehiculo.combustible) },
     { etiqueta: 'Carrocería', valor: vehiculo.carroceria },
     { etiqueta: 'Tracción', valor: vehiculo.traccion },
     { etiqueta: 'Motor', valor: vehiculo.motor },

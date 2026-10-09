@@ -1,94 +1,158 @@
 import Link from 'next/link'
+import { Fragment, type ReactNode } from 'react'
+import { estadoRemate } from '@/entities/vehiculo/estado-remate'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
-import { etiquetaTransmision } from '@/shared/etiquetas-tecnicas'
+import { etiquetaCombustible, etiquetaTransmision } from '@/shared/etiquetas-tecnicas'
 import { calcularBadgeCierre } from '@/shared/fecha'
 import { BadgeCierre } from '@/shared/ui/badge-cierre'
-import { BadgesCondicionUsa } from '@/shared/ui/badges-condicion-usa'
+import { CondicionLote } from '@/shared/ui/condicion-lote'
 import { ChipEstadoOrigen, COLOR_ORIGEN, ETIQUETAS_ORIGEN } from '@/shared/ui/origen-vehiculo'
 import { BloquePrecioLote } from '@/shared/ui/precio-lote'
 
-function detalleMono(vehiculo: Vehiculo): string {
+type Props = {
+  vehiculos: Vehiculo[]
+  /** Fábrica de la casilla de comparar, una por lote — mismo contrato que
+   * `RejillaVehiculos`: `secciones` no puede importar `features`, así que
+   * quien arma el enlace es `app/_composicion/vista-resultados.tsx`. Sin
+   * ella (`/a/[handle]`, que no tiene bandeja de comparación) la fila no
+   * lleva casilla. */
+  casillaComparar?: (idComparacion: string, etiqueta: string) => ReactNode
+}
+
+/** Línea 3 del orden de lectura: año · km · transmisión · combustible, y el
+ * patio de la subasta de EE. UU. cuando el lote es de subasta — el dato que
+ * solo Lista y ficha muestran (`docs/DECISIONES.md`, 2026-10-09). Cada
+ * segmento va entero en su renglón y el punto se queda al final del
+ * anterior. */
+function segmentosMono(vehiculo: Vehiculo): string[] {
   return [
     vehiculo.anio?.toString(),
     vehiculo.km != null ? `${vehiculo.km.toLocaleString('es-BO')} km` : null,
     etiquetaTransmision(vehiculo.transmision),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+    etiquetaCombustible(vehiculo.combustible),
+    vehiculo.origen === 'usa' ? vehiculo.ubicacion : null,
+  ].filter((segmento): segmento is string => segmento != null)
 }
 
-/** Vista Lista: fila de tres zonas, para leer — no lleva casilla de
- * comparar (`design/direccion-de-arte.md`, `/vehiculos`). Misma jerarquía
- * que la tarjeta (`shared/ui/tarjeta-vehiculo.tsx`): el ancla «Puesto en
- * Bolivia» es el número dominante de la zona derecha, la referencia va chica
- * y gris arriba cuando existe, y el origen se lee por color y por
- * `ChipEstadoOrigen` en vez de un guion para `china`/`oficina`, donde los
- * badges de condición de `usa` son estructuralmente `null`. `new Date()`
- * directo en vez de `Date.now()`: ver la nota de `rejilla-vehiculos.tsx`. */
-export function ListaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
+function EstadoLote({ vehiculo, ahoraMs }: { vehiculo: Vehiculo; ahoraMs: number }) {
+  switch (estadoRemate(vehiculo, ahoraMs)) {
+    case 'abierta':
+      return (
+        <BadgeCierre
+          badge={calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahoraMs)}
+        />
+      )
+    case 'sin-fecha':
+      return <span className="etiqueta text-(--tenue)!">Sin fecha</span>
+    case 'cerrada':
+      return <span className="etiqueta text-(--tenue)!">Cerrada</span>
+    case 'stock-oficina':
+    case 'stock-china':
+      return (
+        <ChipEstadoOrigen
+          origen={vehiculo.origen}
+          condicion={vehiculo.condicion}
+          ubicacion={vehiculo.ubicacion}
+        />
+      )
+  }
+}
+
+function FilaLista({
+  vehiculo,
+  ahoraMs,
+  casilla,
+}: {
+  vehiculo: Vehiculo
+  ahoraMs: number
+  casilla: ReactNode
+}) {
+  const segmentos = segmentosMono(vehiculo)
+
+  return (
+    <li className="relative hover:bg-[#F6F9FC] transition-colors duration-120">
+      <div className="lote-lista">
+        <div className="lote-foto bg-papel-hondo rounded-(--radius) relative overflow-hidden">
+          {vehiculo.imagen ? (
+            <img
+              src={vehiculo.imagen}
+              alt=""
+              width={200}
+              height={150}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : null}
+        </div>
+        <div className="lote-cabecera">
+          <span
+            className="lote-origen etiqueta"
+            style={
+              COLOR_ORIGEN[vehiculo.origen] ? { color: COLOR_ORIGEN[vehiculo.origen] } : undefined
+            }
+          >
+            {ETIQUETAS_ORIGEN[vehiculo.origen]}
+          </span>
+          <span className="lote-estado">
+            <EstadoLote vehiculo={vehiculo} ahoraMs={ahoraMs} />
+          </span>
+        </div>
+        <Link
+          href={`/vehiculos/${vehiculo.origen}/${vehiculo.slug}`}
+          className="lote-titulo after:absolute after:inset-0 line-clamp-2 font-semibold text-carbon"
+        >
+          {vehiculo.titulo}
+        </Link>
+        <p className="lote-mono dato text-(--tenue)">
+          {segmentos.map((segmento, posicion) => (
+            <Fragment key={segmento}>
+              <span className="whitespace-nowrap">
+                {segmento}
+                {posicion < segmentos.length - 1 ? ' ·' : ''}
+              </span>{' '}
+            </Fragment>
+          ))}
+        </p>
+        <div className="lote-condicion">
+          <CondicionLote vehiculo={vehiculo} disposicion="linea" />
+        </div>
+        <div className="lote-precio">
+          <BloquePrecioLote vehiculo={vehiculo} compacto />
+        </div>
+        {casilla ? <div className="lote-casilla">{casilla}</div> : null}
+      </div>
+    </li>
+  )
+}
+
+/** Vista Lista: para leer cada lote con su condición completa antes de abrir
+ * la ficha, sobre todo en el teléfono (`design/arquitectura-informacion-
+ * catalogo.md`, B y C.4). Muestra **más** datos por lote que la Rejilla en
+ * cualquier ancho: transmisión, combustible, condición completa y el patio
+ * de la subasta.
+ *
+ * Un enlace estirado en el título cubre la fila, y la casilla de comparar es
+ * hermana de ese enlace, nunca anidada dentro (`<a>` dentro de `<a>` es HTML
+ * inválido; antes la fila entera era un `<Link>`). La disposición — cuatro
+ * tramos según el ancho del contenedor de resultados, no de la ventana —
+ * vive en `.lote-lista` de `globals.css`. `new Date()` directo en vez de
+ * `Date.now()`: ver la nota de `rejilla-vehiculos.tsx`. */
+export function ListaVehiculos({ vehiculos, casillaComparar }: Props) {
   const ahoraMs = new Date().getTime()
 
   return (
-    <ul className="border-(--linea) divide-y divide-(--linea-2) rounded-(--radius-panel) border">
-      {vehiculos.map((vehiculo) => {
-        const detalle = detalleMono(vehiculo)
-        return (
-          <li key={`${vehiculo.origen}-${vehiculo.id}`}>
-            <Link
-              href={`/vehiculos/${vehiculo.origen}/${vehiculo.slug}`}
-              className="hover:bg-[#F6F9FC] flex items-center gap-4 p-3 transition-colors duration-120"
-            >
-              <div className="bg-papel-hondo rounded-(--radius) relative aspect-4/3 w-20 shrink-0 overflow-hidden sm:w-37.5">
-                {vehiculo.imagen ? (
-                  <img
-                    src={vehiculo.imagen}
-                    alt={vehiculo.titulo}
-                    width={150}
-                    height={100}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                ) : null}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className="etiqueta"
-                    style={
-                      COLOR_ORIGEN[vehiculo.origen]
-                        ? { color: COLOR_ORIGEN[vehiculo.origen] }
-                        : undefined
-                    }
-                  >
-                    {ETIQUETAS_ORIGEN[vehiculo.origen]}
-                  </span>
-                  {vehiculo.origen === 'usa' ? (
-                    <BadgesCondicionUsa
-                      enciendeYAnda={vehiculo.enciendeYAnda}
-                      tieneLlave={vehiculo.tieneLlave}
-                    />
-                  ) : (
-                    <ChipEstadoOrigen
-                      origen={vehiculo.origen}
-                      condicion={vehiculo.condicion}
-                      ubicacion={vehiculo.ubicacion}
-                    />
-                  )}
-                </div>
-                <p className="mt-1 truncate font-semibold text-carbon">{vehiculo.titulo}</p>
-                {detalle ? <p className="dato mt-1 truncate text-(--tenue)">{detalle}</p> : null}
-              </div>
-              <div className="flex w-32 shrink-0 flex-col items-end gap-1 text-right sm:w-44">
-                <BadgeCierre
-                  badge={calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahoraMs)}
-                />
-                <BloquePrecioLote vehiculo={vehiculo} />
-              </div>
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
+    <div className="@container">
+      <ul className="border-(--linea) divide-y divide-(--linea-2) rounded-(--radius-panel) overflow-hidden border">
+        {vehiculos.map((vehiculo) => (
+          <FilaLista
+            key={`${vehiculo.origen}-${vehiculo.id}`}
+            vehiculo={vehiculo}
+            ahoraMs={ahoraMs}
+            casilla={casillaComparar?.(`${vehiculo.origen}:${vehiculo.slug}`, vehiculo.titulo)}
+          />
+        ))}
+      </ul>
+    </div>
   )
 }

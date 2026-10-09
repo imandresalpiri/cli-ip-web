@@ -46,18 +46,29 @@ export function ReferenciaPrecioLote({ vehiculo }: { vehiculo: DatosPrecioLote }
 /** El ancla del pie de precio: lo que cuesta puesto en Bolivia, o «Consultar
  * precio» sin `precioUsd` — nunca `$0`, nunca oculto
  * (`.claude/rules/precios.md`). Es la cifra más oscura y más grande del
- * bloque: el único lugar que usa `--color-carbon` en vez de `--tenue`. */
+ * bloque: el único lugar que usa `--color-carbon` en vez de `--tenue`.
+ *
+ * `compacto` baja la cifra de `--paso-1` a `--paso-0` y no la deja partirse:
+ * es la de la vista Lista, donde el número se lee de cerca y el bloque de
+ * precio es una columna de ancho fijo (`design/arquitectura-informacion-
+ * catalogo.md`, C.4). La cifra va en un `div`, no en un `p`: la regla global
+ * `p { text-wrap: pretty }` de `tokens.css` no tiene capa y le gana a
+ * `whitespace-nowrap`. */
 export function AnclaPrecioLote({
   vehiculo,
+  compacto = false,
 }: {
   vehiculo: Pick<DatosPrecioLote, 'precioUsd' | 'precioHastaUsd' | 'precioNota'>
+  compacto?: boolean
 }) {
   return (
     <>
       <p className="etiqueta text-(--tenue)! mt-1">Puesto en Bolivia</p>
-      <p className="text-(length:--paso-1) font-bold tabular-nums">
+      <div
+        className={`${compacto ? 'text-(length:--paso-0) whitespace-nowrap' : 'text-(length:--paso-1)'} font-bold tabular-nums`}
+      >
         {formatearPrecioUsd(vehiculo.precioUsd, vehiculo.precioHastaUsd)}
-      </p>
+      </div>
       {vehiculo.precioNota ? (
         <p className="mt-0.5 text-(length:--paso--2) text-(--tenue)">{vehiculo.precioNota}</p>
       ) : null}
@@ -71,11 +82,17 @@ export function AnclaPrecioLote({
  * implementaciones del mismo precio es la forma garantizada de que digan
  * cosas distintas. La Tabla usa `ReferenciaPrecioLote`/`AnclaPrecioLote` por
  * separado, una por columna, en vez de este compuesto. */
-export function BloquePrecioLote({ vehiculo }: { vehiculo: DatosPrecioLote }) {
+export function BloquePrecioLote({
+  vehiculo,
+  compacto = false,
+}: {
+  vehiculo: DatosPrecioLote
+  compacto?: boolean
+}) {
   return (
     <>
       <ReferenciaPrecioLote vehiculo={vehiculo} />
-      <AnclaPrecioLote vehiculo={vehiculo} />
+      <AnclaPrecioLote vehiculo={vehiculo} compacto={compacto} />
     </>
   )
 }

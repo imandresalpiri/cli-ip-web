@@ -432,15 +432,38 @@ redirección. La vista **no se recuerda** entre visitas (ni cookie ni `localStor
   quien aterriza y no toca el selector de vista no encontraba el comparador en ningún lado. La
   casilla es una prop opcional de `TarjetaVehiculo`: la tarjeta de la home y la de «Lotes
   parecidos» de la ficha no la reciben, porque ninguna de esas dos pantallas tiene comparador.
-- **Lista** — fila de tres zonas: foto 150px, identidad (origen por color y por su chip de estado o
-  sus badges declarativos, igual que la tarjeta) con detalle en mono, y bloque derecho con cierre y
-  el mismo pie de precio de dos niveles de la tarjeta — «Puesto en Bolivia» es el número dominante
-  de la fila, la referencia (cuando existe) va chica y gris arriba. Es la vista para leer, no para
-  comparar — la casilla no aplica acá.
+- **Lista** — la vista para leer cada lote con su **condición completa** antes de abrir la ficha,
+  sobre todo en el teléfono; muestra más datos por lote que la Rejilla en cualquier ancho
+  (`design/arquitectura-informacion-catalogo.md`, B y C.4). **Lleva casilla de comparar** — cambia lo
+  que decía este documento («Lista es para leer, no para comparar»): decisión del dueño, porque quien
+  lee en Lista en el teléfono tenía que cambiar de vista para marcar un lote
+  (`docs/DECISIONES.md`, 2026-10-09). Un lote por fila, con **enlace estirado en el título** y la
+  casilla hermana de ese enlace (la fila ya no es un `<Link>` entero: `<a>` dentro de `<a>` es HTML
+  inválido). Orden de lectura, igual en todos los anchos: 1) origen por color + estado
+  (`estadoRemate`: badge rojo con el tiempo si está `abierta`, «Sin fecha», «Cerrada», «Disponible ·
+  ciudad», «0 km»); 2) título con `line-clamp-2`, nunca una línea con `…`; 3) línea mono año · km ·
+  transmisión en español · combustible, más **el patio de la subasta de EE. UU. en los lotes `usa`**
+  (solo Lista y ficha); 4) condición — `usa`: daño principal, código de título y «✓ Enciende y anda»
+  / «✕ Sin llave»; `china`: «Unidad 0 km a pedido, directo de fábrica»; `oficina`: negociable y
+  permuta cuando vienen; 5) precio de dos niveles, con la cifra a `--paso-0` y sin partirse; 6) la
+  casilla (44×44 de toque).
 
-**El bloque de precio de dos niveles y los badges de condición declarativos viven en
-`shared/ui/` (`precio-lote.tsx`, `badges-condicion-usa.tsx`, `origen-vehiculo.tsx`) desde que Lista y
-Tabla también los usan**, no solo la tarjeta: tres implementaciones del mismo precio es la forma
+  Cuatro tramos, por container query sobre la columna de resultados:
+
+  | Tramo      | Contenedor | Disposición                                                                                                                                            |
+  | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | Estrecho   | < 640      | Foto 96×72 a la izquierda y los puntos 1–3 a todo el ancho que sobra; debajo, la condición; al pie, la casilla a la izquierda y el precio a la derecha |
+  | Medio      | 640–859    | Foto 160 · identidad + condición · bloque derecho de 220px (estado arriba, precio `nowrap`, casilla abajo)                                             |
+  | Amplio     | 860–1023   | Igual que medio, foto 176                                                                                                                              |
+  | Muy amplio | ≥ 1024     | Foto 200 · identidad (1–3) · condición en su propia columna de 256px · bloque derecho de 240px                                                         |
+
+  La disposición vive en `.lote-lista` de `globals.css` (áreas de grid por tramo; la cabecera con el
+  origen y el estado es `display: contents` desde medio para que el estado pase al bloque derecho
+  sin duplicar el DOM). La condición es la misma redacción que la de la Tabla (`CondicionLote`).
+
+**El bloque de precio de dos niveles, los badges de condición declarativos y la redacción de la
+condición viven en `shared/ui/` (`precio-lote.tsx`, `badges-condicion-usa.tsx`,
+`condicion-lote.tsx`, `origen-vehiculo.tsx`) desde que Lista y Tabla también los usan**, no solo la tarjeta: tres implementaciones del mismo precio es la forma
 garantizada de que dentro de dos meses digan cosas distintas. La Tabla usa `ReferenciaPrecioLote`
 (el valor de mercado, debajo de la cifra, en la misma celda de «Puesto en Bolivia») y compone la
 cifra ella misma con `formatearPrecioUsd`, sin la etiqueta que ya dice el encabezado; la tarjeta y

@@ -2358,3 +2358,21 @@ ancho ahí.
 **Consecuencia:** quien explora en la Rejilla ya no ve el patio sin abrir la ficha o cambiar a Lista.
 La tarjeta compartida cambió también en la home y en «Lotes parecidos», que la reusan: es un
 efecto colateral buscado, no un olvido.
+
+## 2026-10-09 — La vista Lista también lleva casilla de comparar
+
+**Contexto:** `design/direccion-de-arte.md` decía «Lista es para leer, no para comparar» y la fila
+entera era un `<Link>`. Quien lee en Lista —sobre todo en el teléfono, donde es la vista con más
+datos por lote— tenía que cambiar a Rejilla o Tabla para marcar un lote. Era la decisión 4 de
+`design/arquitectura-informacion-catalogo.md`.
+**Decisión:** Lista lleva la casilla de comparar, con 44×44 de área de toque, igual que Rejilla y
+Tabla. Para que la casilla no quede anidada, la fila deja de ser un `<Link>` y pasa a un enlace
+estirado en el título (`after:absolute after:inset-0`) con la casilla como hermana. `/a/[handle]`
+sigue sin bandeja de comparación y su Lista no recibe casilla.
+**Alternativas:** dejar Lista sin casilla — descartado por lo dicho arriba. Mantener la fila como
+`<Link>` y poner la casilla fuera de la fila — rompe la alineación en estrecho, donde la casilla va
+al pie junto al precio.
+**Consecuencia:** el enlace estirado se ancla a la fila (`li` posicionado), no a una celda: tocar el
+precio o la condición abre la ficha, como antes. La casilla es un enlace de servidor (cero JS nuevo:
+`/vehiculos` se mantiene en 75 KB). Se tocó una decisión escrita en el documento de dirección de
+arte, corregida en el mismo commit.

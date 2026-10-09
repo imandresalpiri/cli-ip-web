@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { etiquetaTransmision } from './etiquetas-tecnicas'
+import { etiquetaCombustible, etiquetaTransmision } from './etiquetas-tecnicas'
 
 describe('etiquetaTransmision', () => {
   it('traduce los tres valores que nombra el documento', () => {
@@ -29,5 +29,27 @@ describe('etiquetaTransmision', () => {
     expect(etiquetaTransmision(null)).toBeNull()
     expect(etiquetaTransmision('')).toBeNull()
     expect(etiquetaTransmision('   ')).toBeNull()
+  })
+})
+
+describe('etiquetaCombustible', () => {
+  it('traduce los valores del enum del CRM', () => {
+    expect(etiquetaCombustible('gasoline')).toBe('Gasolina')
+    expect(etiquetaCombustible('diesel')).toBe('Diésel')
+    expect(etiquetaCombustible('electric')).toBe('Eléctrico')
+    expect(etiquetaCombustible('hybrid')).toBe('Híbrido')
+    expect(etiquetaCombustible('plugin_hybrid')).toBe('Híbrido enchufable')
+  })
+
+  it('el texto que ya viene en español se devuelve tal cual', () => {
+    expect(etiquetaCombustible('Gasolina')).toBe('Gasolina')
+    expect(etiquetaCombustible('Híbrido')).toBe('Híbrido')
+  })
+
+  it('no distingue mayúsculas, devuelve el desconocido tal cual y null sin dato', () => {
+    expect(etiquetaCombustible('GASOLINE')).toBe('Gasolina')
+    expect(etiquetaCombustible('Biocombustible')).toBe('Biocombustible')
+    expect(etiquetaCombustible(null)).toBeNull()
+    expect(etiquetaCombustible('  ')).toBeNull()
   })
 })
