@@ -1,0 +1,62 @@
+// Lectura de solo lectura de los lotes publicados, vía PostgREST y con las
+// mismas credenciales públicas que usa el sitio (`infra/supabase/publico.ts`).
+// Los e2e del catálogo no asumen qué hay en la base: piden aquí un lote de
+// cada tipo y se saltan, con su motivo, cuando la base no lo tiene
+// (`design/arquitectura-informacion-catalogo.md`, G).
+
+export type LotePublicado = {
+  origen: 'usa' | 'china' | 'oficina'
+  slug: string
+  titulo: string
+  imagen: string | null
+  fin_subasta_utc: string | null
+  precio_usd: number | null
+}
+
+/** El id de un lote dentro de `?comparar=`, el mismo que arma la bandeja. */
+export function idComparacion(lote: Pick<LotePublicado, 'origen' | 'slug'>): string {
+  return `${lote.origen}:${lote.slug}`
+}
+
+export async function lotesPublicados(): Promise<LotePublicado[]> {
+  const url = process.env['NEXT_PUBLIC_SUPABASE_URL']
+  const key = process.env['NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY']
+  if (!url || !key) return []
+
+  const respuesta = await fetch(
+    `${url}/rest/v1/vehiculos?select=origen,slug,titulo,imagen,fin_subasta_utc,precio_usd&order=slug`,
+    { headers: { apikey: key, 'Accept-Profile': 'web' } },
+  )
+  if (!respuesta.ok) return []
+  return (await respuesta.json()) as LotePublicado[]
+}
+
+/** Una subasta con cierre en el futuro, un lote de oficina y uno de China:
+ * la mezcla de subasta y stock de `/comparar`. `null` en cada hueco que la
+ * base no pueda llenar. */
+export async function loteDeCadaOrigen(): Promise<{
+  usaAbierta: LotePublicado | null
+  oficina: LotePublicado | null
+  china: LotePublicado | null
+  oficinaOtra: LotePublicado | null
+}> {
+  const lotes = await lotesPublicados()
+  const ahora = Date.now()
+  const oficinas = lotes.filter((lote) => lote.origen === 'oficina')
+  return {
+    usaAbierta:
+      lotes.find(
+        (lote) =>
+          lote.origen === 'usa' &&
+          lote.fin_subasta_utc != null &&
+          new Date(lote.fin_subasta_utc).getTime() > ahora,
+      ) ?? null,
+    oficina: oficinas[0] ?? null,
+    oficinaOtra: oficinas[1] ?? null,
+    china: lotes.find((lote) => lote.origen === 'china') ?? null,
+  }
+}
+
+/** El tamaño de la ventana de cada una de las cuatro medidas del documento:
+ * 375 (teléfono), 768 (tableta), 1280 y 1920 (escritorio). */
+export const ANCHOS = [375, 768, 1280, 1920] as const

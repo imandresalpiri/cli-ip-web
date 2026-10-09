@@ -154,7 +154,7 @@ test.describe('el buscador del catálogo (/vehiculos)', () => {
   })
 })
 
-test.describe('las tres vistas de /a/[handle] nunca muestran comparador — a diferencia de la Tabla de /vehiculos', () => {
+test.describe('las tres vistas de /a/[handle] nunca muestran comparador — a diferencia de las tres de /vehiculos', () => {
   test('las tres se alcanzan desde el selector', async ({ page }) => {
     const ruta = await primeraRutaAsesorPublicado()
     await page.goto(ruta)
@@ -184,10 +184,15 @@ test.describe('las tres vistas de /a/[handle] nunca muestran comparador — a di
     })
   }
 
-  test('la Tabla de /vehiculos sí muestra la casilla de comparar', async ({ page }) => {
-    await page.goto('/vehiculos?vista=tabla')
-    await expect(page.getByRole('checkbox', { name: /^Comparar /u }).first()).toBeVisible()
-  })
+  // Lista también compara desde el paso 7 del plan del catálogo
+  // (`design/arquitectura-informacion-catalogo.md`, C.1): quien lee en Lista
+  // ya no tiene que cambiar de vista para marcar un lote.
+  for (const vista of ['rejilla', 'lista', 'tabla']) {
+    test(`la vista ${vista} de /vehiculos sí muestra la casilla de comparar`, async ({ page }) => {
+      await page.goto(`/vehiculos?vista=${vista}`)
+      await expect(page.getByRole('checkbox', { name: /^Comparar /u }).first()).toBeVisible()
+    })
+  }
 })
 
 test.describe('la faceta de precio «Puesto en Bolivia (USD)»', () => {
