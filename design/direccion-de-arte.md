@@ -541,11 +541,18 @@ Dos zonas con `flex-wrap`: contenido `flex: 5 1 480px`, panel `flex: 2 1 310px` 
 
 ### `/comparar` — Comparador (ruta nueva)
 
-Tabla de 2 o 3 lotes con la primera columna pegajosa y **`table-layout: fixed`** —con `auto`, un
-nombre de modelo más largo ensancha su columna, la portada de `aspect-ratio` crece con ella y las
-tarjetas de cabecera quedan desalineadas: justo lo que esta pantalla existe para evitar. La portada
-lleva `height` fija, no `aspect-ratio`. Cabecera de columna en
-`--color-noche-media` con foto, título y precio. Doce filas de campo, salvo las que se
+Tabla de 2 o 3 lotes con la primera columna pegajosa y **`table-layout: fixed` con `width: 100%`**
+—con `auto`, un nombre de modelo más largo ensancha su columna, la portada de `aspect-ratio` crece
+con ella y las tarjetas de cabecera quedan desalineadas: justo lo que esta pantalla existe para
+evitar. Sin un `width` distinto de `auto` el navegador ni siquiera aplica el algoritmo fijo, y la
+tabla mide la suma de sus `<col>` en vez de llenar su contenedor: por eso lleva `width: 100%`. La
+columna de etiquetas mide 112 px en estrecho, 160 en medio y 176 en amplio (tramos del contenedor,
+no de la ventana: 640 y 860 px); las de vehículo se reparten el resto en partes iguales y no bajan
+de 112 px, así que con tres lotes en un teléfono la tabla desplaza en vez de apretarlas. La portada
+lleva `height` fija (64 px en estrecho, 96 desde medio), no `aspect-ratio`, con `width` y `height`
+explícitos, `loading="eager"` (son tres como máximo y están en la primera pantalla) y, sin
+`imagen`, la lámina punteada de «Vacíos y 404» con «Sin foto» en lugar de una caja oscura que
+parezca rota. Cabecera de columna en `--color-noche-media` con foto, título y precio. Doce filas de campo, salvo las que se
 ocultan: **una fila se oculta solo si ninguna columna tiene el dato** (todas en `—`) — ahí no hay
 nada que comparar y es ruido. Si al menos una columna sí lo tiene, la fila se queda, con sus `—`
 incluidos: ahí el hueco compara. **Las filas donde los lotes
