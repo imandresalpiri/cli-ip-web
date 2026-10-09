@@ -2297,3 +2297,26 @@ Quien consume atrapa **fuera** de la función cacheada:
   responden 500 en vez de una respuesta vacía cacheada, y un `next build` contra una base caída falla
   en el sitemap. Es lo buscado, pero cambia el comportamiento. Los demás repositorios con el mismo
   patrón (`ajustes`, `guias`, `preguntas`, `vehiculos`) no se tocaron; ver `docs/ESTADO.md`.
+
+## 2026-10-09 — La vista del catálogo es Rejilla para todos y no se recuerda entre visitas
+
+**Contexto:** sin `?vista=`, el servidor elegía Rejilla o Tabla según el `user-agent`
+(`vistaEfectiva()`). Una misma URL de `/vehiculos` devolvía HTML distinto a Googlebot móvil y a un
+navegador de escritorio, el esqueleto de carga (una rejilla) no coincidía con la tabla que llegaba
+en escritorio, y las pruebas e2e de escritorio y de móvil verificaban cosas distintas para la misma
+URL. El dueño pidió Rejilla como vista por defecto y se preguntó si convenía recordar la elección.
+**Decisión:** `vista` es `parseAsStringLiteral(VISTAS_CATALOGO).withDefault('rejilla')` y
+`app/_composicion/vista-catalogo.ts` desaparece. La vista **no se recuerda**: ni cookie ni
+`localStorage`. `createSerializer` de nuqs omite el valor por defecto, así que ningún enlace del
+sitio escribe `vista=rejilla`; una URL que llega con él se acepta y se pinta igual, sin redirección.
+**Alternativas:** cookie leída en el servidor — vuelve a meter una entrada oculta en el HTML de
+resultados (misma URL, HTML distinto según la persona), obliga a escribirla desde una Server Action
+o desde `proxy.ts` (acotado a `/mi-vehiculo` a propósito) y pide revisar la política de cookies.
+`localStorage` — el servidor no lo ve: la página llegaría en Rejilla y un componente cliente la
+cambiaría tras hidratar (salto visible, JS nuevo, una navegación de más), peor que no recordar.
+Redirigir `?vista=rejilla` a la URL limpia — un viaje más en móvil para no cambiar nada visible.
+**Consecuencia:** misma URL, mismo HTML para cualquier navegador; quien prefiere Lista o Tabla la
+elige en cada visita (el tráfico llega de Facebook, TikTok y enlaces de WhatsApp a fichas: la segunda
+visita al catálogo es la excepción). `esDispositivoMovil()` queda con un solo uso, el panel de
+filtros lateral o en drawer. Si algún día la persona pide que se recuerde, la opción menos mala es
+una cookie escrita desde una Server Action con su aviso en la página de cookies, no `localStorage`.

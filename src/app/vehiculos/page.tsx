@@ -23,7 +23,6 @@ import { esDispositivoMovil } from '@/shared/dispositivo'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { BarraVentaConectada } from '../_composicion/barra-venta'
 import { registrarEvento, solicitarAsesor } from '../_composicion/acciones'
-import { vistaEfectiva } from '../_composicion/vista-catalogo'
 import { VistaResultados } from '../_composicion/vista-resultados'
 
 const RUTA = '/vehiculos'
@@ -38,8 +37,7 @@ const cacheDeFiltros = createSearchParamsCache(parsersFiltrosCatalogo)
 type Props = { searchParams: Promise<SearchParams> }
 
 async function ResultadosCatalogo({ searchParams }: Props) {
-  const estadoBruto = cacheDeFiltros.parse(await searchParams)
-  const estado = { ...estadoBruto, vista: await vistaEfectiva(estadoBruto.vista) }
+  const estado = cacheDeFiltros.parse(await searchParams)
   // `pagina`, `orden`, `comparar` y `vista` no son facetas: se sacan antes de
   // calcular `filtrosActivos`, si no sus valores por defecto (nunca `null`)
   // lo dejarían siempre en `true`.
@@ -109,8 +107,7 @@ export default function Page({ searchParams }: Props) {
 }
 
 async function ControlesCatalogo({ searchParams }: Props) {
-  const estadoBruto = cacheDeFiltros.parse(await searchParams)
-  const estado = { ...estadoBruto, vista: await vistaEfectiva(estadoBruto.vista) }
+  const estado = cacheDeFiltros.parse(await searchParams)
   return (
     <div className="flex flex-col gap-3">
       <ChipsFiltroActivo estado={estado} basePath={RUTA} />
@@ -127,7 +124,8 @@ async function ControlesCatalogo({ searchParams }: Props) {
 
 // Uno u otro, nunca los dos: renderizar el panel de escritorio y el drawer
 // de móvil a la vez y esconder uno con CSS paga el HTML y el JS de los dos
-// (pedido explícito del dueño). `esDispositivoMovil()` decide cuál.
+// (pedido explícito del dueño). `esDispositivoMovil()` decide cuál: es el
+// único uso que le queda, la vista ya no depende del dispositivo.
 async function FiltrosCatalogoConOpciones({ searchParams }: Props) {
   const {
     pagina: _pagina,

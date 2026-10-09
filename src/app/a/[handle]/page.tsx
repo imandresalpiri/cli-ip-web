@@ -27,7 +27,6 @@ import { esDispositivoMovil } from '@/shared/dispositivo'
 import { paramsOValorInexistente } from '@/shared/params-estaticos'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { registrarEvento, solicitarAsesor } from '../../_composicion/acciones'
-import { vistaEfectiva } from '../../_composicion/vista-catalogo'
 import { VistaResultados } from '../../_composicion/vista-resultados'
 
 const cacheDeFiltros = createSearchParamsCache(parsersFiltrosCatalogo)
@@ -72,8 +71,7 @@ async function ResultadoInventario({
   searchParams: Promise<SearchParams>
 }) {
   const rutaOrigen = `/a/${asesor.handle}`
-  const estadoBruto = cacheDeFiltros.parse(await searchParams)
-  const estado = { ...estadoBruto, vista: await vistaEfectiva(estadoBruto.vista) }
+  const estado = cacheDeFiltros.parse(await searchParams)
   // `pagina`, `orden`, `comparar` y `vista` no son facetas: se sacan antes de
   // calcular `filtrosActivos`, si no sus valores por defecto (nunca `null`)
   // lo dejarían siempre en `true`. `vista` se descarta acá por eso, no porque
@@ -115,8 +113,7 @@ async function ControlesInventario({
   handle: string
   searchParams: Promise<SearchParams>
 }) {
-  const estadoBruto = cacheDeFiltros.parse(await searchParams)
-  const estado = { ...estadoBruto, vista: await vistaEfectiva(estadoBruto.vista) }
+  const estado = cacheDeFiltros.parse(await searchParams)
   const rutaOrigen = `/a/${handle}`
   return (
     <div className="flex flex-col gap-3">

@@ -345,10 +345,15 @@ sumar el plazo cuando se confirme es escribir esa cadena y nada más. La disponi
 
 ### `/vehiculos` — Catálogo
 
-**Tres vistas de los mismos datos**, en `nuqs` (`?vista=tabla|rejilla|lista`). Sin `?vista=` en la
-URL, el default depende del dispositivo — `rejilla` en móvil, `tabla` en escritorio
-(`shared/dispositivo.ts`, heurística de `user-agent`) — pero un `?vista=` explícito manda siempre,
-en cualquier pantalla: la tabla sigue existiendo en el teléfono para quien la pida.
+**Tres vistas de los mismos datos**, en `nuqs` (`?vista=rejilla|lista|tabla`). **Rejilla es la
+vista por defecto en todas las pantallas**, en `/vehiculos` y en `/a/[handle]`: sin `?vista=` la URL
+significa Rejilla para cualquier navegador, y el servidor no mira el `user-agent` para elegirla —
+la misma URL, el mismo HTML de resultados, y el esqueleto de carga (una rejilla) coincide con lo que
+llega. El valor por defecto vive en el parser, así que ningún enlace que genere el sitio escribe
+`vista=rejilla`; `?vista=lista` y `?vista=tabla` se conservan en paginación, orden, chips y filtros.
+Una URL que llegue con `?vista=rejilla` (enlace viejo o compartido) se acepta y se pinta igual, sin
+redirección. La vista **no se recuerda** entre visitas (ni cookie ni `localStorage`:
+`docs/DECISIONES.md`, 2026-10-09). La tabla sigue existiendo en el teléfono para quien la pida.
 
 - **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. **Presupuesto explícito
   de columnas**, decidido junto con el ancho fijo del panel (arriba): con el panel en 270px, los
@@ -408,9 +413,8 @@ en cualquier pantalla: la tabla sigue existiendo en el teléfono para quien la p
 - **Rejilla** — la tarjeta de lote de arriba, a `minmax(258px,1fr)`, más la casilla de comparar junto al
   título: mismo enlace estirado que la tabla (`after:absolute after:inset-0` en el título, la
   casilla hermana con `z-10`, nunca anidada dentro del enlace — `<a>` dentro de `<a>` es HTML
-  inválido). Rejilla es el default de `/vehiculos` en móvil desde que existe el drawer de filtros;
-  sin la casilla acá, quien aterriza desde el celular y no toca el selector de vista no encontraba
-  el comparador en ningún lado. La casilla es una prop opcional de `TarjetaVehiculo`: la tarjeta de
+  inválido). Rejilla es el default de `/vehiculos` en todas las pantallas; sin la casilla acá,
+  quien aterriza y no toca el selector de vista no encontraba el comparador en ningún lado. La casilla es una prop opcional de `TarjetaVehiculo`: la tarjeta de
   la home y la de «Lotes parecidos» de la ficha no la reciben, porque ninguna de esas dos pantallas
   tiene comparador.
 - **Lista** — fila de tres zonas: foto 150px, identidad (origen por color y por su chip de estado o

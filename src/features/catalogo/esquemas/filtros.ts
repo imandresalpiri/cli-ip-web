@@ -58,11 +58,12 @@ export const parsersFiltrosCatalogo = {
   pagina: parseAsInteger.withDefault(1),
   orden: parseAsStringLiteral(ORDENES_CATALOGO).withDefault('cierre'),
   comparar: parseAsArrayOf(parseAsString),
-  // Sin default acá: a diferencia de `pagina`/`orden`, el default de `vista`
-  // depende del dispositivo, que el parser no conoce. `null` cuando la URL
-  // no lo trae — `shared/dispositivo.ts` + `app/vehiculos/page.tsx` resuelven
-  // el valor efectivo ('rejilla' en móvil, 'tabla' si no).
-  vista: parseAsStringLiteral(VISTAS_CATALOGO),
+  // Rejilla en todas las pantallas: el servidor no mira el `user-agent` para
+  // elegir vista, así que la misma URL da el mismo HTML a cualquier
+  // navegador. Con el default en el parser, `createSerializer` omite
+  // `vista=rejilla` de cada enlace que genera el sitio (`clearOnDefault`),
+  // y una URL vieja que sí lo trae se acepta y se pinta igual.
+  vista: parseAsStringLiteral(VISTAS_CATALOGO).withDefault('rejilla'),
 }
 
 /** El estado completo parseado de la URL del catálogo — filtros, orden,
