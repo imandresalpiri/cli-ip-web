@@ -6,6 +6,31 @@
 
 **Última actualización:** 2026-10-09
 
+**Primera tanda del plan de `design/arquitectura-informacion-catalogo.md` (pasos 9, 1, 2 y 3),
+esta sesión.** Quedan los pasos 4–8 y 10–14; no se empezó ninguno.
+
+- **9 · `/comparar` llena su contenedor** (`5dc7ff6`). La tabla declaraba `table-layout: fixed`
+  sin `width`; ahora lleva `w-full` y un `min-width` de 112 px por columna. A 1280 y 1920, con 2 y
+  con 3 lotes, la tabla mide exactamente lo mismo que su contenedor (1175,6 y 1335,6 px; antes 592
+  y 816). Fotos de cabecera `eager`, con `width`/`height`, 64 px de alto en estrecho y 96 desde
+  medio (tramos del contenedor: 640 y 860 px, container queries); sin imagen, lámina punteada con
+  «Sin foto». **No verificado en navegador con datos reales:** la base demo no tiene ningún lote
+  sin imagen; el caso lo cubre `tabla-comparacion.test.tsx`.
+- **1 · Rejilla por defecto en todas las pantallas** (`09324a6`). `vista` es
+  `withDefault('rejilla')`; `app/_composicion/vista-catalogo.ts` desaparece. `esDispositivoMovil()`
+  solo decide panel lateral o drawer de filtros. Ningún enlace servido escribe `vista=rejilla`; una
+  URL vieja que lo trae se pinta igual. Decisión de no recordar la vista: `docs/DECISIONES.md`.
+- **2 · Canónica única** (`6de4dce`). `/vehiculos` declara `canonical` a `/vehiculos`, sin query,
+  para cualquier combinación de parámetros. `/a/[handle]` y el resto no se tocaron.
+- **3 · Selector de vista accesible** (`9aa6219`). Tres enlaces en un `<nav>`, `aria-current`,
+  orden Rejilla · Lista · Tabla, 44 px de alto, icono SVG en línea. `VISTAS_CATALOGO` pasa a ese
+  orden. El e2e que recorría el selector se actualizó, y su helper ahora elige un asesor con
+  WhatsApp (con la base demo el primero era `miguel-torrez`, sin número: la ruta daba 404).
+- **Pendiente de estas tandas, anotado:** la regresión de la canónica no tiene e2e propio (entra
+  con `e2e/vistas-catalogo.spec.ts`, paso 13); el resto de `design/direccion-de-arte.md` que describe
+  el comparador (cabecera sin precio, secciones, Quitar/Agregar) sigue como estaba hasta los pasos
+  10–12.
+
 **Un error de lectura de asesores ya no se guarda como «no hay asesores»** (esta sesión).
 `asesorRepositorio.listar()` y `porHandle()` lanzan `ErrorDeAsesores` dentro de `'use cache'`; Next no
 cachea la excepción (verificado en `use-cache-wrapper.js`/`cache-handlers/default.js` de 16.3.4 y en
