@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
+import { etiquetaTransmision } from '@/shared/etiquetas-tecnicas'
 import { calcularBadgeCierre } from '@/shared/fecha'
 import { BadgeCierre } from '@/shared/ui/badge-cierre'
 import { BadgesCondicionUsa } from '@/shared/ui/badges-condicion-usa'
@@ -10,7 +11,7 @@ function detalleMono(vehiculo: Vehiculo): string {
   return [
     vehiculo.anio?.toString(),
     vehiculo.km != null ? `${vehiculo.km.toLocaleString('es-BO')} km` : null,
-    vehiculo.transmision,
+    etiquetaTransmision(vehiculo.transmision),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -68,7 +69,11 @@ export function ListaVehiculos({ vehiculos }: { vehiculos: Vehiculo[] }) {
                       tieneLlave={vehiculo.tieneLlave}
                     />
                   ) : (
-                    <ChipEstadoOrigen origen={vehiculo.origen} condicion={vehiculo.condicion} />
+                    <ChipEstadoOrigen
+                      origen={vehiculo.origen}
+                      condicion={vehiculo.condicion}
+                      ubicacion={vehiculo.ubicacion}
+                    />
                   )}
                 </div>
                 <p className="mt-1 truncate font-semibold text-carbon">{vehiculo.titulo}</p>

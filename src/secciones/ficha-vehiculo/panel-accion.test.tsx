@@ -122,6 +122,23 @@ describe('PanelAccion', () => {
     expect(screen.queryByText('Valor de mercado EE. UU.')).not.toBeInTheDocument()
   })
 
+  it('oficina dice dónde está: «Disponible · ciudad», y no repite la ciudad debajo', () => {
+    renderPanel(vehiculoOficina({ ubicacion: 'Santa Cruz' }))
+    expect(screen.getByText('Disponible · Santa Cruz')).toBeInTheDocument()
+    expect(screen.queryByText('Santa Cruz')).not.toBeInTheDocument()
+  })
+
+  it('oficina sin ubicación dice solo «Disponible»', () => {
+    renderPanel(vehiculoOficina({ ubicacion: null }))
+    expect(screen.getByText('Disponible')).toBeInTheDocument()
+  })
+
+  it('usa conserva el patio de la subasta en la cabecera y no lleva chip de stock', () => {
+    renderPanel(vehiculoUsa({ ubicacion: 'Copart · Houston, TX' }))
+    expect(screen.getByText('Copart · Houston, TX')).toBeInTheDocument()
+    expect(screen.queryByText(/Disponible/)).not.toBeInTheDocument()
+  })
+
   it('muestra "Comparador lleno" cuando compararLleno es true', () => {
     renderPanel(vehiculoOficina(), { compararLleno: true })
     expect(screen.getByText('Comparador lleno')).toBeInTheDocument()

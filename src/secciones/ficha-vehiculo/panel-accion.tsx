@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { formatearPrecioBob, formatearPrecioUsd } from '@/shared/precio'
 import type { OrigenVehiculo } from '@/shared/tipos/dominio'
+import { ChipEstadoOrigen } from '@/shared/ui/origen-vehiculo'
 import { CuentaRegresivaSubasta } from './cuenta-regresiva-subasta'
 
 // Copy de este panel, no contrato de dominio — se duplica a propósito en vez
@@ -20,7 +21,10 @@ function formatearReferenciaUsd(valor: number): string {
 }
 
 function CabeceraPanel({ vehiculo }: { vehiculo: Vehiculo }) {
-  const sedeYHora = [vehiculo.ubicacion, vehiculo.fechaSubasta].filter(Boolean).join(' · ')
+  // La ciudad de oficina ya la dice el chip («Disponible · Santa Cruz»): no se
+  // repite en la línea de abajo. En `usa` es el patio de la subasta y sigue acá.
+  const sede = vehiculo.origen === 'oficina' ? null : vehiculo.ubicacion
+  const sedeYHora = [sede, vehiculo.fechaSubasta].filter(Boolean).join(' · ')
 
   return (
     <div
@@ -29,6 +33,11 @@ function CabeceraPanel({ vehiculo }: { vehiculo: Vehiculo }) {
     >
       <div className="etiqueta flex items-center gap-2 text-(--sobre-tinta)">
         <span>{ETIQUETAS_ORIGEN[vehiculo.origen]}</span>
+        <ChipEstadoOrigen
+          origen={vehiculo.origen}
+          condicion={vehiculo.condicion}
+          ubicacion={vehiculo.ubicacion}
+        />
       </div>
       <h1 className="display mt-1 text-2xl font-extrabold text-papel">{vehiculo.titulo}</h1>
       {sedeYHora ? <p className="dato mt-2 text-(--sobre-tinta)">{sedeYHora}</p> : null}

@@ -323,9 +323,12 @@ ficha se adapta al origen, no rellena con guiones»). Por origen:
 - **`china`**: un chip **«0 km»** (tinte `#F1ECFB`, texto `--color-violeta`) cuando `condicion ===
 'new'` — hoy las 4 filas china lo son. Si algún día entra una fila `used`, el chip simplemente no
   aparece: nunca se inventa un kilometraje.
-- **`oficina`**: un chip **«Disponible»** (mismo tinte `#E7F3ED`/`--color-ok` que el badge
-  afirmativo de condición), siempre — toda fila `oficina` que el sitio ve ya pasó el
-  `status = 'available'` de la vista, así que se puede afirmar sin consultar nada más.
+- **`oficina`**: un chip **«Disponible · <ciudad>»** (mismo tinte `#E7F3ED`/`--color-ok` que el
+  badge afirmativo de condición), siempre — toda fila `oficina` que el sitio ve ya pasó el
+  `status = 'available'` de la vista, así que se puede afirmar sin consultar nada más. La ciudad
+  es `ubicacion`; sin ella, solo «Disponible». El chip es el mismo en Rejilla, Lista, Tabla y en
+  la cabecera de la ficha (`ChipEstadoOrigen`), y la ciudad no se repite en otra línea
+  (`design/arquitectura-informacion-catalogo.md`, C.1).
 
 **Los badges de condición dicen lo que son.** Solo en esta tarjeta (la tabla y la ficha siguen con
 su «SÍ»/«NO» genérico, fuera de alcance): `✓ Enciende y anda` / `✕ No enciende`,

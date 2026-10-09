@@ -85,9 +85,9 @@ describe('TarjetaVehiculo — origen', () => {
     expect(screen.getByText('Disponible')).toBeInTheDocument()
   })
 
-  it('oficina con ubicación la muestra en vez de una promesa (que hoy es null)', () => {
+  it('oficina con ubicación dice «Disponible · ciudad» en el chip', () => {
     render(<TarjetaVehiculo vehiculo={{ ...BASE, origen: 'oficina', ubicacion: 'Santa Cruz' }} />)
-    expect(screen.getByText('Santa Cruz')).toBeInTheDocument()
+    expect(screen.getByText('Disponible · Santa Cruz')).toBeInTheDocument()
   })
 
   it('usa muestra los dos badges de condición dichos con palabras, no SÍ/NO sueltos', () => {

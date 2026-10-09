@@ -64,8 +64,12 @@ export function TarjetaVehiculo({
             >
               {ETIQUETAS_ORIGEN[vehiculo.origen]}
             </span>
-            <span className="ml-auto">
-              <ChipEstadoOrigen origen={vehiculo.origen} condicion={vehiculo.condicion} />
+            <span className="ml-auto min-w-0">
+              <ChipEstadoOrigen
+                origen={vehiculo.origen}
+                condicion={vehiculo.condicion}
+                ubicacion={vehiculo.ubicacion}
+              />
             </span>
           </div>
           <span className="absolute right-2 bottom-2">

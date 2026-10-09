@@ -185,7 +185,11 @@ function FilaTabla({
           // China y oficina no tienen R&A ni llave (estructuralmente `null`):
           // en vez de dos guiones muestran su propio dato, igual que la
           // tarjeta.
-          <ChipEstadoOrigen origen={vehiculo.origen} condicion={vehiculo.condicion} />
+          <ChipEstadoOrigen
+            origen={vehiculo.origen}
+            condicion={vehiculo.condicion}
+            ubicacion={vehiculo.ubicacion}
+          />
         )}
       </td>
       <td className="dato px-2 py-2">
