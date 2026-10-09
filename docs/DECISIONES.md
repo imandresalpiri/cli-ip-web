@@ -2271,3 +2271,29 @@ confirmado contra la base local, no solo contra el contrato escrito.
    con Playwright contra `pnpm build && pnpm start` con datos reales de la base local. El día que el
    dueño prenda `show_price_ranges`, el sitio ya sabe pintar el rango real y filtrar por solapamiento
    sin ningún otro cambio de código en este repositorio.
+
+## 2026-10-09 — Un error de lectura de asesores se lanza; no se cachea como «no hay asesores»
+
+**Contexto:** `asesorRepositorio.listar()` devolvía `[]` cuando Supabase respondía con error, dentro
+de una función con `'use cache'` (`hours`). Una falla momentánea (red, clave mal puesta, vista
+inexistente tras una migración) quedaba guardada horas como un equipo vacío y la página mostraba el
+estado vacío como si fuera un dato. `porHandle` hacía lo mismo y cacheaba un 404.
+**Decisión:** `listar()` y `porHandle()` lanzan `ErrorDeAsesores` (`entities/asesor/errores.ts`) y no
+atrapan nada dentro de la función cacheada. Next 16.3.4 cierra el stream de la entrada con el error y
+el handler por defecto lo descarta sin guardarlo (`use-cache-wrapper.js#collectResult`,
+`cache-handlers/default.js`, el `catch` del `set`), así que la próxima lectura vuelve a consultar.
+Quien consume atrapa **fuera** de la función cacheada:
+
+- `/asesores` y el bloque «Equipo» de home (ahora `_composicion/equipo.tsx`, tras su `<Suspense>`)
+  muestran `<AsesoresError>`: «No pudimos cargar al equipo en este momento.» + «Reintentar». Distinto
+  del vacío real. Antes del mensaje, `await connection()` saca el bloque del shell prerenderizado: sin
+  eso, una falla durante el build se congelaría en el HTML estático.
+- `generateStaticParams` de `/a/[handle]` atrapa y devuelve `[]`: un error de lectura no tumba el
+  build, y cada perfil se resuelve a pedido.
+  **Alternativas:** devolver un valor del dominio (`{ ok: false }`) en vez de lanzar — descartado por
+  pedido explícito: dentro de `'use cache'` un valor se cachea igual que un `[]`. `error.tsx` global —
+  descartado, el proyecto no tiene ninguno y una falla de asesores no justifica tumbar el home.
+  **Consecuencia:** `sitemap.ts` y `/a/[handle]` (perfil y metadata) no atrapan: con la base caída
+  responden 500 en vez de una respuesta vacía cacheada, y un `next build` contra una base caída falla
+  en el sitemap. Es lo buscado, pero cambia el comportamiento. Los demás repositorios con el mismo
+  patrón (`ajustes`, `guias`, `preguntas`, `vehiculos`) no se tocaron; ver `docs/ESTADO.md`.

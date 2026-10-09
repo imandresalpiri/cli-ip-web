@@ -649,6 +649,11 @@ dibujada.
 - **Catálogo filtrado a cero**: un `0` en mono 46px en `--cota`, título, copy, y dos botones
   («Quitar filtros» de borde, «Buscalo por mí» rojo).
 - **Sin asesores**: círculo punteado de 62px con «SIN FOTO», copy y botón de cola.
+- **Equipo no disponible** (la lectura de `web.asesores` falló, no es lo mismo que «Sin
+  asesores»): misma lámina de borde punteado, sin círculo ni botón de contacto, `role="alert"`,
+  «No pudimos cargar al equipo en este momento.» y un enlace nativo «Reintentar» a la misma ruta.
+  En home ocupa el lugar del bloque «Equipo» bajo su encabezado; el estado vacío allí sigue
+  ocultando el bloque.
 - **404**: la única tarjeta en `--color-noche-media`, con `404` en Archivo 800 54px al 42% y el
   botón invertido (papel sobre noche).
 

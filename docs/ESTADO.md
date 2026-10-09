@@ -4,7 +4,37 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-09-17
+**Última actualización:** 2026-10-09
+
+**Un error de lectura de asesores ya no se guarda como «no hay asesores»** (esta sesión).
+`asesorRepositorio.listar()` y `porHandle()` lanzan `ErrorDeAsesores` dentro de `'use cache'`; Next no
+cachea la excepción (verificado en `use-cache-wrapper.js`/`cache-handlers/default.js` de 16.3.4 y en
+vivo). Decisión y alternativas en `docs/DECISIONES.md`, 2026-10-09.
+
+- `/asesores` y el bloque «Equipo» de home (ahora `app/_composicion/equipo.tsx`, tras `<Suspense>`)
+  atrapan fuera de la función cacheada y muestran `shared/ui/asesores-error.tsx`: «No pudimos cargar
+  al equipo en este momento.» + «Reintentar». Distinto del vacío real. `await connection()` antes de
+  renderizarlo evita que una falla durante el build se congele en el HTML.
+- `generateStaticParams` de `/a/[handle]` atrapa y devuelve `[]`. `sitemap.ts`, el perfil y su
+  metadata **no** atrapan: con la base caída dan 500 en vez de una respuesta vacía cacheada.
+- README: sección «Ver asesores en local» (condiciones de `web.asesores` + filtro del sitio,
+  `pnpm db:reset:demo`, activación en el CRM y secretos de Vault).
+- **Verificado:** lint (`--max-warnings 0`), typecheck, 385 tests (7 nuevos,
+  `infra/repositorios/asesores.test.ts`), `pnpm presupuesto` en verde. En vivo, contra la base local
+  con `db:reset:demo`: `/asesores` 3 tarjetas, `/a/miguel-torrez` 404 (sin WhatsApp); con la URL de
+  Supabase muerta, el mensaje de error y nunca el vacío; con PostgREST pausado y luego reanudado en el
+  mismo proceso, la página volvió a mostrar las 3 tarjetas (el error no se cacheó). Base local
+  restaurada con `supabase db reset`.
+- **Mismo patrón «error → vacío/null» en función cacheada, SIN tocar** porque cambiarlo cambia lo que
+  hace una página (de estado vacío a 500 o a error de layout) y necesita su propio manejo:
+  `ajustes.obtener` (`max`, alimenta el layout raíz: un error queda guardado **como el más largo de
+  todos** y el layout no tiene frontera), `guias.listar`/`porSlug`, `preguntas.listar`, y en
+  `vehiculos`: `listar` (error → `{datos: [], total: 0}` **a propósito**, documentado con
+  `docs/CONVERSION.md`), `porSlug`, `destacados`, `masReciente`, `proximosCierres`,
+  `proyeccionFaceta`, `conteoPorOrigen`. `eventos` y `solicitudes` no cachean: sin defecto.
+- **Encontrado de paso:** los fetch de Supabase no tienen timeout. Si el backend acepta la conexión
+  y no responde, `ajustes` en el layout agota los 50 s de Next y la ruta da 500 (reproducido con
+  PostgREST pausado). No tocado.
 
 **El sitio ya sabe pintar y filtrar el precio como rango real cuando el CRM prenda el switch, esta
 sesión — pero el switch (`web_settings.show_price_ranges`) sigue apagado y este repositorio no lo

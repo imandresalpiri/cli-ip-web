@@ -43,7 +43,9 @@ type Props = {
 // estado que `web.guias` vacía. Ver `paramsOValorInexistente` para por qué
 // hace falta y por qué es seguro (`src/shared/params-estaticos.ts`).
 export async function generateStaticParams() {
-  const asesores = await asesorRepositorio.listar()
+  // Un error de lectura no puede tumbar el build ni convertirse en un perfil
+  // inexistente: sin params conocidos, cada perfil se resuelve a pedido.
+  const asesores = await asesorRepositorio.listar().catch(() => [])
   return paramsOValorInexistente(
     asesores,
     (asesor) => asesor.handle,

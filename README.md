@@ -25,6 +25,41 @@ propio dev server en el 3000, y sin fijar el puerto Playwright terminaba reusand
 ajeno en vez de levantar este sitio. `playwright.config.ts` y `.env.local` (`NEXT_PUBLIC_SITE_URL`)
 tienen que coincidir con eso.
 
+## Ver asesores en local
+
+Los perfiles de asesor viven en el CRM (`../ip`, tabla `profiles`), no en este repositorio, y la
+semilla por defecto (`supabase/seed`) **no trae ninguno**: sobre esa base `/asesores` muestra el
+estado vacío, y eso es correcto. Para verlos, en `../ip`:
+
+```bash
+pnpm db:reset:demo    # migraciones + supabase/seed-demo/; resetea la base LOCAL
+supabase db reset     # (después) vuelve a la semilla por defecto
+```
+
+Un asesor aparece en `/asesores` cuando cumple **todas** estas condiciones. Las cinco primeras las
+aplica la vista `web.asesores`; la última, el repositorio del sitio (`src/infra/repositorios/asesores.ts`):
+
+| Condición                                 | Dónde                |
+| ----------------------------------------- | -------------------- |
+| `is_public_profile` (opt-in explícito)    | vista `web.asesores` |
+| `is_active`                               | vista `web.asesores` |
+| no bloqueado (`NOT is_blocked`)           | vista `web.asesores` |
+| `handle` (la URL `/a/<handle>`)           | vista `web.asesores` |
+| `role = 'advisor'` (dueño/admin no salen) | vista `web.asesores` |
+| `public_whatsapp` (llega como `whatsapp`) | filtro del sitio     |
+
+Sin `public_whatsapp`, `/a/<handle>` da 404 (`docs/DECISIONES.md`, 2026-09-10).
+
+**En producción** se activan desde el CRM: Configuración → Equipo → persona → «Perfil público del
+sitio». El refresco del sitio tras ese cambio depende de los secretos `web_revalidate_url` y
+`web_revalidate_secret` en Vault de Supabase; sin ellos el trigger no avisa y el sitio muestra la
+lista anterior hasta que expire la caché (`hours`).
+
+**Si `/asesores` dice «No pudimos cargar al equipo en este momento»** no es un dato faltante: la
+lectura de `web.asesores` falló (Supabase caído, clave mal puesta, vista inexistente tras una
+migración) y el sitio no la guarda en caché. «Estamos completando los perfiles del equipo» es el
+estado vacío real. Revisá primero la consola del servidor, que registra la causa.
+
 ## Comandos
 
 ```bash
