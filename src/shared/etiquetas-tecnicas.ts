@@ -2,10 +2,19 @@
 // veces con otra capitalización («automatic», «Automatic»). Es el único
 // lugar donde se traduce: Lista, Tabla, ficha y comparador lo leen de acá
 // (`design/arquitectura-informacion-catalogo.md`, C.1).
+//
+// El documento nombra tres valores; el enum `transmission_type` del CRM tiene
+// seis (`automatic | manual | cvt | other | robotizada | secuencial`) y la
+// base ya publica `other`. Los tres restantes llevan el mismo rótulo que usa
+// el CRM en `transmission_type_label()`, para no mostrar «other» en una
+// interfaz en español.
 const TRANSMISIONES: Record<string, string> = {
   automatic: 'Automática',
   manual: 'Manual',
   cvt: 'CVT',
+  robotizada: 'Robotizada',
+  secuencial: 'Secuencial',
+  other: 'Otra',
 }
 
 /**
