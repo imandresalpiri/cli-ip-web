@@ -6,8 +6,43 @@
 
 **Última actualización:** 2026-10-09
 
-**Primera tanda del plan de `design/arquitectura-informacion-catalogo.md` (pasos 9, 1, 2 y 3),
-esta sesión.** Quedan los pasos 4–8 y 10–14; no se empezó ninguno.
+**Segunda tanda del plan de `design/arquitectura-informacion-catalogo.md` (pasos 4, 8, 6, 7 y 5),
+esta sesión.** Quedan los pasos 10–14 (comparador y e2e); el catálogo `/vehiculos` ya está
+completo según el documento.
+
+- **4 · Estado de remate** (`3475262`, `f7abf60`). `entities/vehiculo/estado-remate.ts`
+  (`estadoRemate(vehiculo, ahoraMs)`: `abierta`, `sin-fecha`, `cerrada`, `stock-oficina`,
+  `stock-china`; el cierre en este instante ya es `cerrada`; el tipo vive en `shared/tipos/dominio.ts`).
+  `shared/etiquetas-tecnicas.ts` traduce transmisión y combustible. El chip de oficina dice
+  «Disponible · ciudad» en las tres vistas y en la cabecera de la ficha.
+- **8 · Tarjeta** (`14887a4`). Sobre la foto solo origen y chip con placa y, en `abierta`, el badge
+  rojo; «Sin fecha» y «Cerrada» pasan a la línea de condición; título `line-clamp-2`; el patio de EE. UU.
+  sale de la tarjeta; casilla de 44×44. `LoteVehiculo` gana `estado`.
+- **6 · Tabla** (`1e6496b`). Cuatro columnas (Vehículo fija · Puesto en Bolivia · Estado ·
+  Condición), anchos por container query, sombra de scroll, `thead` pegado desde 860 px.
+- **7 · Lista** (`cdb19b9`). Enlace estirado + casilla hermana (44×44), condición completa, patio de
+  la subasta, cuatro tramos (`.lote-lista` en `globals.css`). `CondicionLote` compartida con la Tabla.
+- **5 · Grupos** (`cc964c5`). `agruparPorRemate`/`agruparSegunOrden` y `SeccionGrupo`; solo con
+  `orden=cierre`. Las vencidas van al final como «Cerrada».
+- **Medido** (Chromium, base demo local, columna de resultados 338/403/874/1034 px a 375/768/1280/
+  1920): el precio del primer lote queda dentro del viewport a 375 y a 768 sin desplazar; a 1280 y
+  1920 la tabla no desplaza y el `thead` queda en `top: 0` tras bajar 600 px; ningún rango parte en
+  dos renglones desde medio; `/vehiculos` 75 KB de JS; 49 e2e de catálogo y asesor pasan (5 saltados
+  de antes, por falta de lotes sin precio).
+- **Hallazgos contra el documento:** el rango a `--paso-1` mide 223 px (la columna de precio de muy
+  amplio pasó de 216 a 256); `p { text-wrap: pretty }` de `tokens.css` anula `whitespace-nowrap`
+  (la cifra va en un `div`); el enum de transmisión del CRM tiene seis valores, no tres, y el
+  combustible llega en inglés en oficina y China (`etiquetaCombustible`, fuera del plan); el enlace
+  estirado de la Tabla cubre solo la celda de Vehículo (la celda `sticky` es posicionada); el
+  reparto en grupos es por página, así que con 12 o más vencidas la primera página sigue siendo solo
+  «Subastas cerradas» (`docs/DECISIONES.md`).
+- **No verificado visualmente:** el estado `sin-fecha` y «cierra hoy» no existen en la base demo;
+  se forzaron en la base local por SQL (descartadas con `supabase db reset`) y se vieron en las tres
+  vistas. Sin foto en la miniatura de la Tabla: solo por test.
+- **Pendiente de esta tanda:** `e2e/vistas-catalogo.spec.ts` (paso 13) sigue sin escribirse; las
+  mediciones de este informe son de un script propio, no de la suite.
+
+**Primera tanda del plan (pasos 9, 1, 2 y 3).**
 
 - **9 · `/comparar` llena su contenedor** (`5dc7ff6`). La tabla declaraba `table-layout: fixed`
   sin `width`; ahora lleva `w-full` y un `min-width` de 112 px por columna. A 1280 y 1920, con 2 y
