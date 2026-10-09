@@ -1,2 +1,18 @@
 @import 'tailwindcss';
 @import '../../design/tokens.css';
+
+/* Pista de que la tabla desplaza: sombra interior de 12px en el borde
+   derecho del contenedor mientras quede contenido por ver, sin JS
+   (`design/arquitectura-informacion-catalogo.md`, C.3). La capa `local`
+   (papel) se mueve con el contenido y tapa la sombra al llegar al final.
+   Solo rige en los tramos estrecho y medio: desde 860px la tabla cabe. Las
+   celdas de la tabla no pintan fondo, salvo la columna fija. */
+@container (max-width: 859px) {
+  .sombra-scroll-x {
+    background:
+      linear-gradient(to left, var(--color-papel) 30%, transparent) right center / 2rem 100%
+        no-repeat local,
+      linear-gradient(to left, rgb(4 16 28 / 0.2), transparent) right center / 0.75rem 100%
+        no-repeat scroll;
+  }
+}

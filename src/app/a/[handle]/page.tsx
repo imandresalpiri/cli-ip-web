@@ -100,7 +100,13 @@ async function ResultadoInventario({
 
   return (
     <>
-      <VistaResultados vista={estado.vista} datos={datos} estado={estado} basePath={rutaOrigen} />
+      <VistaResultados
+        vista={estado.vista}
+        datos={datos}
+        estado={estado}
+        basePath={rutaOrigen}
+        total={total}
+      />
       <PaginacionCatalogo estado={estado} total={total} basePath={rutaOrigen} />
     </>
   )

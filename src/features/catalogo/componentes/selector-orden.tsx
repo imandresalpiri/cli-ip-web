@@ -4,7 +4,7 @@ import { type EstadoUrlCatalogo, parsersFiltrosCatalogo } from '../esquemas/filt
 
 const serializar = createSerializer(parsersFiltrosCatalogo)
 
-const ETIQUETAS_ORDEN: Record<OrdenCatalogo, string> = {
+export const ETIQUETAS_ORDEN: Record<OrdenCatalogo, string> = {
   cierre: 'Cierre más próximo',
   precio_asc: 'Puesto en Bolivia: menor a mayor',
   precio_desc: 'Puesto en Bolivia: mayor a menor',

@@ -372,60 +372,58 @@ Una URL que llegue con `?vista=rejilla` (enlace viejo o compartido) se acepta y 
 redirección. La vista **no se recuerda** entre visitas (ni cookie ni `localStorage`:
 `docs/DECISIONES.md`, 2026-10-09). La tabla sigue existiendo en el teléfono para quien la pida.
 
-- **Tabla** — `thead` pegajoso en `--color-noche-media`, mono 9.5px al 78%. **Presupuesto explícito
-  de columnas**, decidido junto con el ancho fijo del panel (arriba): con el panel en 270px, los
-  resultados quedan en ~1035px a 1440px y ~875px a 1280px — las trece columnas de antes (doce sin
-  comparar) no entraban ahí ni cerca; la tabla se desbordaba a `min-width: 1320px` y «Puesto en
-  Bolivia» quedaba fuera de pantalla siempre, no solo en móvil. **Regla que no se negocia: «Puesto
-  en Bolivia» es la columna que nunca se sacrifica** — todo lo demás se funde o se recorta antes que
-  tocarla. Nueve columnas (ocho sin comparar, que sigue opcional), con `table-fixed` y un `<colgroup>`
-  de anchos explícitos en vez de dejar que el contenido decida:
+- **Tabla** — para escanear y comparar números en columna
+  (`design/arquitectura-informacion-catalogo.md`, B y C.3). `thead` en `--color-noche-media`, mono
+  9.5px al 78%. **Cuatro columnas, en el mismo orden a todo ancho**, con `table-fixed` y un
+  `<colgroup>` de anchos por tramo del **contenedor de resultados**, no de la ventana (container
+  queries `@min-[640px]` y `@min-[860px]`, `@min-[1024px]`: con el panel lateral de 270px la columna
+  mide 338 a 375, 403 a 768, 874 a 1280 y 1034 a 1920). El precio es la segunda columna, pegado al
+  vehículo: cuando la tabla se desplaza, lo que queda detrás del scroll es el detalle, nunca el
+  precio. **«Puesto en Bolivia» es la columna que nunca se sacrifica.**
 
-  1. Comparar (32px, opcional).
-  2. Foto (48px; miniatura de 32×24 — se achica desde los 70×48 de antes, pero no desaparece).
-  3. **Vehículo** (el resto del ancho, es la única columna elástica): título + origen en mono, igual
-     que antes, más una línea nueva de ficha en mono `--tenue` que funde **Año** y **Km** — las dos
-     tenían columna propia y encabezado ordenable; ahora se ordena por ellas solo desde el `<summary>`
-     de orden de arriba, mismo camino que ya tenía `recientes` desde que se retiró «Lote» (ver
-     `docs/DECISIONES.md`). El título usa `line-clamp-2`: nunca una tercera línea — antes, sin este
-     límite ni la columna angosta, una fila podía llegar a ~150px de alto y arruinaba la densidad,
-     que es la única razón de ser de esta vista.
-  4. **Condición** (88px): funde Daño y Título (badge aviso), uno debajo del otro. El daño trunca a
-     una línea con `…` y `title` con el texto completo — a este ancho, dejarlo envolver partía
-     palabras («Minor Dent/Scratches» rompía en «Scr»/«atches») o se salía de la celda y pisaba la
-     columna vecina; una columna de condición no necesita la misma tolerancia a dos líneas que el
-     título del vehículo.
-  5. **R&A / Llave** (192px): los dos badges declarativos de la tarjeta (`✓ Enciende y anda`/
-     `✕ No enciende`, `✓ Con llave`/`✕ Sin llave`), uno debajo del otro en la misma celda en vez de
-     una columna cada uno — siguen con `whitespace-nowrap`, la columna es lo bastante ancha para el
-     más largo de los dos sin partir palabra (`docs/ESTADO.md` ya documentó por qué esto no puede
-     resolverse envolviendo el texto: «✓ Enciende y anda» mide 168px sin envolver, de ahí el ancho).
-     En China y oficina, donde son estructuralmente `null`, la celda entera muestra el
-     `ChipEstadoOrigen` de la tarjeta («0 km» / «Disponible») en vez de dos guiones — ya no hace
-     falta `colSpan`: es una columna, no dos.
-  6. **Cierra** (84px, ordenable): rojo con punto si cierra hoy.
-  7. **Valor en origen** (88px): el nivel de referencia de la tarjeta, mono chico en `--tenue`,
-     vacío cuando no hay dato.
-  8. **Puesto en Bolivia** (168px, ordenable, derecha): Archivo 700 a `--paso-1` — el ancla de la
-     tarjeta, visualmente por delante de «Valor en origen».
+  | #   | Columna                                       | Contenido                                                                                                                                                  | Estrecho (< 640) | Medio (640–859) | Amplio (860–1023) | Muy amplio (≥ 1024)                              |
+  | --- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------- | ----------------- | ------------------------------------------------ |
+  | 1   | **Vehículo** (fija a la izquierda, `sticky`)  | Casilla de comparar (44×44 de toque), miniatura, título (`line-clamp-2`), línea mono origen · año · km                                                     | 164px, sin foto  | 240px, foto 40  | elástica, foto 48 | elástica, foto 64 + transmisión en la línea mono |
+  | 2   | **Puesto en Bolivia** (ordenable ↑↓, derecha) | Rango o «Consultar precio» en Archivo 700 a `--paso-0`, `tabular-nums`; debajo el valor de mercado EE. UU. etiquetado y `precioNota`, chicos, en `--tenue` | 120px            | 184px, `nowrap` | 200px, `nowrap`   | 256px, `nowrap`, cifra a `--paso-1`              |
+  | 3   | **Estado** (ordenable ↑ por cierre)           | `abierta`: tiempo restante (rojo con punto si cierra hoy, `--color-carbon` si no) · «Sin fecha» · «Cerrada» · chip «Disponible · ciudad» / «0 km»          | 112px            | 112px           | 120px             | 140px                                            |
+  | 4   | **Condición**                                 | `usa`: daño, código de título y badges; `china`: promesa de origen; `oficina`: negociable / permuta cuando vienen, si no nada                              | 200px, apilada   | 200px, apilada  | 216px, apilada    | 280px, código y badges en una fila               |
 
-  **Ubicación deja de tener columna propia en esta vista** — es la única columna que se elimina en
-  vez de fundirse. «Puesto en Bolivia» ya incluye flete, aduana y póliza sin importar el estado de
-  origen, así que no cambia la decisión de compra a esta densidad; sigue visible en la ficha del
-  vehículo y en la tarjeta de Rejilla, y la vista Lista tampoco la muestra hoy — esto la alinea con
-  Lista en vez de ser la única vista con ese dato. Si el dueño la pide de vuelta, es una columna más
-  del presupuesto, no una regla rota.
+  Lo que dejó de ser columna: **Foto** (la miniatura vive en Vehículo, y la casilla de comparar
+  también: una sola columna fija, no tres), **Valor en origen** (baja a la celda del precio,
+  etiquetado: estaba vacía en las filas sin subasta) y **R&A / Llave** (se funde en Condición, donde
+  China y oficina ya no repiten el chip de estado). **La etiqueta «Puesto en Bolivia» se dice una
+  vez, en el encabezado**, no en cada celda. «Ubicación» sigue sin columna: el patio de la subasta
+  va en Lista y en la ficha, la ciudad de oficina en el chip de Estado.
 
-  Solo dos columnas ordenables ahora (Cierra, Puesto en Bolivia) más las cuatro sin columna propia
-  (Año, Km, Precio ascendente/descendente comparten el mismo criterio de Puesto en Bolivia,
-  Recientes) alcanzables desde el `<summary>` de orden. Fila de 66px como piso — crece si «Puesto en
-  Bolivia» trae `precioNota`, las tablas no recortan una fila más alta que su `height` —, hover
-  `#F6F9FC`. La suma de columnas fijas más un mínimo razonable para Vehículo pide 860px
-  (`min-width` de la tabla) — cabe justo en los ~875px de resultados a 1280px, con margen en los
-  ~1035px a 1440px. La tabla sigue con su propio scroll horizontal (`overflow-x-auto` en el
-  contenedor) como red de seguridad bajo 1280px: a 1024px los resultados quedan en ~640px, menos que
-  esos 860px, y la tabla se desplaza sola — deliberado, sin romper el scroll de la página; a
-  1440/1280px no hace falta.
+  **Medido, no estimado:** el rango a `--paso-1` (24px) ocupa 223px, por eso «Puesto en Bolivia»
+  mide 256px en muy amplio y no los 216 que se estimaron; a `--paso-0` ocupa 161px y cabe en los
+  184px de medio y en los 200px de amplio. En estrecho el rango puede partir tras el guion; desde
+  medio nunca parte en dos renglones. Un `<p>` **no** puede llevar `whitespace-nowrap`: la regla
+  global `p { text-wrap: pretty }` de `tokens.css` no tiene capa y le gana a la utilidad, así que la
+  cifra va en un `<div>`.
+
+  **Scroll:** ancho mínimo de 596px en estrecho y 736px en medio (la tabla desplaza dentro de su
+  contenedor, con Vehículo fijo y el precio a la vista), una sombra interior de 12px en el borde
+  derecho mientras quede contenido por ver (gradiente CSS, sin JS, `.sombra-scroll-x`) y la columna
+  Estado asomando. **Desde amplio no desplaza**: el contenedor pasa a `overflow: visible` y el
+  `thead` se pega a la ventana (`position: sticky; top: 0`), cosa que no puede hacer dentro de un
+  contenedor con scroll; por eso el `@container` envuelve al contenedor con scroll en vez de ser el
+  mismo elemento. En estrecho y medio el `thead` no se pega en vertical: se acepta, son 12 filas
+  por página. Fila de 64px como piso, hover `#F6F9FC`.
+
+  **La tabla en el teléfono** se ofrece igual (decisión previa del dueño): scroll horizontal con la
+  primera columna fija, no filas convertidas en tarjetas (reproduciría la Lista con otra marca y
+  borraría la semántica de tabla para VoiceOver) ni opción oculta.
+
+  **Ordenar** es ordenar el catálogo entero: «Puesto en Bolivia» alterna ↑/↓ y «Estado» ordena por
+  cierre más próximo, con el mismo `?orden=` que el selector de orden y de vuelta a la página 1.
+  Año, km y recientes siguen solo en el selector. El activo lleva `aria-sort`; los demás, `none`.
+
+  **Semántica:** `<table>` con `<caption>` solo para lectores de pantalla («Vehículos, página 1 de
+  3, ordenados por cierre más próximo»), `<th scope="col">` por columna, `<th scope="row">` en la
+  celda de Vehículo, y el contenedor con scroll es `role="region"` con `aria-labelledby` al caption
+  y `tabIndex={0}`. El enlace estirado cubre la celda de Vehículo (la celda fija es posicionada, así
+  que el `::after` se ancla a ella y no a la fila): tocar el precio no navega.
 
 - **Rejilla** — la tarjeta de lote de arriba, a `minmax(258px,1fr)`, más la casilla de comparar junto al
   título: mismo enlace estirado que la tabla (`after:absolute after:inset-0` en el título, la
@@ -443,9 +441,10 @@ redirección. La vista **no se recuerda** entre visitas (ni cookie ni `localStor
 **El bloque de precio de dos niveles y los badges de condición declarativos viven en
 `shared/ui/` (`precio-lote.tsx`, `badges-condicion-usa.tsx`, `origen-vehiculo.tsx`) desde que Lista y
 Tabla también los usan**, no solo la tarjeta: tres implementaciones del mismo precio es la forma
-garantizada de que dentro de dos meses digan cosas distintas. La Tabla usa las dos mitades del pie
-por separado, una por columna (`ReferenciaPrecioLote` en «Valor en origen», `AnclaPrecioLote` en
-«Puesto en Bolivia»); la tarjeta y Lista usan el compuesto `BloquePrecioLote`, las dos mitades juntas.
+garantizada de que dentro de dos meses digan cosas distintas. La Tabla usa `ReferenciaPrecioLote`
+(el valor de mercado, debajo de la cifra, en la misma celda de «Puesto en Bolivia») y compone la
+cifra ella misma con `formatearPrecioUsd`, sin la etiqueta que ya dice el encabezado; la tarjeta y
+Lista usan el compuesto `BloquePrecioLote`, las dos mitades juntas.
 
 **Franja «¿Qué incluye puesto en Bolivia?», al pie de la página — y solo acá**, ni en `/a/[handle]`
 ni en home: ninguna de esas dos pantallas necesita reabrir el argumento del precio, y la ficha ya

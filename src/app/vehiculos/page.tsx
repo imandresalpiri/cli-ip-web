@@ -77,6 +77,7 @@ async function ResultadosCatalogo({ searchParams }: Props) {
         datos={datos}
         estado={estado}
         basePath={RUTA}
+        total={total}
         conComparador
       />
       <PaginacionCatalogo estado={estado} total={total} basePath={RUTA} />

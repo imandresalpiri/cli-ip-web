@@ -1,3 +1,4 @@
+import { TAMANO_PAGINA_CATALOGO } from '@/entities/vehiculo/paginacion'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { CasillaComparar } from '@/features/catalogo/componentes/casilla-comparar'
 import { TablaVehiculos } from '@/features/catalogo/componentes/tabla-vehiculos'
@@ -10,6 +11,9 @@ type Props = {
   datos: Vehiculo[]
   estado: EstadoUrlCatalogo
   basePath: string
+  /** Total de lotes que cumplen los filtros (no solo los de la página): la
+   * Tabla lo usa para decir «página 1 de 3» en su título accesible. */
+  total?: number
   /** `/vehiculos` la pasa, `/a/[handle]` no: ese perfil nunca tuvo bandeja de
    * comparación y no va a tener (docs/DECISIONES.md, 2026-09-16). Vive acá,
    * no en `secciones/` ni en `features/`, porque necesita `TablaVehiculos`/
@@ -22,7 +26,14 @@ type Props = {
 /** El interruptor de vista de los mismos datos ya paginados/ordenados
  * (`design/direccion-de-arte.md`, `/vehiculos`). Compartido entre
  * `/vehiculos` y `/a/[handle]`. */
-export function VistaResultados({ vista, datos, estado, basePath, conComparador = false }: Props) {
+export function VistaResultados({
+  vista,
+  datos,
+  estado,
+  basePath,
+  total,
+  conComparador = false,
+}: Props) {
   const casillaComparar = conComparador
     ? (idComparacion: string, etiqueta: string) => (
         <CasillaComparar
@@ -42,6 +53,7 @@ export function VistaResultados({ vista, datos, estado, basePath, conComparador 
           vehiculos={datos}
           estado={estado}
           basePath={basePath}
+          totalPaginas={total ? Math.ceil(total / TAMANO_PAGINA_CATALOGO) : undefined}
           casillaComparar={casillaComparar}
         />
       )
