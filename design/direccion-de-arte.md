@@ -414,9 +414,9 @@ redirección. La vista **no se recuerda** entre visitas (ni cookie ni `localStor
   título: mismo enlace estirado que la tabla (`after:absolute after:inset-0` en el título, la
   casilla hermana con `z-10`, nunca anidada dentro del enlace — `<a>` dentro de `<a>` es HTML
   inválido). Rejilla es el default de `/vehiculos` en todas las pantallas; sin la casilla acá,
-  quien aterriza y no toca el selector de vista no encontraba el comparador en ningún lado. La casilla es una prop opcional de `TarjetaVehiculo`: la tarjeta de
-  la home y la de «Lotes parecidos» de la ficha no la reciben, porque ninguna de esas dos pantallas
-  tiene comparador.
+  quien aterriza y no toca el selector de vista no encontraba el comparador en ningún lado. La
+  casilla es una prop opcional de `TarjetaVehiculo`: la tarjeta de la home y la de «Lotes
+  parecidos» de la ficha no la reciben, porque ninguna de esas dos pantallas tiene comparador.
 - **Lista** — fila de tres zonas: foto 150px, identidad (origen por color y por su chip de estado o
   sus badges declarativos, igual que la tarjeta) con detalle en mono, y bloque derecho con cierre y
   el mismo pie de precio de dos niveles de la tarjeta — «Puesto en Bolivia» es el número dominante
@@ -509,6 +509,18 @@ cualquier otro chip, con su propia forma de quitarlo.
 **Una sola barra de controles**, no tres filas apiladas: buscador (se estira, `flex-1`), orden y
 selector de vista en la misma fila desde 768px — bajo ese ancho, dos filas (buscador arriba,
 orden + vista abajo). Los chips de filtro activo van arriba de esta barra, como ya estaban.
+
+**Selector de vista**: tres **enlaces**, no botones, dentro de un `<nav aria-label="Vista del
+catálogo">`, en el orden **Rejilla · Lista · Tabla** (el default primero, de menos a más denso).
+Cambiar de vista es una navegación con URL propia — funciona sin JS y se puede compartir —, y un
+`<a role="button" aria-pressed>` se anuncia como conmutador sin responder a la barra espaciadora
+que ese rol promete. El activo lleva `aria-current="true"`, fondo `--color-tinta`, texto papel y
+peso 600; los inactivos, texto `--color-carbon` y borde `--cota`. Nunca rojo: el rojo es para lo
+vivo. Cada opción muestra siempre su texto y, antes de él, un icono SVG en línea de 16px
+`aria-hidden` (2×2 cuadrados, tres renglones con viñeta, retícula de 3×3; sin librería). **44px de
+alto como mínimo**, y bajo 768px el selector ocupa su propia fila a todo el ancho, con cada opción a
+un tercio. `scroll={false}`: la persona se queda en la barra de controles. Conserva filtros, orden,
+página y comparar, y nunca escribe `vista=rejilla`.
 
 **Orden**: seis criterios, pero ya no una lista de enlaces en línea — «Puesto en Bolivia: mayor a
 menor» no cabe junto a los otros cinco en una fila de escritorio, y menos compartiendo fila con el
@@ -688,10 +700,10 @@ doble; `prefers-reduced-motion`.
 
 ## Presupuesto
 
-- **JS de la ruta:** ≤ 120 KB objetivo, 180 KB techo, sin cambios. El selector de vista, las
-  facetas, los chips y el comparador entran por `nuqs`, que ya está desplegado. La bandeja de
-  comparación, el selector de vista y el campo de búsqueda son los únicos componentes cliente
-  nuevos del catálogo.
+- **JS de la ruta:** ≤ 120 KB objetivo, 180 KB techo, sin cambios. Las facetas, los chips y el
+  comparador entran por `nuqs`, que ya está desplegado. La bandeja de comparación y el campo de
+  búsqueda son los únicos componentes cliente nuevos del catálogo; el selector de vista y el de
+  orden son enlaces y un `<details>` de servidor, sin JS propio.
 - **Fuentes:** 2 familias, 2 archivos variables (Archivo y JetBrains Mono), ≤ 90 KB. Baja respecto
   de los 4 archivos de IBM Plex.
 - **Hero:** la foto del lote destacado, WebP, ≤ 200 KB, `priority` + `fetchpriority="high"`.

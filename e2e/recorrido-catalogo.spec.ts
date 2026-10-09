@@ -27,9 +27,12 @@ async function primeraRutaAsesorPublicado(): Promise<string> {
   if (!url || !key)
     throw new Error('Faltan NEXT_PUBLIC_SUPABASE_URL/_PUBLISHABLE_KEY en el entorno.')
 
-  const respuesta = await fetch(`${url}/rest/v1/asesores?select=handle&limit=1`, {
-    headers: { apikey: key, 'Accept-Profile': 'web' },
-  })
+  const respuesta = await fetch(
+    `${url}/rest/v1/asesores?select=handle&whatsapp=not.is.null&order=handle&limit=1`,
+    {
+      headers: { apikey: key, 'Accept-Profile': 'web' },
+    },
+  )
   const filas = (await respuesta.json()) as { handle: string }[]
   if (!filas[0]) throw new Error('No hay ningún asesor publicado en la base local para este test.')
   return `/a/${filas[0].handle}`
@@ -156,12 +159,17 @@ test.describe('las tres vistas de /a/[handle] nunca muestran comparador — a di
     const ruta = await primeraRutaAsesorPublicado()
     await page.goto(ruta)
 
-    const selector = page.getByRole('group', { name: 'Vista del catálogo' })
+    const selector = page.getByRole('navigation', { name: 'Vista del catálogo' })
     for (const etiqueta of ['Lista', 'Tabla', 'Rejilla']) {
-      await selector.getByRole('button', { name: etiqueta }).click()
-      await expect(page).toHaveURL(new RegExp(`vista=${etiqueta.toLowerCase()}`))
-      await expect(selector.getByRole('button', { name: etiqueta })).toHaveAttribute(
-        'aria-pressed',
+      await selector.getByRole('link', { name: etiqueta }).click()
+      // Rejilla es el default: su enlace no escribe `vista=` en la URL.
+      if (etiqueta === 'Rejilla') {
+        await expect(page).not.toHaveURL(/vista=/)
+      } else {
+        await expect(page).toHaveURL(new RegExp(`vista=${etiqueta.toLowerCase()}`))
+      }
+      await expect(selector.getByRole('link', { name: etiqueta })).toHaveAttribute(
+        'aria-current',
         'true',
       )
     }

@@ -33,7 +33,8 @@ const parseAsBusqueda = createParser({
 /** Las tres vistas de los mismos datos ya paginados/ordenados
  * (`design/direccion-de-arte.md`, `/vehiculos`). Puramente de presentación: a
  * diferencia de `orden`, nunca cambia la consulta al repositorio. */
-export const VISTAS_CATALOGO = ['tabla', 'rejilla', 'lista'] as const
+// El orden es el del selector: el default primero, y de menos a más denso.
+export const VISTAS_CATALOGO = ['rejilla', 'lista', 'tabla'] as const
 export type VistaCatalogo = (typeof VISTAS_CATALOGO)[number]
 
 export const parsersFiltrosCatalogo = {
