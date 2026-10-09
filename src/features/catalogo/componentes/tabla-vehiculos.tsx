@@ -161,7 +161,7 @@ function FilaTabla({
   return (
     <tr className="hover:bg-[#F6F9FC] relative h-16.5 border-t border-(--linea-2) transition-colors duration-120">
       {casillaComparar ? (
-        <td className="px-2 py-2">{casillaComparar(idComparacion, vehiculo.titulo)}</td>
+        <td className="p-0">{casillaComparar(idComparacion, vehiculo.titulo)}</td>
       ) : null}
       <td className="px-2 py-2">
         <CeldaFoto vehiculo={vehiculo} />

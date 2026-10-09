@@ -15,8 +15,9 @@ type Props = {
 /** La columna 1 de la tabla: un enlace estilizado como casilla, no un
  * `<input>` — la tabla entera es Server Component, y `alternarComparacion`
  * ya es pura, así que el estado "siguiente" se calcula en el servidor y el
- * click es una navegación como cualquier otro control del catálogo. Caja de
- * 20px con padding: 24×24 de área de toque dentro de la fila de 66px. */
+ * click es una navegación como cualquier otro control del catálogo. Caja
+ * visible de 20px dentro de un área de toque de 44×44
+ * (`design/arquitectura-informacion-catalogo.md`, F). */
 export function CasillaComparar({ id, comparar, estado, basePath, etiqueta }: Props) {
   const marcado = comparar.includes(id)
   const siguiente = alternarComparacion(comparar, id)
@@ -28,7 +29,7 @@ export function CasillaComparar({ id, comparar, estado, basePath, etiqueta }: Pr
       role="checkbox"
       aria-checked={marcado}
       aria-label={`Comparar ${etiqueta}`}
-      className="relative z-10 flex size-6 items-center justify-center"
+      className="relative z-10 flex size-11 items-center justify-center"
     >
       <span
         aria-hidden="true"

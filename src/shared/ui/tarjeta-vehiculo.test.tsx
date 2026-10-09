@@ -16,6 +16,7 @@ const BASE: LoteVehiculo = {
   ubicacion: null,
   enciendeYAnda: null,
   tieneLlave: null,
+  estado: 'sin-fecha',
   badge: null,
 }
 
@@ -63,30 +64,46 @@ describe('TarjetaVehiculo — precio', () => {
 
 describe('TarjetaVehiculo — origen', () => {
   it('china con condicion new muestra el chip "0 km" y su promesa de origen', () => {
-    render(<TarjetaVehiculo vehiculo={{ ...BASE, origen: 'china', condicion: 'new' }} />)
+    render(
+      <TarjetaVehiculo
+        vehiculo={{ ...BASE, origen: 'china', estado: 'stock-china', condicion: 'new' }}
+      />,
+    )
     expect(screen.getByText('0 km')).toBeInTheDocument()
     expect(screen.getByText('Unidad 0 km a pedido, directo de fábrica')).toBeInTheDocument()
   })
 
   it('china sin condicion new no inventa un kilometraje, pero sigue con su promesa', () => {
-    render(<TarjetaVehiculo vehiculo={{ ...BASE, origen: 'china', condicion: 'used' }} />)
+    render(
+      <TarjetaVehiculo
+        vehiculo={{ ...BASE, origen: 'china', estado: 'stock-china', condicion: 'used' }}
+      />,
+    )
     expect(screen.queryByText('0 km')).not.toBeInTheDocument()
     expect(screen.getByText('Unidad 0 km a pedido, directo de fábrica')).toBeInTheDocument()
   })
 
   it('china nunca muestra los badges de condición de usa', () => {
-    render(<TarjetaVehiculo vehiculo={{ ...BASE, origen: 'china', condicion: 'new' }} />)
+    render(
+      <TarjetaVehiculo
+        vehiculo={{ ...BASE, origen: 'china', estado: 'stock-china', condicion: 'new' }}
+      />,
+    )
     expect(screen.queryByText(/Enciende y anda/)).not.toBeInTheDocument()
     expect(screen.queryByText(/Con llave/)).not.toBeInTheDocument()
   })
 
   it('oficina siempre muestra "Disponible"', () => {
-    render(<TarjetaVehiculo vehiculo={{ ...BASE, origen: 'oficina' }} />)
+    render(<TarjetaVehiculo vehiculo={{ ...BASE, origen: 'oficina', estado: 'stock-oficina' }} />)
     expect(screen.getByText('Disponible')).toBeInTheDocument()
   })
 
   it('oficina con ubicación dice «Disponible · ciudad» en el chip', () => {
-    render(<TarjetaVehiculo vehiculo={{ ...BASE, origen: 'oficina', ubicacion: 'Santa Cruz' }} />)
+    render(
+      <TarjetaVehiculo
+        vehiculo={{ ...BASE, origen: 'oficina', estado: 'stock-oficina', ubicacion: 'Santa Cruz' }}
+      />,
+    )
     expect(screen.getByText('Disponible · Santa Cruz')).toBeInTheDocument()
   })
 
@@ -94,6 +111,76 @@ describe('TarjetaVehiculo — origen', () => {
     render(<TarjetaVehiculo vehiculo={{ ...BASE, enciendeYAnda: true, tieneLlave: false }} />)
     expect(screen.getByText('✓ Enciende y anda')).toBeInTheDocument()
     expect(screen.getByText('✕ Sin llave')).toBeInTheDocument()
+  })
+})
+
+describe('TarjetaVehiculo — sobre la foto', () => {
+  const foto = (contenedor: HTMLElement) => contenedor.querySelector('[data-zona="foto"]')!
+
+  it('el badge rojo aparece solo en el estado abierta', () => {
+    const { container } = render(
+      <TarjetaVehiculo
+        vehiculo={{ ...BASE, estado: 'abierta', badge: { urgente: true, texto: '9h 12m' } }}
+      />,
+    )
+    expect(foto(container)).toHaveTextContent('9h 12m')
+  })
+
+  it.each([
+    ['sin-fecha', { urgente: false, texto: 'Sin fecha' }],
+    ['cerrada', null],
+  ] as const)('en %s no hay ningún badge rojo sobre la foto', (estado, badge) => {
+    const { container } = render(<TarjetaVehiculo vehiculo={{ ...BASE, estado, badge }} />)
+    expect(foto(container)).not.toHaveTextContent(/Sin fecha|Cerrada|\dh|\dm/)
+    expect(foto(container).querySelector('.bg-rojo')).toBeNull()
+  })
+
+  it('«Sin fecha» pasa a la línea de condición, fuera de la foto', () => {
+    const { container } = render(
+      <TarjetaVehiculo
+        vehiculo={{ ...BASE, estado: 'sin-fecha', badge: { urgente: false, texto: 'Sin fecha' } }}
+      />,
+    )
+    expect(screen.getByText('Sin fecha')).toBeInTheDocument()
+    expect(foto(container)).not.toContainElement(screen.getByText('Sin fecha'))
+  })
+
+  it('una subasta cerrada dice «Cerrada» en la línea de condición y no muestra cuenta regresiva', () => {
+    const { container } = render(
+      <TarjetaVehiculo vehiculo={{ ...BASE, estado: 'cerrada', badge: null }} />,
+    )
+    expect(screen.getByText('Cerrada')).toBeInTheDocument()
+    expect(foto(container)).not.toContainElement(screen.getByText('Cerrada'))
+  })
+
+  it('«Stock» ya no aparece: china y oficina no pintan texto suelto sobre la foto', () => {
+    const { container } = render(
+      <TarjetaVehiculo
+        vehiculo={{
+          ...BASE,
+          origen: 'oficina',
+          estado: 'stock-oficina',
+          badge: { urgente: false, texto: 'Stock' },
+        }}
+      />,
+    )
+    expect(screen.queryByText('Stock')).not.toBeInTheDocument()
+    expect(foto(container).querySelector('.bg-rojo')).toBeNull()
+  })
+
+  it('ningún texto de la foto usa --tenue: todo lo que hay sobre ella lleva placa', () => {
+    const { container } = render(
+      <TarjetaVehiculo
+        vehiculo={{ ...BASE, origen: 'oficina', estado: 'stock-oficina', ubicacion: 'Santa Cruz' }}
+      />,
+    )
+    expect(foto(container).innerHTML).not.toContain('--tenue')
+    expect(foto(container).querySelector('.bg-papel\\/90')).not.toBeNull()
+  })
+
+  it('el patio de la subasta de EE. UU. no se pinta en la tarjeta', () => {
+    render(<TarjetaVehiculo vehiculo={{ ...BASE, ubicacion: 'Copart · Houston, TX' }} />)
+    expect(screen.queryByText(/Houston/)).not.toBeInTheDocument()
   })
 })
 

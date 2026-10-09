@@ -1,9 +1,10 @@
-import type { OrigenVehiculo } from '@/shared/tipos/dominio'
+import type { EstadoRemate, OrigenVehiculo } from '@/shared/tipos/dominio'
 
 /** Los cinco estados en que puede estar un lote del catálogo
- * (`design/arquitectura-informacion-catalogo.md`, C.1 y C.2). Una sola
- * fuente de verdad: las tres vistas, el comparador y los grupos leen este
- * valor en vez de recalcular por origen en cada componente.
+ * (`design/arquitectura-informacion-catalogo.md`, C.1 y C.2; el tipo está en
+ * `shared/tipos/dominio.ts`). Una sola fuente de verdad: las tres vistas, el
+ * comparador y los grupos leen este valor en vez de recalcular por origen en
+ * cada componente.
  *
  * - `abierta`: subasta de EE. UU. con cierre en el futuro.
  * - `sin-fecha`: subasta de EE. UU. sin `finSubastaUtc` (o con una fecha
@@ -11,7 +12,7 @@ import type { OrigenVehiculo } from '@/shared/tipos/dominio'
  * - `cerrada`: subasta de EE. UU. cuyo cierre ya pasó o es este instante.
  * - `stock-oficina` / `stock-china`: inventario sin remate; el origen decide,
  *   aunque llegue una fecha de cierre. */
-export type EstadoRemate = 'abierta' | 'sin-fecha' | 'cerrada' | 'stock-oficina' | 'stock-china'
+export { ESTADOS_REMATE, type EstadoRemate } from '@/shared/tipos/dominio'
 
 export type DatosRemate = {
   origen: OrigenVehiculo

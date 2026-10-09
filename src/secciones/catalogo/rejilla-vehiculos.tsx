@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { estadoRemate } from '@/entities/vehiculo/estado-remate'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { calcularBadgeCierre } from '@/shared/fecha'
 import { TarjetaVehiculo } from '@/shared/ui/tarjeta-vehiculo'
@@ -44,6 +45,7 @@ export function RejillaVehiculos({ vehiculos, casillaComparar }: Props) {
               ubicacion: vehiculo.ubicacion,
               enciendeYAnda: vehiculo.enciendeYAnda,
               tieneLlave: vehiculo.tieneLlave,
+              estado: estadoRemate(vehiculo, ahoraMs),
               badge: calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahoraMs),
             }}
             casillaComparar={casillaComparar?.(idComparacion, vehiculo.titulo)}

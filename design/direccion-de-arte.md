@@ -185,8 +185,11 @@ publica en cuatro escalas, todas alimentadas por `finSubastaUtc`:
 4. **Arco trazado de 56px** en el panel de la ficha — el único que se dibuja, y sigue apareciendo
    una sola vez por página.
 
-Un lote sin `finSubastaUtc` dice «Sin fecha» (subasta) o «Stock» (China / oficina) en
-`--apagado`. **Nunca un contador en cero ni un guion.**
+Un lote de subasta sin `finSubastaUtc` dice «Sin fecha», y uno ya cerrado «Cerrada», en `--tenue`
+y **en la línea de condición del lote, nunca sobre la foto**; China y oficina no dicen nada acá
+(su chip de estado ya es el dato). **Nunca un contador en cero ni un guion.** Desde
+`design/arquitectura-informacion-catalogo.md` (C.2 y C.5) el único elemento de cierre que puede ir
+sobre la foto es el badge rojo de una subasta `abierta`.
 
 ---
 
@@ -249,8 +252,8 @@ igual con `ajustes` en null — no depende de ningún dato de `web.ajustes`.
   título, kilometraje, daño, ubicación, cierre en rojo y rango de precio.
 - **Tira «Cierran hoy»**: scroll horizontal de tarjetas de 268px, badge rojo de cierre sobre la foto.
 - **Lotes destacados**: rejilla `auto-fill minmax(272px,1fr)`, foto 4:3, badges de origen y R&A
-  sobre la imagen, badge de cierre abajo a la derecha, y pie de tarjeta con los dos niveles de
-  precio y la ubicación en mono — ver «La tarjeta de lote» abajo.
+  sobre la imagen, badge de cierre rojo abajo a la derecha (solo en subasta abierta), y pie de
+  tarjeta con los dos niveles de precio — ver «La tarjeta de lote» abajo.
 - **Cómo funciona**: banda sólida `--color-tinta`, las cuatro etapas de `shared/etapas-proceso.ts`
   **textuales** (`numero`, `titulo`, `texto` — no se reescriben acá), separadas por 1px de
   `rgba(251,252,253,.18)`, número en mono 34px al 55%.
@@ -311,6 +314,17 @@ tinte de fondo `#F1ECFB`) — mismo orden de contraste que `--color-tinta` (8.07
 escribirlo, no elegido a ojo. Los tres siguen aplicados como texto sobre el chip blanco/90 de
 siempre, nunca como glifo ni relleno sólido: la única restricción real es que `--color-rojo` sobre
 fondo oscuro siga yendo solo como bloque o fondo de badge, y estos tres tonos no son ese caso.
+
+**Sobre la foto va solo lo que tiene placa** (`design/arquitectura-informacion-catalogo.md`, C.5).
+Arriba a la izquierda, el origen sobre `bg-papel/90`; arriba a la derecha, el chip de estado
+(`ChipEstadoOrigen`, con su propio fondo opaco); abajo a la derecha, **únicamente** el badge rojo con
+la cuenta regresiva de una subasta `abierta`. «Stock» y «Sin fecha» como texto suelto en `--tenue`
+sobre la foto se retiraron: eran ilegibles sobre una foto clara, y «Stock» repetía al chip. Bajo el
+título (`line-clamp-2`, nunca una sola línea con `…`) va **una** línea de contexto según el estado:
+`usa` → los badges de condición, más «Sin fecha» o «Cerrada» cuando no hay cuenta regresiva;
+`china` → la promesa de origen; `oficina` → nada, su ciudad ya está en el chip. **El patio de la
+subasta de EE. UU. (`ubicacion` de `usa`) ya no se pinta en la tarjeta**: va en Lista y en la ficha.
+La casilla de comparar tiene 44×44 de área de toque con 20px visibles.
 
 **El origen también decide qué chip ocupa la esquina de la foto que antes era de los badges de
 condición.** `enciendeYAnda`/`tieneLlave` solo existen en `usa` — en `china` y en `oficina` son

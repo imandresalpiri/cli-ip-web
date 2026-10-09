@@ -1,6 +1,7 @@
 import { connection } from 'next/server'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { LotesDestacados, type LoteDestacado } from '@/secciones/home/lotes-destacados'
+import { estadoRemate } from '@/entities/vehiculo/estado-remate'
 import { calcularBadgeCierre } from '@/shared/fecha'
 
 const LIMITE = 6
@@ -37,6 +38,7 @@ export async function LotesDestacadosConectada({
     ubicacion: vehiculo.ubicacion,
     enciendeYAnda: vehiculo.enciendeYAnda,
     tieneLlave: vehiculo.tieneLlave,
+    estado: estadoRemate(vehiculo, ahora.getTime()),
     badge: calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahora.getTime()),
   }))
 

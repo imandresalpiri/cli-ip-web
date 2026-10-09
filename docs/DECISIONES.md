@@ -2339,3 +2339,22 @@ y no hay nada que decidir mientras la regla sea «todo a `/vehiculos`».
 vista filtrada (por ejemplo «Toyota en subasta») puede posicionarse sola: cuando existan páginas de
 aterrizaje por origen o marca, esas rutas llevarán su propia canónica y este archivo se revisa.
 `/a/[handle]` y las demás rutas no se tocaron.
+
+## 2026-10-09 — El patio de la subasta de EE. UU. se muestra solo en Lista y en la ficha
+
+**Contexto:** la tarjeta de lote pintaba `ubicacion` bajo el título para todos los orígenes. En
+`usa` es el patio donde está el vehículo en la subasta (dato ya público en el sitio de la subasta,
+`docs/SUPERFICIE-PUBLICA.md`); en `oficina` es la ciudad, y en la Rejilla ya iba además en el chip.
+El dueño decidió (decisión 6 de `design/arquitectura-informacion-catalogo.md`) dónde debe verse el
+patio.
+**Decisión:** el patio de `usa` se muestra en la vista Lista y en la ficha, y en ningún otro
+lugar. Se retira de la tarjeta de lote (Rejilla, «Lotes destacados» de la home, «Lotes parecidos»)
+y no se agrega a la Tabla. La ciudad de `oficina` sí va siempre, dentro del chip de estado
+(«Disponible · Santa Cruz») en las cuatro superficies, y no se repite en otra línea.
+**Alternativas:** dejarlo en la tarjeta — descartado: es un dato que no cambia el precio puesto en
+Bolivia y ocupaba la línea de contexto que ahora usa la condición. Subirlo también a Tabla — el
+presupuesto de columnas ya sacrificó «Ubicación» en esa vista y la regla es no volver a gastar
+ancho ahí.
+**Consecuencia:** quien explora en la Rejilla ya no ve el patio sin abrir la ficha o cambiar a Lista.
+La tarjeta compartida cambió también en la home y en «Lotes parecidos», que la reusan: es un
+efecto colateral buscado, no un olvido.

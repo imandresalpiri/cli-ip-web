@@ -84,7 +84,7 @@ function EncabezadoOrdenable({ columna }: { columna: ColumnaOrden }) {
 export function ColgroupTabla({ conComparador }: { conComparador: boolean }) {
   return (
     <colgroup>
-      {conComparador ? <col className="w-8" /> : null}
+      {conComparador ? <col className="w-11" /> : null}
       <col className="w-12" />
       <col />
       <col className="w-22" />

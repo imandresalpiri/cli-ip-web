@@ -2,6 +2,7 @@ import { connection } from 'next/server'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { LotesParecidos } from '@/secciones/ficha-vehiculo/lotes-parecidos'
+import { estadoRemate } from '@/entities/vehiculo/estado-remate'
 import { calcularBadgeCierre } from '@/shared/fecha'
 import type { LoteVehiculo } from '@/shared/ui/tarjeta-vehiculo'
 
@@ -41,6 +42,7 @@ export async function LotesParecidosConectada({ vehiculo }: { vehiculo: Vehiculo
     ubicacion: otro.ubicacion,
     enciendeYAnda: otro.enciendeYAnda,
     tieneLlave: otro.tieneLlave,
+    estado: estadoRemate(otro, ahora.getTime()),
     badge: calcularBadgeCierre(otro.finSubastaUtc, otro.origen, ahora.getTime()),
   }))
 
