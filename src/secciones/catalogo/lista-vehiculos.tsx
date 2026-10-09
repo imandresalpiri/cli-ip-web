@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
+import type { GrupoVehiculos } from '@/entities/vehiculo/agrupar-por-remate'
 import { estadoRemate } from '@/entities/vehiculo/estado-remate'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { etiquetaCombustible, etiquetaTransmision } from '@/shared/etiquetas-tecnicas'
@@ -8,9 +9,12 @@ import { BadgeCierre } from '@/shared/ui/badge-cierre'
 import { CondicionLote } from '@/shared/ui/condicion-lote'
 import { ChipEstadoOrigen, COLOR_ORIGEN, ETIQUETAS_ORIGEN } from '@/shared/ui/origen-vehiculo'
 import { BloquePrecioLote } from '@/shared/ui/precio-lote'
+import { SeccionGrupo } from './seccion-grupo'
 
 type Props = {
-  vehiculos: Vehiculo[]
+  /** La página ya repartida por `agruparSegunOrden`: con más de un grupo cada
+   * uno lleva su encabezado, con uno solo no hay ninguno. */
+  grupos: GrupoVehiculos<Vehiculo>[]
   /** Fábrica de la casilla de comparar, una por lote — mismo contrato que
    * `RejillaVehiculos`: `secciones` no puede importar `features`, así que
    * quien arma el enlace es `app/_composicion/vista-resultados.tsx`. Sin
@@ -138,21 +142,31 @@ function FilaLista({
  * tramos según el ancho del contenedor de resultados, no de la ventana —
  * vive en `.lote-lista` de `globals.css`. `new Date()` directo en vez de
  * `Date.now()`: ver la nota de `rejilla-vehiculos.tsx`. */
-export function ListaVehiculos({ vehiculos, casillaComparar }: Props) {
+export function ListaVehiculos({ grupos, casillaComparar }: Props) {
   const ahoraMs = new Date().getTime()
+  const conEncabezados = grupos.length > 1
 
   return (
-    <div className="@container">
-      <ul className="border-(--linea) divide-y divide-(--linea-2) rounded-(--radius-panel) overflow-hidden border">
-        {vehiculos.map((vehiculo) => (
-          <FilaLista
-            key={`${vehiculo.origen}-${vehiculo.id}`}
-            vehiculo={vehiculo}
-            ahoraMs={ahoraMs}
-            casilla={casillaComparar?.(`${vehiculo.origen}:${vehiculo.slug}`, vehiculo.titulo)}
-          />
-        ))}
-      </ul>
+    <div className="@container flex flex-col gap-8">
+      {grupos.map((grupo) => (
+        <SeccionGrupo
+          key={grupo.clave}
+          clave={grupo.clave}
+          conteo={grupo.vehiculos.length}
+          conEncabezado={conEncabezados}
+        >
+          <ul className="border-(--linea) divide-y divide-(--linea-2) rounded-(--radius-panel) overflow-hidden border">
+            {grupo.vehiculos.map((vehiculo) => (
+              <FilaLista
+                key={`${vehiculo.origen}-${vehiculo.id}`}
+                vehiculo={vehiculo}
+                ahoraMs={ahoraMs}
+                casilla={casillaComparar?.(`${vehiculo.origen}:${vehiculo.slug}`, vehiculo.titulo)}
+              />
+            ))}
+          </ul>
+        </SeccionGrupo>
+      ))}
     </div>
   )
 }

@@ -372,6 +372,20 @@ Una URL que llegue con `?vista=rejilla` (enlace viejo o compartido) se acepta y 
 redirección. La vista **no se recuerda** entre visitas (ni cookie ni `localStorage`:
 `docs/DECISIONES.md`, 2026-10-09). La tabla sigue existiendo en el teléfono para quien la pida.
 
+**Las subastas mandan también acá: con el orden por cierre (el default) cada página se agrupa**
+(`design/arquitectura-informacion-catalogo.md`, C.2; `agruparPorRemate`, función pura sobre
+`estadoRemate`), en este orden y con un grupo vacío omitido: **«Subastas abiertas»** (por cierre, y
+al final las `sin-fecha`), **«Inventario sin remate»** (oficina y China, en el orden de la página) y
+**«Subastas cerradas»** (`cerrada`, siempre al final de todo: un lote vencido nunca encabeza el
+catálogo). Con un solo grupo en la página no hay encabezado, y con cualquier otro orden —precio,
+año, km, recientes— no se agrupa nunca: el orden lo eligió la persona y un grupo lo rompería. El
+encabezado es una etiqueta mono en versales con el conteo de la página («Subastas abiertas · 5»); el
+de subastas abiertas lleva el cuadrado rojo de 7px (bloque, nunca glifo) y los otros dos van en
+`--tenue`, sin marcador. En Rejilla y Lista es un `<h2>` dentro de una `<section aria-labelledby>`;
+en la Tabla, una fila `<th scope="rowgroup" colspan="4">` al inicio de su propio `<tbody>`. La
+paginación no cambia (12 por página, orden del servidor): si una página empieza a mitad de un grupo,
+su encabezado se repite, y cada página es una lectura completa.
+
 - **Tabla** — para escanear y comparar números en columna
   (`design/arquitectura-informacion-catalogo.md`, B y C.3). `thead` en `--color-noche-media`, mono
   9.5px al 78%. **Cuatro columnas, en el mismo orden a todo ancho**, con `table-fixed` y un
@@ -418,6 +432,7 @@ redirección. La vista **no se recuerda** entre visitas (ni cookie ni `localStor
   **Ordenar** es ordenar el catálogo entero: «Puesto en Bolivia» alterna ↑/↓ y «Estado» ordena por
   cierre más próximo, con el mismo `?orden=` que el selector de orden y de vuelta a la página 1.
   Año, km y recientes siguen solo en el selector. El activo lleva `aria-sort`; los demás, `none`.
+  Con grupos (arriba) hay un `<tbody>` por grupo y la fila `rowgroup` va dentro de él.
 
   **Semántica:** `<table>` con `<caption>` solo para lectores de pantalla («Vehículos, página 1 de
   3, ordenados por cierre más próximo»), `<th scope="col">` por columna, `<th scope="row">` en la

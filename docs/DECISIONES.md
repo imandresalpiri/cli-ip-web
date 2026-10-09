@@ -2376,3 +2376,24 @@ al pie junto al precio.
 precio o la condición abre la ficha, como antes. La casilla es un enlace de servidor (cero JS nuevo:
 `/vehiculos` se mantiene en 75 KB). Se tocó una decisión escrita en el documento de dirección de
 arte, corregida en el mismo commit.
+
+## 2026-10-09 — Las subastas vencidas se mandan al final del catálogo como «Cerrada»
+
+**Contexto:** no se pudo determinar si `web.vehiculos` deja de publicar un lote `usa` cuando pasa su
+`fin_subasta_utc`. Con el orden por cierre ascendente, un lote vencido sale **primero** del
+catálogo, delante de las subastas que sí se pueden pujar. La base demo local lo confirma: 4 de 8
+subastas están vencidas. Era la decisión 5 de `design/arquitectura-informacion-catalogo.md`.
+**Decisión:** con `orden = cierre` cada página se agrupa con `agruparPorRemate()` (función pura
+sobre `estadoRemate`) en «Subastas abiertas», «Inventario sin remate» y «Subastas cerradas», y un
+lote vencido va siempre al último grupo, con el texto «Cerrada» en `--tenue` y sin cuenta regresiva.
+Un grupo vacío no se muestra y con un solo grupo no hay encabezado. Con cualquier otro orden no se
+agrupa. Se le pide al CRM que la vista los excluya; mientras tanto el sitio se defiende solo.
+**Alternativas:** dejarlos donde los pone el orden del servidor — descartado, el catálogo abre con
+lotes imposibles de pujar. Ocultarlos en el sitio — un lote que el CRM sigue publicando y la
+persona ve en la ficha desaparecería del catálogo sin explicación. Dos listados con paginación
+propia — romperían el conteo, los filtros y el orden por precio, y duplicarían la consulta.
+**Consecuencia:** el reparto es **por página**, no global: con 12 o más vencidas, la primera página
+sigue siendo solo «Subastas cerradas» y las abiertas quedan en las páginas siguientes, porque es el
+orden del servidor. Mientras el CRM no las excluya y haya menos de una página de vencidas, el
+catálogo abre con subastas abiertas; si crece el rezago, la salida es del repositorio (ordenar
+vencidas al final en la consulta), no de la vista.

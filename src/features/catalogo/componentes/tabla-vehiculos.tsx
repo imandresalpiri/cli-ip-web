@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { type GrupoVehiculos, tituloGrupo } from '@/entities/vehiculo/agrupar-por-remate'
 import { estadoRemate } from '@/entities/vehiculo/estado-remate'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { finDeHoyEnLaPaz } from '@/shared/fecha'
+import { EtiquetaGrupoRemate } from '@/shared/ui/etiqueta-grupo-remate'
 import { ETIQUETAS_ORDEN } from './selector-orden'
 import { CeldaCondicion, CeldaEstado, CeldaPrecio, CeldaVehiculo } from './tabla-vehiculos-celdas'
 import { ColgroupTabla, columnasOrden, EncabezadoTabla } from './tabla-vehiculos-encabezado'
@@ -10,7 +12,9 @@ import { type EstadoUrlCatalogo } from '../esquemas/filtros'
 type FabricaCasillaComparar = (idComparacion: string, etiqueta: string) => ReactNode
 
 type Props = {
-  vehiculos: Vehiculo[]
+  /** La página ya repartida por `agruparSegunOrden`: con más de un grupo cada
+   * uno es un `<tbody>` con su fila `rowgroup`, con uno solo no hay ninguna. */
+  grupos: GrupoVehiculos<Vehiculo>[]
   estado: EstadoUrlCatalogo
   basePath: string
   /** Total de páginas del resultado, para el título accesible de la tabla. */
@@ -81,13 +85,7 @@ function FilaTabla({
  *
  * `new Date()` en vez de `Date.now()`: dispara `react-hooks/purity`, ver
  * `rejilla-vehiculos.tsx` en `secciones/catalogo/`. */
-export function TablaVehiculos({
-  vehiculos,
-  estado,
-  basePath,
-  totalPaginas,
-  casillaComparar,
-}: Props) {
+export function TablaVehiculos({ grupos, estado, basePath, totalPaginas, casillaComparar }: Props) {
   const ahora = new Date()
   const ahoraMs = ahora.getTime()
   const finDeHoyUtc = finDeHoyEnLaPaz(ahora).toISOString()
@@ -110,17 +108,37 @@ export function TablaVehiculos({
           </caption>
           <ColgroupTabla />
           <EncabezadoTabla columnas={columnas} />
-          <tbody>
-            {vehiculos.map((vehiculo) => (
-              <FilaTabla
-                key={`${vehiculo.origen}-${vehiculo.id}`}
-                vehiculo={vehiculo}
-                casillaComparar={casillaComparar}
-                ahoraMs={ahoraMs}
-                finDeHoyUtc={finDeHoyUtc}
-              />
-            ))}
-          </tbody>
+          {grupos.map((grupo) => {
+            const titulo = grupos.length > 1 ? tituloGrupo(grupo.clave) : null
+            return (
+              <tbody key={grupo.clave}>
+                {titulo ? (
+                  <tr>
+                    <th
+                      scope="rowgroup"
+                      colSpan={4}
+                      className="bg-papel-hondo border-t border-(--linea-2) px-3 py-2 text-left font-normal"
+                    >
+                      <EtiquetaGrupoRemate
+                        titulo={titulo}
+                        conteo={grupo.vehiculos.length}
+                        vivo={grupo.clave === 'subastas-abiertas'}
+                      />
+                    </th>
+                  </tr>
+                ) : null}
+                {grupo.vehiculos.map((vehiculo) => (
+                  <FilaTabla
+                    key={`${vehiculo.origen}-${vehiculo.id}`}
+                    vehiculo={vehiculo}
+                    casillaComparar={casillaComparar}
+                    ahoraMs={ahoraMs}
+                    finDeHoyUtc={finDeHoyUtc}
+                  />
+                ))}
+              </tbody>
+            )
+          })}
         </table>
       </div>
     </div>

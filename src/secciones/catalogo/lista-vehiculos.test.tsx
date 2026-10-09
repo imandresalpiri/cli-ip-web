@@ -115,7 +115,10 @@ const casilla = (id: string, etiqueta: string) => (
 
 function renderLista(vehiculos: Vehiculo[], conCasilla = true) {
   return render(
-    <ListaVehiculos vehiculos={vehiculos} casillaComparar={conCasilla ? casilla : undefined} />,
+    <ListaVehiculos
+      grupos={[{ clave: 'todos', vehiculos }]}
+      casillaComparar={conCasilla ? casilla : undefined}
+    />,
   )
 }
 
@@ -138,7 +141,10 @@ describe('ListaVehiculos — título, enlace y casilla', () => {
 
   it('el HTML servido no anida un <a> dentro de otro', () => {
     const html = renderToStaticMarkup(
-      <ListaVehiculos vehiculos={[usa(), oficina(), china()]} casillaComparar={casilla} />,
+      <ListaVehiculos
+        grupos={[{ clave: 'todos', vehiculos: [usa(), oficina(), china()] }]}
+        casillaComparar={casilla}
+      />,
     )
     let profundidad = 0
     let maxima = 0
@@ -229,5 +235,29 @@ describe('ListaVehiculos — estado de remate', () => {
     const { container } = renderLista([oficina(), china()])
     expect(container.querySelector('.bg-rojo')).toBeNull()
     expect(screen.queryByText('Stock')).not.toBeInTheDocument()
+  })
+})
+
+describe('ListaVehiculos — grupos de remate', () => {
+  it('con varios grupos cada uno lleva un h2 con su título y su conteo', () => {
+    render(
+      <ListaVehiculos
+        grupos={[
+          {
+            clave: 'subastas-abiertas',
+            vehiculos: [usa({ id: '1' }), usa({ id: '4', slug: 'b' })],
+          },
+          { clave: 'inventario-sin-remate', vehiculos: [oficina()] },
+        ]}
+      />,
+    )
+    const titulos = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(titulos).toEqual(['Subastas abiertas · 2', 'Inventario sin remate · 1'])
+    expect(screen.getAllByRole('region')).toHaveLength(2)
+  })
+
+  it('con un solo grupo no hay encabezado', () => {
+    render(<ListaVehiculos grupos={[{ clave: 'inventario-sin-remate', vehiculos: [oficina()] }]} />)
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
   })
 })

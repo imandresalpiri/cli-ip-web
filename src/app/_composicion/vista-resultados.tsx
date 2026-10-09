@@ -1,3 +1,4 @@
+import { agruparSegunOrden } from '@/entities/vehiculo/agrupar-por-remate'
 import { TAMANO_PAGINA_CATALOGO } from '@/entities/vehiculo/paginacion'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { CasillaComparar } from '@/features/catalogo/componentes/casilla-comparar'
@@ -46,11 +47,17 @@ export function VistaResultados({
       )
     : undefined
 
+  // Solo con el orden por cierre (el default) la página se agrupa en
+  // subastas abiertas, inventario sin remate y subastas cerradas
+  // (`design/arquitectura-informacion-catalogo.md`, C.2). El reloj se lee acá:
+  // `agruparSegunOrden` es pura y este árbol ya cuelga de `searchParams`.
+  const grupos = agruparSegunOrden(datos, estado.orden, new Date().getTime())
+
   switch (vista) {
     case 'tabla':
       return (
         <TablaVehiculos
-          vehiculos={datos}
+          grupos={grupos}
           estado={estado}
           basePath={basePath}
           totalPaginas={total ? Math.ceil(total / TAMANO_PAGINA_CATALOGO) : undefined}
@@ -58,8 +65,8 @@ export function VistaResultados({
         />
       )
     case 'lista':
-      return <ListaVehiculos vehiculos={datos} casillaComparar={casillaComparar} />
+      return <ListaVehiculos grupos={grupos} casillaComparar={casillaComparar} />
     case 'rejilla':
-      return <RejillaVehiculos vehiculos={datos} casillaComparar={casillaComparar} />
+      return <RejillaVehiculos grupos={grupos} casillaComparar={casillaComparar} />
   }
 }

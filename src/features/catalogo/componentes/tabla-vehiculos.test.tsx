@@ -1,115 +1,20 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { EstadoUrlCatalogo } from '../esquemas/filtros'
-import type {
-  Vehiculo,
-  VehiculoChina,
-  VehiculoOficina,
-  VehiculoUsa,
-} from '@/entities/vehiculo/tipos'
+import type { Vehiculo, VehiculoChina } from '@/entities/vehiculo/tipos'
 import { TablaVehiculos } from './tabla-vehiculos'
-
-function vehiculo(datos: Partial<VehiculoUsa> = {}): VehiculoUsa {
-  return {
-    origen: 'usa',
-    id: '1',
-    slug: 'toyota-hilux-2020',
-    titulo: 'Toyota Hilux 2020',
-    anio: 2020,
-    color: null,
-    km: 50000,
-    transmision: null,
-    combustible: null,
-    carroceria: null,
-    traccion: null,
-    motor: null,
-    cilindros: null,
-    tipo: null,
-    marca: 'Toyota',
-    modelo: 'Hilux',
-    precioUsd: 21400,
-    precioHastaUsd: null,
-    precioNota: null,
-    destacado: false,
-    imagen: null,
-    imagenes: [],
-    descripcion: null,
-    condicion: null,
-    publicadoEn: '2026-01-01T00:00:00Z',
-    actualizadoEn: '2026-01-01T00:00:00Z',
-    precioBob: null,
-    precioBobHasta: null,
-    categoria: null,
-    negociable: null,
-    aceptaPermuta: null,
-    valorMercadoUsaUsd: null,
-    ubicacion: null,
-    fechaSubasta: null,
-    finSubastaUtc: null,
-    estadoSubasta: null,
-    banderasSubasta: null,
-    danoPrincipal: null,
-    danoSecundario: null,
-    codigoTitulo: null,
-    enciendeYAnda: null,
-    tieneLlave: null,
-    notaSubasta: null,
-    ...datos,
-  }
-}
-
-const ESTADO: EstadoUrlCatalogo = {
-  origen: null,
-  marca: null,
-  carroceria: null,
-  dano: null,
-  codigoTitulo: null,
-  enciendeYAnda: null,
-  tieneLlave: null,
-  anio: null,
-  combustible: null,
-  transmision: null,
-  precioMin: null,
-  precioMax: null,
-  incluirSinPrecio: null,
-  q: null,
-  pagina: 1,
-  orden: 'cierre',
-  comparar: null,
-  vista: 'tabla',
-}
-
-function vehiculoOficina(datos: Partial<VehiculoOficina> = {}): VehiculoOficina {
-  return {
-    ...vehiculo(),
-    origen: 'oficina',
-    id: '2',
-    slug: 'honda-civic-2021',
-    titulo: 'Honda Civic 2021',
-    negociable: null,
-    aceptaPermuta: null,
-    ubicacion: null,
-    valorMercadoUsaUsd: null,
-    fechaSubasta: null,
-    finSubastaUtc: null,
-    estadoSubasta: null,
-    banderasSubasta: null,
-    danoPrincipal: null,
-    danoSecundario: null,
-    codigoTitulo: null,
-    enciendeYAnda: null,
-    tieneLlave: null,
-    notaSubasta: null,
-    ...datos,
-  }
-}
+import { ESTADO, vehiculo, vehiculoOficina } from './tabla-vehiculos.fixtures'
 
 function renderTabla(
   vehiculos: Vehiculo[],
   props: Partial<React.ComponentProps<typeof TablaVehiculos>> = {},
 ) {
   return render(
-    <TablaVehiculos vehiculos={vehiculos} estado={ESTADO} basePath="/vehiculos" {...props} />,
+    <TablaVehiculos
+      grupos={[{ clave: 'todos', vehiculos }]}
+      estado={ESTADO}
+      basePath="/vehiculos"
+      {...props}
+    />,
   )
 }
 
@@ -279,5 +184,63 @@ describe('TablaVehiculos — comparar', () => {
       casillaComparar: (id) => <input type="checkbox" aria-label="Comparar" data-id={id} />,
     })
     expect(screen.getAllByRole('columnheader')).toHaveLength(4)
+  })
+})
+
+describe('TablaVehiculos — grupos de remate', () => {
+  const abierta = vehiculo({
+    id: 'a',
+    slug: 'a',
+    titulo: 'Toyota Corolla abierta',
+    finSubastaUtc: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+  })
+  const cerrada = vehiculo({
+    id: 'c',
+    slug: 'c',
+    titulo: 'Kia Rio cerrada',
+    finSubastaUtc: new Date(Date.now() - 86_400_000).toISOString(),
+  })
+  const stock = vehiculoOficina({ ubicacion: 'Santa Cruz' })
+
+  it('con varios grupos hay un tbody por grupo y una fila th scope="rowgroup" con su conteo', () => {
+    render(
+      <TablaVehiculos
+        grupos={[
+          { clave: 'subastas-abiertas', vehiculos: [abierta] },
+          { clave: 'inventario-sin-remate', vehiculos: [stock] },
+          { clave: 'subastas-cerradas', vehiculos: [cerrada] },
+        ]}
+        estado={ESTADO}
+        basePath="/vehiculos"
+      />,
+    )
+    const grupos = screen.getAllByRole('rowgroup')
+    // thead + un tbody por grupo
+    expect(grupos).toHaveLength(4)
+    expect(screen.getByRole('rowheader', { name: 'Subastas abiertas · 1' })).toHaveAttribute(
+      'scope',
+      'rowgroup',
+    )
+    expect(screen.getByRole('rowheader', { name: 'Inventario sin remate · 1' })).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'Subastas cerradas · 1' })).toBeInTheDocument()
+  })
+
+  it('con un solo grupo no hay fila de grupo', () => {
+    render(
+      <TablaVehiculos
+        grupos={[{ clave: 'inventario-sin-remate', vehiculos: [stock] }]}
+        estado={ESTADO}
+        basePath="/vehiculos"
+      />,
+    )
+    expect(screen.queryByText(/Inventario sin remate/)).not.toBeInTheDocument()
+    expect(screen.getAllByRole('rowgroup')).toHaveLength(2)
+  })
+
+  it('sin agrupar (grupo todos) no hay fila de grupo', () => {
+    renderTabla([abierta, stock, cerrada])
+    expect(
+      screen.queryByText(/Subastas abiertas|Inventario sin remate|Subastas cerradas/),
+    ).toBeNull()
   })
 })
