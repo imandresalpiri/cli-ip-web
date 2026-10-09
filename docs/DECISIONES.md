@@ -2320,3 +2320,22 @@ elige en cada visita (el tráfico llega de Facebook, TikTok y enlaces de WhatsAp
 visita al catálogo es la excepción). `esDispositivoMovil()` queda con un solo uso, el panel de
 filtros lateral o en drawer. Si algún día la persona pide que se recuerde, la opción menos mala es
 una cookie escrita desde una Server Action con su aviso en la página de cookies, no `localStorage`.
+
+## 2026-10-09 — `/vehiculos` declara una sola canónica, sin query, para todas sus combinaciones
+
+**Contexto:** `/vehiculos` no tenía canónica ni metadata propia: cada combinación de `vista`,
+`pagina`, `orden`, `comparar` y filtros era una URL indexable distinta con el mismo inventario
+(o un subconjunto de él), y el sitio no tiene todavía páginas de aterrizaje por origen o marca que
+justifiquen que un filtro sea contenido propio.
+**Decisión:** `<link rel="canonical">` apunta siempre a `/vehiculos`, sin parámetros — los de
+presentación (`vista`, `pagina`, `orden`, `comparar`) **y** los filtros (`origen`, `marca`, …). Es
+`alternates.canonical` estático en `app/vehiculos/page.tsx`; el dominio sale de `metadataBase`.
+**Alternativas:** canonicalizar solo los parámetros de presentación y dejar que cada filtro sea su
+propia canónica — descartado: son combinaciones libres de texto (`q`, rangos de precio) que
+multiplicarían URLs casi vacías sin una página que las respalde. Leer `searchParams` en
+`generateMetadata` para decidir caso por caso — descartado: saca la metadata del shell prerenderizado
+y no hay nada que decidir mientras la regla sea «todo a `/vehiculos`».
+**Consecuencia:** la señal de indexación se concentra en una URL. La contrapartida es que ninguna
+vista filtrada (por ejemplo «Toyota en subasta») puede posicionarse sola: cuando existan páginas de
+aterrizaje por origen o marca, esas rutas llevarán su propia canónica y este archivo se revisa.
+`/a/[handle]` y las demás rutas no se tocaron.

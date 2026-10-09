@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import type { SearchParams } from 'nuqs/server'
 import { createSearchParamsCache } from 'nuqs/server'
@@ -26,6 +27,17 @@ import { registrarEvento, solicitarAsesor } from '../_composicion/acciones'
 import { VistaResultados } from '../_composicion/vista-resultados'
 
 const RUTA = '/vehiculos'
+
+// Una sola canónica para el catálogo y todas sus combinaciones de
+// parámetros (`vista`, `pagina`, `orden`, `comparar` y los filtros): mientras
+// no existan páginas de aterrizaje por origen o marca, cada URL con query
+// muestra el mismo inventario bajo otra forma y no debe indexarse como
+// contenido propio (`design/arquitectura-informacion-catalogo.md`, A;
+// `docs/DECISIONES.md`, 2026-10-09). Estática a propósito: no lee
+// `searchParams`, así que no saca a la ruta del prerender parcial.
+export const metadata: Metadata = {
+  alternates: { canonical: RUTA },
+}
 
 const breadcrumb = construirBreadcrumbListJsonLd([
   { nombre: 'Inicio', url: `${urlSitio}/` },
