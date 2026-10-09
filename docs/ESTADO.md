@@ -6,9 +6,74 @@
 
 **Última actualización:** 2026-10-09
 
+**Tercera tanda: el plan de `design/arquitectura-informacion-catalogo.md` queda completo (pasos 10,
+11, 12, 13 y 14), esta sesión.** `/vehiculos` y `/comparar` están hechos según el documento, salvo
+lo listado en «Falta» abajo.
+
+- **10 · Secciones** (`33902a7`). `construirSeccionesComparacion` (Precio, Disponibilidad, Vehículo,
+  Condición de subasta; cada una un `<tbody>` con `rowgroup`). «No aplica» (campo que el origen no
+  tiene) distinto de «Sin dato» (lo tiene y vino vacío); una fila se oculta cuando ningún lote tiene
+  el dato. Suma transmisión, combustible, tracción y motor. El precio sale de la cabecera.
+- **11 · Quitar, agregar, contactar** (`2377321`). Quitar y Agregar son enlaces de servidor;
+  `hrefQuitarDeComparacion`/`hrefCatalogoConSeleccion` (puras, con test). Un `BotonContactar` por
+  columna con `vehiculoId` + `origen` y fuente `listado` (sin migración). La redirección por menos
+  de 2 lotes conserva `?comparar=` con los que sí resolvieron.
+- **12 · Solo diferencias** (`b09aba7`). Casilla nativa + `:has()` en `globals.css`; oculta filas
+  `[data-coincide]` y secciones sin diferencias. Cero JS: el paso toca solo Server Components y CSS,
+  ningún módulo cliente.
+- **13 · e2e** (`7522232`). `e2e/vistas-catalogo.spec.ts` (catálogo) y `e2e/comparador.spec.ts`
+  (`/comparar`), con `e2e/ayudas-lotes.ts` (lotes por PostgREST). `recorrido-catalogo.spec.ts` ajustado:
+  Lista y Rejilla también muestran la casilla de comparar.
+- **Medido** (Chromium, base demo local): `/comparar` 54,53 KB de JS (el script lo redondea a 55;
+  antes del paso 11 decía 54 — el único módulo cliente tocado es `BotonContactar`, que ganó
+  `ancho="columna"`; techo 180); `/vehiculos` 74,99 KB; 548 tests unitarios; suite e2e **170
+  pasan, 9 saltados, 0 fallos** en cuatro corridas seguidas (con `psql` disponible, ver
+  «Descubierto»), y 167 pasan con los 3 de portal fallando en las ocho corridas en que no lo estaba.
+- **Falta (no está en ningún paso 10–14):**
+  - **Decisión 5, subastas vencidas — del CRM.** Pedirle que `web.vehiculos` no publique un lote
+    `usa` pasado su `fin_subasta_utc`. Mientras tanto el sitio las manda al final como «Cerrada»
+    (`docs/DECISIONES.md`); con 12 o más vencidas la primera página es solo «Subastas cerradas».
+  - **Decisión 10, fotos con `cache-control: no-cache` — del CRM.** Pedirle `cache-control` largo
+    en los buckets públicos de Storage (los nombres llevan hash). Hasta entonces cada visita revalida
+    cada foto.
+  - **Foto en blanco del Frontier en `/comparar`: no se reprodujo.** El diseño elimina las tres
+    causas (eager, dimensiones, «Sin foto») y hay un e2e que falla si una foto de cabecera no carga.
+    No hay prueba en WebKit/Safari (falta una dependencia del sistema, pide `sudo`). Si reaparece,
+    hace falta navegador, dispositivo, hora y captura.
+  - **Los `fetch` a Supabase no tienen timeout.** Con el backend aceptando la conexión y sin
+    responder, `ajustes` en el layout agota los 50 s de Next y la ruta da 500 (reproducido con
+    PostgREST pausado). Sin tocar; afecta a todo el sitio, no al catálogo.
+  - **`thead` pegado vertical y sombra de scroll en `/comparar` (E.2/E.3): no hechos.** El
+    contenedor con `overflow-x: auto` ancla el `sticky` vertical a sí mismo y las filas llevan fondo
+    opaco, que tapa la sombra. En estrecho con 3 lotes solo hay la línea «Deslizá…».
+  - **Límite del RPC `web.solicitar_asesor` (CRM):** una segunda solicitud con otra unidad mientras
+    la anterior sigue abierta devuelve el mensaje con el lote nuevo, pero la solicitud guardada
+    conserva el primero.
+  - **Tracción y motor no se traducen:** son texto libre del CRM (en China ya llegan en español).
+    «Ningún valor técnico llega sin traducir» vale para transmisión y combustible.
+- **Hallazgos contra el documento:** (1) «Ver ficha» y «Ver las N fotos en la ficha» son un solo
+  enlace (el segundo, con más de una foto; con una o ninguna, el título ya lleva a la ficha). (2) La
+  ubicación de un lote de China es «No aplica» y un lote de China nuevo sin km dice «0 km»: el
+  documento no lo decía. (3) El «Estado» usa `formatearTiempoRestante` («Cierra en 9h 12m»), no «9 h
+  12 min». (4) El patio de la subasta va en todos los tramos de la Lista, no solo en el muy amplio.
+  (5) `/comparar` con menos de 2 lotes responde 200 con el `NEXT_REDIRECT` en el cuerpo (streaming),
+  no un 307: ya era así antes, el destino sí es el correcto.
+- **Descubierto sobre la marcha:** tras cargar la base demo hay que **borrar `.next` y reconstruir**:
+  el caché de `'use cache'` sobrevive a `next build` y dejó `/asesores` vacío (3 fallos de e2e que no
+  eran del código). Y **`psql` no está en el host**: los tres specs de portal que lo usan fallan con
+  `spawnSync psql ENOENT`; corren con un sustituto que hace `docker exec supabase_db_ip psql`.
+  `recorrido-contacto.spec.ts` falló 3 veces (navegar a `/vehiculos` desde el menú no llegó en 5 s)
+  justo tras reconstruir y reiniciar el servidor, y no se reprodujo en ocho corridas completas ni en tres del spec solo: sin
+  causa confirmada, no se marcó como inestable. El flake de «combinado con una faceta» no reapareció.
+- **e2e saltados, con motivo (base demo):** `un lote sin foto dice «Sin foto»` y `el estado «Sin
+fecha» se ve en el lote` (la demo no trae un lote sin imagen ni una subasta sin cierre; los dos
+  pasan al forzarlos por SQL en la base local), y los cinco de antes: «destildarla…» y «Consultar
+  precio…» (×2 proyectos, necesitan un lote sin precio publicado) y el del drawer de
+  `recorrido-asesor.spec.ts`, que solo corre en móvil.
+
 **Segunda tanda del plan de `design/arquitectura-informacion-catalogo.md` (pasos 4, 8, 6, 7 y 5),
-esta sesión.** Quedan los pasos 10–14 (comparador y e2e); el catálogo `/vehiculos` ya está
-completo según el documento.
+esta sesión.** El catálogo `/vehiculos` quedó completo según el documento; el comparador y los e2e
+los cerró la tercera tanda, arriba.
 
 - **4 · Estado de remate** (`3475262`, `f7abf60`). `entities/vehiculo/estado-remate.ts`
   (`estadoRemate(vehiculo, ahoraMs)`: `abierta`, `sin-fecha`, `cerrada`, `stock-oficina`,
@@ -39,8 +104,8 @@ completo según el documento.
 - **No verificado visualmente:** el estado `sin-fecha` y «cierra hoy» no existen en la base demo;
   se forzaron en la base local por SQL (descartadas con `supabase db reset`) y se vieron en las tres
   vistas. Sin foto en la miniatura de la Tabla: solo por test.
-- **Pendiente de esta tanda:** `e2e/vistas-catalogo.spec.ts` (paso 13) sigue sin escribirse; las
-  mediciones de este informe son de un script propio, no de la suite.
+- **Pendiente de esta tanda — resuelto:** `e2e/vistas-catalogo.spec.ts` (paso 13) se escribió en la
+  tercera tanda y las mediciones de este informe pasaron a la suite.
 
 **Primera tanda del plan (pasos 9, 1, 2 y 3).**
 
@@ -61,10 +126,9 @@ completo según el documento.
   orden Rejilla · Lista · Tabla, 44 px de alto, icono SVG en línea. `VISTAS_CATALOGO` pasa a ese
   orden. El e2e que recorría el selector se actualizó, y su helper ahora elige un asesor con
   WhatsApp (con la base demo el primero era `miguel-torrez`, sin número: la ruta daba 404).
-- **Pendiente de estas tandas, anotado:** la regresión de la canónica no tiene e2e propio (entra
-  con `e2e/vistas-catalogo.spec.ts`, paso 13); el resto de `design/direccion-de-arte.md` que describe
-  el comparador (cabecera sin precio, secciones, Quitar/Agregar) sigue como estaba hasta los pasos
-  10–12.
+- **Pendiente de estas tandas — resuelto:** la regresión de la canónica tiene e2e propio
+  (`vistas-catalogo.spec.ts`) y `design/direccion-de-arte.md` describe el comparador nuevo
+  (secciones, Quitar/Agregar, contacto por vehículo, solo lo que cambia).
 
 **Un error de lectura de asesores ya no se guarda como «no hay asesores»** (esta sesión).
 `asesorRepositorio.listar()` y `porHandle()` lanzan `ErrorDeAsesores` dentro de `'use cache'`; Next no
@@ -1708,16 +1772,20 @@ asesor publicado. La fase 1 (home, catálogo, ficha) sigue **verificada de punta
   casilla y contador (Origen, Marca, Daño principal, Código de título, Condición, Carrocería — las
   tres últimas solo para `usa`), multi-valor vía `parseAsArrayOf` (compatible con una URL vieja de
   un solo valor), chips de filtro activo y «QUITAR TODOS», orden de seis criterios, paginación real
-  de 12 en 12, **tres vistas** (`?vista=`, default tabla) de los mismos datos, y bandeja de
+  de 12 en 12, **tres vistas** (`?vista=`, default rejilla en todas las pantallas; Lista y Tabla
+  se eligen con enlaces) de los mismos datos, y bandeja de
   comparación (2-3 lotes) — todo como enlaces server-rendered (`createSerializer`), sin ningún
   Client Component nuevo. El panel de filtros ya no desborda a 390px (ver «Descubierto sobre la
   marcha»). Estado vacío filtrado a cero con la lámina de «Vacíos y 404» (borde punteado, `0`
   grande, quitar filtros o contactar a un asesor).
-- **`/comparar`** — tabla de 2 o 3 lotes desde `?comparar=`, `table-layout: fixed` con `<colgroup>`,
-  primera columna pegajosa. Doce filas de campo desde `entities/vehiculo/filas-comparacion.ts`
-  (puro, con test): fondo y peso de fila según coincidan o no los valores, nunca color de texto ni
-  puntaje. `robots: { index: false, follow: false }`, sin entrada en `sitemap.ts`. Con menos de dos
-  ids válidos, redirige a `/vehiculos`.
+- **`/comparar`** — tabla de 2 o 3 lotes desde `?comparar=`, `table-layout: fixed` al 100 % del
+  contenedor con `<colgroup>`, primera columna pegajosa. Cuatro secciones (Precio, Disponibilidad,
+  Vehículo, Condición de subasta) con `rowgroup`, desde `entities/vehiculo/filas-comparacion.ts`
+  (puro, con test): «No aplica» ≠ «Sin dato», fondo y peso de fila según coincidan o no los valores,
+  nunca color de texto ni puntaje. Quitar, Agregar otro vehículo y «Mostrar solo lo que cambia»
+  (`:has()`), un botón de contacto por vehículo (`listado` + `vehiculoId`). `robots: { index: false,
+follow: false }`, sin entrada en `sitemap.ts`. Con menos de dos lotes que resuelvan, redirige a
+  `/vehiculos?comparar=<los que resolvieron>`.
 - **`/vehiculos/[origen]/[slug]`** — ficha completa según `design/direccion-de-arte.md`: layout de
   dos zonas (`flex: 5 1 480px` contenido, `flex: 2 1 310px` panel pegajoso), galería con badge de
   lote/foto N de M/cierre y miniaturas navegables con flechas del teclado, «Daño y condición» (5

@@ -2397,3 +2397,235 @@ sigue siendo solo «Subastas cerradas» y las abiertas quedan en las páginas si
 orden del servidor. Mientras el CRM no las excluya y haya menos de una página de vencidas, el
 catálogo abre con subastas abiertas; si crece el rezago, la salida es del repositorio (ordenar
 vencidas al final en la consulta), no de la vista.
+
+## 2026-10-09 — Sacar el user-agent de la elección de vista no cambia la caché: la heurística vive en los huecos dinámicos
+
+**Contexto:** antes de decidir la Rejilla por defecto se midió qué ganaba el sitio al dejar de leer
+`headers().get('user-agent')` en `vistaEfectiva()`. `/vehiculos` es prerender parcial: cabecera,
+`CabeceraCatalogo` y la franja «Puesto en Bolivia» van en el shell estático; filtros, controles y
+resultados son huecos dinámicos porque ya esperan `searchParams`. En producción el shell sale de la
+CDN (`x-vercel-cache: HIT`, `age` de horas, `vary` sin `user-agent`).
+**Decisión:** la vista deja de depender del user-agent **por coherencia, no por caché**: misma URL,
+mismo HTML de resultados, esqueleto de carga igual a lo que llega, y una lectura de `headers()` menos.
+`esDispositivoMovil()` se queda en el panel de filtros (drawer o panel lateral, pedido explícito del
+dueño: nunca los dos a la vez).
+**Alternativas:** mantener la heurística «móvil = Rejilla, escritorio = Tabla» — descartada por lo
+anterior y porque Googlebot móvil y un navegador de escritorio recibían marcado distinto para la
+misma URL. Un `<meta>`/ancho de ventana medido en cliente — peor: JS nuevo y un salto visible.
+**Consecuencia:** quien revise «¿esto simplifica la caché?» ya tiene la respuesta medida: no. El
+costo de caché de `/vehiculos` no cambió (los huecos siguen siendo dinámicos por `searchParams`).
+Si algún día los resultados pasan a cachearse por URL con `'use cache'`, la vista ya no es una
+dimensión oculta de la clave. Complementa a «La vista del catálogo es Rejilla para todos…».
+
+## 2026-10-09 — Las tres vistas del catálogo responden al ancho de la columna de resultados, no al de la ventana
+
+**Contexto:** el panel lateral de filtros de 270 px aparece según el user-agent, no según el ancho.
+La columna de resultados mide 338 px a 375, **403 a 768**, 874 a 1280 y 1034 a 1920 (medido). Una
+media query sobre la ventana no sabe si el panel está: a 768 una tableta con panel tiene menos sitio
+que un teléfono sin él.
+**Decisión:** Rejilla, Lista, Tabla y el comparador usan container queries nativas (`@container` de
+Tailwind v4, sin plugin) sobre la columna, con cuatro tramos: estrecho < 640, medio 640–859, amplio
+860–1023, muy amplio ≥ 1024. En el resto de la documentación «móvil / tableta / escritorio» se lee
+como esos tramos.
+**Alternativas:** breakpoints de ventana con ajustes por «hay panel» — descartado: dos dimensiones
+que mantener sincronizadas y un caso (tableta con panel) que nunca cae bien. Medir en cliente con
+`ResizeObserver` — JS nuevo para algo que el CSS ya sabe hacer.
+**Consecuencia:** una tabla no se parte cuando el panel aparece o desaparece. Los tramos no son los
+de `sm:`/`md:` del resto del sitio: quien toque estas vistas razona en ancho de contenedor. Un
+elemento que quiera responder al contenedor tiene que ser descendiente del `@container`, no el
+elemento mismo (por eso `/comparar` pone el `@container` en un envoltorio, no en la región con scroll).
+
+## 2026-10-09 — La Tabla se ofrece en el teléfono: scroll horizontal con Vehículo fijo y el precio segundo
+
+**Contexto:** a 375 px la Tabla medía 860 px dentro de 338 y «Puesto en Bolivia» quedaba fuera de
+pantalla, sin ninguna pista. La decisión previa del dueño era «la tabla sigue existiendo en el
+teléfono para quien la pida». Era la decisión 3 de `design/arquitectura-informacion-catalogo.md`.
+**Decisión:** cuatro columnas en el mismo orden en todos los anchos — **Vehículo** (fija a la
+izquierda, con casilla, miniatura desde medio y título), **Puesto en Bolivia** (segunda, derecha),
+**Estado** y **Condición**. «Valor en origen» deja de ser columna y baja, etiquetado, a la celda de
+precio; «Condición» y «R&A / Llave» se funden y «Estado» absorbe el chip de stock. En estrecho y
+medio la tabla desplaza con una sombra interior de 12 px en el borde derecho (CSS, sin JS); desde
+860 px cabe y el `thead` se pega a la ventana. **Ordenar por columna ordena el catálogo entero**: el
+encabezado escribe el mismo `?orden=` que el selector y vuelve a la página 1.
+**Alternativas:** convertir las filas en tarjetas bajo cierto ancho — duplica la Lista con otra
+marca y cambiar `display` de `tr`/`td` le borra la semántica de tabla a VoiceOver. Ocultar la opción
+bajo cierto ancho — contradice la decisión del dueño y deja sin destino un `?vista=tabla` compartido
+desde un escritorio.
+**Consecuencia:** una sola tabla con una sola semántica (caption, `scope`, `rowgroup`) en todos los
+anchos, y el dato que decide (vehículo y precio) siempre a la vista. El precio, en estrecho, puede
+partirse tras el guion; desde medio, no. El `thead` **no** se pega en estrecho y medio: el contenedor
+necesita `overflow-x: auto` y `sticky` se ancla a él, no a la ventana; se acepta, son 12 filas por
+página.
+
+## 2026-10-09 — `p { text-wrap: pretty }` de `tokens.css` anula `whitespace-nowrap`: lo que no se parte va en un `div`
+
+**Contexto:** medido en la Tabla (paso 6): el rango de precio seguía partiéndose en dos renglones
+con `whitespace-nowrap` en el `<p>`. `design/tokens.css` declara `p { text-wrap: pretty }` **sin
+capa**, y una regla sin capa le gana a cualquier utilidad de Tailwind (que vive en `@layer
+utilities`), incluida `whitespace-nowrap`. Es el mismo mecanismo que ya se documentó para
+`.etiqueta` y el color (2026-09-10).
+**Decisión:** el texto que no debe partirse (la cifra del rango, el precio de `/comparar`) va en un
+`<div>` o un `<span>`, nunca en un `<p>`. `AnclaPrecioLote` y `CeldaPrecio` ya lo hacen, con su
+comentario.
+**Alternativas:** quitar `text-wrap: pretty` de `tokens.css` — es el archivo de tokens compartido con
+la marca, y `pretty` es lo correcto para párrafos. Usar `!whitespace-nowrap` — funciona pero deja una
+trampa para el próximo `<p>` que alguien escriba.
+**Consecuencia:** un `<p>` con `nowrap` es un defecto silencioso (no falla ningún test de jsdom, que
+no mide texto). La medición real es en navegador; ver `e2e/vistas-catalogo.spec.ts`.
+
+## 2026-10-09 — El enlace estirado de la Tabla cubre solo la celda de Vehículo
+
+**Contexto:** en Lista el enlace estirado del título (`after:absolute after:inset-0`) se ancla a la
+fila porque el `<li>` es el ancestro posicionado más cercano, y tocar el precio abre la ficha. En la
+Tabla el `<th>` de Vehículo es `sticky` —y por eso posicionado—, así que el pseudo-elemento se ancla
+a esa celda y no a la `<tr>`.
+**Decisión:** se acepta: en la Tabla, el área que abre la ficha es la celda de Vehículo (foto,
+título y línea mono), no la fila entera. Las celdas de precio, estado y condición no son un enlace.
+**Alternativas:** poner `position: relative` en el `<tr>` — no ayuda: el bloque contenedor del
+pseudo-elemento es el ancestro posicionado **más cercano**, y ese es la propia celda `sticky`. Para
+cubrir la fila habría que sacar el enlace de la celda fija, y entonces ya no es el título quien
+se estira. Un `onClick` por fila — JS de cliente en una tabla que es Server Component, para un
+beneficio chico.
+**Consecuencia:** quien toca el precio en la Tabla no abre la ficha; sí lo hace en Lista y en
+Rejilla. La casilla de comparar y el enlace conviven porque son hermanos, nunca anidados (verificado
+en el HTML crudo por `e2e/vistas-catalogo.spec.ts`).
+
+## 2026-10-09 — El patio de la subasta va en todos los tramos de la Lista, no solo en el muy amplio
+
+**Contexto:** `design/arquitectura-informacion-catalogo.md`, C.4 decía que el patio «va como parte de
+la línea 3 en muy amplio». Al construir la Lista (paso 7) la línea 3 es una sola, la misma en los
+cuatro tramos, y envuelve renglón a renglón.
+**Decisión:** el patio de `usa` es el último segmento de la línea mono (año · km · transmisión ·
+combustible · patio) en **todos** los tramos de la Lista. No se hizo una variante «solo muy amplio».
+**Alternativas:** ocultarlo bajo 1024 px con una clase por tramo — complica el marcado para
+esconder un dato que ya cabe en dos renglones, y quien lee en el teléfono es justamente quien más
+se beneficia de la transparencia que motivó la decisión.
+**Consecuencia:** consistente con «Lista muestra más datos por lote que la Rejilla en cualquier
+ancho». Corrige la letra del documento; la intención (solo Lista y ficha) no cambia.
+
+## 2026-10-09 — La agrupación por remate es por página, y tiene un límite conocido
+
+**Contexto:** con `orden = cierre` el catálogo agrupa en «Subastas abiertas», «Inventario sin
+remate» y «Subastas cerradas». La paginación es del servidor (12 por página) y el orden ascendente
+por cierre pone primero a los vencidos.
+**Decisión:** `agruparPorRemate()` agrupa **la página que llegó**, no el inventario completo. Si una
+página empieza a mitad de un grupo, su encabezado se repite: cada página es una lectura completa.
+**Alternativas:** dos listados con paginación propia — rompen el conteo, los filtros y el orden por
+precio, y duplican la consulta. Ordenar las vencidas al final **en la consulta** — es la salida
+correcta si el rezago crece, pero cambia el repositorio y su `'use cache'`.
+**Consecuencia:** con 12 o más subastas vencidas, la primera página es solo «Subastas cerradas» y las
+abiertas quedan en las siguientes. Hoy (4 vencidas en la base demo) no ocurre. La solución de fondo
+es la decisión 5 del dueño: pedirle al CRM que no publique subastas vencidas (ver `docs/ESTADO.md`).
+
+## 2026-10-09 — `/comparar` en cuatro secciones, «No aplica» distinto de «Sin dato», y cuatro campos técnicos nuevos
+
+**Contexto:** el comparador tenía doce filas planas. Un lote de oficina mostraba «—» en «Daño
+principal» junto a uno de subasta y se leía «no sabemos», cuando en realidad no existe. El precio
+aparecía dos veces (cabecera y última fila) y «Fotos publicadas» no ayudaba a decidir. Era la
+decisión 7 del dueño (cuatro campos técnicos nuevos), con recomendación «sí».
+**Decisión:** secciones **Precio**, **Disponibilidad**, **Vehículo** y **Condición de subasta**,
+cada una un `<tbody>` con `<th scope="rowgroup">`. Un campo estructuralmente nulo por origen dice
+«No aplica» y uno que el origen tiene y vino vacío dice «Sin dato». Una fila se oculta cuando **ningún**
+lote tiene el dato (todos en «No aplica» o «Sin dato», mezclados o no); una sección sin filas se
+oculta. Se suman transmisión, combustible, tracción y motor, que ya existían en el dominio. El
+precio sale de la cabecera y vive en la sección Precio; «Fotos publicadas» pasa a la cabecera como
+«Ver las N fotos en la ficha». Reglas de borde no obvias: la ubicación de un lote de China es «No
+aplica» (no tiene), y un lote de China nuevo sin kilometraje dice «0 km», el mismo criterio que el
+chip del catálogo.
+**Alternativas:** dejar «—» para todo — es lo que confundía. Texto distinto pero mismo estilo — se
+resolvió con el mismo `--tenue` para los dos y la diferencia en la palabra, para no inventar un
+tercer tono. Traducir tracción y motor — no hay enum que traducir: en China ya llegan en español
+desde la vista del CRM y en subasta/oficina son texto libre («AWD», «2.5L I4»); inventar una
+traducción sería peor que mostrarlos tal cual.
+**Consecuencia:** las celdas son `{ texto, tipo, urgente }`, no strings: el componente no compara
+texto para saber qué estilo usar. `coincide` sigue calculándose sobre el texto formateado, así que
+«Sin dato» contra «No aplica» no es una coincidencia. «Ningún valor técnico llega sin traducir» vale
+para transmisión y combustible (`etiquetaTransmision`/`etiquetaCombustible`); tracción y motor son
+del CRM tal cual.
+
+## 2026-10-09 — `/comparar` en el teléfono: una sola tabla con la columna de etiquetas fija, no un apilado por campo
+
+**Contexto:** con tres lotes a 375 px la tabla mide 448 px en 338. Había que decidir qué hace en
+estrecho. Era E.3 del documento de arquitectura de información.
+**Decisión:** columna de etiquetas de 112 px fija a la izquierda (`sticky`) y columnas de vehículo
+de 112 px mínimo; con 2 lotes (el caso común) cabe sin desplazar, con 3 desplaza y una línea dice
+«Deslizá para ver los 3 vehículos». Una sola tabla con la misma semántica en todos los anchos.
+**Alternativas:** apilar por campo (etiqueta arriba, valores debajo en una mini-rejilla) — necesita
+otra marca para el teléfono o `headers` celda por celda, cuyo soporte en lectores de pantalla es
+desparejo. Cambiar `display` de `tr`/`td` — borra la semántica de tabla.
+**Consecuencia:** la columna «Agregar otro vehículo» (con menos de 3 lotes) es una columna real de
+la tabla, de ancho 0 en estrecho (`<col class="w-0 @min-[640px]:w-auto">`) para que cada `colspan`
+siga cuadrando; ahí el enlace pasa al pie. **No se implementaron** la sombra de scroll ni el
+`thead` pegado vertical del documento (E.2/E.3): las filas llevan fondo opaco, que tapa la sombra, y
+el contenedor con `overflow-x: auto` ancla el `sticky` vertical a sí mismo. Quedan anotados en
+`docs/ESTADO.md`.
+
+## 2026-10-09 — El contacto desde `/comparar` es por vehículo, con fuente `listado` y `vehiculoId`, sin migración
+
+**Contexto:** `/comparar` tenía un solo botón de contacto al pie, con `fuente: 'listado'` y sin
+vehículo: el asesor recibía el contacto sin saber qué se estaba comparando. `FUENTES_SOLICITUD` es
+una lista cerrada que también vive en un `CHECK` del CRM, así que una fuente nueva «comparar» exige
+una migración de su lado. Era la decisión 8 del dueño.
+**Decisión:** un `BotonContactar` por columna, en una fila `<tfoot>`, ligado a `vehiculoId` **y**
+`origen` con `fuente: 'listado'` y `rutaOrigen: '/comparar'`. El esquema `ContextoServidor` y el
+RPC `web.solicitar_asesor(p_vehiculo_id, p_origen)` ya lo admiten: verificado contra la migración
+del CRM (`../ip/supabase/migrations/20261007120000_esquema.sql`), sin tocarla. `BotonContactar`
+gana `ancho="columna"` (llena su celda y deja envolver la etiqueta).
+**Alternativas:** fuente `comparar` — migración en `../ip`, descartada por el dueño. Un botón por
+fila de la tabla — repetiría el contacto y no diría cuál es el lote.
+**Consecuencia:** el RPC resuelve el lote contra `web.vehiculos` (necesita `p_origen` **y**
+`p_vehiculo_id`) y arma el mensaje con su nombre; el asesor no ve «comparar» como origen, ve
+`listado` con un vehículo. **Límite del lado del CRM, sin tocar:** si el visitante ya tiene una
+solicitud abierta, el RPC la reutiliza y devuelve el mensaje con el lote nuevo, pero **la
+solicitud guardada conserva el primer vehículo**. Quien contacte por dos columnas seguidas deja
+registrado solo el primero. Se anotó en `docs/ESTADO.md` para el CRM.
+
+## 2026-10-09 — La foto de cabecera del comparador se pide inmediata, con dimensiones y con respaldo «Sin foto»
+
+**Contexto:** se vio una foto en blanco en la cabecera de `/comparar` (el Frontier) que **no se pudo
+reproducir**: las tres fotos responden 200, `image/webp`, y cargan en Chromium a 375, 768 y 1280. No
+se pudo probar WebKit ni listar los despliegues. Causas posibles, de más a menos probable: carga
+diferida dentro de un contenedor con overflow en Safari de iPhone; una versión anterior a
+`254dab1` con el optimizador de `next/image`; una foto reemplazada mientras `porSlug` seguía
+apuntando a la URL vieja. Era la decisión 9 (no bloquea).
+**Decisión:** no se espera a reproducirla: el diseño elimina las tres causas a la vez. La foto es
+`loading="eager"` y `decoding="auto"` (son tres como máximo y están en la primera pantalla), lleva
+`width`/`height` del recorte (128×96), y sin `imagen` se dibuja la lámina punteada con «Sin foto» en
+vez de una caja oscura que parece rota. `e2e/comparador.spec.ts` falla si una foto de cabecera no
+carga (`naturalWidth > 0`).
+**Alternativas:** esperar un dispositivo y una captura para depurar — dejaría el defecto en
+producción sin necesidad. Volver a `next/image` — se retiró a propósito (`254dab1`).
+**Consecuencia:** si reaparece, el test e2e la habría atrapado en Chromium; en WebKit sigue sin
+cobertura automatizada (falta una dependencia del sistema en esta máquina). Queda abierta en
+`docs/ESTADO.md` por si alguien la ve de nuevo con navegador, hora y captura.
+
+## 2026-10-09 — Las fotos de Storage se sirven con `no-cache`: se le pide al CRM un `cache-control` largo, no se resuelve acá
+
+**Contexto:** Supabase Storage entrega las fotos de los vehículos con `cache-control: no-cache`
+(`cf-cache-status: MISS` en cada pedido): cada visita revalida cada foto. No rompe nada, pero
+encarece el LCP de la Rejilla y de la ficha. Era el hallazgo 18 y la decisión 10.
+**Decisión:** no se «arregla» en este repositorio. Se le pide al CRM, dueño de los buckets
+públicos, que suba las fotos con `cache-control` largo (los nombres de archivo llevan hash, así que
+una foto cambiada es otra URL y no hay riesgo de servir una vieja).
+**Alternativas:** servir las fotos por un proxy propio con `cache-control` largo — es exactamente
+lo que `next/image` hacía y se retiró (2026-09-17), y duplica el ancho de banda. Añadir un
+parámetro de versión a la URL — no cambia la cabecera que manda el bucket.
+**Consecuencia:** hasta que el CRM lo haga, el LCP móvil de las rutas con foto paga una
+revalidación por imagen. Es pendiente del CRM, no de este repositorio (`docs/ESTADO.md`).
+
+## 2026-10-09 — «Mostrar solo lo que cambia» es CSS puro: una casilla nativa y `:has()`
+
+**Contexto:** el comparador necesitaba ocultar las filas donde todos los lotes coinciden, sin sumar
+JS (`/comparar` pesa 54–55 KB y el techo es 180).
+**Decisión:** una `<input type="checkbox">` nativa dentro de un `<label>` de 44 px de alto, apagada
+de entrada, y reglas en `globals.css` sobre `.comparador:has(.solo-cambios:checked)` que ocultan las
+filas `[data-coincide]` y los `<tbody>` donde ya no queda ninguna fila que difiera (la fila del
+rótulo lleva `data-seccion`). Si coinciden todas, una línea lo dice. Apagada, las filas que
+coinciden se siguen distinguiendo por fondo y peso.
+**Alternativas:** un Client Component con estado — JS nuevo para algo que el CSS resuelve. Un
+parámetro de URL — una navegación por una preferencia de lectura. Ocultar solo las filas y dejar los
+rótulos de sección huérfanos — una sección con título y nada debajo parece rota.
+**Consecuencia:** cero bytes de JS (el paso no toca ningún módulo cliente) y funciona sin
+hidratar. Depende de `:has()`, soportado por todos los navegadores actuales; en uno que no lo
+soporte la casilla no hace nada y la tabla queda completa, que es un fallo seguro. Verificado en
+jsdom contra las reglas reales de `globals.css` y en Chromium por Playwright.
