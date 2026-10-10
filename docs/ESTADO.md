@@ -30,6 +30,15 @@ Revierte la decisión del 2026-09-01 (`docs/DECISIONES.md`, 2026-10-10).
   `filas-comparacion.test.ts`, y el caso de ancho cero en `filtro-precio.test.ts`. 825 tests (antes 785).
 - **Docs:** `.claude/rules/precios.md` reescrita, `design/marca.md`, `design/direccion-de-arte.md`,
   `design/arquitectura-informacion-catalogo.md` y la línea de «Nunca» de `CLAUDE.md`.
+- **Visto en navegador** (build de producción sobre la base demo de `../ip`, con `show_price_ranges`
+  prendido, China en 0 y USA y oficina en 0,20, todo desde la UI del CRM; Chromium a 375 y 1280):
+  China publica 4 lotes con `hasta = desde` en USD y en Bs; USA (8) y oficina (14) publican rango.
+  Un lote de China se ve «$us 21.500» y «Bs 215.000» en la tarjeta (Rejilla y Lista), en la Tabla
+  («$us 2.200», «$us 26.500»…), en la ficha y en `/comparar`, junto a rangos de USA y oficina
+  («$us 14.500 – 17.500», «Bs 145.000 – 175.000») sin que ninguno rompa su columna ni desborde la
+  página. JS sin subir: `/` 56 KB, `/vehiculos` 75 KB, `/a/[handle]` 73 KB, ficha 60 KB (esta
+  última sin cifra anterior en este archivo con qué comparar; no se tocó ningún módulo cliente). Al
+  terminar, `supabase db reset` en `../ip`: la base local vuelve a estar vacía.
 - **Abierto:** con holgura 0 el número publicado es el piso de la base, no un precio comprometido;
   eso es política del CRM. El respaldo con un precio entre 1 y 49 da «$us 0 – 100» (no existe en el
   inventario).
