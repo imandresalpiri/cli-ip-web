@@ -363,7 +363,7 @@ Orden de arriba hacia abajo. **Las subastas mandan:**
      texto (`✓ Enciende y anda`, `✕ Sin llave`, `SALVAGE`) sobre los fondos de los badges de siempre.
      Rejilla `auto-fill minmax(158px, 1fr)`: 6 columnas desde ~1100 px, 4 a 768, 1 en el teléfono.
    - **Pie:** el valor de mercado de EE. UU. rotulado (solo si existe) y el precio ancla «Puesto en
-     Bolivia» en `remate-precio-ancla` (rango o «Consultar precio»). Debajo, el botón de contacto
+     Bolivia» en `remate-precio-ancla` (rango, precio único o «Consultar precio»). Debajo, el botón de contacto
      ligado al lote y el enlace «Ver la ficha completa».
    - **Sello**, 3 px de borde y fondo papel: rojo con «Cierra hoy · 3h 12m» (el formato del badge de
      cierre) o, si no cierra hoy, «Cierra dom 11 oct · 01:42» en hora de La Paz. Desde 600 px va
@@ -547,12 +547,12 @@ su encabezado se repite, y cada página es una lectura completa.
   vehículo: cuando la tabla se desplaza, lo que queda detrás del scroll es el detalle, nunca el
   precio. **«Puesto en Bolivia» es la columna que nunca se sacrifica.**
 
-  | #   | Columna                                       | Contenido                                                                                                                                                  | Estrecho (< 640) | Medio (640–859) | Amplio (860–1023) | Muy amplio (≥ 1024)                              |
-  | --- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------- | ----------------- | ------------------------------------------------ |
-  | 1   | **Vehículo** (fija a la izquierda, `sticky`)  | Casilla de comparar (44×44 de toque), miniatura, título (`line-clamp-2`), línea mono origen · año · km                                                     | 164px, sin foto  | 240px, foto 40  | elástica, foto 48 | elástica, foto 64 + transmisión en la línea mono |
-  | 2   | **Puesto en Bolivia** (ordenable ↑↓, derecha) | Rango o «Consultar precio» en Archivo 700 a `--paso-0`, `tabular-nums`; debajo el valor de mercado EE. UU. etiquetado y `precioNota`, chicos, en `--tenue` | 120px            | 184px, `nowrap` | 200px, `nowrap`   | 256px, `nowrap`, cifra a `--paso-1`              |
-  | 3   | **Estado** (ordenable ↑ por cierre)           | `abierta`: tiempo restante (rojo con punto si cierra hoy, `--color-carbon` si no) · «Sin fecha» · «Cerrada» · chip «Disponible · ciudad» / «0 km»          | 112px            | 112px           | 120px             | 140px                                            |
-  | 4   | **Condición**                                 | `usa`: daño, código de título y badges; `china`: promesa de origen; `oficina`: negociable / permuta cuando vienen, si no nada                              | 200px, apilada   | 200px, apilada  | 216px, apilada    | 280px, código y badges en una fila               |
+  | #   | Columna                                       | Contenido                                                                                                                                                                | Estrecho (< 640) | Medio (640–859) | Amplio (860–1023) | Muy amplio (≥ 1024)                              |
+  | --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | --------------- | ----------------- | ------------------------------------------------ |
+  | 1   | **Vehículo** (fija a la izquierda, `sticky`)  | Casilla de comparar (44×44 de toque), miniatura, título (`line-clamp-2`), línea mono origen · año · km                                                                   | 164px, sin foto  | 240px, foto 40  | elástica, foto 48 | elástica, foto 64 + transmisión en la línea mono |
+  | 2   | **Puesto en Bolivia** (ordenable ↑↓, derecha) | Rango, precio único o «Consultar precio» en Archivo 700 a `--paso-0`, `tabular-nums`; debajo el valor de mercado EE. UU. etiquetado y `precioNota`, chicos, en `--tenue` | 120px            | 184px, `nowrap` | 200px, `nowrap`   | 256px, `nowrap`, cifra a `--paso-1`              |
+  | 3   | **Estado** (ordenable ↑ por cierre)           | `abierta`: tiempo restante (rojo con punto si cierra hoy, `--color-carbon` si no) · «Sin fecha» · «Cerrada» · chip «Disponible · ciudad» / «0 km»                        | 112px            | 112px           | 120px             | 140px                                            |
+  | 4   | **Condición**                                 | `usa`: daño, código de título y badges; `china`: promesa de origen; `oficina`: negociable / permuta cuando vienen, si no nada                                            | 200px, apilada   | 200px, apilada  | 216px, apilada    | 280px, código y badges en una fila               |
 
   Lo que dejó de ser columna: **Foto** (la miniatura vive en Vehículo, y la casilla de comparar
   también: una sola columna fija, no tres), **Valor en origen** (baja a la celda del precio,
@@ -564,7 +564,8 @@ su encabezado se repite, y cada página es una lectura completa.
   **Medido, no estimado:** el rango a `--paso-1` (24px) ocupa 223px, por eso «Puesto en Bolivia»
   mide 256px en muy amplio y no los 216 que se estimaron; a `--paso-0` ocupa 161px y cabe en los
   184px de medio y en los 200px de amplio. En estrecho el rango puede partir tras el guion; desde
-  medio nunca parte en dos renglones. Un `<p>` **no** puede llevar `whitespace-nowrap`: la regla
+  medio nunca parte en dos renglones. **El rango es el peor caso:** con holgura 0 el CRM publica un
+  precio único (`$us 14.500`), más angosto, así que todo ancho medido para el rango sobra. Un `<p>` **no** puede llevar `whitespace-nowrap`: la regla
   global `p { text-wrap: pretty }` de `tokens.css` no tiene capa y le gana a la utilidad, así que la
   cifra va en un `<div>`.
 
@@ -756,7 +757,7 @@ Dos zonas con `flex-wrap`: contenido `flex: 5 1 480px`, panel `flex: 2 1 310px` 
   `--linea-2` por fila.
 - **«Qué estás comprando»** — el `descripcion` del vehículo en columna de 68ch.
 - **Panel de acción**: cabecera en `--color-noche-media` con origen, h1 y sede/fecha de
-  remate; **arco trazado + tiempo restante**; rango de precio en Archivo 800; `compraInmediataUsd`
+  remate; **arco trazado + tiempo restante**; precio (rango o precio único) en Archivo 800; `compraInmediataUsd`
   y `valorMercadoUsaUsd` como dos filas de comparación; botón rojo de 52px; botón de comparador; y
   la línea de qué pasa si no se gana. Debajo, tarjeta del asesor asignado con enlace al perfil.
 - **«Lotes parecidos»** en banda `--color-papel-hondo`.

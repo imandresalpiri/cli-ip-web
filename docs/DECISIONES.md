@@ -3163,3 +3163,43 @@ Un (b) más fuerte en lugar de (c) — no hay más aire que quitar sin juntar lo
   base de demostración (854, 864 y 874 px antes del cambio), pero no es esa base.
 - El CLS de la home con esos datos ya era 0,0009 a 375 × 812 antes del cambio, no 0,0007: el
   desplazamiento es el cambio de fuente del titular (6 px), el mismo antes y después.
+
+## 2026-10-10 — El precio es un rango o un precio único, según lo que publica el CRM (revierte la del 2026-09-01)
+
+**Contexto:** la decisión del 2026-09-01 («El precio se muestra siempre como rango, calculado en
+código») fijaba −10 % / +12 % en `shared/precio.ts` y excluía a propósito una configuración en base
+de datos. Desde entonces el CRM pasó a sellar el rango (2026-09-17: `precio_usd` es el piso y
+`precio_hasta_usd` el techo, en USD y en Bs) y, el 2026-10-10 (`../ip`, commit `b6c8e1c0`, sin
+migración), dejó la «Holgura del rango» configurable por origen en `/configuracion/sitio-web`. Con
+holgura 0 publica `hasta = desde` = el piso de la base en la grilla 100/500/1.000. En producción
+China ya está en 0. Ver `../ip/docs/precio-publico.md` §4 y `../ip/docs/DECISIONES.md` (2026-10-10).
+Con la regla vieja, un lote de China de `$us 14.500` fijo se leía `$us 14.500 – 14.500`.
+**Decisión:** el rango se configura en el CRM, por origen, y el sitio lo pinta tal cual.
+`formatearPrecioUsd`/`formatearPrecioBob` resuelven en este orden: piso NULL, 0 o que redondea a 0
+→ «Consultar precio» (Bs: `null`, nunca `$us 0`); techo mayor que el piso → rango; techo igual →
+**un solo número** (`$us 14.500`, `Bs 100.920`); techo menor (dato inválido) → el piso solo, nunca un
+rango invertido; techo NULL → el respaldo −10 / +12 %, que es lo que se ve mientras
+`web_settings.show_price_ranges` esté apagado. Piso y techo se comparan ya redondeados al entero.
+Las constantes `MARGEN_INFERIOR` y `MARGEN_SUPERIOR` **se quedan**, ahora como respaldo.
+**Alternativas:** (a) retirar el respaldo cuando se prenda el interruptor — descartado: es la red de
+seguridad de un vehículo cuyo sello no coincide, y sacarla deja una tarjeta sin precio por un dato
+que el CRM puede volver a dejar en NULL. (b) Pintar un precio único con la leyenda «Desde» —
+descartado: el CRM ya decidió que 0 significa «este es el número», y agregar una palabra es
+interpretar un dato que el sitio no es dueño de interpretar. (c) Decidir la igualdad en cada
+componente — descartado: son once lugares que pintan precio y todos pasan por `shared/precio.ts`;
+es la razón por la que ese módulo existe.
+**Consecuencias:**
+
+- Con holgura 0 el número publicado es el **piso** de la base, no un precio comprometido. La
+  política de cuánto prometer es del CRM (`precio-publico.md` §4); el sitio no la corrige.
+- Un precio único es más angosto que un rango: todo ancho medido para el rango (columna de la Tabla,
+  tarjeta, hoja) sobra. No hace falta tocar ningún layout.
+- El filtro de precio no cambia: `entities/vehiculo/filtro-precio.ts` ya trataba piso = techo como un
+  punto (ahora con test: 18.000–18.000 entra con «hasta 18.000» y con «desde 18.000», y no con
+  «desde 18.100»).
+- Copy público que decía «nunca un precio fijo» (`como-funciona`, etapa 01) y «rango de precio» en
+  la descripción por defecto de la ficha se ajustó. **Quedan con la palabra «rango»**
+  `app/layout.tsx` (descripción del sitio) y `shared/etapas-proceso.ts` (texto validado con el
+  dueño, uno por uno): no son falsos en general y el segundo no se toca sin él.
+- Un precio entre 1 y 49 con el techo NULL todavía sale como «$us 0 – 100» (el respaldo no
+  cambió). No existe en el inventario; se deja anotado.

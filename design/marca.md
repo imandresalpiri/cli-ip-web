@@ -66,8 +66,11 @@ sitio ni en este manual mientras P-04 siga abierta; el reemplazo usa el texto ya
 etiquetas técnicas. Sin emojis. Sin urgencia inventada: la única urgencia real del sitio es la hora
 de cierre del lote, y esa se muestra con un reloj, no con un adjetivo.
 
-Los precios se dicen **siempre en rango**, nunca fijos. «Entre $us 21.500 y 24.500, puesto en
-Bolivia.» Cuando no hay precio cargado, «Consultar precio» — nunca «$0» ni «—».
+Los precios se dicen **en rango, o como un solo número cuando el CRM lo publica así** (holgura 0
+del origen). «$us 21.500 – 24.500, puesto en Bolivia.» o «$us 21.500, puesto en Bolivia.» Nunca un
+precio inventado en el sitio: el rango o el número salen del CRM, y el −10 / +12 % solo rige
+mientras el CRM no publique techo. Cuando no hay precio cargado, «Consultar precio» — nunca «$0»
+ni «—».
 
 ## Redes y contacto
 

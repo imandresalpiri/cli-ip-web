@@ -165,7 +165,8 @@ son dos commits.
 - La service key en una variable `NEXT_PUBLIC_*`, o importada fuera de `src/infra/supabase/portal/`.
 - Consultar una tabla del esquema `public` desde el sitio. Solo vistas y RPC del esquema `web`.
 - Publicar costo, margen, proveedor, stock exacto, VIN (completo o parcial) ni dato de una persona.
-- Mostrar un precio fijo. Siempre rango, siempre desde `shared/precio.ts`.
+- Calcular o inventar un precio en el sitio. Rango, o precio único cuando el CRM lo publica;
+  siempre desde `shared/precio.ts`, nunca `$0`, nunca oculto.
 - Un elemento del hero que nazca con `opacity: 0`, ni un canvas como elemento LCP.
 - Integrar la API de WhatsApp. El contacto es un enlace `wa.me` al número del asesor, y punto.
 - Marcado `FAQPage`: Google lo retiró en mayo de 2026. El contenido sí, el marcado no.

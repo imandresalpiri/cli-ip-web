@@ -6,6 +6,34 @@
 
 **Última actualización:** 2026-10-10
 
+**El precio se pinta como rango o como precio único, según lo que publica el CRM (2026-10-10).**
+El CRM (`../ip`, `b6c8e1c0`) configura la «Holgura del rango» por origen; en 0 publica `hasta = desde`
+y el sitio muestra un solo número: `$us 14.500`, `Bs 100.920`. Con techo mayor, el rango de siempre;
+con techo NULL, el respaldo −10 / +12 % (lo que se ve mientras `show_price_ranges` esté apagado);
+con piso NULL o ≤ 0, «Consultar precio» (Bs: `null`); con techo menor que el piso, el piso solo.
+Revierte la decisión del 2026-09-01 (`docs/DECISIONES.md`, 2026-10-10).
+
+- **Qué cambió:** solo `shared/precio.ts` (un helper privado, `formatearConTecho`, y el comentario de
+  cabecera). Los lugares que pintan precio ya le pasaban el techo y no se tocaron: `precio-lote`
+  (tarjeta, Lista, Tabla), `tarjeta-vehiculo`, `panel-accion` (USD y Bs), `filas-comparacion`
+  (`/comparar`), `franja-reloj`, `tablero-subastas`, `hoja-condicion`, `rotulos-plano` (plano del hero)
+  y las tarjetas compactas de la home y «Lotes parecidos» (`precioHastaUsd` pasa por `inventario-sin-remate`
+  y `lotes-parecidos`). No hay `lowPrice`/`highPrice` ni `AggregateOffer`: la ficha solo publica
+  `BreadcrumbList`. El chip de filtro «Puesto en Bolivia: $us X – Y» es el filtro del visitante, no el
+  precio de un lote.
+- **Copy ajustado:** `como-funciona` (etapa 01, decía «nunca un precio fijo») y la descripción por
+  defecto de la ficha. **Sin tocar, a propósito:** `shared/etapas-proceso.ts` y la descripción de
+  `app/layout.tsx` dicen «rango de precio» (el primero es texto validado con el dueño).
+- **Tests:** `precio.test.ts` (único USD y Bs, rango, techo NULL, NULL y 0, techo menor, redondeo),
+  por origen (usa, china, oficina) en `mapper.test.ts`, `tarjeta-vehiculo.test.tsx`,
+  `panel-accion.test.tsx` (desde la fila del CRM, vía `mapper.fixtures.ts`) y
+  `filas-comparacion.test.ts`, y el caso de ancho cero en `filtro-precio.test.ts`. 825 tests (antes 785).
+- **Docs:** `.claude/rules/precios.md` reescrita, `design/marca.md`, `design/direccion-de-arte.md`,
+  `design/arquitectura-informacion-catalogo.md` y la línea de «Nunca» de `CLAUDE.md`.
+- **Abierto:** con holgura 0 el número publicado es el piso de la base, no un precio comprometido;
+  eso es política del CRM. El respaldo con un precio entre 1 y 49 da «$us 0 – 100» (no existe en el
+  inventario).
+
 **La home en «Hoja de remate» está completa (2026-10-09).** De arriba abajo: hero con plano, franja
 del reloj, tablero «Subastas abiertas», hoja de condición («Cada subasta, con su hoja»), «Inventario
 de hoy · sin remate», cómo funciona, tres orígenes y equipo. «Lotes destacados» ya no existe.

@@ -210,7 +210,7 @@ cuatro tramos.
 
 ### C.1 Reglas que valen para las tres vistas
 
-- **Precio:** siempre de `shared/precio.ts`, siempre rango o «Consultar precio»; nunca `$0`, nunca
+- **Precio:** siempre de `shared/precio.ts`, rango, precio único (cuando el CRM lo publica) o «Consultar precio»; nunca `$0`, nunca
   `—`. «Puesto en Bolivia» es la cifra más oscura y más grande de cada lote en todas las vistas.
   `valorMercadoUsaUsd` solo con su etiqueta («Valor de mercado en EE. UU.»), chico, en `--tenue`.
   `precioNota` debajo del ancla cuando existe.
