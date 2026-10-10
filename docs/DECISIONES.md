@@ -2648,3 +2648,36 @@ para párrafos.
 arreglar, hay que decidir si esos 14 `<p>` quedan en 65ch. Los tres `div` que esquivaban el bug
 funcionan igual y están listados en `docs/ESTADO.md`. La prueba que lo cuida es
 `e2e/estilos-base.spec.ts`, en navegador: jsdom no mide texto.
+
+## 2026-10-09 — Colores de condición sobre noche y piso de texto sobre tinta: medidos, sin ajuste
+
+**Contexto:** «Hoja de remate» (`design/ficha-hoja-de-remate.md`) agrega `--ok-sobre-noche` (#8FD9B4)
+y `--aviso-sobre-noche` (#F2C77E) para los badges de «Subastas abiertas» y pide medirlos antes de
+usarlos; también fija que el texto sobre tinta sale de `--sobre-tinta` (.86) y no del .62 de noche.
+**Decisión:** los cuatro tokens entran a `design/tokens.css` con los valores de la ficha, sin
+ajustar ningún color: todos llegan a 4.5:1. Medido con la fórmula de WCAG sobre el color compuesto
+(canales redondeados a 8 bits, lo que pinta el navegador):
+
+| Texto                 | Fondo                        | Contraste |
+| --------------------- | ---------------------------- | --------- |
+| `--ok-sobre-noche`    | `--color-noche`              | 11.18:1   |
+| `--ok-sobre-noche`    | su color al 24 % sobre noche | 6.36:1    |
+| `--ok-sobre-noche`    | su color al 28 % sobre noche | 5.68:1    |
+| `--aviso-sobre-noche` | `--color-noche`              | 11.61:1   |
+| `--aviso-sobre-noche` | su color al 24 % sobre noche | 6.60:1    |
+| `--aviso-sobre-noche` | su color al 28 % sobre noche | 5.90:1    |
+| `--sobre-tinta` (.86) | `--color-tinta`              | 6.42:1    |
+| papel al .62          | `--color-tinta`              | 4.15:1 ✗  |
+| papel al .62          | `--color-noche`              | 7.32:1    |
+
+El .62 **no** alcanza sobre tinta (necesita al menos .66): la ficha tenía razón, y
+`contraste-tokens.test.ts` lo deja afirmado para que un cambio de tinta lo avise.
+**Hallazgo de paso:** el comentario de `--sobre-tinta` decía «6.9:1 sobre --color-tinta» y el valor
+compuesto es 6.42:1 (el 6.9 no corresponde a ninguna pareja de estos tokens). Se corrigió en
+`tokens.css`. La tabla de `design/direccion-de-arte.md` (línea 48) repite el 6.9: se corrige en el
+paso que la reemplaza por la ficha.
+**Alternativas:** subir `--sobre-tinta` a 1 — innecesario con 6.42:1 de margen.
+**Consecuencia:** la maqueta usa fondos de badge distintos de los de la ficha: verde de marca
+(`rgba(22,112,74,.28)`) para «sí» y `rgba(242,199,126,.12)` para el título. Con el texto de estos
+tokens dan 8.78:1 y 9.16:1, también válidos; cuál se construye se decide cuando se hagan las filas,
+no aquí.

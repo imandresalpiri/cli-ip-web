@@ -20,6 +20,12 @@ ni página cambia.
   una página real; **falla** contra el build anterior con `white-space: normal`, pasa ahora).
   **Medido:** 274 `<p>` auditados (estilo calculado) en 9 rutas × 375/1280 px, 0 con estilo
   distinto; 18 capturas completas idénticas pixel a pixel.
+- **Paso 3 · cuatro tokens y sus contrastes.** `--reticula`, `--reticula-fina`, `--ok-sobre-noche`
+  y `--aviso-sobre-noche` en `design/tokens.css` (nada los usa todavía). Los colores llegan a 4.5:1
+  sin ajuste (peor caso 5.68:1 y 5.90:1 sobre el fondo del badge al 28 %); `--sobre-tinta` da
+  6.42:1 y el .62 de noche da 4.15:1 sobre tinta, que no alcanza. Tabla completa en
+  `docs/DECISIONES.md`. **Encontrado:** el comentario de `--sobre-tinta` decía 6.9:1, mentira;
+  corregido en `tokens.css`. `design/direccion-de-arte.md:48` todavía lo repite (paso 5).
 - **Sin cambio visual verificable en las rutas con datos.** La base que sirve el sitio en esta
   máquina no tiene lotes publicados: `/comparar` redirige a `/vehiculos` y la ficha cae en no
   encontrado, así que esas dos capturas son del estado vacío. Para ellas queda la revisión del

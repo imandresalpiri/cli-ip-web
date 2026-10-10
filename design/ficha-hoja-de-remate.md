@@ -35,10 +35,14 @@ Nuevos derivados (agregarlos a `tokens.css` y a `contraste-tokens.test.ts`):
   retícula, cada 96 px y cada 24 px. Decorativas, nunca detrás de texto de menos de 18 px sin un
   bloque sólido.
 - `--ok-sobre-noche: #8FD9B4` y `--aviso-sobre-noche: #F2C77E` — badges de condición y título en las
-  filas de «Subastas abiertas» (fondo: el mismo color al 24–28 %). Medir los dos antes de usarlos.
+  filas de «Subastas abiertas» (fondo: el mismo color al 24–28 %). **Medidos, sin ajuste:**
+  `--ok-sobre-noche` 11.18:1 sobre noche y 6.36:1 / 5.68:1 sobre su fondo al 24 % / 28 %;
+  `--aviso-sobre-noche` 11.61:1 sobre noche y 6.60:1 / 5.90:1. Los vuelve a medir
+  `src/shared/contraste-tokens.test.ts`.
 
 **Texto sobre tinta:** cuerpo y metadatos a `--sobre-tinta` (.86) como mínimo. El .62 que se permite
-sobre noche **no** alcanza 4.5:1 sobre tinta.
+sobre noche **no** alcanza 4.5:1 sobre tinta. **Medido:** `--sobre-tinta` (.86) da 6.42:1 sobre
+`--color-tinta`; el .62 da 4.15:1 sobre tinta (7.32:1 sobre noche) y necesita al menos .66.
 
 **Tipografía.** Las mismas dos familias, pero Archivo pasa a cargarse con el eje de ancho
 (`wdth 62..125`, `wght 400..900`).

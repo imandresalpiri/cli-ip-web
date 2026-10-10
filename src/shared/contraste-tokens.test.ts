@@ -23,6 +23,23 @@ function extraerHex(token: string): Rgb {
   ]
 }
 
+function extraerRgba(token: string): { rgb: Rgb; alfa: number } {
+  const patron = new RegExp(
+    `--${token}:\\s*rgba\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*([0-9.]+)\\s*\\)`,
+  )
+  const match = TOKENS_CSS.match(patron)
+  if (!match) throw new Error(`No se encontró --${token} como rgba(r, g, b, a)`)
+  const [, r, g, b, alfa] = match
+  return { rgb: [Number(r), Number(g), Number(b)], alfa: Number(alfa) }
+}
+
+/** Lo que pinta el navegador al poner `frente` con `alfa` encima de `fondo`:
+ * un color opaco, con cada canal redondeado a 8 bits. */
+function componer(frente: Rgb, fondo: Rgb, alfa: number): Rgb {
+  const canal = (i: 0 | 1 | 2) => Math.round(frente[i] * alfa + fondo[i] * (1 - alfa))
+  return [canal(0), canal(1), canal(2)]
+}
+
 function luminanciaRelativa([r, g, b]: Rgb): number {
   const linealizar = (canal: number) => {
     const n = canal / 255
@@ -71,5 +88,59 @@ describe('contraste real de los tokens derivados', () => {
     const rojoClaro = extraerHex('color-rojo-claro')
     const nocheMedia = extraerHex('color-noche-media')
     expect(contraste(rojoClaro, nocheMedia)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('--sobre-tinta (papel al .86) cumple 4.5:1 compuesto sobre --color-tinta', () => {
+    const tinta = extraerHex('color-tinta')
+    const { rgb, alfa } = extraerRgba('sobre-tinta')
+    expect(alfa).toBe(0.86)
+    expect(contraste(componer(rgb, tinta, alfa), tinta)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('el .62 que se permite sobre noche NO alcanza 4.5:1 sobre tinta (por eso el piso es .86)', () => {
+    // No es un token: es el gris de los enlaces de la cabecera. Esta prueba
+    // deja por escrito la regla de la ficha («Texto sobre tinta»): si algún
+    // día el tinta cambia y el .62 llega a pasar, la regla se puede relajar
+    // con conocimiento de causa y esta prueba avisa.
+    const papel = extraerHex('color-papel')
+    const tinta = extraerHex('color-tinta')
+    const noche = extraerHex('color-noche')
+    expect(contraste(componer(papel, noche, 0.62), noche)).toBeGreaterThanOrEqual(4.5)
+    expect(contraste(componer(papel, tinta, 0.62), tinta)).toBeLessThan(4.5)
+  })
+})
+
+// Los dos colores de condición de «Hoja de remate» (design/ficha-hoja-de-remate.md).
+// El fondo del badge es el mismo color al 24–28 % encima de noche; el peor caso
+// es el 28 %, el más claro, pero se miden los dos extremos del rango.
+describe('colores de condición sobre noche', () => {
+  const noche = extraerHex('color-noche')
+  const ALFAS_BADGE = [0.24, 0.28] as const
+
+  for (const token of ['ok-sobre-noche', 'aviso-sobre-noche'] as const) {
+    it(`--${token} cumple 4.5:1 como texto sobre --color-noche`, () => {
+      expect(contraste(extraerHex(token), noche)).toBeGreaterThanOrEqual(4.5)
+    })
+
+    for (const alfa of ALFAS_BADGE) {
+      it(`--${token} cumple 4.5:1 sobre su propio color al ${(alfa * 100).toString()} % encima de noche`, () => {
+        const color = extraerHex(token)
+        const fondoBadge = componer(color, noche, alfa)
+        expect(contraste(color, fondoBadge)).toBeGreaterThanOrEqual(4.5)
+      })
+    }
+  }
+})
+
+describe('retícula de «Hoja de remate»', () => {
+  it('las dos líneas son papel translúcido, y la fina es más tenue que la gruesa', () => {
+    const papel = extraerHex('color-papel')
+    const gruesa = extraerRgba('reticula')
+    const fina = extraerRgba('reticula-fina')
+    expect(gruesa.rgb).toEqual(papel)
+    expect(fina.rgb).toEqual(papel)
+    expect(gruesa.alfa).toBe(0.075)
+    expect(fina.alfa).toBe(0.035)
+    expect(fina.alfa).toBeLessThan(gruesa.alfa)
   })
 })

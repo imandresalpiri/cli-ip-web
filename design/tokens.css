@@ -110,12 +110,28 @@
   --linea: #dbe4ec; /* 1.32:1, decorativo — borde de tarjeta, separador de sección */
   --linea-2: #edf2f7; /* 1.11:1, decorativo — separador interno: fila de tabla, fila de dl */
   --velo: #c3d2df; /* 1.50:1, decorativo — borde punteado de lámina vacía, anillo de avatar */
-  --sobre-tinta: rgba(
-    251,
-    252,
-    253,
-    0.86
-  ); /* 6.9:1 sobre --color-tinta — texto corrido sobre banda de tinta */
+
+  /* Texto corrido y metadatos sobre fondo --color-tinta. Es papel al 86 %: sobre
+   * tinta compone a 6.42:1 (recalculado por `contraste-tokens.test.ts`; el
+   * comentario anterior decía 6.9, que no coincidía con lo que se pinta).
+   * El .62 que se permite sobre --color-noche NO sirve acá: da 4.15:1 sobre
+   * tinta y exige al menos .66 para llegar a 4.5:1. */
+  --sobre-tinta: rgba(251, 252, 253, 0.86);
+
+  /* Retícula de «Hoja de remate» (design/ficha-hoja-de-remate.md): líneas cada
+   * 96 px y cada 24 px, solo sobre fondo --color-tinta y nunca detrás de texto
+   * de menos de 18 px sin un bloque sólido. Decorativas: no entran en el
+   * test de contraste. */
+  --reticula: rgba(251, 252, 253, 0.075);
+  --reticula-fina: rgba(251, 252, 253, 0.035);
+
+  /* Texto de los badges de condición y título en «Subastas abiertas», sobre
+   * --color-noche o sobre su propio color al 24–28 % encima de noche (el
+   * fondo del badge). Medidos: 11.18:1 y 11.61:1 sobre noche; 5.68:1 y 5.90:1
+   * en el peor caso (28 %). Llegan a 4.5:1 sin ajuste. Los vuelve a medir
+   * `contraste-tokens.test.ts`. */
+  --ok-sobre-noche: #8fd9b4;
+  --aviso-sobre-noche: #f2c77e;
 
   /* Escala tipográfica fluida. El cuerpo NO se toca: 17px es el piso de lectura. */
   --paso--2: clamp(0.66rem, 0.63rem + 0.14vw, 0.75rem);
