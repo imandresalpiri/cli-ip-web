@@ -146,6 +146,9 @@ function Puntos({
  *   arriba y su alto cede con el de la ventana, para que la franja del reloj
  *   entre en la primera pantalla (`docs/DECISIONES.md`, 2026-10-09).
  *
+ * Bajo 600 px el pie («Así se publica cada lote · Foto: …») no se dibuja: es
+ * lo que deja al reloj entero en la primera pantalla del teléfono.
+ *
  * Un dato que falta no se dibuja (`rotulosPlano` ya no lo devuelve). La foto
  * es el elemento LCP de la home: `eager`, `fetchpriority="high"`, nunca
  * `lazy`, y nace visible; las guías son lo único que se anima.
@@ -184,7 +187,9 @@ export function Plano({ vehiculo, fotoPerfil }: Props) {
         ) : null}
       </div>
       <ListaRotulos rotulos={rotulos} clases={clases.lista} />
-      <figcaption className={`remate-dato flex text-(--sobre-tinta) ${clases.pie}`}>
+      <figcaption
+        className={`remate-dato flex text-(--sobre-tinta) max-[599px]:hidden ${clases.pie}`}
+      >
         <span className="remate-bloque">
           {modo === 'puntos' && esSubasta
             ? 'Así se marca cada lote de subasta'

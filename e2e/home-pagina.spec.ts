@@ -9,8 +9,12 @@ import { ANCHOS } from './ayudas-lotes'
 const FRANJA = '[data-franja]'
 
 /** Los tamaños del objetivo: en un portátil la franja entra entera; en el
- * teléfono puede pasar hasta un cuarto de ventana. */
+ * teléfono puede pasar hasta un cuarto de ventana, pero el reloj se ve entero
+ * en todos (`docs/DECISIONES.md`, 2026-10-10). */
 const PRIMERA_PANTALLA = [
+  { ancho: 360, alto: 740, tope: 1.25 },
+  { ancho: 412, alto: 915, tope: 1.25 },
+  { ancho: 768, alto: 1024, tope: 1 },
   { ancho: 1280, alto: 720, tope: 1 },
   { ancho: 1280, alto: 800, tope: 1 },
   { ancho: 1366, alto: 768, tope: 1 },
@@ -45,11 +49,12 @@ test.describe('home: la franja del reloj en la primera pantalla', () => {
       const fin = await franja.evaluate((el) => el.getBoundingClientRect().bottom)
       expect(fin).toBeLessThanOrEqual(alto * tope + 1)
 
-      // Con subastas abiertas, el reloj entero queda donde termina la franja.
+      // Con subastas abiertas, el reloj se ve entero sin desplazar: en todos
+      // los tamaños, no solo en los de escritorio.
       const reloj = franja.getByRole('timer')
       if ((await reloj.count()) > 0) {
         const caja = await reloj.boundingBox()
-        expect(caja!.y + caja!.height).toBeLessThanOrEqual(alto * tope + 1)
+        expect(caja!.y + caja!.height).toBeLessThanOrEqual(alto)
         expect(caja!.x).toBeGreaterThanOrEqual(0)
         expect(caja!.x + caja!.width).toBeLessThanOrEqual(ancho)
       }

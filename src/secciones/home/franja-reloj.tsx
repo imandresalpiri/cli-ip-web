@@ -15,7 +15,7 @@ type Props = {
 }
 
 const FILA =
-  'px-margen mx-auto flex max-w-(--ancho-max) flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-4.5 py-[clamp(16px,2vw,24px)]'
+  'px-margen mx-auto flex max-w-(--ancho-max) flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-4.5 py-[clamp(16px,2vw,24px)] max-[599px]:gap-y-3 max-[599px]:py-3'
 
 function unir(partes: (string | null | undefined)[]): string {
   return partes.filter((parte) => parte != null && parte.trim() !== '').join(' · ')

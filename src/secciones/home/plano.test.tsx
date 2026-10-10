@@ -46,6 +46,15 @@ describe('Plano, modo de respaldo (sin foto de perfil)', () => {
   })
 })
 
+describe('Plano, pie de foto', () => {
+  it('bajo 600 px el pie no se dibuja (el reloj entra entero en el teléfono) y sigue en el HTML', () => {
+    render(<Plano vehiculo={vehiculoOficina({ imagen: PRINCIPAL, km: 45000 })} fotoPerfil={null} />)
+    const pie = screen.getByText('Así se publica cada lote').closest('figcaption')
+    expect(pie).toHaveClass('max-[599px]:hidden')
+    expect(pie).toHaveTextContent(/^Así se publica cada loteFoto: /u)
+  })
+})
+
 describe('Plano, modo con puntos (con foto de perfil)', () => {
   it('usa la foto de perfil y dibuja un punto, una guía y un rótulo por dato', () => {
     const { container } = render(

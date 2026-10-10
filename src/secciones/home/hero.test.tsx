@@ -57,4 +57,15 @@ describe('Hero', () => {
     expect(screen.getByText(/Cada lote se publica/u)).toHaveClass('remate-bloque')
     expect(container.querySelector('section')).toHaveClass('remate-reticula')
   })
+
+  it('bajo 600 px la bajada queda en su primera frase y la segunda sigue en el HTML', () => {
+    renderHero({ abiertas: 3, cierranHoy: 1 })
+    const bajada = screen.getByText(/Cada lote se publica/u)
+    expect(bajada.textContent).toMatch(
+      /^Cada lote se publica con lo que importa marcado sobre el vehículo\./u,
+    )
+    const segunda = screen.getByText(/Lo que en otro lado se averigua/u)
+    expect(bajada).toContainElement(segunda)
+    expect(segunda).toHaveClass('max-[599px]:hidden')
+  })
 })

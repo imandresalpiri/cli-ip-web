@@ -3121,3 +3121,45 @@ de Arial a Roboto (4 % más angosto de lo que debe). `font-display: optional` �
 titular condensado no aparecería en la primera visita con red lenta.
 **Consecuencias:** `size-adjust` de 80 y 108 por Roboto salen de la medición de anchos, no de una
 prueba de cortes de renglón: la hoja y el precio ancla no se renderizan en la base local vacía.
+
+## 2026-10-10 — El reloj entra entero en la primera pantalla del teléfono (decisión del dueño)
+
+**Contexto:** el borde inferior del reloj quedaba en 863 px a 375 × 812 y en 873 a 390 × 844, 51 y 29
+px bajo el pliegue (`docs/DECISIONES.md`, «La franja del reloj entra en la primera pantalla»). El
+dueño decidió que el reloj se vea entero sin desplazar, sin tocar copy, colores ni jerarquía.
+**Decisión:** bajo 600 px, y en este orden, midiendo cada recorte (borde inferior del reloj menos el
+alto de la ventana; positivo es lo que falta):
+
+| Recorte (acumulado)                                                               | 360 × 740 | 375 × 812 | 390 × 844 |
+| --------------------------------------------------------------------------------- | --------- | --------- | --------- |
+| Sin cambios                                                                       | +113,5    | +51,5     | +29,5     |
+| (a) quitar el pie del plano                                                       | +76,2     | +9,5      | −17,3     |
+| (a) + (b) aire: hero 10 px, entre columnas 12, titular 8, bajada 12, botones 16/8 | +30,2     | −36,5     | −63,3     |
+| (a) + (b) + (c) bajada en su primera frase                                        | **−27,6** | −36,5     | −115,5    |
+
+Se aplicó (a)+(b)+(c): el pie del plano (`figcaption`, «Así se publica cada lote · Foto: …») no se
+dibuja, el aire vertical del hero baja de 16 a 10 px y el de la franja de 16 a 12 (y 18 a 12 entre
+sus bloques), y la bajada se queda en «Cada lote se publica con lo que importa marcado sobre el
+vehículo.». La segunda frase sigue en el HTML, con `display: none` bajo 600 px. De 600 px para arriba
+nada cambia.
+**Medido** (Chromium, build de producción; borde inferior del reloj / alto de ventana):
+360 × 740 712 / 740 (antes 854); 375 × 812 718 / 812 (antes 864); 390 × 844 729 / 844 (antes 874);
+412 × 915 800 / 915 (antes 860); 768 × 1024 899 / 1024 (igual); 1280 × 720 695 / 720, 1280 × 800
+775 / 800, 1366 × 768 743 / 768, 1440 × 900 875 / 900, 1920 × 1080 1055 / 1080 (iguales: la franja
+sigue entrando con 25 px de holgura). CLS bajo la red y la CPU de siempre (mediana de 5): 0,0008 a
+375 × 812 y 0,0010 a 1280 × 800 y a 360 × 740; con los mismos datos y antes del cambio daba 0,0009,
+0,0010 y 0,0010. JS de la home 56 KB, sin cambio.
+**Alternativas:** (a)+(c) sin (b) — a 360 × 740 faltaban 18,4 px. (a)+(b) sin (c) — faltaban 30,2.
+Un (b) más fuerte en lugar de (c) — no hay más aire que quitar sin juntar los botones.
+**Consecuencias:**
+
+- **«Puesto en Bolivia» y el enlace a la ficha quedan bajo el pliegue a 360 × 740** (la franja
+  termina en 828 px; a 375 × 812 en 833, también pasa). El objetivo era el reloj, y se cumple.
+- El plano ya no dice, en el teléfono, que «así se publica cada lote» ni de qué lote es la foto; el
+  `alt` de la foto y los rótulos numerados siguen. Desde 600 px el pie se dibuja.
+- **Cómo se midió:** la base local estaba vacía (`public.vehicles` con 0 filas, no se tocó `../ip`),
+  así que se midió contra un PostgREST de mentira fuera del repositorio con 4 subastas, 14 lotes en
+  oficina y 8 de China (26 lotes). Reproduce a la décima los números que ya se habían medido con la
+  base de demostración (854, 864 y 874 px antes del cambio), pero no es esa base.
+- El CLS de la home con esos datos ya era 0,0009 a 375 × 812 antes del cambio, no 0,0007: el
+  desplazamiento es el cambio de fuente del titular (6 px), el mismo antes y después.

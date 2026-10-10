@@ -94,7 +94,7 @@ export function RelojFranja({ cierres, ahoraMs, sinCierres }: Props) {
   const total = estado.digitos.length
 
   return (
-    <div className="px-margen mx-auto flex max-w-(--ancho-max) flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-4.5 py-[clamp(16px,2vw,24px)]">
+    <div className="px-margen mx-auto flex max-w-(--ancho-max) flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-4.5 py-[clamp(16px,2vw,24px)] max-[599px]:gap-y-3 max-[599px]:py-3">
       {cierre.lote}
       <div
         role="timer"
