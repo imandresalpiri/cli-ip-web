@@ -56,7 +56,7 @@ export function Hero({ conteo, totalLotes, botonContacto, figura }: Props) {
             El daño, el título y el precio,{' '}
             <span className="text-rojo-claro">antes de que pujes.</span>
           </h1>
-          <p className="remate-bloque mt-6 text-[1.0625rem] leading-[1.6] text-(--sobre-tinta)">
+          <p className="remate-bloque mt-6 text-[1.0625rem] text-(--sobre-tinta)">
             Cada lote se publica con lo que importa marcado sobre el vehículo. Lo que en otro lado
             se averigua después de pagar, acá está en la ficha.
           </p>

@@ -392,6 +392,64 @@ p {
       24px 24px;
     background-position: -1px -1px;
   }
+  /* Documento de «Hoja de remate» (plano y hoja): casi recto, con dos marcas
+   * de esquina de 18 px y 2 px de trazo en papel, arriba a la izquierda y
+   * abajo a la derecha, 7 px por fuera del borde. */
+  .remate-esquinas {
+    position: relative;
+  }
+  .remate-esquinas::before,
+  .remate-esquinas::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
+    border: 0 solid var(--color-papel);
+    pointer-events: none;
+  }
+  .remate-esquinas::before {
+    left: -7px;
+    top: -7px;
+    border-width: 2px 0 0 2px;
+  }
+  .remate-esquinas::after {
+    right: -7px;
+    bottom: -7px;
+    border-width: 0 2px 2px 0;
+  }
+  /* Duotono del plano: la foto en grises con contraste, aclarando sobre el
+   * fondo --color-tinta-oscura de su contenedor. Es CSS: la imagen no se
+   * procesa. */
+  .remate-duotono {
+    filter: grayscale(1) contrast(1.4);
+    mix-blend-mode: screen;
+  }
+  /* Guías del plano: se dibujan una vez al cargar (120 → 0, 900 ms,
+   * escalonadas 250 ms). Su estado base es dibujado: la animación solo existe
+   * sin `prefers-reduced-motion`, así que con movimiento reducido aparecen
+   * dibujadas desde el primer cuadro (ni siquiera esperan su retardo). */
+  .remate-guia {
+    stroke: var(--color-papel);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 120;
+    stroke-dashoffset: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .remate-guia {
+      animation: guia 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .remate-guia:nth-of-type(2) {
+      animation-delay: 250ms;
+    }
+    .remate-guia:nth-of-type(3) {
+      animation-delay: 500ms;
+    }
+    .remate-guia:nth-of-type(4) {
+      animation-delay: 750ms;
+    }
+  }
   /* Bloque sólido de tinta debajo del texto de menos de 18 px que cae sobre la
    * retícula (la regla de `--reticula`). Se extiende 8 px a los lados con
    * margen negativo, así el texto sigue alineado al margen. */
@@ -544,6 +602,12 @@ p {
   }
   50% {
     opacity: 0.22;
+  }
+}
+
+@keyframes guia {
+  from {
+    stroke-dashoffset: 120;
   }
 }
 

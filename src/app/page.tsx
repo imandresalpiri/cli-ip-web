@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
+import { fotoPerfil } from '@/entities/vehiculo/foto-perfil'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { ComoFunciona } from '@/secciones/home/como-funciona'
@@ -43,7 +44,11 @@ export default async function Home() {
           conteo={portada.conteo}
           totalLotes={conteo.total}
           botonContacto={<BotonContactar accion={accionContacto} />}
-          figura={vehiculoHero ? <Plano vehiculo={vehiculoHero} /> : null}
+          figura={
+            vehiculoHero ? (
+              <Plano vehiculo={vehiculoHero} fotoPerfil={fotoPerfil(vehiculoHero)} />
+            ) : null
+          }
         />
       </div>
       <Suspense fallback={null}>
