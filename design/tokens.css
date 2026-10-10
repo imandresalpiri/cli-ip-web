@@ -241,10 +241,17 @@ p {
  * era ~2.4 % más ancha que la de dos ejes que se carga ahora.
  * Ascenso, descenso e interlineado son los de Archivo (los mismos que
  * calculaba next/font al cargarla de Google).
+ *
+ * `local()` nombra también Liberation Sans, que tiene la métrica de Arial:
+ * en Linux no hay Arial, `local(Arial)` fallaba y ninguna de estas caras se
+ * aplicaba, así que el titular del hero se armaba en `sans-serif` sin ajuste
+ * (5 renglones a 1280 px) y saltaba a 4 al llegar Archivo: CLS 0.11. Con
+ * Liberation el respaldo corta igual que Archivo en 81 anchos de 320 a
+ * 1920 px. En Android (Roboto) sigue sin resolver: `docs/ESTADO.md`.
  */
 @font-face {
   font-family: 'Archivo Fallback';
-  src: local(Arial);
+  src: local(Arial), local('Liberation Sans');
   font-weight: 400 500;
   ascent-override: 88.96%;
   descent-override: 21.28%;
@@ -253,7 +260,9 @@ p {
 }
 @font-face {
   font-family: 'Archivo Fallback';
-  src: local('Arial Bold'), local('Arial-BoldMT'), local(Arial);
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local(Arial),
+    local('Liberation Sans');
   font-weight: 600 900;
   ascent-override: 88.96%;
   descent-override: 21.28%;
@@ -262,7 +271,9 @@ p {
 }
 @font-face {
   font-family: 'Archivo Fallback 62';
-  src: local('Arial Bold'), local('Arial-BoldMT'), local(Arial);
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local(Arial),
+    local('Liberation Sans');
   font-weight: 700 900;
   ascent-override: 88.96%;
   descent-override: 21.28%;
@@ -271,7 +282,9 @@ p {
 }
 @font-face {
   font-family: 'Archivo Fallback 80';
-  src: local('Arial Bold'), local('Arial-BoldMT'), local(Arial);
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local(Arial),
+    local('Liberation Sans');
   font-weight: 700 900;
   ascent-override: 88.96%;
   descent-override: 21.28%;
@@ -280,7 +293,9 @@ p {
 }
 @font-face {
   font-family: 'Archivo Fallback 108';
-  src: local('Arial Bold'), local('Arial-BoldMT'), local(Arial);
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local(Arial),
+    local('Liberation Sans');
   font-weight: 700 900;
   ascent-override: 88.96%;
   descent-override: 21.28%;
