@@ -9,7 +9,7 @@ const LIMITE = 6
 /**
  * El badge de cierre de cada tarjeta ("9h 12m") depende de "ahora", así que
  * esta lista no se puede resolver en el shell prerenderizado — mismo patrón
- * que `cierran-hoy.tsx` y `barra-venta.tsx`.
+ * que `barra-venta.tsx`.
  */
 export async function LotesDestacadosConectada({
   vehiculoHeroId,

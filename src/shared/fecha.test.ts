@@ -5,6 +5,7 @@ import {
   formatearDesde,
   formatearFechaLegal,
   formatearTiempoRestante,
+  horaCierreEnLaPaz,
   seleccionarCierreVigente,
 } from './fecha'
 
@@ -130,5 +131,47 @@ describe('seleccionarCierreVigente', () => {
 
   it('da null con la lista vacía', () => {
     expect(seleccionarCierreVigente([], ahoraMs)).toBeNull()
+  })
+})
+
+describe('horaCierreEnLaPaz', () => {
+  // 18:00 del viernes 9 de octubre en La Paz.
+  const ahoraMs = Date.parse('2026-10-09T22:00:00.000Z')
+  const en = (iso: string) => horaCierreEnLaPaz(Date.parse(iso), ahoraMs)
+
+  it('un cierre de hoy dice «Hoy» y la hora de La Paz, no la de UTC', () => {
+    expect(en('2026-10-09T23:30:00.000Z')).toEqual({ hora: '19:30', dia: 'Hoy', cierraHoy: true })
+  })
+
+  it('las 23:00 de La Paz siguen siendo hoy aunque en UTC ya sea mañana', () => {
+    expect(en('2026-10-10T03:00:00.000Z')).toEqual({ hora: '23:00', dia: 'Hoy', cierraHoy: true })
+  })
+
+  it('la medianoche de La Paz ya es «Mañana»', () => {
+    expect(en('2026-10-10T04:00:00.000Z')).toEqual({
+      hora: '00:00',
+      dia: 'Mañana',
+      cierraHoy: false,
+    })
+  })
+
+  it('más allá de mañana dice el día corto y la fecha', () => {
+    expect(en('2026-10-11T04:09:00.000Z')).toEqual({
+      hora: '00:09',
+      dia: 'dom 11 oct',
+      cierraHoy: false,
+    })
+    expect(en('2026-11-03T13:05:00.000Z').dia).toBe('mar 3 nov')
+  })
+
+  it('coincide con la zona America/La_Paz del sistema', () => {
+    const iso = '2026-10-12T17:45:00.000Z'
+    const referencia = new Intl.DateTimeFormat('es-BO', {
+      timeZone: 'America/La_Paz',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(new Date(iso))
+    expect(en(iso).hora).toBe(referencia)
   })
 })

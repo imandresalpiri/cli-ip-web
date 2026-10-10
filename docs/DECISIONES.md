@@ -2864,3 +2864,34 @@ y todas las rutas.
 **Consecuencia:** si cambia el alto de la cabecera hay que actualizar el token (un `e2e` lo vigila).
 Es un mínimo, no un tope: con el titular de la ficha el contenido pasa de una pantalla a 375, 768 y
 1280 × 800 (la maqueta también); entra justo a 1920 × 1080.
+
+## 2026-10-09 — Tablero «Subastas abiertas»: hora de cierre fija, sin número de lote, y reemplaza a «Cierran hoy»
+
+**Contexto:** la maqueta dibuja cada fila con una cuenta regresiva viva y «Lote 56013837 · Houston,
+TX». La dirección de arte dice que el reloj es uno solo por página, el pedido que el reloj es el
+único componente cliente nuevo, y el número de lote no se publica desde el 2026-09-14.
+**Decisión:**
+
+- **La fila dice la hora de cierre en La Paz, no una cuenta regresiva:** «Hoy 23:11» (rojiza, con
+  punto), «Mañana 01:01» o «mar 13 oct 00:09» (`horaCierreEnLaPaz`, UTC−4 fijo como
+  `finDeHoyEnLaPaz`). Es Server Component: cero JS.
+- **Sin número de lote:** bajo el nombre van el año y la sede de la subasta.
+- **Sale del mismo cálculo cacheado que el hero** (`portadaHome`), no de `connection()`: el «N
+  lotes» del tablero y el «N subastas abiertas» del hero no pueden contradecirse, y la sección
+  queda en el shell (sin hueco de Suspense que empuje lo de abajo). Costo: una subasta que cierra
+  sigue en la tabla hasta que la página se regenera (un minuto con tráfico).
+- **Las marcas de condición y de título llevan su propio color al 24 % de fondo**, las tres iguales
+  (la maqueta usaba 28 %, 24 % y 12 %, y `--color-rojo` de fondo para el NO). Peor caso medido
+  (primera fila con hover): ✓ 5,31:1, título 5,47:1, ✕ 4,73:1. «Sin dato» va en `--sobre-tinta` con
+  borde.
+- **La tira «Cierran hoy» se elimina** (`secciones/home/cierran-hoy.tsx` y su composición): el
+  tablero muestra esos mismos lotes, con más datos.
+- **Bajo 900 px cada fila es una tarjeta** (rejilla CSS sobre la misma `<table>`, con `role`
+  explícitos para que la semántica sobreviva al cambio de `display`); el `thead` queda para lectores
+  de pantalla y daño, título y condición llevan su rótulo en la celda.
+- **«Ver todas las subastas» va a `/vehiculos?origen=usa`:** `orden=cierre` es el orden por defecto
+  del catálogo y no se escribe en la URL.
+  **Alternativas:** cuenta regresiva por fila — otro componente cliente, o filas que mienten con la
+  página cacheada.
+  **Consecuencia:** el filete rojo de la primera fila es un degradado de fondo de 3 px, no
+  `box-shadow` (las sombras son tres) ni un borde que corra el contenido.

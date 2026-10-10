@@ -63,6 +63,57 @@ const UN_DIA_EN_MS = 86_400_000
 const UNA_HORA_EN_MS = 3_600_000
 const UN_MINUTO_EN_MS = 60_000
 
+const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'] as const
+const MESES_CORTOS = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+] as const
+
+export type HoraCierre = {
+  /** «14:30», reloj de 24 horas de La Paz. */
+  hora: string
+  /** «Hoy», «Mañana» o «sáb 11 oct». */
+  dia: string
+  cierraHoy: boolean
+}
+
+/**
+ * La hora de cierre de una subasta como la lee alguien en Bolivia: el día
+ * («Hoy», «Mañana» o la fecha corta) y la hora de La Paz. Pura y con el mismo
+ * UTC−4 fijo que `finDeHoyEnLaPaz`: «hoy» es el día de La Paz, no el de UTC
+ * ni el de la máquina que renderiza.
+ */
+export function horaCierreEnLaPaz(finMs: number, ahoraMs: number): HoraCierre {
+  const local = new Date(finMs - OFFSET_LA_PAZ_MS)
+  const dias =
+    Math.floor((finMs - OFFSET_LA_PAZ_MS) / UN_DIA_EN_MS) -
+    Math.floor((ahoraMs - OFFSET_LA_PAZ_MS) / UN_DIA_EN_MS)
+  const dos = (n: number) => n.toString().padStart(2, '0')
+
+  let dia: string
+  if (dias === 0) dia = 'Hoy'
+  else if (dias === 1) dia = 'Mañana'
+  else {
+    dia = `${DIAS_CORTOS[local.getUTCDay()] ?? ''} ${local.getUTCDate().toString()} ${MESES_CORTOS[local.getUTCMonth()] ?? ''}`
+  }
+
+  return {
+    hora: `${dos(local.getUTCHours())}:${dos(local.getUTCMinutes())}`,
+    dia,
+    cierraHoy: dias === 0,
+  }
+}
+
 /**
  * El desglose d/h/m de un tiempo restante, sin sufijo — cada pantalla que lo
  * usa (cuenta regresiva de la ficha, barra de venta) le agrega el suyo.

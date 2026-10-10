@@ -1,15 +1,16 @@
 import { Suspense } from 'react'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { fotoPerfil } from '@/entities/vehiculo/foto-perfil'
+import { tableroSubastas } from '@/entities/vehiculo/tablero-subastas'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { ComoFunciona } from '@/secciones/home/como-funciona'
 import { FranjaReloj } from '@/secciones/home/franja-reloj'
 import { Hero } from '@/secciones/home/hero'
 import { Plano } from '@/secciones/home/plano'
+import { TableroSubastas } from '@/secciones/home/tablero-subastas'
 import { TresOrigenes } from '@/secciones/home/tres-origenes'
 import { registrarEvento, solicitarAsesor } from './_composicion/acciones'
-import { CierranHoyConectada } from './_composicion/cierran-hoy'
 import { EquipoConectado } from './_composicion/equipo'
 import { LotesDestacadosConectada } from './_composicion/lotes-destacados'
 import { portadaHome } from './_composicion/portada'
@@ -53,9 +54,7 @@ export default async function Home() {
           ahoraMs={portada.ahoraMs}
         />
       </div>
-      <Suspense fallback={null}>
-        <CierranHoyConectada />
-      </Suspense>
+      <TableroSubastas tablero={tableroSubastas(portada.abiertas, portada.ahoraMs)} />
       <Suspense fallback={null}>
         <LotesDestacadosConectada vehiculoHeroId={vehiculoHero?.id} />
       </Suspense>

@@ -224,3 +224,65 @@ describe('franja del reloj sobre noche media', () => {
     expect(contraste(extraerHex('color-rojo-claro'), nocheMedia)).toBeGreaterThanOrEqual(3)
   })
 })
+
+// El tablero «Subastas abiertas» (`secciones/home/tablero-subastas.tsx`), sobre
+// --color-noche. Cada texto se mide contra los cuatro fondos que puede tener
+// debajo: la fila normal, la primera (rojizo al 6 %), y las dos con hover
+// (papel al 3 % encima). El fondo de cada marca es su propio color al
+// porcentaje que declara `globals.css`.
+describe('tablero «Subastas abiertas» sobre noche', () => {
+  const GLOBALS_CSS = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf-8')
+  const noche = extraerHex('color-noche')
+  const papel = extraerHex('color-papel')
+  const rojoClaro = extraerHex('color-rojo-claro')
+
+  const primera = componer(rojoClaro, noche, 0.06)
+  const FONDOS: [string, Rgb][] = [
+    ['fila', noche],
+    ['fila con hover', componer(papel, noche, 0.03)],
+    ['primera fila', primera],
+    ['primera fila con hover', componer(papel, primera, 0.03)],
+  ]
+
+  function alfaDeMarca(estado: string, token: string): number {
+    const patron = new RegExp(
+      `\\.tablero-marca\\[data-estado='${estado}'\\] \\{[^}]*color-mix\\(in srgb, var\\(--${token}\\) (\\d+)%`,
+      'u',
+    )
+    const match = GLOBALS_CSS.match(patron)
+    if (!match?.[1]) throw new Error(`No se encontró el fondo de la marca «${estado}»`)
+    return Number(match[1]) / 100
+  }
+
+  it('los fondos de fila son los que pinta el CSS: rojizo al 6 % y hover al 3 %', () => {
+    expect(GLOBALS_CSS).toContain('rgb(255 154 159 / 0.06)')
+    expect(GLOBALS_CSS).toContain('rgb(251 252 253 / 0.03)')
+    expect(rojoClaro).toEqual([255, 154, 159])
+  })
+
+  for (const [nombre, fondo] of FONDOS) {
+    it(`${nombre}: papel, --sobre-tinta, papel al .62 y la hora rojiza cumplen 4.5:1`, () => {
+      const sobreTinta = extraerRgba('sobre-tinta')
+      expect(contraste(papel, fondo)).toBeGreaterThanOrEqual(4.5)
+      expect(
+        contraste(componer(sobreTinta.rgb, fondo, sobreTinta.alfa), fondo),
+      ).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(componer(papel, fondo, 0.62), fondo)).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(rojoClaro, fondo)).toBeGreaterThanOrEqual(4.5)
+    })
+
+    for (const [estado, token, rotulo] of [
+      ['si', 'ok-sobre-noche', 'SÍ (✓)'],
+      ['no', 'color-rojo-claro', 'NO (✕)'],
+      ['titulo', 'aviso-sobre-noche', 'código de título'],
+    ] as const) {
+      it(`${nombre}: la marca ${rotulo} cumple 4.5:1 sobre su propio fondo`, () => {
+        const color = extraerHex(token)
+        const alfa = alfaDeMarca(estado, token)
+        expect(alfa).toBeGreaterThanOrEqual(0.24)
+        expect(alfa).toBeLessThanOrEqual(0.28)
+        expect(contraste(color, componer(color, fondo, alfa))).toBeGreaterThanOrEqual(4.5)
+      })
+    }
+  }
+})
