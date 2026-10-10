@@ -2895,3 +2895,17 @@ TX». La dirección de arte dice que el reloj es uno solo por página, el pedido
   página cacheada.
   **Consecuencia:** el filete rojo de la primera fila es un degradado de fondo de 3 px, no
   `box-shadow` (las sombras son tres) ni un borde que corra el contenido.
+
+## 2026-10-09 — Los respaldos de Archivo nombran también Liberation Sans
+
+**Contexto:** las cinco caras `Archivo Fallback*` de `design/tokens.css` solo decían `local(Arial)`.
+Donde no hay Arial (Linux, Android) `local()` falla, la cara no existe y el texto se arma en
+`sans-serif` sin `size-adjust`. No se notaba hasta que el hero usó el titular condensado: a 1280 px
+ocupaba 5 renglones con el respaldo y 4 con Archivo, y el salto daba CLS 0,11.
+**Decisión:** sumar `local('Liberation Sans')` y `local('Liberation Sans Bold')`, que tienen la
+métrica de Arial, así valen los mismos `size-adjust`. Medido: con el 70 % que ya estaba, el titular
+corta igual que con Archivo en 81 anchos de 320 a 1920 px; CLS de la home 0,002.
+**Alternativas:** `font-display: optional` — sin salto, pero el titular condensado no aparecería en
+la primera visita con red lenta. Recalcular `size-adjust` — el valor ya era correcto.
+**Consecuencia:** Android (Roboto) sigue sin respaldo ajustado. Roboto tiene otra métrica: sumarlo
+exige medirlo y darle su propio `size-adjust`, en un dispositivo o con la fuente a mano.

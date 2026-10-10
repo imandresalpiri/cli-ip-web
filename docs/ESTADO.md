@@ -6,7 +6,66 @@
 
 **Última actualización:** 2026-10-09
 
-**Cimientos de «Hoja de remate» (en curso, esta sesión).** La dirección está en
+**Primera mitad de la home en «Hoja de remate» (2026-10-09).** Hero con plano, franja del reloj y
+tablero «Subastas abiertas» están construidos. **Falta la segunda mitad:** la hoja de condición
+(«Cada subasta, con su hoja») y el inventario sin remate en tarjetas compactas; «Lotes destacados»
+sigue con su formato anterior debajo del tablero, sin tocar.
+
+- **Qué quedó, por cambio:** `6cc43cc` `elegirPortada` (destacado, tres próximos cierres, conteo,
+  lote en stock) y `fotoPerfil`; `c5763af` margen `clamp(16px, 3vw, 40px)` en todo el sitio;
+  `d7de1dc` interlineado 1.7 y excepciones de `secciones.md`; `cd9695a` hero; `e85820a` plano;
+  `0e19dc4` respaldos de Archivo con Liberation Sans; `b1be165` franja del reloj (sustituye a la
+  barra de venta **solo en la home**); `6c2bd11` tablero (sustituye a la tira «Cierran hoy», que se
+  borró). Decisiones y razones en `docs/DECISIONES.md`, 2026-10-09.
+- **De dónde sale todo:** `app/_composicion/portada.ts` elige con la hora dentro de `'use cache'`
+  (`cacheLife('minutes')`): hero, franja y tablero están en el shell prerenderizado, sin
+  `connection()`. La ruta `/` pasó de 1 h / 1 d a 1 min / 1 h.
+- **El plano está en modo de respaldo, siempre.** La base no dice qué foto es el perfil lateral, así
+  que `fotoPerfil()` devuelve `null`: foto principal en duotono, sin puntos ni guías, rótulos en
+  lista. El modo con puntos está hecho y probado (test de componente, y visto en navegador
+  forzando la función); se enciende solo cuando esa función devuelva una URL. **Hace falta del
+  CRM:** marcar el ángulo de cada foto (o una columna con la foto de perfil) y exponerlo en
+  `web.vehiculos`; hoy `catalog_vehicle_images` y `office_vehicle_images` solo tienen `sort_order`
+  y subasta son cinco URLs de Copart sin etiqueta.
+- **Medido** (Chromium, base demo local, build de producción; red 1,6 Mbps y CPU ×4 en móvil, 10
+  Mbps en escritorio; mediana de 5):
+  - **LCP:** el elemento es la foto del plano (`img.remate-duotono`, `fetchpriority="high"`,
+    `eager`). Móvil 3996 ms antes del plano → 4000 con plano → 4036 con franja → **3432** con
+    tablero. Escritorio 992 → 1000 → 1040 → **984** (el ruido entre corridas es de ±100 ms). La foto demo pesa **126,6 KB** (JPEG de
+    picsum; el sitio sirve la URL del lote tal cual, no hay variantes). La home anterior daba 3112 /
+    856 ms con otra foto, de 50 KB: no es comparable.
+  - **CLS:** 0,0013 móvil y 0,002 escritorio (la home anterior, 0,10 y 0,03: la barra de venta
+    aparecía al hidratar).
+  - **JS de la home:** 57 → **56 KB** (sale la barra, entra el reloj: 2.008 B, 1.085 con gzip).
+  - **Primera pantalla** (fin de la franja / alto de ventana): 1080 / 1080 a 1920; 942 / 800 a
+    1280; 1299 / 1024 a 768; 1319 / 812 a 375. Solo entra a 1920: el titular de la ficha (4
+    renglones de 7,4vw) no deja lugar a 1280 × 800; la maqueta mide 948 ahí.
+  - **Reloj:** sin errores de hidratación; el HTML llegó con 40 s de atraso y se corrigió al
+    montar; con `prefers-reduced-motion` cambia sin animación.
+  - **Tablero:** toda la fila es el enlace, 71 px de alto en tabla y 170–190 en tarjeta; ninguna
+    desborda a 375.
+  - 669 tests unitarios; e2e 207 pasan, 13 saltados, y los 3 de portal que piden `psql` fallan como
+    siempre.
+- **e2e saltados nuevos, con motivo:** «sin subastas abiertas la franja presenta un lote en stock»
+  (la demo trae 4 subastas; se vio forzándolo por SQL y lo cubren los tests de componente) y «con
+  más de ocho subastas enlaza al catálogo» (la demo trae 4), los dos por dos proyectos.
+- **Abierto, para decidir o pedir:**
+  - **Android no tiene Arial ni Liberation:** el respaldo de Archivo no se aplica y el titular
+    del hero puede cambiar de renglones al llegar la fuente. Arreglado y medido en Linux (CLS 0,11
+    → 0,002); en Android falta medir Roboto y sumarlo a `local()` con su `size-adjust`.
+  - **LCP móvil sobre el techo de 2,5 s** con estas condiciones de red y la foto demo. Lo que más
+    pesa es que las fotos de «Lotes destacados» (323 KB, `lazy`) compiten con la del hero; se
+    resuelve al rehacer esa sección, o con fotos de lote más livianas.
+  - **Con la página cacheada**, el conteo del hero y el tablero pueden atrasar un minuto (una hora
+    para el primer visitante tras un rato sin tráfico). El reloj no.
+  - **Una guía individual no se verificó con datos:** la demo no trae guías.
+  - `design/marca.md` sigue nombrando el `og.png` como de «Hoja técnica» (discrepancia (e)).
+  - `.claude/rules/secciones.md`, «El hero», todavía dice `next/image` con `priority`; desde el
+    2026-09-17 las fotos de lote son `<img>` nativo. No se tocó.
+  - La barra de venta de `/vehiculos` y la ficha muestra `fechaSubasta` tal como la escribe el CRM
+    (en la demo, «2026-08-08» junto a un cierre de octubre). Es de antes.
+
+**Cimientos de «Hoja de remate» (cerrados).** La dirección está en
 `design/ficha-hoja-de-remate.md`, con su maqueta `design/maqueta-hoja-de-remate.html` (`81208a7`).
 Esta tanda solo toca tokens, tipografía, un bug de CSS y la documentación de arte: ningún componente
 ni página cambia.
@@ -45,13 +104,9 @@ ni página cambia.
   cabecera, «Tokens», «Movimiento», «El truco», «Rupturas declaradas» y «Presupuesto», y la
   estructura de la home (subastas primero). Las reglas por pantalla quedan como estaban; las demás
   secciones son byte a byte las de antes. La ficha queda marcada como integrada y no se edita.
-  **Por decidir (abiertas):** (a) en la home, la barra de venta y la franja del reloj muestran el
-  mismo dato; (b) `--spacing-margen` es hoy `clamp(1.1rem, 4vw, 3.2rem)` en el código, 24px en el
-  documento anterior y `clamp(16px, 3vw, 40px)` en la ficha; (c) el `body` va en `line-height: 1.7`
-  y la ficha pide 1.6 para el cuerpo; (d) `.claude/rules/secciones.md` dice «dos sombras y ninguna
-  más», «radios de la escala de cuatro» y «los datos van en mono»: la ficha agrega una sombra propia
-  de la hoja, documentos de 0–4 px y un precio ancla en Archivo; (e) `design/marca.md` nombra el
-  `og.png` como de la dirección «Hoja técnica». El contraste del `NO` sobre noche está sin medir.
+  **Las discrepancias (a) a (d) se resolvieron el 2026-10-09** (barra de venta, margen,
+  interlineado y `secciones.md`; ver arriba y `docs/DECISIONES.md`) y el `NO` sobre noche está medido.
+  Sigue abierta (e): `design/marca.md` nombra el `og.png` como de la dirección «Hoja técnica».
 - **Sin cambio visual verificable en las rutas con datos.** La base que sirve el sitio en esta
   máquina no tiene lotes publicados: `/comparar` redirige a `/vehiculos` y la ficha cae en no
   encontrado, así que esas dos capturas son del estado vacío. Para ellas queda la revisión del

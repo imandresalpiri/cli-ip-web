@@ -81,8 +81,10 @@ hoy, y un `NO` de condición no es urgencia, es información.
 
 **Sobre noche** (filas de «Subastas abiertas»): `true` usa `--ok-sobre-noche`, el título usa
 `--aviso-sobre-noche`, `false` usa `--color-rojo-claro` y `null` usa `--sobre-tinta` con borde. Los
-tres con el mismo peso. El contraste del `NO` sobre su fondo translúcido está **sin medir**: medirlo
-y agregarlo a `contraste-tokens.test.ts` antes de construir la fila.
+tres con el mismo peso, y con texto además del color: `✓ Anda`, `✕ Sin llave`, `Sin dato`. El fondo
+de cada marca es **su propio color al 24 %**. Medido en el peor fondo (primera fila con hover):
+`✓` 5.31:1, título 5.47:1, `✕` 4.73:1; sobre la fila normal, 6.36, 6.60 y 5.70:1.
+`contraste-tokens.test.ts` los recalcula contra los cuatro fondos de fila.
 
 ### Texto sobre fondo oscuro — alfas permitidas
 
@@ -234,8 +236,8 @@ falta una excepción propia.
 primera pantalla. Las otras escalas de la cuenta regresiva siguen el sistema de siempre, más
 chicas, todas alimentadas por `finSubastaUtc`:
 
-1. **Barra de venta** (bajo la cabecera, en home / catálogo / ficha): el cierre más próximo de todo
-   el inventario, con punto rojo que late.
+1. **Barra de venta** (bajo la cabecera, en catálogo / ficha; **no en la home**, donde la sustituye
+   la franja del reloj): el cierre más próximo de todo el inventario, con punto rojo que late.
 2. **Fila de «Subastas abiertas»**: la hora, rojiza y con punto si cierra hoy.
 3. **Sello de la hoja**: «Cierra hoy · 3 h 12 min», rojo y girado −5°.
 4. **Badge de tarjeta** en la rejilla: `9h 12m` sobre rojo.
@@ -243,8 +245,8 @@ chicas, todas alimentadas por `finSubastaUtc`:
 6. **Arco trazado de 56px** en el panel de la ficha — el único que se dibuja, y sigue apareciendo
    una sola vez por página.
 
-**Por decidir:** en la home, la barra de venta (1) y la franja del reloj muestran el mismo dato. La
-ficha no dice cuál queda; hasta decidirlo, la barra de venta no se retira.
+**Decidido (2026-10-09):** en la home la franja del reloj sustituye a la barra de venta, que sigue
+en catálogo y ficha (`docs/DECISIONES.md`).
 
 Un lote de subasta sin `finSubastaUtc` dice «Sin fecha», y uno ya cerrado «Cerrada», en `--tenue`
 y **en la línea de condición del lote, nunca sobre la foto**; China y oficina no dicen nada acá
@@ -265,7 +267,7 @@ los tres orígenes a la izquierda, «Cómo funciona · Guías · Preguntas» a l
 —el manual permite apoyarlo sobre papel, y un PNG azul sobre noche no llega a contraste—, el nav en
 Archivo 600 13px con la ruta activa subrayada por un borde inferior de 2px en rojo (visible desde
 `md:`), y el botón de acción rojo a la derecha con su punto que late. (3) **Barra de venta** en
-`--color-noche-media`, solo en home / catálogo / ficha.
+`--color-noche-media`, solo en catálogo / ficha (en la home la sustituye la franja del reloj).
 
 **Bajo 768px (`md:`), el nav y la tira de utilidades se pliegan en un `Drawer` propio**
 (`shared/ui/drawer.tsx`, dirección «derecha» — el segundo consumidor real que `docs/ESTADO.md` ya
@@ -317,10 +319,15 @@ Orden de arriba hacia abajo. **Las subastas mandan:**
    con el dato real del lote. Todo texto de menos de 18 px va sobre un bloque sólido de tinta
    (`remate-bloque`), nunca directo sobre la retícula.
 3. **Franja del reloj** en noche media: lote que cierra primero, reloj de tablero, «Puesto en
-   Bolivia» y enlace a su hoja.
+   Bolivia» (precio ancla en Archivo) y enlace a su ficha. El reloj es el único componente cliente:
+   recibe los instantes de cierre de hasta tres lotes y pasa al siguiente al vencer. Lote, reloj y
+   precio van en una fila desde ~1110 px; por debajo el precio baja a su propio renglón.
 4. **«Subastas abiertas»** sobre noche: todas las subastas abiertas ordenadas por cierre. La primera
    fila (la del reloj) lleva un filete rojo de 3 px a la izquierda y fondo rojizo al 6 %. Cada fila:
-   hora (rojiza y con punto si cierra hoy), vehículo y lote, daño, título, condición (✓/✕) y precio.
+   hora de cierre en La Paz («Hoy 23:11» rojiza y con punto, «Mañana 01:01», «mar 13 oct 00:09»;
+   es la hora, no una cuenta regresiva), vehículo con año y sede (el número de lote no se publica),
+   daño, título, condición (✓/✕ con texto) y precio. `<table>` real, hasta ocho filas; con más,
+   «Ver todas las subastas» a `/vehiculos?origen=usa`. Bajo 900 px cada fila es una tarjeta.
 5. **«Cada subasta, con su hoja»** sobre tinta: la hoja de condición del lote del reloj, con sello
    rojo girado −5°, «Cierra hoy · 3 h 12 min».
 6. **Inventario sin remate** en papel: etiqueta «Inventario de hoy · sin remate», título en Archivo

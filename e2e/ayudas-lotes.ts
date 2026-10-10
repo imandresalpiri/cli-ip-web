@@ -57,6 +57,20 @@ export async function loteDeCadaOrigen(): Promise<{
   }
 }
 
+/** Las subastas con cierre en el futuro, por cierre ascendente: el mismo orden
+ * que el reloj y el tablero de la home. */
+export async function subastasAbiertas(): Promise<LotePublicado[]> {
+  const ahora = Date.now()
+  return (await lotesPublicados())
+    .filter(
+      (lote) =>
+        lote.origen === 'usa' &&
+        lote.fin_subasta_utc != null &&
+        new Date(lote.fin_subasta_utc).getTime() > ahora,
+    )
+    .sort((a, b) => (a.fin_subasta_utc ?? '').localeCompare(b.fin_subasta_utc ?? ''))
+}
+
 /** El tamaño de la ventana de cada una de las cuatro medidas del documento:
  * 375 (teléfono), 768 (tableta), 1280 y 1920 (escritorio). */
 export const ANCHOS = [375, 768, 1280, 1920] as const
