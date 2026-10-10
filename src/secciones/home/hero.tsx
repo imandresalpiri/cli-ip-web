@@ -32,11 +32,15 @@ function textoConteo({ abiertas, cierranHoy }: ConteoSubastas): string {
  * calla el conteo (`design/direccion-de-arte.md`, «Sin subastas abiertas»).
  * Todo texto de menos de 18 px va sobre `remate-bloque` (tinta sólida): la
  * retícula nunca queda detrás de él.
+ *
+ * El aire vertical cede con el alto de la ventana (`3.4svh`), igual que el
+ * titular (`remate-titular`): cabecera, hero y franja del reloj tienen que
+ * entrar en la primera pantalla de un portátil.
  */
 export function Hero({ conteo, totalLotes, botonContacto, figura }: Props) {
   return (
     <section aria-labelledby="hero-titulo" className="remate-reticula flex flex-1 text-papel">
-      <div className="px-margen mx-auto flex w-full max-w-(--ancho-max) flex-wrap items-center gap-x-[clamp(24px,4vw,56px)] gap-y-10 py-[clamp(28px,4vw,56px)]">
+      <div className="px-margen mx-auto flex w-full max-w-(--ancho-max) flex-wrap items-center gap-x-[clamp(24px,4vw,56px)] gap-y-5 py-[clamp(16px,min(4vw,3.4svh),56px)]">
         <div className="min-w-0 shrink grow basis-[380px]">
           <p className="remate-rotulo flex flex-wrap items-center gap-x-4.5 gap-y-2">
             {conteo.abiertas > 0 ? (
@@ -52,15 +56,15 @@ export function Hero({ conteo, totalLotes, botonContacto, figura }: Props) {
               Subasta EE. UU. · China · Oficina
             </span>
           </p>
-          <h1 id="hero-titulo" className="remate-titular mt-4">
+          <h1 id="hero-titulo" className="remate-titular mt-3">
             El daño, el título y el precio,{' '}
             <span className="text-rojo-claro">antes de que pujes.</span>
           </h1>
-          <p className="remate-bloque mt-6 text-[1.0625rem] text-(--sobre-tinta)">
+          <p className="remate-bloque mt-4 text-[1.0625rem] text-(--sobre-tinta)">
             Cada lote se publica con lo que importa marcado sobre el vehículo. Lo que en otro lado
             se averigua después de pagar, acá está en la ficha.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             {botonContacto}
             <Link
               href="/vehiculos"

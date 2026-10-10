@@ -2909,3 +2909,49 @@ corta igual que con Archivo en 81 anchos de 320 a 1920 px; CLS de la home 0,002.
 la primera visita con red lenta. Recalcular `size-adjust` — el valor ya era correcto.
 **Consecuencia:** Android (Roboto) sigue sin respaldo ajustado. Roboto tiene otra métrica: sumarlo
 exige medirlo y darle su propio `size-adjust`, en un dispositivo o con la fuente a mano.
+
+## 2026-10-09 — La franja del reloj entra en la primera pantalla: el hero cede con el alto de la ventana
+
+**Contexto:** el reloj es el truco de la dirección y quedaba bajo el pliegue en todo menos 1920 × 1080:
+la franja terminaba en 942 px a 1280 × 720 y 1280 × 800, 979 a 1366 × 768 y 1440 × 900, 1299 a
+768 × 1024, 1319 a 375 × 812 y 1330 a 390 × 844. El hero medía por ancho (titular a 7,4vw en cuatro
+renglones, foto 16:9 a todo el ancho de su columna) y no miraba el alto.
+**Decisión:** se ajusta el hero, no el reloj ni la franja, y no se quita nada de la ficha.
+
+- **Titular limitado por alto:** `min(7.6rem, max(clamp(2.25rem, 11.5vw - .25rem, 3rem), min(7.4vw,
+18.3svh - 4.75rem)))`. La recta `18.3svh - 4.75rem` pasa por 55,8 px a 720 de alto y por 7.6rem a
+  1080: una ventana alta no cambia. El piso fluido del teléfono es el tamaño más grande que entra en
+  dos renglones (a 3rem eran tres).
+- **Aire del hero:** `clamp(16px, min(4vw, 3.4svh), 56px)` (antes `clamp(28px, 4vw, 56px)`); entre
+  texto y plano, 20 px (antes 40); márgenes internos 12 / 16 / 20 px (antes 16 / 24 / 28).
+- **Foto del plano con tope de alto desde 1024 px:** `100svh` menos la cabecera, menos `9.75vw` (el
+  alto del reloj) y menos 240 px (aire de la franja y del hero, rótulos y pie). Se recorta
+  (`object-cover`), no se angosta: 660 × 244 a 1280 × 720, 660 × 324 a 1280 × 800, sin recorte desde
+  1440 × 900.
+- **Bajo 1024 px el plano de respaldo es una ficha compacta:** foto a la izquierda (42 %, 4:3),
+  rótulos a la derecha en 12 px, pie bajo la foto.
+
+**Medido** (Chromium, build de producción, base demo; fin de la franja / alto de ventana): 720 / 720,
+800 / 800, 768 / 768, 900 / 900 y 1080 / 1080 en los cinco tamaños de escritorio del objetivo; también
+864 / 864 a 1536 × 864, 900 / 900 a 1600 × 900 y 1024 / 1024 a 768 × 1024. Teléfono: 989 / 812 (1,22)
+a 375 × 812, 999 / 844 (1,18) a 390 × 844, 979 / 800 (1,22) a 360 × 800. CLS 0,0007 móvil y 0,001
+escritorio (antes 0,0013 y 0,002).
+**Alternativas, medidas en el teléfono:** foto en recorte bajo a todo el ancho (343 × 114) con la lista
+debajo — 1079 / 812 (1,33) y 1074 / 844 (1,27), no llega a 1,25 ni con la lista a 12 px; la lista en
+dos columnas no ahorra nada a 375 px (cada rótulo parte en más renglones: cinco en total, igual que en
+una). Un `min(7.4vw, X svh)` solo — para entrar a 720 de alto achica también el titular de 1920 × 1080,
+que ya entraba.
+**Consecuencias:**
+
+- **En el teléfono el reloj no se ve sin desplazar:** su borde inferior queda en 863 px a 375 × 812
+  (la ventana mide 812). Verlo entero exige quitar algo del hero (unos 56 px: la lista de rótulos, el
+  pie del plano o la bajada), y eso es decisión del dueño.
+- **El elemento LCP del teléfono pasa a ser la bajada** (texto), porque la foto ahora ocupa 144 × 108:
+  LCP móvil 876 ms con red de 1,6 Mbps y CPU ×4, pero la foto termina de llegar a los 4,0 s. En
+  escritorio el LCP sigue siendo la foto (1016 ms).
+- **El tope de la foto depende de tres medidas ajenas** (alto de la cabecera, alto del reloj, alto de
+  rótulos y pie). Si cambia alguna, el e2e de la primera pantalla avisa.
+- **Fuera del objetivo y sin resolver:** a 1024 × 768 la franja termina en 876 px (el reloj sí se ve
+  entero, el precio baja a su renglón), y a 360 × 640 y 320 × 568 pasa de 1,5. El **modo con puntos**
+  del plano (foto de perfil, hoy nunca activo) no se tocó: con sus rótulos arriba y abajo mide más y
+  hay que volver a medirlo cuando el CRM marque la foto de perfil.

@@ -308,12 +308,24 @@ p {
  * es solo para titulares; nombres de vehículo y cuerpo, ancho normal. Sin
  * versales sostenidas en titulares. */
 @layer components {
-  /* Titular del hero. */
+  /* Titular del hero. Crece con el ancho (7.4vw) pero también lo limita el alto
+   * de la ventana, para que cabecera + hero + franja del reloj entren en la
+   * primera pantalla de un portátil (docs/DECISIONES.md, 2026-10-09):
+   *   - `18.3svh - 4.75rem` da 55,8 px a 720 de alto, 70,4 a 800 y los 7.6rem
+   *     de siempre desde 1080: en una ventana alta no cambia nada.
+   *   - el piso es fluido en el teléfono (`11.5vw - 0.25rem`, entre 2.25 y
+   *     3rem): el tamaño más grande con el que el titular entra en dos
+   *     renglones a 360–430 px de ancho.
+   * La primera declaración es el valor anterior, para un navegador sin `svh`. */
   .remate-titular {
     font-family: var(--fuente-display), 'Archivo Fallback 62', Arial, sans-serif;
     font-weight: 760;
     font-stretch: 62%;
     font-size: clamp(3rem, 7.4vw, 7.6rem);
+    font-size: min(
+      7.6rem,
+      max(clamp(2.25rem, 11.5vw - 0.25rem, 3rem), min(7.4vw, 18.3svh - 4.75rem))
+    );
     line-height: 0.86;
     letter-spacing: -0.012em;
     text-wrap: balance;

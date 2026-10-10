@@ -48,15 +48,15 @@ sobre noche **no** alcanza 4.5:1 sobre tinta. **Medido:** `--sobre-tinta` (.86) 
 **Tipografía.** Las mismas dos familias, pero Archivo pasa a cargarse con el eje de ancho
 (`wdth 62..125`, `wght 400..900`).
 
-| Rol                       | Familia y valores                                                                  |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| Titular del hero          | Archivo 760, `font-stretch: 62%`, `clamp(3rem, 7.4vw, 7.6rem)`, lh .86, ls -.012em |
-| Títulos de sección        | Archivo 800, `font-stretch: 62%`, `clamp(2.4rem, 5vw, 4.6rem)`, lh .9              |
-| Reloj                     | JetBrains Mono 700, `clamp(2.8rem, 9.2vw, 9.4rem)`; bajo 760 px, `14.5vw`          |
-| Título de la hoja         | Archivo 800, `font-stretch: 80%`, `clamp(1.6rem, 3.4vw, 2.7rem)`                   |
-| Precio ancla              | Archivo 800, `font-stretch: 108%`, tabular                                         |
-| Datos, etiquetas, rótulos | JetBrains Mono 400/500, 11–14 px, etiquetas en versales con `.08em`                |
-| Cuerpo                    | Archivo 400, 17 px, lh 1.7 (corregido el 2026-10-09, ver abajo)                    |
+| Rol                       | Familia y valores                                                                                                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Titular del hero          | Archivo 760, `font-stretch: 62%`, `min(7.6rem, max(clamp(2.25rem, 11.5vw - .25rem, 3rem), min(7.4vw, 18.3svh - 4.75rem)))`, lh .86, ls -.012em (corregido el 2026-10-09, ver abajo) |
+| Títulos de sección        | Archivo 800, `font-stretch: 62%`, `clamp(2.4rem, 5vw, 4.6rem)`, lh .9                                                                                                               |
+| Reloj                     | JetBrains Mono 700, `clamp(2.8rem, 9.2vw, 9.4rem)`; bajo 760 px, `14.5vw`                                                                                                           |
+| Título de la hoja         | Archivo 800, `font-stretch: 80%`, `clamp(1.6rem, 3.4vw, 2.7rem)`                                                                                                                    |
+| Precio ancla              | Archivo 800, `font-stretch: 108%`, tabular                                                                                                                                          |
+| Datos, etiquetas, rótulos | JetBrains Mono 400/500, 11–14 px, etiquetas en versales con `.08em`                                                                                                                 |
+| Cuerpo                    | Archivo 400, 17 px, lh 1.7 (corregido el 2026-10-09, ver abajo)                                                                                                                     |
 
 Sin versales sostenidas en titulares. El condensado es solo para titulares; nombres de vehículo y
 cuerpo, ancho normal.
@@ -64,6 +64,13 @@ cuerpo, ancho normal.
 **Corrección del dueño (2026-10-09), única edición después de integrada:** el cuerpo queda en
 `line-height: 1.7`, el del `body` global, y no en el 1.6 que decía esta tabla: guías y preguntas son
 lectura larga (`docs/DECISIONES.md`).
+
+**Segunda corrección (2026-10-09, pedida por el dueño): el titular también se limita por alto.** Era
+`clamp(3rem, 7.4vw, 7.6rem)` y con cuatro renglones de 7,4vw el reloj quedaba fuera de la primera
+pantalla de un portátil (942 px a 1280 × 800). Ahora el término de ancho se topa con
+`18.3svh - 4.75rem` (55,8 px a 720 de alto, 70,4 a 800 y los 7.6rem de siempre desde 1080) y el piso
+es fluido en el teléfono (`11.5vw - .25rem`, entre 2.25 y 3rem: dos renglones a 360–430 px). El resto
+de esta ficha sigue sin editarse; el detalle está en `direccion-de-arte.md` y `docs/DECISIONES.md`.
 
 **Retícula.** Ancho máximo 1440 px, margen `clamp(16px, 3vw, 40px)`. Hero en dos zonas con
 `flex-wrap`: texto `flex: 1 1 380px`, plano `flex: 1.25 1 520px`. La retícula **dibujada** aparece

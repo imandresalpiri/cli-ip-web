@@ -6,6 +6,20 @@
 
 **Última actualización:** 2026-10-09
 
+**Segunda mitad de la home, en curso (2026-10-09).** Paso 1 hecho: **la franja del reloj entra en la
+primera pantalla** en escritorio. El hero cede con el alto de la ventana (titular
+`min(7.6rem, max(clamp(2.25rem, 11.5vw - .25rem, 3rem), min(7.4vw, 18.3svh - 4.75rem)))`, aire
+`3.4svh`, foto del plano con tope de alto) y bajo 1024 px el plano de respaldo es una ficha compacta
+(foto a la izquierda, rótulos a la derecha). `docs/DECISIONES.md`, 2026-10-09.
+
+- **Medido** (fin de la franja / alto de ventana): 720 / 720 a 1280 × 720, 800 / 800 a 1280 × 800,
+  768 / 768 a 1366 × 768, 900 / 900 a 1440 × 900, 1080 / 1080 a 1920 × 1080, 1024 / 1024 a
+  768 × 1024; 989 / 812 (1,22) a 375 × 812 y 999 / 844 (1,18) a 390 × 844. CLS 0,0007 móvil y 0,001
+  escritorio (antes 0,0016 y 0,002 con el mismo script).
+- **Abierto:** en el teléfono el reloj sigue bajo el pliegue (borde inferior en 863 px de 812);
+  verlo entero pide quitar algo del hero. El LCP del teléfono pasó a ser la bajada (texto, 876 ms);
+  la foto termina a los 4,0 s. El modo con puntos del plano no se tocó.
+
 **Primera mitad de la home en «Hoja de remate» (2026-10-09).** Hero con plano, franja del reloj y
 tablero «Subastas abiertas» están construidos. **Falta la segunda mitad:** la hoja de condición
 («Cada subasta, con su hoja») y el inventario sin remate en tarjetas compactas; «Lotes destacados»

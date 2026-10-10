@@ -35,19 +35,33 @@ function estiloRotulo({ lado, ancla }: PosicionPunto): CSSProperties {
   }
 }
 
-function ListaRotulos({
-  rotulos,
-  soloEstrecho,
-}: {
-  rotulos: RotuloPlano[]
-  soloEstrecho: boolean
-}) {
+/** Maquetación de cada modo. El de respaldo es una ficha compacta bajo `lg:`
+ * (foto a la izquierda, rótulos a la derecha, pie bajo la foto) y, desde
+ * `lg:`, foto arriba con los rótulos en dos columnas. El de puntos no cambia. */
+const CLASES = {
+  puntos: {
+    figura: 'min-[900px]:pt-[84px]',
+    foto: 'aspect-[802/331] min-[900px]:mb-[84px]',
+    lista: 'mt-4 gap-2 min-[900px]:hidden',
+    pie: 'mt-3 flex-wrap justify-between gap-x-4.5 gap-y-1.5',
+  },
+  respaldo: {
+    figura:
+      'grid grid-cols-[42%_minmax(0,1fr)] grid-rows-[auto_1fr] items-start gap-x-3.5 lg:block',
+    // El tope de alto es lo que queda de la ventana: 100svh menos la cabecera,
+    // la franja del reloj (su reloj mide 9.75vw de alto, más 52 px de aire) y lo
+    // que el hero pone alrededor de la foto (su propio aire, rótulos y pie:
+    // 188 px). Con `w-full` la foto se recorta en vez de angostarse.
+    foto: 'aspect-4/3 lg:aspect-video lg:max-h-[calc(100svh-var(--alto-cabecera)-9.75vw-240px)] lg:min-h-45 lg:w-full',
+    lista:
+      'row-span-2 gap-1 text-xs sm:gap-2 sm:text-[0.8125rem] lg:mt-4 lg:grid-cols-2 lg:gap-x-6',
+    pie: 'mt-2 flex-col items-start gap-y-1 text-xs sm:text-[0.8125rem] lg:mt-3 lg:flex-row lg:flex-wrap lg:justify-between lg:gap-x-4.5 lg:gap-y-1.5',
+  },
+} as const
+
+function ListaRotulos({ rotulos, clases }: { rotulos: RotuloPlano[]; clases: string }) {
   return (
-    <ol
-      className={`remate-bloque remate-dato mt-4 grid gap-2 text-(--sobre-tinta) ${
-        soloEstrecho ? 'min-[900px]:hidden' : 'min-[900px]:grid-cols-2 min-[900px]:gap-x-6'
-      }`}
-    >
+    <ol className={`remate-bloque remate-dato grid text-(--sobre-tinta) ${clases}`}>
       {rotulos.map((rotulo, indice) => (
         <li key={rotulo.clave} className="grid grid-cols-[26px_1fr] items-start gap-2.5">
           <span
@@ -127,7 +141,10 @@ function Puntos({
  *   fijas por carrocería, guías que se dibujan una vez y rótulos con el dato
  *   real. Bajo 900 px los rótulos pasan a una lista numerada debajo.
  * - **De respaldo** (sin foto de perfil, hoy siempre): la foto principal sin
- *   puntos ni guías, y los rótulos como lista a cualquier ancho.
+ *   puntos ni guías, y los rótulos como lista a cualquier ancho. Bajo `lg:`
+ *   es una ficha compacta, con la foto a la izquierda; desde `lg:` la foto va
+ *   arriba y su alto cede con el de la ventana, para que la franja del reloj
+ *   entre en la primera pantalla (`docs/DECISIONES.md`, 2026-10-09).
  *
  * Un dato que falta no se dibuja (`rotulosPlano` ya no lo devuelve). La foto
  * es el elemento LCP de la home: `eager`, `fetchpriority="high"`, nunca
@@ -140,16 +157,15 @@ export function Plano({ vehiculo, fotoPerfil }: Props) {
   const foto = modo === 'puntos' ? fotoPerfil : vehiculo.imagen
   const { ancho, alto } = MEDIDAS[modo]
   const esSubasta = vehiculo.origen === 'usa'
+  const clases = CLASES[modo]
 
   return (
     <figure
       data-modo={modo}
-      className={`m-0 min-w-0 shrink grow-[1.25] basis-[520px] ${modo === 'puntos' ? 'min-[900px]:pt-[84px]' : ''}`}
+      className={`m-0 min-w-0 shrink grow-[1.25] basis-[520px] ${clases.figura}`}
     >
       <div
-        className={`remate-esquinas bg-tinta-oscura isolate border border-[rgba(251,252,253,.45)] ${
-          modo === 'puntos' ? 'aspect-[802/331] min-[900px]:mb-[84px]' : 'aspect-video'
-        }`}
+        className={`remate-esquinas bg-tinta-oscura isolate border border-[rgba(251,252,253,.45)] ${clases.foto}`}
       >
         {foto ? (
           <img
@@ -167,8 +183,8 @@ export function Plano({ vehiculo, fotoPerfil }: Props) {
           <Puntos rotulos={rotulos} posiciones={posiciones} />
         ) : null}
       </div>
-      <ListaRotulos rotulos={rotulos} soloEstrecho={modo === 'puntos'} />
-      <figcaption className="remate-dato mt-3 flex flex-wrap justify-between gap-x-4.5 gap-y-1.5 text-(--sobre-tinta)">
+      <ListaRotulos rotulos={rotulos} clases={clases.lista} />
+      <figcaption className={`remate-dato flex text-(--sobre-tinta) ${clases.pie}`}>
         <span className="remate-bloque">
           {modo === 'puntos' && esSubasta
             ? 'Así se marca cada lote de subasta'

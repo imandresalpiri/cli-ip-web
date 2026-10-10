@@ -135,18 +135,25 @@ Dos familias.
 
 Roles de «Hoja de remate». Cada uno es una clase `remate-*` en `design/tokens.css`:
 
-| Rol                       | Clase                          | Familia y valores                                                                  |
-| ------------------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
-| Titular del hero          | `remate-titular`               | Archivo 760, `font-stretch: 62%`, `clamp(3rem, 7.4vw, 7.6rem)`, lh .86, ls -.012em |
-| Títulos de sección        | `remate-titulo-seccion`        | Archivo 800, `font-stretch: 62%`, `clamp(2.4rem, 5vw, 4.6rem)`, lh .9              |
-| Reloj                     | `remate-reloj`                 | JetBrains Mono 700, `clamp(2.8rem, 9.2vw, 9.4rem)`; bajo 760 px, `14.5vw`          |
-| Título de la hoja         | `remate-titulo-hoja`           | Archivo 800, `font-stretch: 80%`, `clamp(1.6rem, 3.4vw, 2.7rem)`                   |
-| Precio ancla              | `remate-precio-ancla`          | Archivo 800, `font-stretch: 108%`, tabular. El tamaño lo pone quien lo usa         |
-| Datos, etiquetas, rótulos | `remate-rotulo`, `remate-dato` | JetBrains Mono 400/500, 11–14 px, etiquetas en versales con `.08em`                |
-| Cuerpo                    | `remate-cuerpo`                | Archivo 400, 17 px, lh 1.7                                                         |
+| Rol                       | Clase                          | Familia y valores                                                                                                                              |
+| ------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Titular del hero          | `remate-titular`               | Archivo 760, `font-stretch: 62%`, `min(7.6rem, max(clamp(2.25rem, 11.5vw - .25rem, 3rem), min(7.4vw, 18.3svh - 4.75rem)))`, lh .86, ls -.012em |
+| Títulos de sección        | `remate-titulo-seccion`        | Archivo 800, `font-stretch: 62%`, `clamp(2.4rem, 5vw, 4.6rem)`, lh .9                                                                          |
+| Reloj                     | `remate-reloj`                 | JetBrains Mono 700, `clamp(2.8rem, 9.2vw, 9.4rem)`; bajo 760 px, `14.5vw`                                                                      |
+| Título de la hoja         | `remate-titulo-hoja`           | Archivo 800, `font-stretch: 80%`, `clamp(1.6rem, 3.4vw, 2.7rem)`                                                                               |
+| Precio ancla              | `remate-precio-ancla`          | Archivo 800, `font-stretch: 108%`, tabular. El tamaño lo pone quien lo usa                                                                     |
+| Datos, etiquetas, rótulos | `remate-rotulo`, `remate-dato` | JetBrains Mono 400/500, 11–14 px, etiquetas en versales con `.08em`                                                                            |
+| Cuerpo                    | `remate-cuerpo`                | Archivo 400, 17 px, lh 1.7                                                                                                                     |
 
 Sin versales sostenidas en titulares. El condensado es solo para titulares; nombres de vehículo y
 cuerpo, ancho normal.
+
+**El titular del hero se limita también por alto** (2026-10-09; antes `clamp(3rem, 7.4vw, 7.6rem)`).
+Sigue creciendo a 7,4vw, pero no pasa de `18.3svh - 4.75rem`: 55,8 px en una ventana de 720 de alto,
+70,4 a 800, 88,7 a 900 y los 7.6rem de siempre desde 1080. En el teléfono el piso es fluido,
+`clamp(2.25rem, 11.5vw - .25rem, 3rem)`: 39 px a 375 y 41 a 390, el tamaño más grande con el que el
+titular entra en dos renglones. Medido: 2 renglones a 1280 × 720 y en el teléfono, 3 a 1280 × 800,
+1366 × 768 y 1440 × 900, 4 a 1920 × 1080 (igual que antes).
 
 **Respaldos con `size-adjust`**, uno por ancho (62 %, 80 %, 108 %) y el de ancho normal con cara
 regular y en negrita: ver el comentario de `design/tokens.css` para las razones medidas.
@@ -172,7 +179,13 @@ Ahí no compite con ninguna tabla, es papel milimetrado detrás de un documento.
 `--reticula` (96 px) y `--reticula-fina` (24 px).
 
 **Espaciado.** Secciones `clamp(48px, 6vw, 96px)` de alto de padding. La primera pantalla
-(cabecera + hero + franja del reloj) ocupa `min-height: 100svh`.
+(cabecera + hero + franja del reloj) ocupa `min-height: 100svh`, **y tiene que entrar en ella en un
+portátil**: el reloj es el truco de la dirección y se ve sin desplazar. Para eso el hero cede con el
+alto de la ventana: el titular (arriba), su aire vertical (`clamp(16px, min(4vw, 3.4svh), 56px)`) y
+el alto de la foto del plano (ver «Home»). Medido, fin de la franja / alto de ventana: 720 / 720 a
+1280 × 720, 800 / 800 a 1280 × 800, 768 / 768 a 1366 × 768, 900 / 900 a 1440 × 900 y 1080 / 1080 a
+1920 × 1080. En el teléfono no entra entera y no se le pide: la franja termina a 1,22 veces el alto
+de la ventana a 375 × 812 y a 1,18 a 390 × 844 (el tope es 1,25).
 
 ### Radios, bordes, sombras
 
@@ -314,7 +327,12 @@ Orden de arriba hacia abajo. **Las subastas mandan:**
    rojo y botón fantasma. A la derecha, el **plano**: foto de perfil del lote de subasta que cierra
    primero, en duotono (`grayscale(1) contrast(1.4)` + `mix-blend-mode: screen` sobre tinta oscura),
    con cuatro puntos de papel y rótulos: Daño, Título, Condición, Precio. Bajo 900 px, los rótulos
-   pasan a una lista numerada debajo de la foto. Las tres promesas en mono que tenía el hero
+   pasan a una lista numerada debajo de la foto. **En el modo de respaldo** (sin foto de perfil, hoy
+   siempre): desde 1024 px la foto va arriba, a todo el ancho de su columna y con el alto topado por
+   lo que queda de la ventana (`100svh` menos cabecera, franja del reloj y lo que el hero pone
+   alrededor; nunca menos de 180 px), y los rótulos debajo en dos columnas; **bajo 1024 px el plano
+   es una ficha compacta**: la foto a la izquierda (42 % del ancho, 4:3, entera), los rótulos a la
+   derecha en mono de 12 px (13 desde 640) y el pie bajo la foto. Las tres promesas en mono que tenía el hero
    anterior salen (como en la maqueta): lo que se publica lo declaran ahora los rótulos del plano,
    con el dato real del lote. Todo texto de menos de 18 px va sobre un bloque sólido de tinta
    (`remate-bloque`), nunca directo sobre la retícula.
