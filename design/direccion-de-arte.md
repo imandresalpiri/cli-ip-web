@@ -1,17 +1,20 @@
 # Dirección de arte — El Importador de vehículos
 
-**Dirección:** Casa de remate · **De un vistazo:** un piso de subastas con la luz prendida. Chrome
-azul noche arriba, contenido en papel, datos en monoespaciada, y el rojo reservado a lo que cierra
-hoy.
+**Dirección:** Hoja de remate (mezcla de «Tablero de remate» y «Hoja de inspección») ·
+**De un vistazo:** cada lote presentado como un informe técnico sobre el azul de la marca, y el
+próximo cierre mandando en la primera pantalla con un reloj de tablero partido.
 
-**Por qué esta y no otra.** La base ya tiene lo que hace densa una vitrina de remates —`lote`,
-`danoPrincipal`, `danoSecundario`, `codigoTitulo`, `enciendeYAnda`, `tieneLlave`,
-`banderasSubasta`, `ubicacion`, `finSubastaUtc`, `compraInmediataUsd`, `valorMercadoUsaUsd`— y la
-dirección anterior los aplanaba a todos en un `dl` gris. Acá cada uno de esos campos tiene una
-forma propia: badge, columna ordenable, celda de condición o cuenta regresiva. La transparencia
-sigue siendo el argumento; cambia que ahora se puede **comparar** de un vistazo, no solo leer.
+Maqueta de referencia: `design/maqueta-hoja-de-remate.html` (artefacto «Direcciones para El
+Importador», versión «Subastas primero»). El origen de esta dirección es
+`design/ficha-hoja-de-remate.md`, integrada acá el 2026-10-09.
 
-**Modo claro únicamente.** No hay tema oscuro. El azul noche es chrome, no un tema.
+**Jerarquía de la home: las subastas mandan.** Reloj, tablero de subastas abiertas y hoja de
+condición van primero, a sangre y en oscuro. El inventario sin remate (oficina y catálogo China)
+va después, en papel, con tarjetas compactas y un título más chico. Los dos conviven siempre en la
+misma página; no son estados alternativos.
+
+**Modo claro únicamente.** No hay tema oscuro: el azul noche y el azul tinta son fondos de
+sección, no un tema.
 
 ---
 
@@ -19,33 +22,40 @@ sigue siendo el argumento; cambia que ahora se puede **comparar** de un vistazo,
 
 ### Color
 
-| Rol                    | Valor     | Uso                                                                              |
-| ---------------------- | --------- | -------------------------------------------------------------------------------- |
-| `--color-tinta`        | `#12527E` | Azul del logotipo. Bandas sólidas, enlaces, cifras de precio                     |
-| `--color-tinta-oscura` | `#0D3F63` | Hover de superficies en tinta                                                    |
-| `--color-noche`        | `#061524` | Chrome: cabecera y pie                                                           |
-| `--color-noche-media`  | `#0C2337` | Barra de venta, `thead` de la tabla, panel de lote                               |
-| `--color-noche-borde`  | `#16354F` | Bordes y separadores dentro del chrome oscuro                                    |
-| `--color-noche-honda`  | `#04101C` | Tira de utilidades sobre la cabecera                                             |
-| `--color-rojo`         | `#C22630` | **Solo lo que está vivo:** cierre de lote, punto que late, botón de acción       |
-| `--color-rojo-oscuro`  | `#A11D26` | Hover del botón de acción                                                        |
-| `--color-papel`        | `#FBFCFD` | Fondo del sitio                                                                  |
-| `--color-papel-hondo`  | `#F1F5F9` | Bandas alternas, hover de fila, chips neutros                                    |
-| `--color-carbon`       | `#0B2033` | Texto. 16.12:1 sobre papel                                                       |
-| `--color-ok`           | `#16704A` | Badge afirmativo. 5.4:1 sobre `#E7F3ED`                                          |
-| `--color-aviso`        | `#8A5806` | Badge de código de título y avisos de dato faltante                              |
-| `--color-violeta`      | `#5D3A96` | Origen `china` en la tarjeta de lote. 8.14:1 sobre papel, 7.22:1 sobre `#F1ECFB` |
+No hay colores nuevos de marca: mismos valores de `design/tokens.css`. Cambia el rol.
+
+| Rol                    | Valor     | Uso                                                                                                                                             |
+| ---------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--color-tinta`        | `#12527E` | Azul del logotipo. **Fondo** del hero y de «Cada subasta, con su hoja», con la retícula dibujada encima; enlaces y cifras de precio sobre papel |
+| `--color-tinta-oscura` | `#0D3F63` | Fondo del plano (la foto en duotono); hover de superficies en tinta                                                                             |
+| `--color-noche`        | `#061524` | Chrome (cabecera y pie) y la sección «Subastas abiertas»                                                                                        |
+| `--color-noche-media`  | `#0C2337` | Franja del reloj, celdas del reloj (`#0F2B44` arriba / `#0A2136` abajo), rótulos del plano; barra de venta, `thead` de la tabla, panel de lote  |
+| `--color-noche-borde`  | `#16354F` | Bordes y separadores dentro del chrome oscuro                                                                                                   |
+| `--color-noche-honda`  | `#04101C` | Tira de utilidades sobre la cabecera                                                                                                            |
+| `--color-rojo`         | `#C22630` | **Solo lo vivo y la acción:** botón de contacto, punto que late, sello «Cierra hoy», filete de la primera fila. **No** los puntos del plano     |
+| `--color-rojo-oscuro`  | `#A11D26` | Hover del botón de acción; texto del `NO` de condición sobre papel                                                                              |
+| `--color-rojo-claro`   | `#FF9A9F` | **Texto** rojizo sobre oscuro: separadores del reloj, horas que cierran hoy, acento del titular. 7.91:1 sobre noche-media                       |
+| `--color-papel`        | `#FBFCFD` | Fondo del sitio; la hoja de condición, la vitrina de tarjetas, puntos y guías del plano                                                         |
+| `--color-papel-hondo`  | `#F1F5F9` | Bandas alternas, hover de fila, chips neutros                                                                                                   |
+| `--color-carbon`       | `#0B2033` | Texto. 16.12:1 sobre papel                                                                                                                      |
+| `--color-ok`           | `#16704A` | Badge afirmativo. 5.4:1 sobre `#E7F3ED`                                                                                                         |
+| `--color-aviso`        | `#8A5806` | Badge de código de título y avisos de dato faltante                                                                                             |
+| `--color-violeta`      | `#5D3A96` | Origen `china` en la tarjeta de lote. 8.14:1 sobre papel, 7.22:1 sobre `#F1ECFB`                                                                |
 
 Derivados en `:root`:
 
-| Token           | Valor                   | Sobre `--color-papel` | Uso                                                                                                                                                                                     |
-| --------------- | ----------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--tenue`       | `#52697C`               | **5.57:1**            | **El único token de texto secundario.** Mono o corrido, cualquier tamaño                                                                                                                |
-| `--cota`        | `#7C90A2`               | **3.21:1**            | Dos usos y ninguno más: **borde de componente interactivo** (`select`, `input`, botón de solo borde, chip, paginación — WCAG 1.4.11 exige 3:1 ahí) y **cifra decorativa de 24px o más** |
-| `--linea`       | `#DBE4EC`               | 1.32:1 · decorativo   | Borde de tarjeta, separador de sección. **Nunca texto, nunca borde de control**                                                                                                         |
-| `--linea-2`     | `#EDF2F7`               | 1.11:1 · decorativo   | Separador interno: fila de tabla, fila de `dl`                                                                                                                                          |
-| `--velo`        | `#C3D2DF`               | 1.50:1 · decorativo   | Borde punteado de lámina vacía, anillo de avatar, píldora de bandera                                                                                                                    |
-| `--sobre-tinta` | `rgba(251,252,253,.86)` | 6.9:1 sobre `--tinta` | Texto corrido sobre banda de tinta                                                                                                                                                      |
+| Token                 | Valor                    | Contraste                                         | Uso                                                                                                                                                                                     |
+| --------------------- | ------------------------ | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--tenue`             | `#52697C`                | **5.57:1** sobre papel                            | **El único token de texto secundario.** Mono o corrido, cualquier tamaño                                                                                                                |
+| `--cota`              | `#7C90A2`                | **3.21:1** sobre papel                            | Dos usos y ninguno más: **borde de componente interactivo** (`select`, `input`, botón de solo borde, chip, paginación — WCAG 1.4.11 exige 3:1 ahí) y **cifra decorativa de 24px o más** |
+| `--linea`             | `#DBE4EC`                | 1.32:1 · decorativo                               | Borde de tarjeta, separador de sección. **Nunca texto, nunca borde de control**                                                                                                         |
+| `--linea-2`           | `#EDF2F7`                | 1.11:1 · decorativo                               | Separador interno: fila de tabla, fila de `dl`                                                                                                                                          |
+| `--velo`              | `#C3D2DF`                | 1.50:1 · decorativo                               | Borde punteado de lámina vacía, anillo de avatar, píldora de bandera                                                                                                                    |
+| `--sobre-tinta`       | `rgba(251,252,253,.86)`  | **6.42:1** sobre `--color-tinta`                  | Cuerpo y metadatos sobre tinta. **Es el mínimo** sobre ese fondo (ver «Texto sobre fondo oscuro»)                                                                                       |
+| `--reticula`          | `rgba(251,252,253,.075)` | decorativo                                        | Líneas de la retícula cada 96 px. Solo sobre tinta, nunca detrás de texto de menos de 18 px sin un bloque sólido                                                                        |
+| `--reticula-fina`     | `rgba(251,252,253,.035)` | decorativo                                        | Líneas de la retícula cada 24 px. Mismas reglas                                                                                                                                         |
+| `--ok-sobre-noche`    | `#8FD9B4`                | **11.18:1** sobre noche · 5.68:1 en el peor fondo | Texto del badge afirmativo y de la condición en «Subastas abiertas». Fondo del badge: el mismo color al 24–28 % sobre noche (6.36:1 al 24 %)                                            |
+| `--aviso-sobre-noche` | `#F2C77E`                | **11.61:1** sobre noche · 5.90:1 en el peor fondo | Texto del código de título en «Subastas abiertas». Mismo fondo: su color al 24–28 % (6.60:1 al 24 %)                                                                                    |
 
 **`--apagado` y `--hueco` no existen, y no se agregan.** Fueron la primera versión de esta tabla y
 eran un error medible: `#7C90A2` da 3.21:1 y `#B5C3CF` da 1.80:1, así que **como texto** los dos
@@ -69,6 +79,11 @@ presencia visual**. Ninguna condición se comunica bajando el contraste.
 El `NO` usa `--color-rojo-oscuro`, no `--color-rojo`: el rojo pleno está reservado a lo que cierra
 hoy, y un `NO` de condición no es urgencia, es información.
 
+**Sobre noche** (filas de «Subastas abiertas»): `true` usa `--ok-sobre-noche`, el título usa
+`--aviso-sobre-noche`, `false` usa `--color-rojo-claro` y `null` usa `--sobre-tinta` con borde. Los
+tres con el mismo peso. El contraste del `NO` sobre su fondo translúcido está **sin medir**: medirlo
+y agregarlo a `contraste-tokens.test.ts` antes de construir la fila.
+
 ### Texto sobre fondo oscuro — alfas permitidas
 
 Medidos contra `--color-noche-media` (`#0C2337`). **Por debajo de `.5`, ningún texto de menos de
@@ -83,52 +98,82 @@ Medidos contra `--color-noche-media` (`#0C2337`). **Por debajo de `.5`, ningún 
 | `.55`             | **3.63:1** | **Solo** la cifra de etapa (34px+) sobre `--color-tinta` |
 | `.42`             | **3.62:1** | **Solo** el numeral `404` (54px)                         |
 
+**Texto sobre tinta:** cuerpo y metadatos a `--sobre-tinta` (.86) como mínimo. El `.62` que se
+permite sobre noche **no** alcanza sobre tinta: da 4.15:1 y necesita al menos `.66`. (Sobre noche
+da 7.32:1.) `contraste-tokens.test.ts` deja las dos mediciones afirmadas.
+
 `#FF9A9F` (7.91:1) es el único rojizo que se usa como **texto** sobre fondo oscuro.
 `--color-rojo` ahí va únicamente como fondo de badge con texto `--color-papel`.
 
 **Sobre fondo oscuro** (`--color-noche*` y `--color-tinta`): el texto va `--color-papel` sólido o
-`rgba(251,252,253,.86)`; los metadatos en mono bajan hasta `.62`. El rojo **nunca** es texto sobre
-tinta ni sobre noche —no llega a 4.5:1—: ahí el acento es un bloque rojo (regla de 5px), un badge
-de fondo rojo con texto papel, o `#FF9A9F` cuando de verdad hace falta texto rojizo sobre noche.
+`rgba(251,252,253,.86)`; sobre noche los metadatos en mono bajan hasta `.62`, sobre tinta no bajan
+de `.86`. El rojo **nunca** es texto sobre tinta ni sobre noche —no llega a 4.5:1—: ahí el acento es
+un bloque rojo (regla de 5px, filete de 3px), un badge de fondo rojo con texto papel, o `#FF9A9F`
+cuando de verdad hace falta texto rojizo.
 
-`--regla` y `--guia` de la dirección anterior **se eliminan** junto con la retícula dibujada.
+`--regla` y `--guia` de la dirección anterior siguen sin existir: la retícula dibujada que vuelve
+usa `--reticula` y `--reticula-fina`.
 
 **Todo contraste de esta sección está medido, no recordado** — es el error que `design/tokens.css`
-ya documenta sobre sí mismo. `src/shared/contraste-tokens.test.ts` tiene que recalcular cada fila
-desde los tokens reales, incluidas las alfas sobre fondo oscuro.
+ya documenta sobre sí mismo (y que apareció otra vez: `--sobre-tinta` decía 6.9:1 y compone 6.42:1).
+`src/shared/contraste-tokens.test.ts` tiene que recalcular cada fila desde los tokens reales,
+incluidas las alfas sobre fondo oscuro.
 
 ### Tipografía
 
-Dos familias, las dos de Google Fonts vía `next/font`, subconjunto `latin`, `display: 'swap'`.
+Dos familias.
 
 - **Archivo** — todo lo que no es dato: titulares, nombres de vehículo, botones, cuerpo de UI.
-  Pesos 400, 500, 600, 700, 800. Reemplaza a IBM Plex Sans Condensed. Es un grotesco industrial:
-  aguanta el peso 800 en un titular de 60px y el 600 en una celda de 13px sin cambiar de voz.
+  **Variable en peso (400..900) y en ancho (`wdth` 62..125).** Se carga como woff2 local recortado al
+  español (`src/app/fonts/archivo-wdth-wght-es.woff2`, 78 KB, `next/font/local`): con
+  `next/font/google` el eje de ancho pesa 90 KB y rompe el tope de fuentes
+  (`docs/DECISIONES.md`, 2026-10-09; receta y licencia en `src/app/fonts/LEEME.md`).
 - **JetBrains Mono** — datos, etiquetas, referencias, cifras, números de lote, cuentas regresivas.
-  Pesos 400, 500, 700. Reemplaza a IBM Plex Mono.
-- **Cuerpo de lectura:** Archivo 400 a 17px con `line-height: 1.7`. **La pila del sistema se
-  retira**: Archivo lee bien a 17px, así que la tercera voz ya no hace falta y el presupuesto de
-  fuentes baja en vez de subir.
+  Pesos 400, 500, 700, `next/font/google`, subconjunto `latin`, `display: 'swap'`.
 
-Escala: se conserva la escala fluida de `--paso--2` a `--paso-3`. El display cambia:
-`--display: clamp(1.7rem, 3.4vw, 2.9rem)`, `line-height: 1`, `letter-spacing: -0.03em`,
-**sin versales**. El titular de 6.6rem en versales de la dirección anterior se retira: en una
-página densa el h1 compite con la tabla, y las versales rompen los nombres de vehículo.
+Roles de «Hoja de remate». Cada uno es una clase `remate-*` en `design/tokens.css`:
+
+| Rol                       | Clase                          | Familia y valores                                                                  |
+| ------------------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
+| Titular del hero          | `remate-titular`               | Archivo 760, `font-stretch: 62%`, `clamp(3rem, 7.4vw, 7.6rem)`, lh .86, ls -.012em |
+| Títulos de sección        | `remate-titulo-seccion`        | Archivo 800, `font-stretch: 62%`, `clamp(2.4rem, 5vw, 4.6rem)`, lh .9              |
+| Reloj                     | `remate-reloj`                 | JetBrains Mono 700, `clamp(2.8rem, 9.2vw, 9.4rem)`; bajo 760 px, `14.5vw`          |
+| Título de la hoja         | `remate-titulo-hoja`           | Archivo 800, `font-stretch: 80%`, `clamp(1.6rem, 3.4vw, 2.7rem)`                   |
+| Precio ancla              | `remate-precio-ancla`          | Archivo 800, `font-stretch: 108%`, tabular. El tamaño lo pone quien lo usa         |
+| Datos, etiquetas, rótulos | `remate-rotulo`, `remate-dato` | JetBrains Mono 400/500, 11–14 px, etiquetas en versales con `.08em`                |
+| Cuerpo                    | `remate-cuerpo`                | Archivo 400, 17 px, lh 1.6                                                         |
+
+Sin versales sostenidas en titulares. El condensado es solo para titulares; nombres de vehículo y
+cuerpo, ancho normal.
+
+**Respaldos con `size-adjust`**, uno por ancho (62 %, 80 %, 108 %) y el de ancho normal con cara
+regular y en negrita: ver el comentario de `design/tokens.css` para las razones medidas.
+
+Escala: se conserva la escala fluida de `--paso--2` a `--paso-3`. `--display`
+(`clamp(1.7rem, 3.4vw, 2.9rem)`, `line-height: 1`, `letter-spacing: -0.03em`, **sin versales**)
+sigue rigiendo los h1 de las pantallas interiores; el titular del hero usa su rol propio. El `body`
+global sigue en `line-height: 1.7`; el 1.6 es el de `remate-cuerpo`, el de la hoja.
 
 Cifras siempre con `font-variant-numeric: tabular-nums`.
 
-### Retícula y ancho
+### Retícula, ancho y espaciado
 
-Ancho máximo **1440px** (antes 1320). Márgenes 24px fijos. **La retícula dibujada se elimina**
-(`.guias` se borra de `tokens.css` y de los 9 componentes que la usan): con una tabla de 12
-columnas y un panel de filtros, las líneas verticales se pelean con el contenido real.
+**Retícula.** Ancho máximo **1440px**, margen `clamp(16px, 3vw, 40px)`. Hero en dos zonas con
+`flex-wrap`: texto `flex: 1 1 380px`, plano `flex: 1.25 1 520px`. Los layouts de dos zonas (filtros
 
-Los layouts de dos zonas (filtros + resultados, ficha + panel, TOC + artículo) se construyen con
-`flex-wrap` y bases en px, **no** con `grid-template-columns` fijas: reflúyen solos sin media query.
+- resultados, ficha + panel, TOC + artículo) se construyen igual, con `flex-wrap` y bases en px,
+  **no** con `grid-template-columns` fijas: reflúyen solos sin media query.
+
+**La retícula dibujada vuelve, y solo sobre tinta** (hero y hoja): nunca sobre papel ni sobre noche.
+Ahí no compite con ninguna tabla, es papel milimetrado detrás de un documento. Se dibuja con
+`--reticula` (96 px) y `--reticula-fina` (24 px).
+
+**Espaciado.** Secciones `clamp(48px, 6vw, 96px)` de alto de padding. La primera pantalla
+(cabecera + hero + franja del reloj) ocupa `min-height: 100svh`.
 
 ### Radios, bordes, sombras
 
-**La regla de radio 0 y cero sombras se retira.** Escala nueva:
+Escala de siempre para tarjetas y botones. **La regla de radio 0 y cero sombras sigue retirada:**
 
 | Token              | Valor | Uso                                         |
 | ------------------ | ----- | ------------------------------------------- |
@@ -137,10 +182,15 @@ Los layouts de dos zonas (filtros + resultados, ficha + panel, TOC + artículo) 
 | `--radius-panel`   | 12px  | Tarjetas, paneles, tablas                   |
 | `--radius-pildora` | 999px | Chips de filtro activo, banderas de subasta |
 
-Sombras, dos y ninguna más:
+Sombras de la escala:
 
 - `--sombra-carta`: `0 1px 2px rgba(11,32,51,.04)` — estado de reposo de una tarjeta.
 - `--sombra-alzada`: `0 20px 42px -24px rgba(11,32,51,.55)` — hover de tarjeta y panel pegajoso.
+
+**Los documentos** (el plano y la hoja) van casi rectos (0–4 px) con **marcas de esquina** de 18 px
+y 2 px de trazo en papel. Las tarjetas de la vitrina llevan marcas de esquina de 16 px sobre la
+foto. **La hoja usa una sombra propia:** `0 30px 60px -30px rgba(4,16,28,.8)` —una tercera, solo
+para ella.
 
 El anillo de foco no cambia: `outline: 2px solid var(--color-rojo)`, `outline-offset: 3px`,
 `box-shadow: 0 0 0 5px var(--color-papel)`.
@@ -151,17 +201,20 @@ de la ficha, 36px en la firma de una guía.
 
 ## Movimiento
 
-Mecánico. Nada rebota.
+Mecánico. Nada rebota. El estado inicial de todo es visible: nada nace en `opacity: 0`.
 
-| Qué                                      | Cómo                                                                              |
-| ---------------------------------------- | --------------------------------------------------------------------------------- |
-| Punto de «vivo» (barra de venta, cierre) | opacidad 1 → .2 → 1, 1.9 s, infinito. Ahora aparece en 4 lugares                  |
-| Trazado de la cuenta regresiva           | `stroke-dashoffset`, 1.4 s, `cubic-bezier(.22,1,.36,1)`, una vez                  |
-| Hover de tarjeta                         | sombra `--sombra-carta` → `--sombra-alzada` + `translateY(-2px)`, 160 ms `linear` |
-| Hover de fila de tabla / lista           | fondo → `#F6F9FC`, 120 ms `linear`. Sin escala, sin desplazamiento                |
-| Hover de botón                           | cambio de fondo, 160 ms. Sin `transform`                                          |
+| Qué                                        | Cómo                                                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Dígito del reloj que cambia                | `rotateX(-80deg → 0)`, 220 ms, `cubic-bezier(.22,1,.36,1)`, con `perspective: 600px`                      |
+| Guías del plano                            | `stroke-dashoffset` 120 → 0, 900 ms, escalonadas 250 ms, una vez al cargar                                |
+| Punto de «vivo» (barra de venta, cierre)   | opacidad 1 → .2 → 1, 1.9 s, infinito. El de siempre                                                       |
+| Trazado de la cuenta regresiva de la ficha | `stroke-dashoffset`, 1.4 s, `cubic-bezier(.22,1,.36,1)`, una vez                                          |
+| Hover de tarjeta                           | sombra `--sombra-carta` → `--sombra-alzada` + `translateY(-2px)`, 160 ms `linear`                         |
+| Hover de fila de tabla / lista / tablero   | fondo → `#F6F9FC` (sobre noche: `rgba(251,252,253,.03)`), 120 ms `linear`. Sin escala, sin desplazamiento |
+| Hover de botón                             | cambio de fondo, 160 ms. Sin `transform`                                                                  |
 
-`prefers-reduced-motion: reduce` → todo al estado final en 0.01 ms.
+Con `prefers-reduced-motion: reduce` todo va al estado final en 0.01 ms: el reloj sigue
+actualizándose (es un dato), pero sin girar, y las guías aparecen dibujadas.
 
 **El revelado por scroll (`.revelar`, `animation-timeline: view()`) se retira.** En una página que
 se recorre comparando lotes, el fade-in de cada fila estorba.
@@ -175,15 +228,21 @@ falta una excepción propia.
 
 ## El truco
 
-**La cuenta regresiva deja de ser única y pasa a ser un sistema.** La misma hora de cierre se
-publica en cuatro escalas, todas alimentadas por `finSubastaUtc`:
+**El reloj de tablero partido del próximo cierre**, una sola vez por página, en la franja de la
+primera pantalla. Las otras escalas de la cuenta regresiva siguen el sistema de siempre, más
+chicas, todas alimentadas por `finSubastaUtc`:
 
 1. **Barra de venta** (bajo la cabecera, en home / catálogo / ficha): el cierre más próximo de todo
    el inventario, con punto rojo que late.
-2. **Badge de tarjeta** en la tira «Cierran hoy» y en la rejilla: `9h 12m` sobre rojo.
-3. **Columna «Cierra»** de la tabla: ordenable, con punto que late en las que cierran hoy.
-4. **Arco trazado de 56px** en el panel de la ficha — el único que se dibuja, y sigue apareciendo
+2. **Fila de «Subastas abiertas»**: la hora, rojiza y con punto si cierra hoy.
+3. **Sello de la hoja**: «Cierra hoy · 3 h 12 min», rojo y girado −5°.
+4. **Badge de tarjeta** en la rejilla: `9h 12m` sobre rojo.
+5. **Columna «Cierra»** de la tabla: ordenable, con punto que late en las que cierran hoy.
+6. **Arco trazado de 56px** en el panel de la ficha — el único que se dibuja, y sigue apareciendo
    una sola vez por página.
+
+**Por decidir:** en la home, la barra de venta (1) y la franja del reloj muestran el mismo dato. La
+ficha no dice cuál queda; hasta decidirlo, la barra de venta no se retira.
 
 Un lote de subasta sin `finSubastaUtc` dice «Sin fecha», y uno ya cerrado «Cerrada», en `--tenue`
 y **en la línea de condición del lote, nunca sobre la foto**; China y oficina no dicen nada acá
@@ -243,23 +302,46 @@ igual con `ajustes` en null — no depende de ningún dato de `web.ajustes`.
 
 ### `/` — Home
 
-- **Hero partido en dos**, `flex-wrap`. Izquierda: banda sólida `--color-tinta`, regla roja de 5px,
-  kicker mono, h1 en Archivo 800 a `clamp(34px,4.3vw,60px)`, bajada, y **tres promesas en mono, cada una con un cuadrado rojo
-  de 7px como marcador** (un glifo rojo sobre tinta daría 1.43:1 — el rojo sobre fondo oscuro
-  solo va como bloque o como fondo de badge) —el único lugar donde se declara qué se publica—. Dos botones: rojo (cola de
-  asesores) y fantasma («Ver los 148 lotes»). Derecha: **la foto del lote destacado a sangre**, con
-  un velo de `rgba(4,16,28,.94)` abajo y una **tarjeta flotante en papel** con badges,
-  título, kilometraje, daño, ubicación, cierre en rojo y rango de precio.
-- **Tira «Cierran hoy»**: scroll horizontal de tarjetas de 268px, badge rojo de cierre sobre la foto.
-- **Lotes destacados**: rejilla `auto-fill minmax(272px,1fr)`, foto 4:3, badges de origen y R&A
-  sobre la imagen, badge de cierre rojo abajo a la derecha (solo en subasta abierta), y pie de
-  tarjeta con los dos niveles de precio — ver «La tarjeta de lote» abajo.
-- **Cómo funciona**: banda sólida `--color-tinta`, las cuatro etapas de `shared/etapas-proceso.ts`
-  **textuales** (`numero`, `titulo`, `texto` — no se reescriben acá), separadas por 1px de
-  `rgba(251,252,253,.18)`, número en mono 34px al 55%.
-- **Tres orígenes**: tres tarjetas con borde izquierdo de 4px en tinta, el conteo real en Archivo
-  700 30px, y un enlace al catálogo prefiltrado.
-- **Equipo**: cuatro tarjetas con avatar de 62px sobre `--color-papel-hondo`.
+Orden de arriba hacia abajo. **Las subastas mandan:**
+
+1. **Cabecera noche** (sin cambios).
+2. **Hero sobre tinta con retícula**: referencia en mono que arranca con el conteo vivo
+   («5 subastas abiertas · 2 cierran hoy», con punto que late), titular condensado, bajada, botón
+   rojo y botón fantasma. A la derecha, el **plano**: foto de perfil del lote de subasta que cierra
+   primero, en duotono (`grayscale(1) contrast(1.4)` + `mix-blend-mode: screen` sobre tinta oscura),
+   con cuatro puntos de papel y rótulos: Daño, Título, Condición, Precio. Bajo 900 px, los rótulos
+   pasan a una lista numerada debajo de la foto. Las tres promesas en mono con cuadrado rojo de 7px
+   (un glifo rojo sobre tinta daría 1.43:1) siguen siendo el lugar donde se declara qué se publica.
+3. **Franja del reloj** en noche media: lote que cierra primero, reloj de tablero, «Puesto en
+   Bolivia» y enlace a su hoja.
+4. **«Subastas abiertas»** sobre noche: todas las subastas abiertas ordenadas por cierre. La primera
+   fila (la del reloj) lleva un filete rojo de 3 px a la izquierda y fondo rojizo al 6 %. Cada fila:
+   hora (rojiza y con punto si cierra hoy), vehículo y lote, daño, título, condición (✓/✕) y precio.
+5. **«Cada subasta, con su hoja»** sobre tinta: la hoja de condición del lote del reloj, con sello
+   rojo girado −5°, «Cierra hoy · 3 h 12 min».
+6. **Inventario sin remate** en papel: etiqueta «Inventario de hoy · sin remate», título en Archivo
+   700 a `clamp(1.35rem, 2.2vw, 1.8rem)` (más chico que los de las secciones de subasta) y tarjetas
+   **compactas horizontales** (foto al 40 %, origen en el chip del cuerpo, precio a 1.2rem), en
+   rejilla `minmax(340px, 1fr)`. Marcas de esquina en la foto.
+7. Resto de la home (cómo funciona, equipo, orígenes) sin cambios de estructura:
+
+   - **Cómo funciona**: banda sólida `--color-tinta`, las cuatro etapas de `shared/etapas-proceso.ts`
+     **textuales** (`numero`, `titulo`, `texto` — no se reescriben acá), separadas por 1px de
+     `rgba(251,252,253,.18)`, número en mono 34px al 55%.
+
+   - **Tres orígenes**: tres tarjetas con borde izquierdo de 4px en tinta, el conteo real en Archivo
+     700 30px, y un enlace al catálogo prefiltrado.
+   - **Equipo**: cuatro tarjetas con avatar de 62px sobre `--color-papel-hondo`.
+
+**Sin subastas abiertas** (el caso de hoy en producción): el conteo del hero no se muestra, la
+franja presenta un lote en stock (foto chica, «Listo para entregar», precio; nunca un reloj en
+cero), «Subastas abiertas» no se renderiza, la hoja pasa al lote en stock con sello verde
+«En oficina · ciudad» (las celdas cambian por origen, nunca guiones), y el inventario sin remate
+sube de posición pero conserva su formato compacto.
+
+**Datos.** El plano necesita una foto **de perfil lateral**. Si el lote destacado no tiene, el hero
+usa su foto principal en duotono **sin** puntos ni guías (los rótulos pasan a lista). Los puntos van
+en posiciones fijas por carrocería, no por lote.
 
 ### La tarjeta de lote
 
@@ -772,29 +854,31 @@ dibujada.
 
 ---
 
+---
+
 ## Rupturas declaradas
 
-**Se respeta:** el logotipo y su aire mínimo (sobre placa de papel cuando el fondo es oscuro); el
-tono exacto del azul y del rojo; la voz de `design/marca.md` —sin exclamaciones, sin emojis, precios
-siempre en rango, «Consultar precio» cuando no hay dato—; el contraste de texto; el anillo de foco
-doble; `prefers-reduced-motion`.
+**Se respeta:** el logotipo con su aire, siempre sobre placa de papel en fondo oscuro; el tono
+exacto del azul y del rojo; la voz de `design/marca.md`; el contraste medido; el foco doble;
+`prefers-reduced-motion`; el rojo solo para lo vivo y la acción.
 
-**Se rompe, a propósito, respecto de la dirección anterior:**
+**Se rompe, a propósito:**
 
-1. **La retícula dibujada se elimina.** Una tabla de doce columnas ya es la retícula.
-2. **Radios y sombras entran**, en una escala cerrada de cuatro radios y dos sombras.
-3. **Las dos familias cambian** a Archivo + JetBrains Mono, y la pila del sistema se retira.
-4. **El display se achica y pierde las versales.** El titular deja de ser una imagen.
-5. **El chrome se oscurece.** Cabecera, barra de venta, `thead` y pie en azul noche.
-6. **El rojo aparece en más lugares**, pero siempre sobre el mismo criterio: lo que cierra hoy.
+1. **Vuelve la retícula dibujada**, que se había retirado, pero solo sobre fondo tinta. Ahí no
+   compite con ninguna tabla: es papel milimetrado detrás de un documento.
+2. **El azul de tinta pasa de banda a fondo** de sección.
+3. **El display crece**: el titular llega a 7,6 rem (antes 2,9 rem) gracias al ancho condensado, y
+   el reloj a 9,4 rem.
+4. **Archivo usa su eje de ancho**: 62 % en titulares.
 
 ## Presupuesto
 
-- **JS de la ruta:** ≤ 120 KB objetivo, 180 KB techo, sin cambios. Las facetas, los chips y el
-  comparador entran por `nuqs`, que ya está desplegado. La bandeja de comparación y el campo de
-  búsqueda son los únicos componentes cliente nuevos del catálogo; el selector de vista y el de
-  orden son enlaces y un `<details>` de servidor, sin JS propio.
-- **Fuentes:** 2 familias, 2 archivos variables (Archivo y JetBrains Mono), ≤ 90 KB. Baja respecto
-  de los 4 archivos de IBM Plex.
-- **Hero:** la foto del lote destacado, WebP, ≤ 200 KB, `priority` + `fetchpriority="high"`.
-- **Cero librerías nuevas.** Sin tabla headless, sin librería de iconos, sin animación.
+- **JS de la ruta:** el reloj es el único componente cliente nuevo (≈2 KB). El resto es Server
+  Component. Objetivo 120 KB, techo de 180 KB sin cambios.
+- **Fuentes:** las mismas 2 familias; Archivo con eje `wdth` pesa más. Subconjunto `latin` y total
+  ≤ 110 KB. Medido en la home: 78 468 B de Archivo + 31 340 B de JetBrains Mono = 107,2 KB.
+  `e2e/estilos-base.spec.ts` lo verifica.
+- **Imagen del hero:** foto de perfil del lote destacado, WebP ≤ 200 KB, `fetchpriority="high"`,
+  nunca `lazy`. El duotono es CSS, no se procesa la imagen.
+- **Dependencia de datos:** el plano necesita una foto **de perfil lateral** (ver «Home»).
+- **Cero librerías nuevas.**

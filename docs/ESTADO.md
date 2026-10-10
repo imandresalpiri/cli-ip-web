@@ -41,6 +41,17 @@ ni página cambia.
     Archivo). No tocado.
   - **Prueba nueva:** `e2e/estilos-base.spec.ts` verifica el eje de ancho y que las fuentes de la home
     pesen ≤ 110 KB; es la primera medición automática de peso de fuentes.
+- **Paso 5 · `design/direccion-de-arte.md` integra la ficha** (2026-10-09). Reemplazadas la
+  cabecera, «Tokens», «Movimiento», «El truco», «Rupturas declaradas» y «Presupuesto», y la
+  estructura de la home (subastas primero). Las reglas por pantalla quedan como estaban; las demás
+  secciones son byte a byte las de antes. La ficha queda marcada como integrada y no se edita.
+  **Por decidir (abiertas):** (a) en la home, la barra de venta y la franja del reloj muestran el
+  mismo dato; (b) `--spacing-margen` es hoy `clamp(1.1rem, 4vw, 3.2rem)` en el código, 24px en el
+  documento anterior y `clamp(16px, 3vw, 40px)` en la ficha; (c) el `body` va en `line-height: 1.7`
+  y la ficha pide 1.6 para el cuerpo; (d) `.claude/rules/secciones.md` dice «dos sombras y ninguna
+  más», «radios de la escala de cuatro» y «los datos van en mono»: la ficha agrega una sombra propia
+  de la hoja, documentos de 0–4 px y un precio ancla en Archivo; (e) `design/marca.md` nombra el
+  `og.png` como de la dirección «Hoja técnica». El contraste del `NO` sobre noche está sin medir.
 - **Sin cambio visual verificable en las rutas con datos.** La base que sirve el sitio en esta
   máquina no tiene lotes publicados: `/comparar` redirige a `/vehiculos` y la ficha cae en no
   encontrado, así que esas dos capturas son del estado vacío. Para ellas queda la revisión del

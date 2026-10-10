@@ -11,9 +11,10 @@ condición van primero, a sangre y en oscuro. El inventario sin remate (oficina 
 va después, en papel, con tarjetas compactas y un título más chico. Los dos conviven siempre en la
 misma página; no son estados alternativos.
 
-Esta ficha **reemplaza** la cabecera, «Tokens», «Movimiento», «El truco», «Rupturas declaradas» y
-«Presupuesto» de `design/direccion-de-arte.md`. Las reglas por pantalla de ese documento siguen
-vigentes salvo donde esta ficha diga lo contrario.
+**Integrada en `design/direccion-de-arte.md` el 2026-10-09.** Esa es la fuente de verdad: cabecera,
+«Tokens», «Movimiento», «El truco», «Rupturas declaradas» y «Presupuesto» salieron de acá, y la
+estructura de la home reemplazó a la del documento. Esta ficha queda como registro de origen y no se
+edita: un cambio se hace en `direccion-de-arte.md`.
 
 ## Tokens
 

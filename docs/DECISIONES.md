@@ -2717,3 +2717,21 @@ Recortar también JetBrains Mono — fuera de alcance y ahorra poco. Conservar e
   dieron lo mismo ±0,0002, así que no es calibrable por ahí. Sigue muy bajo el 0,1.
 - En Android no hay `Arial`: `local(Arial)` falla y el respaldo es `sans-serif` sin `size-adjust`.
   Es así desde antes y no lo cambia este paso.
+
+## 2026-10-09 — La ficha «Hoja de remate» entra a `direccion-de-arte.md` conservando las tablas base
+
+**Contexto:** la ficha dice que «reemplaza» la cabecera, «Tokens», «Movimiento», «El truco»,
+«Rupturas declaradas» y «Presupuesto». Pero sus propias frases remiten a lo anterior: «la escala de
+siempre» (radios y sombras), «los de siempre» (hover), «mismos valores de `tokens.css`».
+**Decisión:** esas seis secciones se reescriben con el contenido de la ficha, y de las tablas
+anteriores se conserva lo que la ficha da por vigente y que otras reglas citan: la tabla de colores
+y derivados (con los roles de la ficha en la columna de uso), los tres badges de condición, las
+alfas sobre fondo oscuro, la escala de radios y sombras, los diámetros de avatar, los hover y el
+drawer. La estructura de la home de la ficha sustituye a la lista de bloques anterior, salvo
+«cómo funciona», «orígenes» y «equipo», que la ficha dice sin cambios. `--display` sigue rigiendo
+los h1 interiores; el titular del hero tiene su rol propio.
+**Alternativas:** reemplazar a ciegas — se perdería la tabla de badges, que `.claude/rules/
+secciones.md` cita, y los números de contraste que el test recalcula.
+**Consecuencia:** la ficha queda marcada «integrada» y no se edita; `direccion-de-arte.md` es la
+única fuente. Cinco discrepancias entre la ficha y reglas vigentes quedan abiertas, sin resolver
+(ver `docs/ESTADO.md`).
