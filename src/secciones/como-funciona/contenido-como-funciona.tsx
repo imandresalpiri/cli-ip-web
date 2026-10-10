@@ -11,11 +11,11 @@ const EXPANSIONES: Record<string, ReactNode> = {
   '01': (
     <>
       <p>
-        En el catálogo ves el origen, la marca, el modelo, el año y el rango de precio puesto en
-        Bolivia de cada vehículo — nunca un precio fijo. En los lotes de subasta en EE. UU. además
-        aparecen el daño principal y secundario, el código de título tal como figura en el remate,
-        si el motor enciende y anda, si tiene llave, y todas las fotos del lote, antes de que le
-        preguntes nada a nadie.
+        En el catálogo ves el origen, la marca, el modelo, el año y el precio puesto en Bolivia de
+        cada vehículo: un rango en los lotes que dependen del remate y un solo número cuando ya está
+        definido. En los lotes de subasta en EE. UU. además aparecen el daño principal y secundario,
+        el código de título tal como figura en el remate, si el motor enciende y anda, si tiene
+        llave, y todas las fotos del lote, antes de que le preguntes nada a nadie.
       </p>
       <p>
         <Link href="/vehiculos" className="underline">

@@ -53,8 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: vehiculo.titulo,
     description:
-      vehiculo.descripcion ??
-      `${vehiculo.titulo} — daño, título y rango de precio puesto en Bolivia.`,
+      vehiculo.descripcion ?? `${vehiculo.titulo} — daño, título y precio puesto en Bolivia.`,
   }
 }
 
