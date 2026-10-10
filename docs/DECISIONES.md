@@ -3001,3 +3001,61 @@ lotes, que es justo lo que la sección promete que no pasa.
 - Sin subastas abiertas el título sigue diciendo «Cada subasta, con su hoja» sobre un lote de oficina
   o de catálogo. La tabla de tokens de la ficha la llama «Cada lote, con su hoja»; cuál va en ese caso
   es decisión del dueño.
+
+## 2026-10-09 — Inventario sin remate: seis tarjetas compactas en el orden del listado, y la sección no se dibuja hasta acercarse
+
+**Contexto:** «Lotes destacados» mostraba los seis primeros lotes del listado, subastas incluidas, con
+la tarjeta grande, y necesitaba la hora por request para sus badges (`connection()`). La dirección
+pide el inventario sin remate aparte, más chico y después de las subastas.
+**Decisión:**
+
+- **Selección** (`entities/vehiculo/inventario-sin-remate.ts`): solo oficina y catálogo China, en el
+  orden en que llega el listado (`destacado`, después `publicado_en` descendente: el mismo que usaba
+  «Lotes destacados»), hasta **seis** tarjetas, sin el lote en stock que ya presenta la hoja. La
+  línea de conteo cuenta todo el stock, no las tarjetas.
+- **Seis y no ocho:** dos filas completas a 1280 px (tres columnas), tres a 768 (dos columnas); con
+  ocho, a 1280 px la última fila quedaba con dos. En el teléfono son seis tarjetas, 1380 px.
+- **La tarjeta compacta es una variante de `TarjetaVehiculo`** (`variante="compacta"`), no un
+  componente aparte: comparte el tipo `LoteVehiculo`, la línea de contexto y las reglas de precio.
+  `LoteVehiculo` gana `detalle`, opcional, que solo lee esta variante.
+- **Sale de `portadaHome`** (`stock`), sin `connection()`: el stock no tiene cierre, ningún badge
+  depende de la hora, y la sección queda en el shell. La home pierde un hueco dinámico.
+- **`content-visibility: auto` en la sección** (`.inventario-sin-remate`, `globals.css`), con
+  `contain-intrinsic-size` en el alto medido (1380 / 790 / 670 px). Las fotos son `lazy`, pero Chrome
+  precarga toda imagen `lazy` a menos de ~3000 px de la ventana: en un teléfono entraban cuatro (226
+  KB) y en escritorio las seis. Sin dibujar la sección, no se piden.
+
+**Medido** (Chromium, build de producción, base demo; móvil 375 × 812 con 1,6 Mbps, 750 kbps, 150 ms
+y CPU ×4; escritorio 1280 × 800 con 10 Mbps y 40 ms; mediana de 5, caché vacío):
+
+| Estado                              | LCP móvil      | Foto del hero, móvil | Imágenes, móvil | LCP escritorio | Imágenes, escritorio |
+| ----------------------------------- | -------------- | -------------------- | --------------- | -------------- | -------------------- |
+| Antes de esta tanda (`8312903`)     | 3572 ms (foto) | 3551 ms              | 4               | 1112 ms (foto) | 8                    |
+| Con el reloj en la primera pantalla | 876 ms (texto) | 4016 ms              | 5               | 1016 ms (foto) | 8                    |
+| Con la hoja, antes del inventario   | 928 ms (texto) | 2927 ms              | 4 · 224 KB      | 1052 ms (foto) | 8 · 443 KB           |
+| Inventario compacto, solo `lazy`    | 904 ms (texto) | 3747 ms              | 6 · 360 KB      | 992 ms (foto)  | 10 · 476 KB          |
+| Inventario con `content-visibility` | **900 ms**     | **2441 ms**          | 2 · 133 KB      | **820 ms**     | 4 · 137 KB           |
+
+CLS 0,0007 móvil y 0,001 escritorio en todas las filas desde el paso 1, y 0 al desplazar la página
+entera de a 300 px en los cuatro anchos. JS de la home: 57 530 B, sin cambio.
+**Lo que dice y lo que no dice el LCP móvil:** bajó de 3,6 s a 0,9 s porque **cambió el elemento**:
+desde que el plano es una ficha compacta en el teléfono, lo más grande de la primera pantalla es la
+bajada (texto), no la foto. La foto del hero sigue siendo `eager` y de prioridad alta, y termina a
+los 2,4 s: 124 KB de JPEG (el sitio sirve la URL del lote tal cual, sin variantes) a 200 KB/s son
+0,6 s por sí solos; el resto es lo que baja a la vez (107 KB de fuentes, 57 KB de JS, CSS y HTML).
+Para bajarla de ahí hace falta una miniatura del lote (una de 320 × 240 en WebP pesa unos 15 KB) o
+fotos más livianas en origen; ninguna de las dos se resuelve en este repositorio.
+**Alternativas:** el criterio de `enStock` (oficina antes que China) para ordenar las tarjetas — con
+14 unidades en oficina la demo no mostraría ninguna de China, y el título promete las dos. Ocho
+tarjetas — fila incompleta a 1280 px. Cargar las fotos con un `IntersectionObserver` propio — otro
+componente cliente. Dejar solo `lazy` — la foto del hero terminaba 0,8 s más tarde que antes.
+**Consecuencias:**
+
+- Con `content-visibility` el navegador busca dentro de la sección (Ctrl+F) y la lee el lector de
+  pantalla igual; lo que cambia es que su alto es una estimación hasta que se dibuja. Un navegador
+  que no la conoce dibuja la sección siempre.
+- En la base demo las cuatro unidades de China tienen la misma fecha de publicación: su orden entre
+  ellas no es estable de una carga a otra.
+- El chip de una unidad en oficina con un patio largo («Oficina · Santa Cruz — Patio central») se
+  recorta a 340 px de tarjeta; queda entero en `title`.
+- `secciones/home/lotes-destacados.tsx` y su composición se borraron.

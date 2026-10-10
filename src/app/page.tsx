@@ -13,7 +13,7 @@ import { TableroSubastas } from '@/secciones/home/tablero-subastas'
 import { TresOrigenes } from '@/secciones/home/tres-origenes'
 import { registrarEvento, solicitarAsesor } from './_composicion/acciones'
 import { EquipoConectado } from './_composicion/equipo'
-import { LotesDestacadosConectada } from './_composicion/lotes-destacados'
+import { InventarioSinRemateConectado } from './_composicion/inventario-sin-remate'
 import { portadaHome } from './_composicion/portada'
 import { SelloHojaConectado } from './_composicion/sello-hoja'
 
@@ -68,9 +68,11 @@ export default async function Home() {
           botonContacto={<BotonContactar accion={accionContacto} />}
         />
       ) : null}
-      <Suspense fallback={null}>
-        <LotesDestacadosConectada vehiculoHeroId={vehiculoHero?.id} />
-      </Suspense>
+      <InventarioSinRemateConectado
+        stock={portada.stock}
+        excluirId={loteHoja?.id}
+        ahoraMs={portada.ahoraMs}
+      />
       <ComoFunciona />
       <TresOrigenes porOrigen={conteo.porOrigen} />
       <Suspense fallback={null}>

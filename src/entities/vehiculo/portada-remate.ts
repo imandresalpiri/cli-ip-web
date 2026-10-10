@@ -31,6 +31,10 @@ export type PortadaRemate<T> = {
    * lo lleva siempre de respaldo: si los cierres vencen con la página
    * cacheada, es lo que queda a la vista. */
   enStock: T | null
+  /** Todo el inventario sin remate (oficina y catálogo China), en el orden en
+   * que llegó: el del listado, primero lo `destacado` y después lo más
+   * reciente. Es lo que alimenta la sección «Inventario de hoy». */
+  stock: T[]
 }
 
 function cierreMs(lote: DatosRemate): number {
@@ -70,10 +74,8 @@ export function elegirPortada<T extends DatosPortada>(
   const finDeHoyMs = finDeHoyEnLaPaz(new Date(ahoraMs)).getTime()
   const cierranHoy = abiertas.filter((lote) => cierreMs(lote) <= finDeHoyMs).length
 
-  const enStock =
-    lotes
-      .filter((lote) => lote.origen === 'oficina' || lote.origen === 'china')
-      .sort(compararStock)[0] ?? null
+  const stock = lotes.filter((lote) => lote.origen === 'oficina' || lote.origen === 'china')
+  const enStock = [...stock].sort(compararStock)[0] ?? null
 
   return {
     abiertas,
@@ -81,5 +83,6 @@ export function elegirPortada<T extends DatosPortada>(
     proximosCierres: abiertas.slice(0, MAX_PROXIMOS_CIERRES),
     conteo: { abiertas: abiertas.length, cierranHoy },
     enStock,
+    stock,
   }
 }

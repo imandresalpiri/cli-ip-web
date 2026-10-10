@@ -25,6 +25,15 @@ hoja-condicion.tsx` y `sello-hoja.tsx`, `app/_composicion/sello-hoja.tsx`. Seis 
   origen, «Sin dato» para lo que falta, sello rojo («Cierra hoy · 3h 12m» o día y hora de La Paz) o
   verde («En oficina · ciudad», «A pedido · China»), estático bajo 600 px. Sin subastas presenta el
   lote en stock. JS de la home sin cambio: 57 530 B antes y después. 748 tests unitarios.
+- **Paso 3 hecho: «Inventario de hoy · sin remate»** reemplaza a «Lotes destacados» (borrado).
+  `entities/vehiculo/inventario-sin-remate.ts`, `secciones/home/inventario-sin-remate.tsx`,
+  `app/_composicion/inventario-sin-remate.tsx`, y la variante `compacta` de
+  `shared/ui/tarjeta-vehiculo.tsx` con `ChipOrigenCompacto`. Hasta seis lotes de oficina y China, en
+  el orden del listado, sin el de la hoja; sin stock no se renderiza. La sección lleva
+  `content-visibility: auto` para que sus fotos no compitan con la del hero.
+  - **Medido:** LCP móvil 900 ms (el elemento es la bajada; la foto del hero termina a los 2,4 s) y
+    escritorio 820 ms (la foto); antes de la tanda, 3572 y 1112 ms. Tabla completa en
+    `docs/DECISIONES.md`. JS de la home 57 530 B, igual. 785 tests unitarios.
 
 **Primera mitad de la home en «Hoja de remate» (2026-10-09).** Hero con plano, franja del reloj y
 tablero «Subastas abiertas» están construidos. **Falta la segunda mitad:** la hoja de condición

@@ -149,6 +149,30 @@
   }
 }
 
+/* «Inventario de hoy · sin remate» de la home (`secciones/home/
+   inventario-sin-remate.tsx`). Mientras está lejos de la ventana el navegador
+   no la dibuja, y por eso tampoco pide sus fotos: son `lazy`, pero Chrome
+   precarga toda imagen `lazy` a menos de ~3000 px de la ventana, y en un
+   teléfono cuatro de estas fotos le quitaban ancho de banda a la del hero
+   (medido: la foto del hero terminaba a los 3,7 s y pasa a 2,4 s con 1,6 Mbps).
+   `contain-intrinsic-size` es el alto medido de la sección con seis tarjetas,
+   para que la barra de desplazamiento no salte; `auto` recuerda el real una vez
+   dibujada. Un navegador que no conoce `content-visibility` la dibuja siempre. */
+.inventario-sin-remate {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1380px;
+}
+@media (min-width: 48rem) {
+  .inventario-sin-remate {
+    contain-intrinsic-size: auto 790px;
+  }
+}
+@media (min-width: 64rem) {
+  .inventario-sin-remate {
+    contain-intrinsic-size: auto 670px;
+  }
+}
+
 /* Tablero «Subastas abiertas» de la home (`secciones/home/tablero-subastas.tsx`,
    `design/direccion-de-arte.md`, «Home», 4). Una `<table>` real sobre noche:
    desde 900px, seis columnas; por debajo, cada fila es una tarjeta apilada

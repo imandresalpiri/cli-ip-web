@@ -489,6 +489,35 @@ p {
     bottom: -7px;
     border-width: 0 2px 2px 0;
   }
+  /* Marcas de esquina de la tarjeta compacta del inventario sin remate: 16 px
+   * y 2 px de trazo en papel, **sobre** la foto, a 10 px del borde (arriba a
+   * la derecha y abajo a la izquierda). Sin foto no se dibujan: papel sobre
+   * papel hondo no se vería. */
+  .remate-esquinas-foto {
+    position: relative;
+  }
+  .remate-esquinas-foto:has(img)::before,
+  .remate-esquinas-foto:has(img)::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    border: 0 solid var(--color-papel);
+    pointer-events: none;
+  }
+  /* Con el mismo `:has(img)`: sin él, el atajo `border` de arriba (más
+   * específico) dejaba el trazo en 0. */
+  .remate-esquinas-foto:has(img)::before {
+    right: 10px;
+    top: 10px;
+    border-width: 2px 2px 0 0;
+  }
+  .remate-esquinas-foto:has(img)::after {
+    left: 10px;
+    bottom: 10px;
+    border-width: 0 0 2px 2px;
+  }
   /* Duotono del plano: la foto en grises con contraste, aclarando sobre el
    * fondo --color-tinta-oscura de su contenedor. Es CSS: la imagen no se
    * procesa. */

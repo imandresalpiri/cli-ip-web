@@ -5,8 +5,14 @@ import { promesaOrigen } from '@/shared/promesa-origen'
 import type { EstadoRemate, OrigenVehiculo } from '@/shared/tipos/dominio'
 import { BadgesCondicionUsa } from './badges-condicion-usa'
 import { BadgeCierre } from './badge-cierre'
-import { ChipEstadoOrigen, COLOR_ORIGEN, ETIQUETAS_ORIGEN } from './origen-vehiculo'
-import { type DatosPrecioLote, BloquePrecioLote } from './precio-lote'
+import { formatearPrecioUsd } from '@/shared/precio'
+import {
+  ChipEstadoOrigen,
+  ChipOrigenCompacto,
+  COLOR_ORIGEN,
+  ETIQUETAS_ORIGEN,
+} from './origen-vehiculo'
+import { type DatosPrecioLote, BloquePrecioLote, ReferenciaPrecioLote } from './precio-lote'
 
 export type LoteVehiculo = DatosPrecioLote & {
   id: string
@@ -22,6 +28,9 @@ export type LoteVehiculo = DatosPrecioLote & {
    * lote lo calcula, la tarjeta no recalcula por origen. */
   estado: EstadoRemate
   badge: BadgeCierreValor | null
+  /** Solo la variante `compacta`: una línea de datos bajo el título («2023 ·
+   * Automática»). Sin ella, la línea de contexto de siempre. */
+  detalle?: string | null
 }
 
 /** Una sola línea de contexto bajo el título, según el estado del lote
@@ -54,10 +63,82 @@ function LineaContexto({ vehiculo }: { vehiculo: LoteVehiculo }) {
   ) : null
 }
 
-/** La tarjeta de lote del sitio entero: home (lotes destacados), «Lotes
- * parecidos» de la ficha, la vista Rejilla de `/vehiculos` y el inventario
- * de `/a/[handle]` la reusan tal cual — el ancho de la rejilla que la
- * contiene es cosa del `<ul>` de quien la llama, no de la tarjeta.
+/** Medidas declaradas de la foto compacta (4:3): el navegador reserva su lugar
+ * antes de que llegue, y el recorte lo decide `object-cover`. */
+const FOTO_COMPACTA = { ancho: 320, alto: 240 } as const
+
+/** La variante compacta, horizontal: la del inventario sin remate de la home
+ * (`design/direccion-de-arte.md`, «Home»). Foto al 40 % con marcas de esquina,
+ * y en el cuerpo un solo chip con el origen (`ChipOrigenCompacto`), el título,
+ * una línea de datos y el precio a 1.2rem. No lleva badge de cierre ni
+ * casilla de comparar. La foto es `lazy` y trae `width` y `height`: está lejos
+ * de la primera pantalla y no compite con la del hero. */
+function TarjetaCompacta({ vehiculo }: { vehiculo: LoteVehiculo }) {
+  return (
+    <li>
+      <div className="border-(--linea) hover:shadow-(--shadow-alzada) rounded-(--radius-panel) relative flex h-full overflow-hidden border transition-shadow duration-160">
+        <div
+          data-zona="foto"
+          className="remate-esquinas-foto bg-papel-hondo min-h-37.5 shrink-0 basis-2/5"
+        >
+          {vehiculo.imagen ? (
+            <img
+              src={vehiculo.imagen}
+              alt={vehiculo.titulo}
+              width={FOTO_COMPACTA.ancho}
+              height={FOTO_COMPACTA.alto}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full object-cover"
+            />
+          ) : (
+            <span className="etiqueta absolute inset-0 grid place-items-center text-(--tenue)!">
+              Sin foto
+            </span>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1 px-3.5 pt-3 pb-3.5">
+          <span className="min-w-0">
+            <ChipOrigenCompacto
+              origen={vehiculo.origen}
+              condicion={vehiculo.condicion}
+              ubicacion={vehiculo.ubicacion}
+            />
+          </span>
+          <Link
+            href={`/vehiculos/${vehiculo.origen}/${vehiculo.slug}`}
+            className="after:absolute after:inset-0 line-clamp-2 text-[1.05rem] leading-tight font-bold text-carbon"
+          >
+            {vehiculo.titulo}
+          </Link>
+          {vehiculo.detalle ? (
+            <p className="font-mono text-xs text-(--tenue)">{vehiculo.detalle}</p>
+          ) : (
+            <LineaContexto vehiculo={vehiculo} />
+          )}
+          <div className="border-(--linea-2) mt-auto border-t pt-2">
+            <ReferenciaPrecioLote vehiculo={vehiculo} />
+            <p className="etiqueta text-(--tenue)!">Puesto en Bolivia</p>
+            {/* 1.2rem; bajo ~420 px de ventana cede hasta 1rem para que el rango
+                entre en un renglón en el 60 % que le deja la foto. */}
+            <div className="text-[clamp(1rem,4.6vw,1.2rem)] leading-tight font-bold tabular-nums">
+              {formatearPrecioUsd(vehiculo.precioUsd, vehiculo.precioHastaUsd)}
+            </div>
+            {vehiculo.precioNota ? (
+              <p className="mt-0.5 text-(length:--paso--2) text-(--tenue)">{vehiculo.precioNota}</p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+/** La tarjeta de lote del sitio entero: la home (inventario sin remate, en
+ * su variante `compacta`), «Lotes parecidos» de la ficha, la vista Rejilla de
+ * `/vehiculos` y el inventario de `/a/[handle]` la reusan tal cual — el ancho
+ * de la rejilla que la contiene es cosa del `<ul>` de quien la llama, no de la
+ * tarjeta.
  *
  * Sobre la foto va solo lo que tiene placa: el origen (arriba a la
  * izquierda), el chip de estado (arriba a la derecha) y, abajo a la derecha,
@@ -71,14 +152,20 @@ function LineaContexto({ vehiculo }: { vehiculo: LoteVehiculo }) {
  * título con `z-10`, nunca anidada dentro de su `<a>` — mismo patrón que ya
  * resolvió `features/catalogo/componentes/tabla-vehiculos.tsx`. Su área de
  * toque es de 44×44; el margen negativo la devuelve a la línea del título
- * sin agrandar la tarjeta. */
+ * sin agrandar la tarjeta.
+ *
+ * `variante` es `rejilla` (la de siempre) o `compacta`. */
 export function TarjetaVehiculo({
   vehiculo,
   casillaComparar,
+  variante = 'rejilla',
 }: {
   vehiculo: LoteVehiculo
   casillaComparar?: ReactNode
+  variante?: 'rejilla' | 'compacta'
 }) {
+  if (variante === 'compacta') return <TarjetaCompacta vehiculo={vehiculo} />
+
   return (
     <li>
       <div className="border-(--linea) hover:shadow-(--shadow-alzada) rounded-(--radius-panel) relative border p-3 transition-shadow duration-160">

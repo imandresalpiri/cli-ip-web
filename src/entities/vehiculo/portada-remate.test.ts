@@ -35,6 +35,7 @@ describe('elegirPortada sin subastas abiertas', () => {
       proximosCierres: [],
       conteo: { abiertas: 0, cierranHoy: 0 },
       enStock: null,
+      stock: [],
     })
   })
 
@@ -77,6 +78,22 @@ describe('elegirPortada sin subastas abiertas', () => {
 
   it('nunca destaca en stock una subasta, aunque sea la única que haya', () => {
     expect(elegirPortada([subasta('sin-fecha', null)], AHORA).enStock).toBeNull()
+  })
+
+  it('el stock es todo el inventario sin remate, en el orden en que llegó y sin subastas', () => {
+    const portada = elegirPortada(
+      [
+        stock('china-1', 'china'),
+        subasta('abierta', '2026-10-12T15:00:00Z'),
+        stock('oficina-1', 'oficina'),
+        subasta('cerrada', '2026-10-08T12:00:00Z'),
+        stock('china-2', 'china'),
+      ],
+      AHORA,
+    )
+    // No se reordena: oficina primero es solo el criterio de `enStock`.
+    expect(ids(portada.stock)).toEqual(['china-1', 'oficina-1', 'china-2'])
+    expect(portada.enStock?.id).toBe('oficina-1')
   })
 })
 

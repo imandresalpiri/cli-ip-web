@@ -11,7 +11,7 @@ const LIMITE = 4
 /**
  * El badge de cierre de cada tarjeta depende de "ahora", así que esta lista
  * no se puede resolver en el shell prerenderizado — mismo patrón que
- * `lotes-destacados.tsx`.
+ * `barra-venta.tsx`.
  */
 export async function LotesParecidosConectada({ vehiculo }: { vehiculo: Vehiculo }) {
   await connection()

@@ -369,10 +369,17 @@ Orden de arriba hacia abajo. **Las subastas mandan:**
      girado −5° sobre el borde superior derecho y la hoja le reserva 64 px de aire arriba; **bajo
      600 px es estático**, sin giro, en el flujo y antes de la cabecera: no tapa ningún dato. Lo
      calcula el servidor, sin JavaScript de cliente: el reloj que corre es uno solo, el de la franja.
-6. **Inventario sin remate** en papel: etiqueta «Inventario de hoy · sin remate», título en Archivo
-   700 a `clamp(1.35rem, 2.2vw, 1.8rem)` (más chico que los de las secciones de subasta) y tarjetas
-   **compactas horizontales** (foto al 40 %, origen en el chip del cuerpo, precio a 1.2rem), en
-   rejilla `minmax(340px, 1fr)`. Marcas de esquina en la foto.
+6. **Inventario sin remate** en papel (reemplaza a «Lotes destacados»): etiqueta «Inventario de
+   hoy · sin remate» en mono, título en Archivo 700 a `clamp(1.35rem, 2.2vw, 1.8rem)` (más chico
+   que los de las secciones de subasta, a propósito) que dice lo que hay («Listos en oficina y a
+   pedido de China», «Listos en oficina» o «A pedido de China»), y la línea de conteo de **todo** el
+   stock («18 lotes · 4 de China · 14 en oficina»; con un solo origen, solo el total). Hasta seis
+   tarjetas **compactas horizontales** (variante `compacta` de la tarjeta de lote, ver abajo) en
+   rejilla `minmax(340px, 1fr)`, y al final «Ver todo el inventario» a `/vehiculos`. Solo oficina y
+   catálogo China, nunca una subasta; en el orden del listado (destacado, después lo más reciente)
+   y sin el lote que ya ocupa la hoja. Sin casilla de comparar. Sin stock no se renderiza. La
+   sección lleva `content-visibility: auto`: el navegador no la dibuja ni pide sus fotos hasta que
+   se acerca a la ventana.
 7. Resto de la home (cómo funciona, equipo, orígenes) sin cambios de estructura:
 
    - **Cómo funciona**: banda sólida `--color-tinta`, las cuatro etapas de `shared/etapas-proceso.ts`
@@ -396,10 +403,21 @@ en posiciones fijas por carrocería, no por lote.
 
 ### La tarjeta de lote
 
-Un solo componente para **cuatro** pantallas: «Lotes destacados» de la home, la vista **Rejilla** de
-`/vehiculos`, «Lotes parecidos» de la ficha y el inventario de `/a/[handle]` (que reusa la misma
-Rejilla del catálogo, `docs/DECISIONES.md` 2026-09-10). El ancho lo pone la rejilla que la contiene,
-no la tarjeta. La casilla de comparar es una prop opcional que solo pasa la Rejilla de `/vehiculos`.
+Un solo componente para **cuatro** pantallas: el inventario sin remate de la home (en su variante
+`compacta`), la vista **Rejilla** de `/vehiculos`, «Lotes parecidos» de la ficha y el inventario de
+`/a/[handle]` (que reusa la misma Rejilla del catálogo, `docs/DECISIONES.md` 2026-09-10). El ancho lo
+pone la rejilla que la contiene, no la tarjeta. La casilla de comparar es una prop opcional que solo
+pasa la Rejilla de `/vehiculos`.
+
+**Variante `compacta`** (`variante="compacta"`, solo la home): horizontal, con la foto al 40 % a la
+izquierda (4:3 declarado, `object-cover`, marcas de esquina de 16 px en papel a 10 px del borde;
+sin foto, «Sin foto» sobre `--color-papel-hondo`) y el cuerpo a la derecha: **un solo chip** con
+origen y estado («Oficina · Santa Cruz», «Oficina · Disponible» sin ciudad, «China · 0 km»; una
+ciudad larga se recorta y queda entera en `title`), el título en Archivo 700 a 1.05rem
+(`line-clamp-2`), una línea de datos en mono (año y transmisión en oficina; la promesa de origen en
+China) y el pie con «Puesto en Bolivia» y la cifra a **1.2rem** (cede hasta 1rem bajo ~420 px de
+ventana, para que el rango entre en un renglón). Sin badge de cierre y sin casilla. La foto es
+`lazy`, `decoding="async"` y lleva `width` y `height`.
 
 **El pie de la tarjeta lleva dos niveles de precio, no uno.** Es el argumento entero del sitio
 puesto en dos renglones: arriba lo que el lote vale o cuesta en origen, abajo lo que cuesta en la

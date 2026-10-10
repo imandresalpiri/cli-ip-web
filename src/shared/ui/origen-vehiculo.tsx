@@ -63,3 +63,44 @@ export function ChipEstadoOrigen({
 
   return null
 }
+
+/** El chip único de la tarjeta compacta (`TarjetaVehiculo`, variante
+ * `compacta`): origen y estado en una sola placa, en el cuerpo y no sobre la
+ * foto. Oficina dice dónde está («Oficina · Santa Cruz»; sin ciudad, «Oficina
+ * · Disponible»); China, «China · 0 km» si la unidad es nueva. Una ciudad larga
+ * se recorta con puntos suspensivos y queda entera en `title`. */
+export function ChipOrigenCompacto({
+  origen,
+  condicion,
+  ubicacion = null,
+}: {
+  origen: OrigenVehiculo
+  condicion: string | null
+  ubicacion?: string | null
+}) {
+  const clases =
+    'etiqueta inline-block max-w-full truncate align-middle rounded-(--radius-chico) px-1.5 py-0.5'
+
+  if (origen === 'oficina') {
+    const texto = `Oficina · ${ubicacion?.trim() || 'Disponible'}`
+    return (
+      <span
+        className={clases}
+        title={texto}
+        style={{ background: '#E7F3ED', color: 'var(--color-ok)' }}
+      >
+        {texto}
+      </span>
+    )
+  }
+
+  if (origen === 'china') {
+    return (
+      <span className={clases} style={{ background: '#F1ECFB', color: 'var(--color-violeta)' }}>
+        {condicion === 'new' ? 'China · 0 km' : ETIQUETAS_ORIGEN.china}
+      </span>
+    )
+  }
+
+  return <span className={`${clases} bg-papel-hondo`}>{ETIQUETAS_ORIGEN.usa}</span>
+}
