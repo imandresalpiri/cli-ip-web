@@ -50,12 +50,12 @@
   --color-violeta: #5d3a96; /* origen `china` en la tarjeta de lote. 8.14:1 sobre papel, 7.22:1 sobre su tinte #F1ECFB */
 
   /* ── Espaciado y retícula ──────────────────────────────────────────────
-   * Sin cambios en esta tarea: la dirección nueva pide márgenes fijos de
-   * 24px, pero --spacing-margen ya alimenta la utilidad `px-margen` que usan
-   * las secciones existentes, y tocarlo hoy les movería el layout antes de
-   * que se migren. Queda para la tarea de chrome global.
+   * Margen lateral de «Hoja de remate», en todo el sitio (decisión del dueño,
+   * docs/DECISIONES.md 2026-10-09): 16 px en un teléfono, 3vw en el medio y
+   * 40 px desde 1334 px. Alimenta la utilidad `px-margen`. Antes era
+   * clamp(1.1rem, 4vw, 3.2rem): 17,6 px a 375 y 51,2 px a 1280.
    */
-  --spacing-margen: clamp(1.1rem, 4vw, 3.2rem);
+  --spacing-margen: clamp(16px, 3vw, 40px);
   --spacing-seccion: clamp(2.6rem, 6vw, 5.6rem);
 
   /* ── Radios y sombras: la regla de "radio 0, cero sombras" se retira ────*/

@@ -2735,3 +2735,23 @@ secciones.md` cita, y los números de contraste que el test recalcula.
 **Consecuencia:** la ficha queda marcada «integrada» y no se edita; `direccion-de-arte.md` es la
 única fuente. Cinco discrepancias entre la ficha y reglas vigentes quedan abiertas, sin resolver
 (ver `docs/ESTADO.md`).
+
+## 2026-10-09 — `--spacing-margen` pasa a `clamp(16px, 3vw, 40px)` en todo el sitio (decisión del dueño)
+
+**Contexto:** el margen lateral tenía tres valores: `clamp(1.1rem, 4vw, 3.2rem)` en el código, 24 px
+en el documento anterior y `clamp(16px, 3vw, 40px)` en la ficha «Hoja de remate». Era la
+discrepancia (b) de `docs/ESTADO.md`.
+**Decisión (del dueño):** el de la ficha, en todo el sitio. Es un solo token: `px-margen` lo usan 37
+contenedores y ninguno lo recalcula. Queda 16 px a 375 (antes 17,6), 23 px a 768 (30,7),
+38,4 px a 1280 (51,2) y 40 px desde 1334 px (antes 51,2 hasta el máximo).
+**Medido** (base demo, Chromium, capturas en `coverage/capturas-home/margen-antes|despues/`): `/`,
+`/vehiculos`, `/comparar` con dos lotes, `/asesores`, `/guias` y una guía individual, a 375 y 1280.
+Ningún desborde horizontal antes ni después; todos los `px-margen` de cada página dan el mismo
+valor; los bordes izquierdos del texto caen en el margen o en el padding interno de un componente
+(el único texto en x = 16 a 1280 es «Saltar al contenido», oculto fuera de foco). Las páginas
+cambian de alto por reflujo: `/` 7433 → 7382 px a 375; `/vehiculos` 4407 → 4445 a 1280.
+**No verificado con datos:** la base demo no trae guías, así que `/guias` y la guía individual se
+capturaron en su estado vacío.
+**Alternativas:** dejarlo solo en la home — dos márgenes en un mismo sitio desalinean la cabecera
+(global) con el hero.
+**Consecuencia:** en escritorio el contenido gana 25,6 px de ancho útil; en móvil, 3,2 px.
