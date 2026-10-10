@@ -199,7 +199,7 @@ describe('ListaVehiculos — datos', () => {
     expect(screen.getByText('0 km')).toBeInTheDocument()
   })
 
-  it('el precio es un rango con su etiqueta «Puesto en Bolivia», nunca fijo', () => {
+  it('el precio sin techo es el rango de respaldo, con su etiqueta «Puesto en Bolivia»', () => {
     renderLista([usa({ precioUsd: 21400 })])
     expect(screen.getByText('Puesto en Bolivia')).toBeInTheDocument()
     expect(screen.getByText('$us 19.300 – 24.000')).toBeInTheDocument()

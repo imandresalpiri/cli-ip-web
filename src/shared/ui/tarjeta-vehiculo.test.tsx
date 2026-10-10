@@ -54,6 +54,37 @@ describe('TarjetaVehiculo — precio', () => {
     expect(screen.getByText('$us 18.000 – 22.000')).toBeInTheDocument()
   })
 
+  it.each([
+    ['usa', 'sin-fecha'],
+    ['china', 'stock-china'],
+    ['oficina', 'stock-oficina'],
+  ] as const)(
+    '%s: con holgura 0 muestra un solo número, con holgura mayor un rango',
+    (origen, estado) => {
+      const { unmount } = render(
+        <TarjetaVehiculo
+          vehiculo={{ ...BASE, origen, estado, precioUsd: 14500, precioHastaUsd: 14500 }}
+        />,
+      )
+      expect(screen.getByText('$us 14.500')).toBeInTheDocument()
+      expect(screen.queryByText(/–/)).not.toBeInTheDocument()
+      unmount()
+
+      render(
+        <TarjetaVehiculo
+          vehiculo={{ ...BASE, origen, estado, precioUsd: 14500, precioHastaUsd: 16800 }}
+        />,
+      )
+      expect(screen.getByText('$us 14.500 – 16.800')).toBeInTheDocument()
+    },
+  )
+
+  it('con holgura 0 la tarjeta sigue diciendo «Puesto en Bolivia», nunca «$us 0»', () => {
+    render(<TarjetaVehiculo vehiculo={{ ...BASE, precioUsd: 14500, precioHastaUsd: 14500 }} />)
+    expect(screen.getByText('Puesto en Bolivia')).toBeInTheDocument()
+    expect(screen.queryByText(/\$us 0\b/)).not.toBeInTheDocument()
+  })
+
   it('precioNota se muestra debajo del ancla cuando viene', () => {
     render(
       <TarjetaVehiculo vehiculo={{ ...BASE, precioUsd: 21400, precioNota: 'Precio estimado' }} />,

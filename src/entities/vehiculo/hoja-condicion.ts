@@ -26,7 +26,7 @@ export type HojaCondicion = {
   celdas: CeldaHoja[]
   /** El valor de mercado de la subasta, rotulado; `null` si no hay. */
   referencia: { etiqueta: string; valor: string } | null
-  /** Rango puesto en Bolivia o «Consultar precio». */
+  /** Precio puesto en Bolivia (rango o precio único) o «Consultar precio». */
   precio: string
   precioNota: string | null
 }

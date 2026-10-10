@@ -89,4 +89,13 @@ describe('condicionesSolapamientoPrecio', () => {
     expect(cumpleSolapamiento(fila, { precioMin: 19000, precioMax: 21000 })).toBe(true)
     expect(cumpleSolapamiento(fila, { precioMin: 21000 })).toBe(false)
   })
+
+  it('un rango de ancho cero entra con «hasta» y con «desde» iguales a su valor, y no con un «desde» mayor', () => {
+    const fila = { precio_usd: 18000, precio_hasta_usd: 18000 }
+    expect(cumpleSolapamiento(fila, { precioMax: 18000 })).toBe(true)
+    expect(cumpleSolapamiento(fila, { precioMin: 18000 })).toBe(true)
+    expect(cumpleSolapamiento(fila, { precioMin: 18100 })).toBe(false)
+    expect(cumpleSolapamiento(fila, { precioMin: 18000, precioMax: 18000 })).toBe(true)
+    expect(cumpleSolapamiento(fila, { precioMax: 17900 })).toBe(false)
+  })
 })

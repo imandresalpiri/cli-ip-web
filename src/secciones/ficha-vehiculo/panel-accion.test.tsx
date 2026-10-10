@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { mapearFilaVehiculo } from '@/entities/vehiculo/mapper'
+import { filaBase } from '@/entities/vehiculo/mapper.fixtures'
 import type { Vehiculo, VehiculoOficina, VehiculoUsa } from '@/entities/vehiculo/tipos'
 import { formatearPrecioBob } from '@/shared/precio'
 import { PanelAccion } from './panel-accion'
@@ -148,5 +150,42 @@ describe('PanelAccion', () => {
   it('ofrece "Agregar" o "Quitar" del comparador según enComparador', () => {
     renderPanel(vehiculoOficina(), { enComparador: false })
     expect(screen.getByRole('link', { name: 'Agregar al comparador' })).toBeInTheDocument()
+  })
+})
+
+describe('PanelAccion — precio', () => {
+  describe.each(['usa', 'china', 'oficina'] as const)('%s, desde la fila del CRM', (origen) => {
+    it('con holgura 0 la ficha muestra un solo número en las dos monedas', () => {
+      const fila = filaBase(origen, {
+        precio_usd: 14500,
+        precio_hasta_usd: 14500,
+        precio_bob: 100920,
+        precio_bob_hasta: 100920,
+      })
+      renderPanel(mapearFilaVehiculo(fila), { mostrarBob: true })
+      expect(screen.getByText('$us 14.500')).toBeInTheDocument()
+      expect(screen.getByText('Bs 100.920')).toBeInTheDocument()
+      expect(screen.queryByText(/–/)).not.toBeInTheDocument()
+    })
+
+    it('con holgura mayor que 0 la ficha muestra el rango en las dos monedas', () => {
+      const fila = filaBase(origen, {
+        precio_usd: 14500,
+        precio_hasta_usd: 16800,
+        precio_bob: 100920,
+        precio_bob_hasta: 116900,
+      })
+      renderPanel(mapearFilaVehiculo(fila), { mostrarBob: true })
+      expect(screen.getByText('$us 14.500 – 16.800')).toBeInTheDocument()
+      expect(screen.getByText('Bs 100.920 – 116.900')).toBeInTheDocument()
+    })
+  })
+
+  it('sin precio dice «Consultar precio» y no pinta bolivianos, con o sin techo', () => {
+    renderPanel(vehiculoOficina({ precioUsd: null, precioHastaUsd: 21500, precioBob: 0 }), {
+      mostrarBob: true,
+    })
+    expect(screen.getByText('Consultar precio')).toBeInTheDocument()
+    expect(screen.queryByText(/^Bs /)).not.toBeInTheDocument()
   })
 })

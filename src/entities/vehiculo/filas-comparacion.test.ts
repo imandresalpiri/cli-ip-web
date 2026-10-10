@@ -240,6 +240,29 @@ describe('construirSeccionesComparacion — precio y estado', () => {
     expect(textos(fila)).toEqual(['$us 18.000 – 22.000'])
   })
 
+  it.each([
+    ['usa', vehiculoUsa],
+    ['china', vehiculoChina],
+    ['oficina', vehiculoOficina],
+  ] as const)('%s: holgura 0 es un solo número y holgura mayor que 0 es un rango', (_, lote) => {
+    const unico = filaDe([lote({ precioUsd: 14500, precioHastaUsd: 14500 })], 'Puesto en Bolivia')
+    expect(textos(unico)).toEqual(['$us 14.500'])
+
+    const rango = filaDe([lote({ precioUsd: 14500, precioHastaUsd: 16800 })], 'Puesto en Bolivia')
+    expect(textos(rango)).toEqual(['$us 14.500 – 16.800'])
+  })
+
+  it('un precio único y un rango conviven en la misma fila, cada uno como es', () => {
+    const fila = filaDe(
+      [
+        vehiculoChina({ precioUsd: 14500, precioHastaUsd: 14500 }),
+        vehiculoUsa({ precioUsd: 18000, precioHastaUsd: 22000 }),
+      ],
+      'Puesto en Bolivia',
+    )
+    expect(textos(fila)).toEqual(['$us 14.500', '$us 18.000 – 22.000'])
+  })
+
   it('la nota de precio se muestra cuando existe y «Sin dato» donde falta', () => {
     const fila = filaDe(
       [vehiculoUsa({ precioNota: 'Incluye flete' }), vehiculoOficina()],

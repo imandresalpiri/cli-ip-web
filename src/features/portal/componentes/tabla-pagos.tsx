@@ -13,8 +13,8 @@ function formatearMonto(usd: number | null, bob: number | null): string {
 
 /**
  * Recibos de lo que el cliente ya pagó, no una cotización — `.claude/rules/precios.md`
- * ("siempre rango, nunca fijo") rige el precio de venta que se le muestra a un
- * comprador potencial, y esto es un hecho histórico puntual, así que el monto
+ * (rango, o precio único cuando el CRM lo publica) rige el precio de venta que
+ * se le muestra a un comprador potencial, y esto es un hecho histórico puntual, así que el monto
  * exacto es lo correcto acá.
  */
 export function TablaPagos({ pagos }: { pagos: PagoExpediente[] }) {
