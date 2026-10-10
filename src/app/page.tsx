@@ -7,6 +7,7 @@ import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { ComoFunciona } from '@/secciones/home/como-funciona'
 import { FranjaReloj } from '@/secciones/home/franja-reloj'
 import { Hero } from '@/secciones/home/hero'
+import { HojaCondicion } from '@/secciones/home/hoja-condicion'
 import { Plano } from '@/secciones/home/plano'
 import { TableroSubastas } from '@/secciones/home/tablero-subastas'
 import { TresOrigenes } from '@/secciones/home/tres-origenes'
@@ -14,6 +15,7 @@ import { registrarEvento, solicitarAsesor } from './_composicion/acciones'
 import { EquipoConectado } from './_composicion/equipo'
 import { LotesDestacadosConectada } from './_composicion/lotes-destacados'
 import { portadaHome } from './_composicion/portada'
+import { SelloHojaConectado } from './_composicion/sello-hoja'
 
 export default async function Home() {
   const [portada, conteo] = await Promise.all([
@@ -25,6 +27,10 @@ export default async function Home() {
   // datos si hay algo publicado (`docs/DECISIONES.md`, 2026-09-01).
   const vehiculoHero =
     portada.destacado ?? portada.enStock ?? (await vehiculoRepositorio.masReciente())
+  // La hoja presenta el lote del reloj o, sin subastas abiertas, el lote en
+  // stock. Es siempre el mismo lote del hero, así que su botón de contacto usa
+  // la misma acción; una subasta cerrada o sin fecha no tiene hoja en la home.
+  const loteHoja = portada.destacado ?? portada.enStock
 
   const accionContacto = solicitarAsesor.bind(null, {
     fuente: 'boton_general',
@@ -55,6 +61,13 @@ export default async function Home() {
         />
       </div>
       <TableroSubastas tablero={tableroSubastas(portada.abiertas, portada.ahoraMs)} />
+      {loteHoja ? (
+        <HojaCondicion
+          vehiculo={loteHoja}
+          sello={<SelloHojaConectado vehiculo={loteHoja} ahoraMs={portada.ahoraMs} />}
+          botonContacto={<BotonContactar accion={accionContacto} />}
+        />
+      ) : null}
       <Suspense fallback={null}>
         <LotesDestacadosConectada vehiculoHeroId={vehiculoHero?.id} />
       </Suspense>

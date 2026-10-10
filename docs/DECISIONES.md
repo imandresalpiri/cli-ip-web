@@ -2955,3 +2955,49 @@ que ya entraba.
   entero, el precio baja a su renglón), y a 360 × 640 y 320 × 568 pasa de 1,5. El **modo con puntos**
   del plano (foto de perfil, hoy nunca activo) no se tocó: con sus rótulos arriba y abajo mide más y
   hay que volver a medirlo cuando el CRM marque la foto de perfil.
+
+## 2026-10-09 — Hoja de condición: seis celdas fijas por origen, y el sello se calcula por request
+
+**Contexto:** la maqueta dibuja la hoja con seis celdas (entre ellas «Airbags», que `web.vehiculos`
+no publica), el lote como «Lote 56013837» y un sello que corre en el cliente («3 h 12 min»). La
+dirección dice que el reloj es uno solo por página y que la hoja no agrega JavaScript.
+**Decisión:**
+
+- **Las celdas salen de `hojaCondicion` (`entities/vehiculo/hoja-condicion.ts`), seis por origen y
+  siempre en el mismo orden.** Subasta: daño principal y secundario, código de título, enciende y
+  anda, tiene llave, y **motor** en el lugar de «Airbags». Oficina: kilometraje, transmisión,
+  combustible, tracción, negociable, acepta permuta. China: kilometraje, transmisión, combustible,
+  tracción, motor, categoría. Un dato ausente dice «Sin dato»; la celda nunca se omite (dentro de un
+  origen los campos no se mueven de lugar) y nunca lleva guion.
+- **Sin número de lote** (no se publica desde el 2026-09-14): la cabecera dice origen y sede.
+- **El sello es un Server Component.** El de una subasta se calcula por request tras `connection()`
+  dentro de `<Suspense>` (`app/_composicion/sello-hoja.tsx`), igual que el badge de cierre de las
+  tarjetas; el `fallback` es el mismo sello calculado con el "ahora" de la página cacheada, que ocupa
+  el mismo lugar. El de un lote en stock no depende de la hora y va en el shell.
+- **Formato del tiempo:** «3h 12m», el de `formatearTiempoRestante`, no «3 h 12 min».
+- **«Cierra hoy» es el día de La Paz**; si no cierra hoy, día y hora de La Paz («Cierra dom 11 oct ·
+  01:42»), con «(hora de La Paz)» para lectores de pantalla. Una subasta que cerró entre que se
+  cacheó la página y el request dice «Subasta · Cerrada» en neutro, nunca un contador en cero.
+- **El botón de contacto usa la misma acción que el del hero**: la hoja presenta siempre el lote del
+  hero (`destacado ?? enStock`), con `fuente: 'boton_general'`, `vehiculoId` y `origen`.
+
+**Medido** (Chromium, base demo y casos forzados por `UPDATE` en la base local): el sello es
+`position: static` y `rotate: none` a 375 y 599 px, y `absolute` con `rotate: -5deg` desde 600; no
+tapa ningún dato a 375, 600, 640, 700, 768, 1280 ni 1920 (con «Santa Cruz — Patio central», la
+ciudad más larga de la demo); ninguna celda desborda ni recorta a 375; contraste mínimo de la
+sección 5,34:1 (`✓` sobre `#E7F3ED`), rótulos 5,57:1, apoyo sobre tinta 6,42:1. JS de la home:
+57 530 B con la hoja y 57 530 B sin ella. CLS 0,0007 móvil y 0,001 escritorio.
+**Alternativas:** calcular el sello con el "ahora" cacheado — con la página servida vieja (hasta una
+hora para el primer visitante tras un rato sin tráfico) diría un plazo falso. Un segundo componente
+cliente — la dirección lo prohíbe. Omitir la celda sin dato — los campos cambiarían de lugar entre
+lotes, que es justo lo que la sección promete que no pasa.
+**Consecuencias:**
+
+- El sello no avanza con la pestaña abierta (como el badge de las tarjetas); el reloj de la franja sí.
+- **La hoja no sigue al reloj cuando este pasa al siguiente cierre** con la página cacheada: la hoja
+  es del lote con que se armó la página, hasta que se regenera (un minuto con tráfico).
+- El valor de un sello verde va a 17 px y el de uno rojo a 20: una ciudad larga a 20 px medía 346 px,
+  más que la hoja de un teléfono.
+- Sin subastas abiertas el título sigue diciendo «Cada subasta, con su hoja» sobre un lote de oficina
+  o de catálogo. La tabla de tokens de la ficha la llama «Cada lote, con su hoja»; cuál va en ese caso
+  es decisión del dueño.

@@ -252,7 +252,7 @@ chicas, todas alimentadas por `finSubastaUtc`:
 1. **Barra de venta** (bajo la cabecera, en catálogo / ficha; **no en la home**, donde la sustituye
    la franja del reloj): el cierre más próximo de todo el inventario, con punto rojo que late.
 2. **Fila de «Subastas abiertas»**: la hora, rojiza y con punto si cierra hoy.
-3. **Sello de la hoja**: «Cierra hoy · 3 h 12 min», rojo y girado −5°.
+3. **Sello de la hoja**: «Cierra hoy · 3h 12m», rojo y girado −5° (estático bajo 600 px).
 4. **Badge de tarjeta** en la rejilla: `9h 12m` sobre rojo.
 5. **Columna «Cierra»** de la tabla: ordenable, con punto que late en las que cierran hoy.
 6. **Arco trazado de 56px** en el panel de la ficha — el único que se dibuja, y sigue apareciendo
@@ -346,8 +346,29 @@ Orden de arriba hacia abajo. **Las subastas mandan:**
    es la hora, no una cuenta regresiva), vehículo con año y sede (el número de lote no se publica),
    daño, título, condición (✓/✕ con texto) y precio. `<table>` real, hasta ocho filas; con más,
    «Ver todas las subastas» a `/vehiculos?origen=usa`. Bajo 900 px cada fila es una tarjeta.
-5. **«Cada subasta, con su hoja»** sobre tinta: la hoja de condición del lote del reloj, con sello
-   rojo girado −5°, «Cierra hoy · 3 h 12 min».
+5. **«Cada subasta, con su hoja»** sobre tinta con retícula: título de sección y una línea de apoyo
+   («Los mismos campos en todos los lotes, en el mismo lugar.», sobre bloque sólido), y debajo la
+   **hoja de condición** del lote del reloj: un documento de papel de hasta 1100 px, radio 4 px,
+   marcas de esquina de 18 px y `--shadow-hoja`.
+   - **Cabecera** con filete de 2 px en carbón: el contexto en mono («Subasta EE. UU. · FL - Miami»,
+     «Oficina · Disponible», «Catálogo China · 0 km»), el nombre del lote en `remate-titulo-hoja` y,
+     a la derecha, una línea de datos (año, kilometraje, transmisión y tracción en subasta; año,
+     carrocería y color en stock). El número de lote no se publica.
+   - **Seis celdas, siempre las mismas y en el mismo lugar para cada origen.** Subasta: daño
+     principal, daño secundario, código de título, enciende y anda, tiene llave, motor. Oficina:
+     kilometraje, transmisión, combustible, tracción, negociable, acepta permuta. China: kilometraje,
+     transmisión, combustible, tracción, motor, categoría. Un dato ausente dice **«Sin dato»** en
+     `--tenue`; la celda no se omite ni lleva guion. La condición y el título van como marca con
+     texto (`✓ Enciende y anda`, `✕ Sin llave`, `SALVAGE`) sobre los fondos de los badges de siempre.
+     Rejilla `auto-fill minmax(158px, 1fr)`: 6 columnas desde ~1100 px, 4 a 768, 1 en el teléfono.
+   - **Pie:** el valor de mercado de EE. UU. rotulado (solo si existe) y el precio ancla «Puesto en
+     Bolivia» en `remate-precio-ancla` (rango o «Consultar precio»). Debajo, el botón de contacto
+     ligado al lote y el enlace «Ver la ficha completa».
+   - **Sello**, 3 px de borde y fondo papel: rojo con «Cierra hoy · 3h 12m» (el formato del badge de
+     cierre) o, si no cierra hoy, «Cierra dom 11 oct · 01:42» en hora de La Paz. Desde 600 px va
+     girado −5° sobre el borde superior derecho y la hoja le reserva 64 px de aire arriba; **bajo
+     600 px es estático**, sin giro, en el flujo y antes de la cabecera: no tapa ningún dato. Lo
+     calcula el servidor, sin JavaScript de cliente: el reloj que corre es uno solo, el de la franja.
 6. **Inventario sin remate** en papel: etiqueta «Inventario de hoy · sin remate», título en Archivo
    700 a `clamp(1.35rem, 2.2vw, 1.8rem)` (más chico que los de las secciones de subasta) y tarjetas
    **compactas horizontales** (foto al 40 %, origen en el chip del cuerpo, precio a 1.2rem), en
@@ -365,8 +386,9 @@ Orden de arriba hacia abajo. **Las subastas mandan:**
 **Sin subastas abiertas** (el caso de hoy en producción): el conteo del hero no se muestra, la
 franja presenta un lote en stock (foto chica, «Listo para entregar», precio; nunca un reloj en
 cero), «Subastas abiertas» no se renderiza, la hoja pasa al lote en stock con sello verde
-«En oficina · ciudad» (las celdas cambian por origen, nunca guiones), y el inventario sin remate
-sube de posición pero conserva su formato compacto.
+«En oficina · ciudad» o «A pedido · China» (las celdas cambian por origen, nunca guiones), y el
+inventario sin remate sube de posición pero conserva su formato compacto. El título de la sección
+no cambia. Sin subastas abiertas ni stock la hoja no se renderiza.
 
 **Datos.** El plano necesita una foto **de perfil lateral**. Si el lote destacado no tiene, el hero
 usa su foto principal en duotono **sin** puntos ni guías (los rótulos pasan a lista). Los puntos van

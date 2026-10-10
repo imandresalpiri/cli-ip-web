@@ -286,3 +286,38 @@ describe('tablero «Subastas abiertas» sobre noche', () => {
     }
   }
 })
+
+// La hoja de condición (`secciones/home/hoja-condicion.tsx`): un documento de
+// papel sobre tinta. Las marcas de las celdas usan los mismos fondos que los
+// badges de condición de siempre; el sello va sobre el papel de la hoja.
+describe('hoja de condición sobre papel', () => {
+  const papel = extraerHex('color-papel')
+  const hex = (valor: string): Rgb => [
+    parseInt(valor.slice(1, 3), 16),
+    parseInt(valor.slice(3, 5), 16),
+    parseInt(valor.slice(5, 7), 16),
+  ]
+
+  it.each([
+    ['sello rojo', 'color-rojo-oscuro'],
+    ['sello verde', 'color-ok'],
+    ['texto y título de la hoja', 'color-carbon'],
+    ['enlace a la ficha', 'color-tinta'],
+    ['rótulos, datos secundarios y «Sin dato»', 'tenue'],
+  ] as const)('%s: --%s cumple 4.5:1 sobre el papel de la hoja', (_nombre, token) => {
+    expect(contraste(extraerHex(token), papel)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each([
+    ['✓ de condición', 'color-ok', '#E7F3ED'],
+    ['✕ de condición', 'color-rojo-oscuro', '#FBEAEC'],
+    ['código de título', 'color-aviso', '#FDF7EE'],
+  ] as const)('marca %s: --%s cumple 4.5:1 sobre su fondo %s', (_nombre, token, fondo) => {
+    expect(contraste(extraerHex(token), hex(fondo))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('el borde del sello (--color-rojo y --color-ok) cumple 3:1 sobre papel (1.4.11)', () => {
+    expect(contraste(extraerHex('color-rojo'), papel)).toBeGreaterThanOrEqual(3)
+    expect(contraste(extraerHex('color-ok'), papel)).toBeGreaterThanOrEqual(3)
+  })
+})

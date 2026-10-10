@@ -19,6 +19,12 @@ primera pantalla** en escritorio. El hero cede con el alto de la ventana (titula
 - **Abierto:** en el teléfono el reloj sigue bajo el pliegue (borde inferior en 863 px de 812);
   verlo entero pide quitar algo del hero. El LCP del teléfono pasó a ser la bajada (texto, 876 ms);
   la foto termina a los 4,0 s. El modo con puntos del plano no se tocó.
+- **Paso 2 hecho: la hoja de condición** («Cada subasta, con su hoja»), bajo el tablero.
+  `entities/vehiculo/hoja-condicion.ts` (`hojaCondicion`, `selloHoja`), `secciones/home/
+hoja-condicion.tsx` y `sello-hoja.tsx`, `app/_composicion/sello-hoja.tsx`. Seis celdas fijas por
+  origen, «Sin dato» para lo que falta, sello rojo («Cierra hoy · 3h 12m» o día y hora de La Paz) o
+  verde («En oficina · ciudad», «A pedido · China»), estático bajo 600 px. Sin subastas presenta el
+  lote en stock. JS de la home sin cambio: 57 530 B antes y después. 748 tests unitarios.
 
 **Primera mitad de la home en «Hoja de remate» (2026-10-09).** Hero con plano, franja del reloj y
 tablero «Subastas abiertas» están construidos. **Falta la segunda mitad:** la hoja de condición
