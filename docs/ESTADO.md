@@ -6,34 +6,91 @@
 
 **Última actualización:** 2026-10-09
 
-**Segunda mitad de la home, en curso (2026-10-09).** Paso 1 hecho: **la franja del reloj entra en la
-primera pantalla** en escritorio. El hero cede con el alto de la ventana (titular
-`min(7.6rem, max(clamp(2.25rem, 11.5vw - .25rem, 3rem), min(7.4vw, 18.3svh - 4.75rem)))`, aire
-`3.4svh`, foto del plano con tope de alto) y bajo 1024 px el plano de respaldo es una ficha compacta
-(foto a la izquierda, rótulos a la derecha). `docs/DECISIONES.md`, 2026-10-09.
+**La home en «Hoja de remate» está completa (2026-10-09).** De arriba abajo: hero con plano, franja
+del reloj, tablero «Subastas abiertas», hoja de condición («Cada subasta, con su hoja»), «Inventario
+de hoy · sin remate», cómo funciona, tres orígenes y equipo. «Lotes destacados» ya no existe.
 
-- **Medido** (fin de la franja / alto de ventana): 720 / 720 a 1280 × 720, 800 / 800 a 1280 × 800,
-  768 / 768 a 1366 × 768, 900 / 900 a 1440 × 900, 1080 / 1080 a 1920 × 1080, 1024 / 1024 a
-  768 × 1024; 989 / 812 (1,22) a 375 × 812 y 999 / 844 (1,18) a 390 × 844. CLS 0,0007 móvil y 0,001
-  escritorio (antes 0,0016 y 0,002 con el mismo script).
-- **Abierto:** en el teléfono el reloj sigue bajo el pliegue (borde inferior en 863 px de 812);
-  verlo entero pide quitar algo del hero. El LCP del teléfono pasó a ser la bajada (texto, 876 ms);
-  la foto termina a los 4,0 s. El modo con puntos del plano no se tocó.
-- **Paso 2 hecho: la hoja de condición** («Cada subasta, con su hoja»), bajo el tablero.
-  `entities/vehiculo/hoja-condicion.ts` (`hojaCondicion`, `selloHoja`), `secciones/home/
-hoja-condicion.tsx` y `sello-hoja.tsx`, `app/_composicion/sello-hoja.tsx`. Seis celdas fijas por
-  origen, «Sin dato» para lo que falta, sello rojo («Cierra hoy · 3h 12m» o día y hora de La Paz) o
-  verde («En oficina · ciudad», «A pedido · China»), estático bajo 600 px. Sin subastas presenta el
-  lote en stock. JS de la home sin cambio: 57 530 B antes y después. 748 tests unitarios.
-- **Paso 3 hecho: «Inventario de hoy · sin remate»** reemplaza a «Lotes destacados» (borrado).
-  `entities/vehiculo/inventario-sin-remate.ts`, `secciones/home/inventario-sin-remate.tsx`,
-  `app/_composicion/inventario-sin-remate.tsx`, y la variante `compacta` de
-  `shared/ui/tarjeta-vehiculo.tsx` con `ChipOrigenCompacto`. Hasta seis lotes de oficina y China, en
-  el orden del listado, sin el de la hoja; sin stock no se renderiza. La sección lleva
-  `content-visibility: auto` para que sus fotos no compitan con la del hero.
-  - **Medido:** LCP móvil 900 ms (el elemento es la bajada; la foto del hero termina a los 2,4 s) y
-    escritorio 820 ms (la foto); antes de la tanda, 3572 y 1112 ms. Tabla completa en
-    `docs/DECISIONES.md`. JS de la home 57 530 B, igual. 785 tests unitarios.
+- **Qué quedó en la segunda mitad, por cambio** (razones en `docs/DECISIONES.md`, 2026-10-09):
+  - `6d09716` **la franja del reloj entra en la primera pantalla** de un portátil. El hero cede con
+    el alto de la ventana: titular `min(7.6rem, max(clamp(2.25rem, 11.5vw - .25rem, 3rem),
+min(7.4vw, 18.3svh - 4.75rem)))`, aire `3.4svh`, foto del plano con tope de alto; bajo 1024 px
+    el plano de respaldo es una ficha compacta (foto a la izquierda, rótulos a la derecha).
+  - `f3aa72a` **hoja de condición**: `entities/vehiculo/hoja-condicion.ts` (`hojaCondicion`,
+    `selloHoja`), `secciones/home/hoja-condicion.tsx` y `sello-hoja.tsx`,
+    `app/_composicion/sello-hoja.tsx`. Seis celdas fijas por origen, «Sin dato» para lo que falta,
+    sello rojo («Cierra hoy · 3h 12m» o día y hora de La Paz) o verde («En oficina · ciudad»,
+    «A pedido · China»), estático bajo 600 px, calculado por request sin JavaScript de cliente.
+  - `126c230` **inventario sin remate**: `entities/vehiculo/inventario-sin-remate.ts`,
+    `secciones/home/inventario-sin-remate.tsx`, `app/_composicion/inventario-sin-remate.tsx`, y la
+    variante `compacta` de `shared/ui/tarjeta-vehiculo.tsx` con `ChipOrigenCompacto`. Hasta seis
+    lotes de oficina y China, en el orden del listado, sin el de la hoja. La sección lleva
+    `content-visibility: auto`.
+- **Según lo que haya publicado:** con subastas y stock, todo. Sin subastas abiertas: sin conteo en
+  el hero, franja con un lote en stock, sin tablero, hoja del lote en stock con sello verde y el
+  inventario justo debajo. Con subastas y sin stock: sin inventario. Sin nada de las dos: sin hoja.
+- **Medido** (Chromium, build de producción, base demo local):
+  - **Primera pantalla** (fin de la franja / alto de ventana): 720 / 720 a 1280 × 720, 800 / 800 a
+    1280 × 800, 768 / 768 a 1366 × 768, 900 / 900 a 1440 × 900, 1080 / 1080 a 1920 × 1080,
+    1024 / 1024 a 768 × 1024; 989 / 812 (1,22) a 375 × 812 y 999 / 844 (1,18) a 390 × 844. Sin
+    subastas: 903 / 812 y 910 / 844.
+  - **LCP** (móvil 375 × 812, 1,6 Mbps, 150 ms, CPU ×4; escritorio 1280 × 800, 10 Mbps; mediana de
+    5): móvil **900 ms** y escritorio **820 ms**; antes de la tanda, 3572 y 1112 ms con el mismo
+    script. En el teléfono el elemento LCP es ahora la bajada (texto); la foto del hero termina a
+    los 2,4 s (antes 3,6 s). Tabla completa en `docs/DECISIONES.md`.
+  - **CLS** 0,0007 móvil y 0,001 escritorio (antes 0,0016 y 0,002), y 0 al desplazar la página
+    entera en los cuatro anchos.
+  - **JS de la home:** 57 530 B (56 KB), sin cambio en los tres pasos. La home pierde un hueco
+    dinámico (el inventario no usa `connection()`) y gana uno chico (el sello).
+  - **Hoja:** sello `static` y sin giro a 375 y 599 px, `absolute` con `rotate: -5deg` desde 600; no
+    tapa ningún dato de 375 a 1920; ninguna celda desborda; contraste mínimo 5,34:1.
+  - 785 tests unitarios. e2e: 249 pasan, 19 saltados, y los 3 de portal que piden `psql` fallan
+    como siempre.
+- **e2e nuevos:** `home-pagina.spec.ts` (franja en la primera pantalla en los siete tamaños; nada
+  desborda recorriendo hasta el pie), `home-hoja.spec.ts` y `home-inventario.spec.ts`.
+  `recorrido-contacto.spec.ts` acota el botón de contacto al del hero: la hoja repite el botón.
+  **Saltados nuevos, con motivo** (por dos proyectos): «con una subasta que cierra hoy el sello dice
+  Cierra hoy» (la demo siembra los cierres a dos días o más), «sin subastas abiertas queda justo
+  después de la hoja» (la demo trae 4 subastas) y «con subastas y sin stock la sección no se
+  renderiza» (la demo trae 18 lotes en stock). Los tres se vieron forzándolos por `UPDATE` en la base
+  local y los cubren los tests de componente.
+- **Capturas** (no se versionan): `coverage/capturas-home/segunda-mitad/` — `paso1/`, `paso2/`,
+  `paso3/` y `final/` (home completa a 375, 768, 1280 y 1920 en los tres escenarios de datos). Una
+  captura de página completa no desplaza, así que deja en blanco lo que `content-visibility` aplaza:
+  las de `final/` fuerzan el dibujo de esa sección.
+- **Discrepancias con la maqueta, a propósito:** el titular es más chico en ventanas bajas (2 o 3
+  renglones en vez de 4); el plano no lleva puntos (no hay foto de perfil) y bajo 1024 px es una
+  ficha compacta; la franja enlaza a la ficha y no a la hoja; el tablero dice la hora de cierre y no
+  una cuenta regresiva, sin número de lote; la hoja no lleva «Lote N» ni «Airbags» (va «Motor»),
+  dice kilómetros y no millas, el sello dice «3h 12m» y no «3 h 12 min», suma el botón de contacto y
+  el enlace a la ficha, y bajo 600 px el sello no gira (la maqueta lo deja a −3°); las tarjetas
+  compactas llevan el origen y la ciudad en un solo chip, fondo papel y no blanco, precio en 700 y
+  no 800, y son seis como máximo.
+- **Abierto, para decidir o pedir:**
+  - **En el teléfono el reloj sigue bajo el pliegue:** su borde inferior queda en 863 px de 812. La
+    franja termina dentro de 1,25 ventanas, que es lo que se pidió; verlo entero sin desplazar exige
+    quitar unos 56 px del hero (la lista de rótulos, el pie del plano o la bajada).
+  - **«Cada subasta, con su hoja» sobre un lote de oficina** cuando no hay subastas: el título no
+    cambia. La tabla de tokens de la ficha la llama «Cada lote, con su hoja».
+  - **El orden del inventario** es el del listado (destacado, después lo más reciente), no el de
+    `enStock` (oficina primero): con 14 unidades en oficina, ese no mostraría ninguna de China.
+  - **`og.png` sigue siendo de «Hoja técnica»** (`design/marca.md`, línea 23), y
+    `app/opengraph-image.tsx` sigue sobre papel. Para regenerarlos en «Hoja de remate» hace falta:
+    decidir la composición (tinta con retícula y titular condensado, o la hoja), un archivo **ttf u
+    otf estático** de Archivo condensado en peso 800 (`next/og` no lee `woff2` ni fuentes variables,
+    y el repositorio solo tiene el `woff2` variable), respetar solo flexbox y 500 KB, exportar el
+    resultado a `public/og.png` (≤ 200 KB, lo cuenta `pnpm presupuesto`) y corregir esa línea de
+    `marca.md`.
+  - **El modo con puntos del plano** (foto de perfil, hoy nunca activo) no se ajustó al alto de la
+    ventana: cuando el CRM marque la foto de perfil hay que medir la primera pantalla de nuevo.
+  - **1024 × 768:** la franja termina en 876 px (el reloj sí se ve entero). No estaba en el objetivo.
+  - **LCP móvil:** el número ya está bajo 2,5 s, pero la foto del hero pesa 124 KB y tarda 2,4 s;
+    bajarla pide miniaturas del lote o fotos más livianas en origen (del CRM o de Storage).
+  - **Android no tiene Arial ni Liberation** (viene de la primera mitad): falta medir Roboto y darle
+    su `size-adjust`; el titular de dos renglones del teléfono se midió con Liberation.
+  - De antes, sin cambio: una guía individual no se verificó con datos; la barra de venta de
+    `/vehiculos` muestra `fechaSubasta` tal como la escribe el CRM.
+- **Resuelto de la lista anterior:** `.claude/rules/secciones.md`, «El hero», ya no dice
+  `next/image` con `priority`; las fotos de «Lotes destacados» ya no compiten con la del hero.
 
 **Primera mitad de la home en «Hoja de remate» (2026-10-09).** Hero con plano, franja del reloj y
 tablero «Subastas abiertas» están construidos. **Falta la segunda mitad:** la hoja de condición

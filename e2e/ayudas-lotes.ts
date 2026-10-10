@@ -71,6 +71,11 @@ export async function subastasAbiertas(): Promise<LotePublicado[]> {
     .sort((a, b) => (a.fin_subasta_utc ?? '').localeCompare(b.fin_subasta_utc ?? ''))
 }
 
+/** El inventario sin remate: unidades en oficina y de catálogo China. */
+export async function stockPublicado(): Promise<LotePublicado[]> {
+  return (await lotesPublicados()).filter((lote) => lote.origen !== 'usa')
+}
+
 /** El tamaño de la ventana de cada una de las cuatro medidas del documento:
  * 375 (teléfono), 768 (tableta), 1280 y 1920 (escritorio). */
 export const ANCHOS = [375, 768, 1280, 1920] as const

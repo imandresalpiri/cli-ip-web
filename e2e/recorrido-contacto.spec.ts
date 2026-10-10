@@ -42,7 +42,11 @@ test('el mismo recorrido, solo con teclado: abrir, operar, cerrar con Escape y v
   // Sin mouse: tabular hasta que el foco llegue al botón de contacto. Sin un
   // número fijo de tabs — depende de cuántos enlaces tenga la nav ese día —
   // con un tope para no colgar el test si el botón desaparece de la página.
-  const botonContacto = page.getByRole('button', { name: 'Contactar asesor disponible' })
+  // La home tiene dos botones con este nombre: el del hero y, más abajo, el de
+  // la hoja de condición. El recorrido con teclado usa el primero que se alcanza.
+  const botonContacto = page
+    .getByRole('region', { name: /El daño, el título y el precio/u })
+    .getByRole('button', { name: 'Contactar asesor disponible' })
   for (let intentos = 0; intentos < 20; intentos++) {
     if (await botonContacto.evaluate((el) => el === document.activeElement)) break
     await page.keyboard.press('Tab')
@@ -102,8 +106,9 @@ test('dos visitantes distintos reciben asesores distintos', async ({ browser }) 
 
   await paginaUno.goto('/')
   await paginaDos.goto('/')
-  await paginaUno.getByRole('button', { name: 'Contactar asesor disponible' }).click()
-  await paginaDos.getByRole('button', { name: 'Contactar asesor disponible' }).click()
+  // `.first()`: el del hero (la hoja de condición repite el botón más abajo).
+  await paginaUno.getByRole('button', { name: 'Contactar asesor disponible' }).first().click()
+  await paginaDos.getByRole('button', { name: 'Contactar asesor disponible' }).first().click()
 
   const referenciaUno = await paginaUno
     .getByRole('dialog', { name: 'Contacto confirmado' })

@@ -60,8 +60,17 @@ bug que deja media página en blanco en Firefox y arruina el LCP en todos lados 
 
 ## El hero
 
-- Es `next/image` con `priority` y `fetchpriority="high"`. **Nunca `loading="lazy"`.**
-- El elemento LCP nunca nace con `opacity: 0` ni espera a que hidrate nada.
+- La foto del plano es un **`<img>` nativo** con `loading="eager"`, `fetchPriority="high"`,
+  `decoding="async"` y `width`/`height` declarados. **Nunca `loading="lazy"`.** No es `next/image`:
+  desde el 2026-09-17 las fotos de lote se sirven con la URL del backend tal cual
+  (`docs/DECISIONES.md`), así que no hay `priority` ni variantes de tamaño.
+- El elemento LCP nunca nace con `opacity: 0` ni espera a que hidrate nada. En escritorio es la foto
+  del plano; en el teléfono, donde el plano es una ficha compacta, es la bajada (texto).
+- **La franja del reloj entra en la primera pantalla de un portátil.** El hero cede con el alto de la
+  ventana (titular, aire y alto de la foto en `svh`): si agregás algo al hero, medí el fin de la
+  franja a 1280 × 720. `e2e/home-pagina.spec.ts` lo verifica.
+- Toda otra foto de la home va `lazy`, con `width` y `height`, y lejos de la primera pantalla. La
+  sección del inventario lleva además `content-visibility: auto` para que no se pidan antes de tiempo.
 - Si hay texto sobre una foto, va con velo sólido debajo (`linear-gradient` opaco), no con
   `text-shadow`, que no cumple contraste. Medí contra el píxel **más claro** del área del texto.
 
