@@ -20,15 +20,15 @@ edita: un cambio se hace en `direccion-de-arte.md`.
 
 **Color.** No hay colores nuevos de marca: mismos valores de `design/tokens.css`. Cambia el rol:
 
-| Token                  | Rol en esta dirección                                                                                    |
-| ---------------------- | -------------------------------------------------------------------------------------------------------- |
-| `--color-tinta`        | **Fondo** del hero y de la sección «Cada lote, con su hoja». Lleva la retícula dibujada encima           |
-| `--color-tinta-oscura` | Fondo del plano (la foto en duotono)                                                                     |
-| `--color-noche`        | Chrome (cabecera y pie) y la sección «Subastas abiertas»                                                 |
-| `--color-noche-media`  | Franja del reloj, celdas del reloj (`#0F2B44` arriba / `#0A2136` abajo), rótulos del plano               |
-| `--color-papel`        | La hoja de condición, la vitrina de tarjetas, puntos y guías del plano                                   |
-| `--color-rojo`         | Solo lo vivo y la acción: botón de contacto, punto que late, sello «Cierra hoy». **No** puntos del plano |
-| `#FF9A9F`              | Texto rojizo sobre oscuro: separadores del reloj, horas que cierran hoy, acento del titular              |
+| Token                  | Rol en esta dirección                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `--color-tinta`        | **Fondo** del hero y de la sección «Cada subasta / Cada lote, con su hoja». Lleva la retícula dibujada encima |
+| `--color-tinta-oscura` | Fondo del plano (la foto en duotono)                                                                          |
+| `--color-noche`        | Chrome (cabecera y pie) y la sección «Subastas abiertas»                                                      |
+| `--color-noche-media`  | Franja del reloj, celdas del reloj (`#0F2B44` arriba / `#0A2136` abajo), rótulos del plano                    |
+| `--color-papel`        | La hoja de condición, la vitrina de tarjetas, puntos y guías del plano                                        |
+| `--color-rojo`         | Solo lo vivo y la acción: botón de contacto, punto que late, sello «Cierra hoy». **No** puntos del plano      |
+| `#FF9A9F`              | Texto rojizo sobre oscuro: separadores del reloj, horas que cierran hoy, acento del titular                   |
 
 Nuevos derivados (agregarlos a `tokens.css` y a `contraste-tokens.test.ts`):
 
@@ -99,7 +99,8 @@ propia: `0 30px 60px -30px rgba(4,16,28,.8)`.
    fila (la del reloj) lleva un filete rojo de 3 px a la izquierda y fondo rojizo al 6 %. Cada fila:
    hora (rojiza y con punto si cierra hoy), vehículo y lote, daño, título, condición (✓/✕) y precio.
 5. **«Cada subasta, con su hoja»** sobre tinta: la hoja de condición del lote del reloj, con sello
-   rojo girado −5°, «Cierra hoy · 3 h 12 min».
+   rojo girado −5°, «Cierra hoy · 3 h 12 min». Con un lote en stock (sin subastas abiertas) el
+   título dice **«Cada lote, con su hoja»** y el sello es verde. La línea de apoyo es la misma.
 6. **Inventario sin remate** en papel: etiqueta «Inventario de hoy · sin remate», título en Archivo
    700 a `clamp(1.35rem, 2.2vw, 1.8rem)` (más chico que los de las secciones de subasta) y tarjetas
    **compactas horizontales** (foto al 40 %, origen en el chip del cuerpo, precio a 1.2rem), en

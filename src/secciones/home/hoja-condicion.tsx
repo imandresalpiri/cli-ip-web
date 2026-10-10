@@ -14,6 +14,10 @@ type Props = {
 
 const SIN_DATO = 'Sin dato'
 
+/** El título nombra lo que la hoja muestra: «subasta» solo si el lote lo es. */
+const TITULO_SUBASTA = 'Cada subasta, con su hoja'
+const TITULO_STOCK = 'Cada lote, con su hoja'
+
 /** Mismo fondo y mismo color que los badges de condición sobre papel
  * (`design/direccion-de-arte.md`, «Los tres badges de condición»). */
 const MARCAS: Record<Exclude<CeldaHoja['tono'], 'texto'>, string> = {
@@ -44,8 +48,9 @@ function Celda({ celda }: { celda: CeldaHoja }) {
 }
 
 /**
- * «Cada subasta, con su hoja»: la hoja de condición del lote del reloj, un
- * documento de papel sobre tinta con retícula. Los mismos campos en el mismo
+ * «Cada subasta, con su hoja» (o «Cada lote, con su hoja» si el lote es de
+ * stock): la hoja de condición del lote del reloj, un documento de papel
+ * sobre tinta con retícula. Los mismos campos en el mismo
  * lugar para todos los lotes de un origen (`hojaCondicion`); lo que falta dice
  * «Sin dato», nunca un guion.
  *
@@ -64,7 +69,7 @@ export function HojaCondicion({ vehiculo, sello, botonContacto }: Props) {
       <div className="px-margen mx-auto max-w-(--ancho-max)">
         <div className="mb-[clamp(36px,4vw,52px)] flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <h2 id="hoja-titulo" className="remate-titulo-seccion">
-            Cada subasta, con su hoja
+            {vehiculo.origen === 'usa' ? TITULO_SUBASTA : TITULO_STOCK}
           </h2>
           <p className="remate-bloque text-(--sobre-tinta)">
             Los mismos campos en todos los lotes, en el mismo lugar.

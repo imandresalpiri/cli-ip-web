@@ -346,7 +346,8 @@ Orden de arriba hacia abajo. **Las subastas mandan:**
    es la hora, no una cuenta regresiva), vehículo con año y sede (el número de lote no se publica),
    daño, título, condición (✓/✕ con texto) y precio. `<table>` real, hasta ocho filas; con más,
    «Ver todas las subastas» a `/vehiculos?origen=usa`. Bajo 900 px cada fila es una tarjeta.
-5. **«Cada subasta, con su hoja»** sobre tinta con retícula: título de sección y una línea de apoyo
+5. **«Cada subasta, con su hoja»** (con un lote de subasta; con un lote en stock, sin subastas
+   abiertas, **«Cada lote, con su hoja»**) sobre tinta con retícula: título de sección y una línea de apoyo
    («Los mismos campos en todos los lotes, en el mismo lugar.», sobre bloque sólido), y debajo la
    **hoja de condición** del lote del reloj: un documento de papel de hasta 1100 px, radio 4 px,
    marcas de esquina de 18 px y `--shadow-hoja`.

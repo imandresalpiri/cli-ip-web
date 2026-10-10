@@ -3059,3 +3059,20 @@ componente cliente. Dejar solo `lazy` — la foto del hero terminaba 0,8 s más 
 - El chip de una unidad en oficina con un patio largo («Oficina · Santa Cruz — Patio central») se
   recorta a 340 px de tarjeta; queda entero en `title`.
 - `secciones/home/lotes-destacados.tsx` y su composición se borraron.
+
+## 2026-10-09 — La hoja se llama según el lote que muestra (decisión del dueño)
+
+**Contexto:** el título de la hoja de condición decía siempre «Cada subasta, con su hoja», también
+cuando, sin subastas abiertas, mostraba un lote de oficina o de catálogo China con su sello verde.
+La ficha (`design/ficha-hoja-de-remate.md`) tenía «Cada lote, con su hoja» en su tabla de tokens y
+`design/direccion-de-arte.md` el otro: se contradecían.
+**Decisión (del dueño):** con un lote de subasta (`origen === 'usa'`) el título es «Cada subasta, con
+su hoja»; con un lote en stock (oficina o China), «Cada lote, con su hoja». La línea de apoyo no
+menciona subastas («Los mismos campos en todos los lotes, en el mismo lugar.») y queda igual en los
+dos casos. La ficha y la dirección de arte dicen ahora lo mismo.
+**Alternativas:** un solo título «Cada lote, con su hoja» siempre — pierde la palabra que el
+visitante busca cuando sí hay subastas. Decidir por «hay subastas abiertas» y no por el origen del
+lote — el lote que presenta la hoja es el del reloj o, sin él, el de stock; el origen es lo que la
+hoja muestra de verdad.
+**Consecuencia:** el e2e `home-hoja.spec.ts` sigue afirmando el título de subasta (la base demo
+trae subastas); el título de stock lo cubre el test de componente.

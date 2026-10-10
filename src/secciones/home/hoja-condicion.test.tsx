@@ -147,6 +147,33 @@ describe('HojaCondicion — subasta que no cierra hoy', () => {
   })
 })
 
+describe('HojaCondicion — el título nombra lo que muestra', () => {
+  const titulo = () => screen.getByRole('heading', { level: 2 })
+
+  it('con un lote de subasta dice «Cada subasta, con su hoja»', () => {
+    pintar(SUBASTA)
+    expect(titulo()).toHaveTextContent('Cada subasta, con su hoja')
+  })
+
+  it('con un lote en oficina dice «Cada lote, con su hoja»', () => {
+    pintar(vehiculoOficina({ titulo: 'Hyundai Tucson 2023', precioUsd: 33500 }))
+    expect(titulo()).toHaveTextContent('Cada lote, con su hoja')
+    expect(screen.queryByText(/subasta, con su hoja/u)).not.toBeInTheDocument()
+  })
+
+  it('con un lote de catálogo China dice «Cada lote, con su hoja»', () => {
+    pintar(vehiculoChina({ titulo: 'BYD Atto 3', precioUsd: null }))
+    expect(titulo()).toHaveTextContent('Cada lote, con su hoja')
+  })
+
+  it('la línea de apoyo es la misma en los dos casos y no habla de subastas', () => {
+    pintar(vehiculoOficina({ titulo: 'Hyundai Tucson 2023' }))
+    expect(
+      screen.getByText('Los mismos campos en todos los lotes, en el mismo lugar.'),
+    ).toBeInTheDocument()
+  })
+})
+
 describe('HojaCondicion — sello bajo 600 px', () => {
   it('nace estático y sin giro; el giro y la posición absoluta solo valen desde 600 px', () => {
     const { container } = pintar(SUBASTA)
