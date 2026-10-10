@@ -4,19 +4,25 @@ import { RegistradorEvento } from '@/features/medicion/componentes/registrador-e
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { ComoFunciona } from '@/secciones/home/como-funciona'
 import { Hero } from '@/secciones/home/hero'
+import { Plano } from '@/secciones/home/plano'
 import { TresOrigenes } from '@/secciones/home/tres-origenes'
 import { registrarEvento, solicitarAsesor } from './_composicion/acciones'
 import { BarraVentaConectada } from './_composicion/barra-venta'
 import { CierranHoyConectada } from './_composicion/cierran-hoy'
 import { EquipoConectado } from './_composicion/equipo'
 import { LotesDestacadosConectada } from './_composicion/lotes-destacados'
+import { portadaHome } from './_composicion/portada'
 
 export default async function Home() {
-  const [destacados, conteo] = await Promise.all([
-    vehiculoRepositorio.destacados(1),
+  const [portada, conteo] = await Promise.all([
+    portadaHome(),
     vehiculoRepositorio.conteoPorOrigen(),
   ])
-  const vehiculoHero = destacados[0] ?? (await vehiculoRepositorio.masReciente())
+  // Sin subastas abiertas, el lote en stock; sin eso tampoco, el más reciente
+  // (que puede ser una subasta cerrada o sin fecha): el hero nunca queda sin
+  // datos si hay algo publicado (`docs/DECISIONES.md`, 2026-09-01).
+  const vehiculoHero =
+    portada.destacado ?? portada.enStock ?? (await vehiculoRepositorio.masReciente())
 
   const accionContacto = solicitarAsesor.bind(null, {
     fuente: 'boton_general',
@@ -32,11 +38,14 @@ export default async function Home() {
         <BarraVentaConectada />
       </Suspense>
       <RegistradorEvento accion={accionEvento} />
-      <Hero
-        vehiculo={vehiculoHero}
-        totalLotes={conteo.total}
-        botonContacto={<BotonContactar accion={accionContacto} />}
-      />
+      <div className="flex min-h-[calc(100svh-var(--alto-cabecera))] flex-col">
+        <Hero
+          conteo={portada.conteo}
+          totalLotes={conteo.total}
+          botonContacto={<BotonContactar accion={accionContacto} />}
+          figura={vehiculoHero ? <Plano vehiculo={vehiculoHero} /> : null}
+        />
+      </div>
       <Suspense fallback={null}>
         <CierranHoyConectada />
       </Suspense>

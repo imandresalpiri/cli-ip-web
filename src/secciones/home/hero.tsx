@@ -1,131 +1,76 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import type { Vehiculo } from '@/entities/vehiculo/tipos'
-import { BadgeCondicion } from '@/shared/ui/badge-condicion'
-import { AnclaPrecioLote } from '@/shared/ui/precio-lote'
-import { ETIQUETAS_ORIGEN } from './etiquetas-origen'
-
-const PROMESAS = [
-  'Daño principal y secundario, publicados',
-  'Código de título, nunca oculto',
-  'Precio puesto en Bolivia, con flete y aduana',
-]
+import type { ConteoSubastas } from '@/entities/vehiculo/portada-remate'
 
 type Props = {
-  vehiculo: Vehiculo | null
+  /** Con `abiertas: 0` la referencia no muestra el conteo: nunca «0 subastas». */
+  conteo: ConteoSubastas
   totalLotes: number
   /** `<BotonContactar>` ya compuesto en `app/`: `secciones` no puede importar `features`. */
   botonContacto: ReactNode
+  /** El plano del lote destacado, o `null` si no hay ningún lote publicado. */
+  figura: ReactNode
 }
 
-function MarcadorPromesa() {
-  return <span aria-hidden="true" className="bg-rojo mt-1 inline-block size-[7px] shrink-0" />
+function plural(n: number, uno: string, varios: string): string {
+  return `${n.toString()} ${n === 1 ? uno : varios}`
 }
 
-function TarjetaFlotante({ vehiculo }: { vehiculo: Vehiculo }) {
-  const km = vehiculo.km != null ? `${vehiculo.km.toLocaleString('es-BO')} km` : null
-  const condiciones = vehiculo.origen === 'usa'
+/** «5 subastas abiertas · 2 cierran hoy». La segunda mitad solo cuando hay
+ * alguna: «0 cierran hoy» no es un dato que alguien necesite leer primero. */
+function textoConteo({ abiertas, cierranHoy }: ConteoSubastas): string {
+  const base = plural(abiertas, 'subasta abierta', 'subastas abiertas')
+  return cierranHoy > 0 ? `${base} · ${plural(cierranHoy, 'cierra', 'cierran')} hoy` : base
+}
 
+/**
+ * Hero de «Hoja de remate»: tinta con retícula dibujada, referencia en mono
+ * con el conteo vivo, titular condensado, bajada y dos botones; a la derecha
+ * (debajo en móvil) el plano del lote destacado.
+ *
+ * El copy no depende de que haya subastas abiertas: sin ninguna, solo se
+ * calla el conteo (`design/direccion-de-arte.md`, «Sin subastas abiertas»).
+ * Todo texto de menos de 18 px va sobre `remate-bloque` (tinta sólida): la
+ * retícula nunca queda detrás de él.
+ */
+export function Hero({ conteo, totalLotes, botonContacto, figura }: Props) {
   return (
-    <div className="bg-papel rounded-(--radius-panel) shadow-(--shadow-alzada) absolute inset-x-4 bottom-4 p-4 sm:inset-x-auto sm:right-4 sm:w-80">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="etiqueta bg-papel-hondo rounded-(--radius-chico) px-1.5 py-0.5">
-          {ETIQUETAS_ORIGEN[vehiculo.origen]}
-        </span>
-        {condiciones ? (
-          <span className="ml-auto flex items-center gap-1.5">
-            <BadgeCondicion valor={vehiculo.enciendeYAnda} />
-            <BadgeCondicion valor={vehiculo.tieneLlave} />
-          </span>
-        ) : null}
-      </div>
-      <p className="mt-2 font-semibold text-carbon">{vehiculo.titulo}</p>
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-(length:--paso--2) text-(--tenue)">
-        {km ? (
-          <div className="flex justify-between gap-2">
-            <dt>Km</dt>
-            <dd className="tabular-nums text-carbon">{km}</dd>
-          </div>
-        ) : null}
-        {vehiculo.origen === 'usa' && vehiculo.danoPrincipal ? (
-          <div className="flex justify-between gap-2">
-            <dt>Daño</dt>
-            <dd className="text-carbon">{vehiculo.danoPrincipal}</dd>
-          </div>
-        ) : null}
-        {vehiculo.ubicacion ? (
-          <div className="flex justify-between gap-2">
-            <dt>Ubicación</dt>
-            <dd className="text-carbon">{vehiculo.ubicacion}</dd>
-          </div>
-        ) : null}
-      </dl>
-      {vehiculo.origen === 'usa' && vehiculo.fechaSubasta ? (
-        <p className="dato text-rojo mt-2">Cierra {vehiculo.fechaSubasta}</p>
-      ) : null}
-      <div className="mt-2">
-        <AnclaPrecioLote vehiculo={vehiculo} />
-      </div>
-    </div>
-  )
-}
-
-export function Hero({ vehiculo, totalLotes, botonContacto }: Props) {
-  return (
-    <section className="bg-tinta relative overflow-hidden">
-      <div className="mx-auto flex max-w-(--ancho-max) flex-wrap">
-        <div className="px-margen py-seccion basis-[480px] grow">
-          <div aria-hidden="true" className="bg-rojo mb-6 h-[5px] w-12" />
-          <p className="etiqueta text-(--sobre-tinta)!">El Importador de vehículos</p>
-          <h1 className="display mt-3 text-papel">
-            El daño, el título
-            <br />y el precio,
-            <br />
+    <section aria-labelledby="hero-titulo" className="remate-reticula flex flex-1 text-papel">
+      <div className="px-margen mx-auto flex w-full max-w-(--ancho-max) flex-wrap items-center gap-x-[clamp(24px,4vw,56px)] gap-y-10 py-[clamp(28px,4vw,56px)]">
+        <div className="min-w-0 shrink grow basis-[380px]">
+          <p className="remate-rotulo flex flex-wrap items-center gap-x-4.5 gap-y-2">
+            {conteo.abiertas > 0 ? (
+              <span className="remate-bloque inline-flex items-center gap-2 font-bold text-papel">
+                <span
+                  aria-hidden="true"
+                  className="bg-rojo-claro motion-safe:animate-[latir_1.9s_infinite] inline-block size-2 shrink-0 rounded-full"
+                />
+                {textoConteo(conteo)}
+              </span>
+            ) : null}
+            <span className="remate-bloque text-(--sobre-tinta)">
+              Subasta EE. UU. · China · Oficina
+            </span>
+          </p>
+          <h1 id="hero-titulo" className="remate-titular mt-4">
+            El daño, el título y el precio,{' '}
             <span className="text-rojo-claro">antes de que pujes.</span>
           </h1>
-          <p className="dato mt-6 max-w-prose text-(--sobre-tinta)">
-            Vehículos de subasta en EE. UU., catálogo de China y unidades en oficina.
+          <p className="remate-bloque mt-6 text-[1.0625rem] leading-[1.6] text-(--sobre-tinta)">
+            Cada lote se publica con lo que importa marcado sobre el vehículo. Lo que en otro lado
+            se averigua después de pagar, acá está en la ficha.
           </p>
-          <ul className="mt-6 flex flex-col gap-2">
-            {PROMESAS.map((promesa) => (
-              <li key={promesa} className="dato flex items-start gap-2 text-(--sobre-tinta)">
-                <MarcadorPromesa />
-                {promesa}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             {botonContacto}
             <Link
               href="/vehiculos"
-              className="etiqueta hover:bg-noche-media/40 border-(--cota) flex h-12 items-center justify-center border px-6 text-(--sobre-tinta)!"
+              className="etiqueta bg-tinta hover:bg-tinta-oscura flex h-12 items-center justify-center border border-[rgba(251,252,253,.7)] px-6 text-papel! transition-colors duration-160"
             >
               Ver los {totalLotes} lotes
             </Link>
           </div>
         </div>
-        {vehiculo ? (
-          <div className="relative min-h-96 basis-[480px] grow">
-            {vehiculo.imagen ? (
-              <img
-                src={vehiculo.imagen}
-                alt={vehiculo.titulo}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            ) : null}
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-2/3"
-              style={{
-                background: 'linear-gradient(to top, rgba(4,16,28,.94), transparent)',
-              }}
-            />
-            <TarjetaFlotante vehiculo={vehiculo} />
-          </div>
-        ) : null}
+        {figura}
       </div>
     </section>
   )

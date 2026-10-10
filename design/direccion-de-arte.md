@@ -312,8 +312,10 @@ Orden de arriba hacia abajo. **Las subastas mandan:**
    rojo y botón fantasma. A la derecha, el **plano**: foto de perfil del lote de subasta que cierra
    primero, en duotono (`grayscale(1) contrast(1.4)` + `mix-blend-mode: screen` sobre tinta oscura),
    con cuatro puntos de papel y rótulos: Daño, Título, Condición, Precio. Bajo 900 px, los rótulos
-   pasan a una lista numerada debajo de la foto. Las tres promesas en mono con cuadrado rojo de 7px
-   (un glifo rojo sobre tinta daría 1.43:1) siguen siendo el lugar donde se declara qué se publica.
+   pasan a una lista numerada debajo de la foto. Las tres promesas en mono que tenía el hero
+   anterior salen (como en la maqueta): lo que se publica lo declaran ahora los rótulos del plano,
+   con el dato real del lote. Todo texto de menos de 18 px va sobre un bloque sólido de tinta
+   (`remate-bloque`), nunca directo sobre la retícula.
 3. **Franja del reloj** en noche media: lote que cierra primero, reloj de tablero, «Puesto en
    Bolivia» y enlace a su hoja.
 4. **«Subastas abiertas»** sobre noche: todas las subastas abiertas ordenadas por cierre. La primera

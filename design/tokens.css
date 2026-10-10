@@ -147,8 +147,18 @@
 
   --ancho-max: 1440px;
   --alto-header: 4.25rem;
+  /* Alto real de la cabecera (medido): una banda bajo `md:`, tira de
+   * utilidades + banda desde `md:`. Solo lo usa la primera pantalla de la
+   * home para que cabecera + hero + franja sumen `100svh`. */
+  --alto-cabecera: 72px;
 
   color-scheme: light;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --alto-cabecera: 111px;
+  }
 }
 
 html {
@@ -356,6 +366,41 @@ p {
     font-variant-numeric: tabular-nums;
   }
 
+  /* Retícula dibujada: papel milimetrado cada 96 px y cada 24 px, solo sobre
+   * --color-tinta (hero y hoja). Detrás del contenido (`z-index: -1` dentro
+   * de su propio contexto de apilado), sin interceptar el puntero. */
+  .remate-reticula {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--color-tinta);
+  }
+  .remate-reticula::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--reticula) 1px, transparent 1px),
+      linear-gradient(90deg, var(--reticula) 1px, transparent 1px),
+      linear-gradient(var(--reticula-fina) 1px, transparent 1px),
+      linear-gradient(90deg, var(--reticula-fina) 1px, transparent 1px);
+    background-size:
+      96px 96px,
+      96px 96px,
+      24px 24px,
+      24px 24px;
+    background-position: -1px -1px;
+  }
+  /* Bloque sólido de tinta debajo del texto de menos de 18 px que cae sobre la
+   * retícula (la regla de `--reticula`). Se extiende 8 px a los lados con
+   * margen negativo, así el texto sigue alineado al margen. */
+  .remate-bloque {
+    background-color: var(--color-tinta);
+    padding: 0.125rem 0.5rem;
+    margin-inline: -0.5rem;
+    box-decoration-break: clone;
+  }
   /* Cuerpo: Archivo 400, 17 px, interlineado 1.7, el mismo del body (decisión
    * del dueño, docs/DECISIONES.md 2026-10-09; la ficha pedía 1.6). */
   .remate-cuerpo {

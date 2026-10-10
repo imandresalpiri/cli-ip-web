@@ -2780,3 +2780,38 @@ Archivo solo para la cifra ancla con `remate-precio-ancla`.
 marcaría como infracción.
 **Consecuencia:** la regla nombra las sombras como `--sombra-*` y el código como `--shadow-*`
 (ya era así antes); se dejó como estaba.
+
+## 2026-10-09 — La primera mitad de la home sale de una elección cacheada por minutos, no de `connection()`
+
+**Contexto:** el hero, el plano y la franja del reloj dependen de "ahora" (qué subasta sigue
+abierta, cuántas cierran hoy). Con `cacheComponents`, leer la hora por request exige
+`await connection()` y saca el bloque del shell prerenderizado: el hero —el LCP— pasaría a llegar
+en streaming.
+**Decisión:** `app/_composicion/portada.ts` (`portadaHome`) lee `listar()` y llama a
+`elegirPortada(datos, Date.now())` **dentro** de `'use cache'` con `cacheLife('minutes')` (se
+regenera al minuto, vence a la hora), igual que `proximosCierres` ya usaba `new Date()` dentro de su
+caché. Devuelve también ese `ahoraMs`, para que el reloj de la franja haga su primer render con el
+mismo instante que el servidor. La ruta `/` pasa de 1 h / 1 d a 1 min / 1 h en el build.
+**Alternativas:** `connection()` en el hero — LCP en streaming y un hueco de Suspense en la primera
+pantalla (CLS). `cacheLife('hours')` — el conteo del hero podría hablar durante una hora de una
+subasta ya cerrada. `'seconds'` está prohibido (expira en menos de 5 min y saca la ruta del
+prerender).
+**Consecuencia:** el conteo del hero puede tener hasta un minuto de antigüedad con tráfico (y hasta
+una hora para el primer visitante tras un rato sin visitas: stale-while-revalidate). Lo que no puede
+equivocarse no depende de eso: el reloj recibe los instantes absolutos de cierre y salta solo al
+siguiente.
+
+## 2026-10-09 — El hero deja las tres promesas; el texto chico va sobre bloque sólido
+
+**Contexto:** `direccion-de-arte.md` decía que las tres promesas en mono «siguen siendo el lugar
+donde se declara qué se publica»; la maqueta las quita y el plano lleva cuatro rótulos (Daño,
+Título, Condición, Precio). La regla de `--reticula` prohíbe texto de menos de 18 px sobre la
+retícula sin bloque sólido, pero la maqueta pone referencia, bajada y botones sobre ella.
+**Decisión:** se sigue la maqueta en la estructura (referencia, titular, bajada, dos botones) y la
+regla en la ejecución: referencia, bajada y pie del plano llevan `remate-bloque` (tinta sólida con
+8 px de aire), y el botón fantasma tiene fondo tinta. El punto vivo del conteo usa
+`--color-rojo-claro`, como la maqueta: `--color-rojo` sobre tinta (1.43:1) no se ve.
+**Alternativas:** conservar las promesas — suma ~90 px a un hero que ya no entra en la primera
+pantalla a 375 px, y repite lo que dicen los rótulos.
+**Consecuencia:** la retícula se interrumpe detrás de los textos chicos; a propósito, como una
+etiqueta pegada sobre papel milimetrado.

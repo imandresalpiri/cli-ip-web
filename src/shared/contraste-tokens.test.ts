@@ -144,3 +144,42 @@ describe('retícula de «Hoja de remate»', () => {
     expect(fina.alfa).toBeLessThan(gruesa.alfa)
   })
 })
+
+// El hero de «Hoja de remate» (`secciones/home/hero.tsx`). El peor fondo no es
+// la tinta lisa: es el píxel donde se cruzan una línea de 96 px y una de 24 px
+// de la retícula, que lo aclara. El titular (48 px o más) cae encima de la
+// retícula y necesita 3:1; el texto chico va sobre `remate-bloque` (tinta
+// sólida) y se mide contra tinta, con la retícula solo como referencia.
+describe('hero sobre tinta con retícula', () => {
+  const tinta = extraerHex('color-tinta')
+  const papel = extraerHex('color-papel')
+  const gruesa = extraerRgba('reticula')
+  const fina = extraerRgba('reticula-fina')
+  const cruce = componer(gruesa.rgb, componer(fina.rgb, tinta, fina.alfa), gruesa.alfa)
+
+  it('titular en papel: 4.5:1 incluso sobre el cruce de la retícula', () => {
+    expect(contraste(papel, cruce)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('acento del titular en --color-rojo-claro: 3:1 (texto de 24 px o más) sobre tinta y sobre el cruce', () => {
+    const rojoClaro = extraerHex('color-rojo-claro')
+    expect(contraste(rojoClaro, tinta)).toBeGreaterThanOrEqual(3)
+    expect(contraste(rojoClaro, cruce)).toBeGreaterThanOrEqual(3)
+    // Y no alcanza 4.5:1: por eso no se usa en texto chico sobre tinta.
+    expect(contraste(rojoClaro, tinta)).toBeLessThan(4.5)
+  })
+
+  it('--sobre-tinta todavía pasaría 4.5:1 sobre el cruce (el bloque sólido es la regla, no el parche)', () => {
+    const { rgb, alfa } = extraerRgba('sobre-tinta')
+    expect(contraste(componer(rgb, cruce, alfa), cruce)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('botón rojo: papel sobre --color-rojo y sobre su hover --color-rojo-oscuro', () => {
+    expect(contraste(papel, extraerHex('color-rojo'))).toBeGreaterThanOrEqual(4.5)
+    expect(contraste(papel, extraerHex('color-rojo-oscuro'))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('borde del botón fantasma (papel al .7) cumple 3:1 sobre tinta (1.4.11)', () => {
+    expect(contraste(componer(papel, tinta, 0.7), tinta)).toBeGreaterThanOrEqual(3)
+  })
+})
