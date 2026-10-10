@@ -81,7 +81,8 @@
  * presupuesto de fuentes baja en vez de subir.
  */
 @theme inline {
-  --font-display: var(--fuente-display), 'Archivo Fallback', Arial, sans-serif;
+  --font-display:
+    var(--fuente-display), 'Archivo Fallback Roboto', 'Archivo Fallback', Arial, sans-serif;
   --font-mono: var(--fuente-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
 
@@ -247,7 +248,24 @@ p {
  * aplicaba, así que el titular del hero se armaba en `sans-serif` sin ajuste
  * (5 renglones a 1280 px) y saltaba a 4 al llegar Archivo: CLS 0.11. Con
  * Liberation el respaldo corta igual que Archivo en 81 anchos de 320 a
- * 1920 px. En Android (Roboto) sigue sin resolver: `docs/ESTADO.md`.
+ * 1920 px.
+ *
+ * Android no tiene Arial ni Liberation: su sans-serif es Roboto, que mide
+ * distinto de Arial, así que cada cara tiene su gemela `… Roboto` con su
+ * propio `size-adjust`, y va ANTES en la pila: si el sistema tiene Roboto,
+ * la métrica que cuenta es la de Roboto, aunque un alias le responda a
+ * `Arial`. Sin Roboto la cara no existe y la pila sigue con las de Arial.
+ * Razón Archivo / Roboto Bold medida en el navegador sobre ocho frases del
+ * sitio (de 17 a 103 caracteres) a 100 px, Roboto 5.3.0 de @fontsource:
+ *   62 % / 760 → 0.729   62 % / 800 → 0.738   80 % / 800 → 0.910
+ *   108 % / 800 → 1.191   100 % / 400 → 1.002   100 % / 500 → 1.018
+ *   100 % / 700 → 1.053 (600 → 1.017, 800 → 1.105)
+ * Con 73 % el titular corta igual que Archivo en 80 de 81 anchos de 320 a
+ * 1920 px (cada 20) y su CLS al intercambiar queda en 0.0015 o menos; con
+ * 100 %, 0.12. Queda una ventana de ~12 px (1108–1120) donde el respaldo
+ * necesita un renglón más que Archivo y el CLS es 0.14: ningún valor entre
+ * 70 y 76 % la cierra, solo la mueve (a 71.6 % es 1080–1104).
+ * El 80 % y el 108 % salen de la misma medición (`docs/DECISIONES.md`).
  */
 @font-face {
   font-family: 'Archivo Fallback';
@@ -303,6 +321,53 @@ p {
   size-adjust: 111%;
 }
 
+/* Gemelas para Android: la misma cara sobre Roboto, con su propio ajuste. */
+@font-face {
+  font-family: 'Archivo Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  font-weight: 400 500;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 101%;
+}
+@font-face {
+  font-family: 'Archivo Fallback Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 600 900;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: 'Archivo Fallback 62 Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 700 900;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 73%;
+}
+@font-face {
+  font-family: 'Archivo Fallback 80 Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 700 900;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 91%;
+}
+@font-face {
+  font-family: 'Archivo Fallback 108 Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 700 900;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 119%;
+}
+
 /* En la capa `components` y no sueltos, por lo mismo que `text-wrap` arriba:
  * una clase sin capa le gana a cualquier utilidad de Tailwind. El condensado
  * es solo para titulares; nombres de vehículo y cuerpo, ancho normal. Sin
@@ -318,7 +383,8 @@ p {
    *     renglones a 360–430 px de ancho.
    * La primera declaración es el valor anterior, para un navegador sin `svh`. */
   .remate-titular {
-    font-family: var(--fuente-display), 'Archivo Fallback 62', Arial, sans-serif;
+    font-family:
+      var(--fuente-display), 'Archivo Fallback 62 Roboto', 'Archivo Fallback 62', Arial, sans-serif;
     font-weight: 760;
     font-stretch: 62%;
     font-size: clamp(3rem, 7.4vw, 7.6rem);
@@ -333,7 +399,8 @@ p {
 
   /* Títulos de sección («Subastas abiertas», «Cada subasta, con su hoja»). */
   .remate-titulo-seccion {
-    font-family: var(--fuente-display), 'Archivo Fallback 62', Arial, sans-serif;
+    font-family:
+      var(--fuente-display), 'Archivo Fallback 62 Roboto', 'Archivo Fallback 62', Arial, sans-serif;
     font-weight: 800;
     font-stretch: 62%;
     font-size: clamp(2.4rem, 5vw, 4.6rem);
@@ -402,7 +469,8 @@ p {
 
   /* Título de la hoja de condición. */
   .remate-titulo-hoja {
-    font-family: var(--fuente-display), 'Archivo Fallback 80', Arial, sans-serif;
+    font-family:
+      var(--fuente-display), 'Archivo Fallback 80 Roboto', 'Archivo Fallback 80', Arial, sans-serif;
     font-weight: 800;
     font-stretch: 80%;
     font-size: clamp(1.6rem, 3.4vw, 2.7rem);
@@ -412,7 +480,9 @@ p {
 
   /* Precio ancla: ancho 108 %, tabular. El tamaño lo pone quien lo usa. */
   .remate-precio-ancla {
-    font-family: var(--fuente-display), 'Archivo Fallback 108', Arial, sans-serif;
+    font-family:
+      var(--fuente-display), 'Archivo Fallback 108 Roboto', 'Archivo Fallback 108', Arial,
+      sans-serif;
     font-weight: 800;
     font-stretch: 108%;
     font-variant-numeric: tabular-nums;

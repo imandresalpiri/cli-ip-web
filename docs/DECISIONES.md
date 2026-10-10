@@ -3076,3 +3076,48 @@ lote — el lote que presenta la hoja es el del reloj o, sin él, el de stock; e
 hoja muestra de verdad.
 **Consecuencia:** el e2e `home-hoja.spec.ts` sigue afirmando el título de subasta (la base demo
 trae subastas); el título de stock lo cubre el test de componente.
+
+## 2026-10-10 — Respaldo de Archivo sobre Roboto para Android, con su propio `size-adjust`
+
+**Contexto:** Android no tiene Arial ni Liberation Sans. `local(Arial)` y `local('Liberation Sans')`
+fallan, la cara de respaldo no existe y el titular se arma en `sans-serif` (Roboto) sin ajuste: al
+llegar Archivo cambia de renglones. Medido en Chromium forzando ese caso con Roboto como respaldo
+sin ajuste (`size-adjust: 100%`): CLS 0,12 (peor de 13 anchos de 320 a 1920 px).
+**Decisión:** cinco caras gemelas (`Archivo Fallback Roboto` regular y negrita, y `Archivo Fallback
+62 / 80 / 108 Roboto`) con `local('Roboto')` / `local('Roboto Bold')`, los mismos
+`ascent-override`/`descent-override`/`line-gap-override` de Archivo, y su propio `size-adjust`. Van
+**antes** de las de Arial en cada pila: si el sistema tiene Roboto, cuenta la métrica de Roboto aun
+si un alias le responde a `Arial`; sin Roboto la cara no existe y la pila sigue como estaba.
+**Medido** (Chromium; Roboto 5.3.0 de `@fontsource/roboto` obtenido en un directorio temporal, sin
+tocar `package.json`; ancho a 100 px, media de ocho frases del sitio, y entre paréntesis el titular
+«El daño, el título y el precio, antes de que pujes.»):
+
+| Cara (ancho / peso)        | Archivo     | Roboto Bold / Regular | Razón (titular) | `size-adjust` |
+| -------------------------- | ----------- | --------------------- | --------------- | ------------- |
+| 62 % / 760 (titular)       | 1200 (1540) | 1648 (2124)           | 0,729 (0,725)   | **73 %**      |
+| 62 % / 800 (títulos)       | 1215 (1553) | 1648 (2124)           | 0,738 (0,731)   | 73 %          |
+| 80 % / 800 (título hoja)   | 1497 (1917) | 1648 (2124)           | 0,910 (0,903)   | **91 %**      |
+| 108 % / 800 (precio ancla) | 1961 (2515) | 1648 (2124)           | 1,191 (1,184)   | **119 %**     |
+| 100 % / 400–500 (cuerpo)   | 1626–1651   | 1623                  | 1,002–1,018     | **101 %**     |
+| 100 % / 600–800 (negrita)  | 1675–1818   | 1648                  | 1,017–1,105     | **105 %**     |
+
+El 73 % es la razón del titular redondeada y quedó en el centro de lo que se probó: variando el
+valor de 68 a 76 %, el corte de renglones difiere de Archivo en 1 de 81 anchos con 72–73 %, y en 2 a
+7 con el resto. El 105 % es la razón de 700 (el medio de 600–800), como el 97,5 % de la cara de
+Arial. **CLS del titular al pasar de Roboto a Archivo:** 0,0015 como peor de 13 anchos (320, 360,
+375, 390, 412, 480, 600, 768, 1024, 1280, 1366, 1440, 1920 px); 0,0005–0,0015 en todos.
+**Lo que no queda cerrado:** entre 1108 y 1120 px de ancho el respaldo con Roboto necesita un renglón
+más que Archivo (121 px contra 61) y el CLS es 0,14. Ningún `size-adjust` entre 70 y 76 % cierra esa
+ventana: solo la corre (a 71,6 % pasa a 1080–1104 px). Es el mismo tipo de ventana que ya tiene el
+respaldo de Liberation con su 70 %: 10 de 41 anchos entre 1108 y 1144 px, y a 1024 y 390 px el CLS
+medido con el mismo método fue 0,14 y 0,03.
+**Cómo se midió:** la página real, con el titular forzado por CSS a una cara de prueba con los
+mismos descriptores (Roboto servido como archivo, porque `local('Roboto')` no existe en este equipo),
+y luego quitando el forzado con Archivo ya cargado; el CLS son los `layout-shift` de ese cambio. No
+se midió en un teléfono: `local('Roboto')` y `local('Roboto Bold')` no se probaron con el nombre real
+de la fuente de Android.
+**Alternativas:** sumar `local('Roboto')` a las listas de las caras de Arial — le aplicaría el 70 %
+de Arial a Roboto (4 % más angosto de lo que debe). `font-display: optional` — sin salto, pero el
+titular condensado no aparecería en la primera visita con red lenta.
+**Consecuencias:** `size-adjust` de 80 y 108 por Roboto salen de la medición de anchos, no de una
+prueba de cortes de renglón: la hoja y el precio ancla no se renderizan en la base local vacía.
