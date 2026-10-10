@@ -2815,3 +2815,52 @@ regla en la ejecución: referencia, bajada y pie del plano llevan `remate-bloque
 pantalla a 375 px, y repite lo que dicen los rótulos.
 **Consecuencia:** la retícula se interrumpe detrás de los textos chicos; a propósito, como una
 etiqueta pegada sobre papel milimetrado.
+
+## 2026-10-09 — En la home, la franja del reloj sustituye a la barra de venta (decisión del dueño)
+
+**Contexto:** la barra de venta y la franja mostraban el mismo dato (el próximo cierre).
+Discrepancia (a) de `docs/ESTADO.md`.
+**Decisión (del dueño):** en `/` queda solo la franja. `BarraVentaConectada` sale de `app/page.tsx`
+y **sigue** en `/vehiculos` y en la ficha, sin cambios.
+**Qué llevaba la barra y dónde quedó:** «Remate en curso» y el tiempo al primer cierre → el reloj;
+sede → la línea del lote en la franja; «N lotes cierran hoy» → el conteo del hero y (paso 5) la
+línea del tablero; el enlace a `/vehiculos` → el botón fantasma del hero. La barra **no** llevaba
+botón de WhatsApp ni ninguna acción propia: no hay nada que conservar. Lo único que no pasó es
+`fechaSubasta` (la fecha en texto que escribe el CRM); la hora de cierre la dice el tablero.
+**Consecuencia medida:** la barra aparecía al hidratar y empujaba el hero: CLS de la home 0,10 en
+móvil y 0,03 en escritorio antes; 0,0013 y 0,002 con la franja, que viene en el HTML.
+
+## 2026-10-09 — El reloj hace su primer render con el "ahora" del servidor y recibe su contenido ya escrito
+
+**Contexto:** la franja está en el shell cacheado. Un reloj que calcule con `Date.now()` en su
+primer render no coincide con el HTML servido (error de hidratación); uno que nazca vacío y aparezca
+al montar mueve la primera pantalla (es lo que hacía la barra de venta).
+**Decisión:** `RelojFranja` (`secciones/home/reloj-franja.tsx`, 2.008 B, 1.085 con gzip) recibe los
+instantes absolutos de cierre (hasta tres) y el `ahoraMs` con que se armó la página; su primer
+render usa ese instante, y al montar corrige contra `Date.now()` y sigue cada segundo. El lote y el
+precio de cada cierre, y la franja con lote en stock, llegan como nodos ya renderizados por el
+servidor (`lote`, `precio`, `sinCierres`): el cliente elige cuál mostrar, no redacta copy. Al vencer
+un cierre pasa al siguiente; sin ninguno devuelve `sinCierres`. Los segundos se redondean hacia
+arriba: nunca se pinta `00:00:00`.
+**Alternativas:** toda la franja como componente cliente (como la barra) — copy en el cliente y
+aparición tardía. `suppressHydrationWarning` con `Date.now()` — React no corrige el texto hasta el
+primer tic.
+**Consecuencias:** (1) hasta que hidrata, el reloj muestra el valor del momento en que se generó la
+página (medido: 40 s de atraso con la página recién regenerada; como mucho una hora para el primer
+visitante tras un rato sin tráfico). Sin JavaScript queda ese valor fijo. (2) El respaldo en stock
+viaja **sin foto** cuando hay cierres: React precarga todo `<img>` que renderiza el servidor aunque
+no llegue al DOM, y esa foto (83 KB) le costaba 410 ms de LCP a la del hero en móvil. (3) Con más de
+tres subastas abiertas, si las tres primeras vencen antes de que la página se regenere (un minuto),
+la franja muestra el lote en stock aunque quede una cuarta abierta.
+
+## 2026-10-09 — La primera pantalla de la home mide `100svh` menos la cabecera, con `--alto-cabecera` fijo
+
+**Contexto:** la ficha pide que cabecera + hero + franja ocupen `min-height: 100svh`. La cabecera
+vive en `layout.tsx`, fuera de la página.
+**Decisión:** el contenedor de hero y franja lleva `min-h-[calc(100svh-var(--alto-cabecera))]`, y
+`--alto-cabecera` es el alto medido de la cabecera: 72 px bajo `md:` y 111 px desde `md:`.
+**Alternativas:** mover la cabecera adentro de un contenedor flex de la página — toca `layout.tsx`
+y todas las rutas.
+**Consecuencia:** si cambia el alto de la cabecera hay que actualizar el token (un `e2e` lo vigila).
+Es un mínimo, no un tope: con el titular de la ficha el contenido pasa de una pantalla a 375, 768 y
+1280 × 800 (la maqueta también); entra justo a 1920 × 1080.

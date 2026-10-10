@@ -81,7 +81,7 @@ describe('elegirPortada sin subastas abiertas', () => {
 })
 
 describe('elegirPortada con subastas abiertas', () => {
-  it('una sola: es el destacado, el único cierre, y no hay lote en stock', () => {
+  it('una sola: es el destacado y el único cierre; el stock queda de respaldo', () => {
     const portada = elegirPortada(
       [stock('oficina', 'oficina'), subasta('unica', '2026-10-12T15:00:00Z')],
       AHORA,
@@ -89,7 +89,7 @@ describe('elegirPortada con subastas abiertas', () => {
     expect(portada.destacado?.id).toBe('unica')
     expect(ids(portada.proximosCierres)).toEqual(['unica'])
     expect(portada.conteo.abiertas).toBe(1)
-    expect(portada.enStock).toBeNull()
+    expect(portada.enStock?.id).toBe('oficina')
   })
 
   it('varias: ordena por cierre, destaca la primera y manda solo tres al reloj', () => {

@@ -26,8 +26,10 @@ export type PortadaRemate<T> = {
   /** Hasta `MAX_PROXIMOS_CIERRES`, empezando por `destacado`. */
   proximosCierres: T[]
   conteo: ConteoSubastas
-  /** El lote en stock que ocupa el lugar del destacado cuando no hay ninguna
-   * subasta abierta; `null` si la hay (o si tampoco hay stock). */
+  /** El lote en stock a destacar; `null` solo si no hay stock publicado. Ocupa
+   * el lugar del destacado cuando no hay ninguna subasta abierta, y la franja
+   * lo lleva siempre de respaldo: si los cierres vencen con la página
+   * cacheada, es lo que queda a la vista. */
   enStock: T | null
 }
 
@@ -48,8 +50,8 @@ function compararStock(a: DatosPortada, b: DatosPortada): number {
 
 /**
  * Lo que necesita la primera mitad de la home a partir de los lotes
- * publicados: el lote destacado, los próximos cierres, el conteo del hero y,
- * sin subastas abiertas, el lote en stock que lo reemplaza.
+ * publicados: el lote destacado, los próximos cierres, el conteo del hero y
+ * el lote en stock que lo reemplaza cuando no hay subastas abiertas.
  *
  * Pura: la hora llega inyectada (`ahoraMs`), así se prueba sin reloj y se
  * puede llamar detrás de `'use cache'`. «Abierta» es lo que dice
@@ -69,11 +71,9 @@ export function elegirPortada<T extends DatosPortada>(
   const cierranHoy = abiertas.filter((lote) => cierreMs(lote) <= finDeHoyMs).length
 
   const enStock =
-    abiertas.length > 0
-      ? null
-      : ([...lotes]
-          .filter((lote) => lote.origen === 'oficina' || lote.origen === 'china')
-          .sort(compararStock)[0] ?? null)
+    lotes
+      .filter((lote) => lote.origen === 'oficina' || lote.origen === 'china')
+      .sort(compararStock)[0] ?? null
 
   return {
     abiertas,

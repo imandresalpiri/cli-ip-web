@@ -183,3 +183,44 @@ describe('hero sobre tinta con retícula', () => {
     expect(contraste(componer(papel, tinta, 0.7), tinta)).toBeGreaterThanOrEqual(3)
   })
 })
+
+// La franja del reloj (`secciones/home/franja-reloj.tsx`), sobre
+// --color-noche-media. Las dos mitades de la celda del reloj no son tokens:
+// salen del degradado de `.remate-reloj-celda` en este mismo archivo CSS.
+describe('franja del reloj sobre noche media', () => {
+  const nocheMedia = extraerHex('color-noche-media')
+  const papel = extraerHex('color-papel')
+
+  function hexSuelto(hex: string): Rgb {
+    return [
+      parseInt(hex.slice(0, 2), 16),
+      parseInt(hex.slice(2, 4), 16),
+      parseInt(hex.slice(4, 6), 16),
+    ]
+  }
+
+  it('antetítulo en papel al .62 y detalle en --sobre-tinta: 4.5:1', () => {
+    const { rgb, alfa } = extraerRgba('sobre-tinta')
+    expect(contraste(componer(papel, nocheMedia, 0.62), nocheMedia)).toBeGreaterThanOrEqual(4.5)
+    expect(contraste(componer(rgb, nocheMedia, alfa), nocheMedia)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('«Listo para entregar» en --ok-sobre-noche: 4.5:1', () => {
+    expect(contraste(extraerHex('ok-sobre-noche'), nocheMedia)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('dígitos del reloj: papel sobre las dos mitades de la celda', () => {
+    const celda = TOKENS_CSS.match(
+      /\.remate-reloj-celda \{[^}]*linear-gradient\(#([0-9a-f]{6}) [^,]*, #([0-9a-f]{6}) /u,
+    )
+    if (!celda?.[1] || !celda[2]) throw new Error('No se encontró el degradado de la celda')
+    expect(celda.slice(1, 3)).toEqual(['0f2b44', '0a2136'])
+    for (const mitad of [celda[1], celda[2]]) {
+      expect(contraste(papel, hexSuelto(mitad))).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('separadores del reloj en --color-rojo-claro: 3:1 sobre noche media (grandes)', () => {
+    expect(contraste(extraerHex('color-rojo-claro'), nocheMedia)).toBeGreaterThanOrEqual(3)
+  })
+})

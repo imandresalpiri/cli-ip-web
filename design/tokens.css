@@ -344,6 +344,50 @@ p {
     }
   }
 
+  /* El tablero partido: cada dígito es una celda con la mitad de arriba
+   * #0F2B44 y la de abajo #0A2136, separadas por una línea de noche-media.
+   * `perspective` va en el contenedor para que el giro de una celda tenga
+   * profundidad. El borde es `border`, no `box-shadow`: las sombras del sitio
+   * son tres y ninguna más. */
+  .remate-reloj-caja {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0.045em;
+    perspective: 600px;
+  }
+  .remate-reloj-celda {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    padding: 0.04em 0.06em 0.02em;
+    background: linear-gradient(#0f2b44 0 49.4%, #0a2136 50.6% 100%);
+    border: 1px solid var(--color-noche-borde);
+    border-radius: var(--radius-chico);
+  }
+  .remate-reloj-celda::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: max(2px, 0.012em);
+    background: var(--color-noche-media);
+  }
+  .remate-reloj-sep {
+    align-self: center;
+    padding-inline: 0.02em;
+    font-size: 0.66em;
+    color: var(--color-rojo-claro);
+  }
+  /* Solo gira el dígito que cambia (la clase la pone el reloj al cambiarlo), y
+   * solo sin `prefers-reduced-motion`: con movimiento reducido el reloj sigue
+   * actualizándose —es un dato— pero la celda cambia sin girar. */
+  @media (prefers-reduced-motion: no-preference) {
+    .remate-reloj-gira {
+      animation: giro-digito 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
   /* Título de la hoja de condición. */
   .remate-titulo-hoja {
     font-family: var(--fuente-display), 'Archivo Fallback 80', Arial, sans-serif;
@@ -617,6 +661,15 @@ p {
   }
   50% {
     opacity: 0.22;
+  }
+}
+
+@keyframes giro-digito {
+  from {
+    transform: rotateX(-80deg);
+  }
+  to {
+    transform: rotateX(0);
   }
 }
 

@@ -4,11 +4,11 @@ import { fotoPerfil } from '@/entities/vehiculo/foto-perfil'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { ComoFunciona } from '@/secciones/home/como-funciona'
+import { FranjaReloj } from '@/secciones/home/franja-reloj'
 import { Hero } from '@/secciones/home/hero'
 import { Plano } from '@/secciones/home/plano'
 import { TresOrigenes } from '@/secciones/home/tres-origenes'
 import { registrarEvento, solicitarAsesor } from './_composicion/acciones'
-import { BarraVentaConectada } from './_composicion/barra-venta'
 import { CierranHoyConectada } from './_composicion/cierran-hoy'
 import { EquipoConectado } from './_composicion/equipo'
 import { LotesDestacadosConectada } from './_composicion/lotes-destacados'
@@ -35,9 +35,6 @@ export default async function Home() {
 
   return (
     <>
-      <Suspense fallback={null}>
-        <BarraVentaConectada />
-      </Suspense>
       <RegistradorEvento accion={accionEvento} />
       <div className="flex min-h-[calc(100svh-var(--alto-cabecera))] flex-col">
         <Hero
@@ -49,6 +46,11 @@ export default async function Home() {
               <Plano vehiculo={vehiculoHero} fotoPerfil={fotoPerfil(vehiculoHero)} />
             ) : null
           }
+        />
+        <FranjaReloj
+          cierres={portada.proximosCierres}
+          enStock={portada.enStock}
+          ahoraMs={portada.ahoraMs}
         />
       </div>
       <Suspense fallback={null}>
