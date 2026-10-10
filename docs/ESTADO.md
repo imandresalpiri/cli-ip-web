@@ -4,12 +4,24 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-10-09
+**Última actualización:** 2026-10-10
 
 **La home en «Hoja de remate» está completa (2026-10-09).** De arriba abajo: hero con plano, franja
 del reloj, tablero «Subastas abiertas», hoja de condición («Cada subasta, con su hoja»), «Inventario
 de hoy · sin remate», cómo funciona, tres orígenes y equipo. «Lotes destacados» ya no existe.
 
+- **Tres ajustes del 2026-10-10** (razones y números en `docs/DECISIONES.md`):
+  - `39d4503` **el reloj entra entero en el teléfono:** bajo 600 px el plano no dibuja su pie, el
+    aire del hero y de la franja baja un escalón y la bajada se queda en su primera frase (la segunda
+    sigue en el HTML, oculta). Borde inferior del reloj / ventana: 712 / 740 (360 × 740), 718 / 812,
+    729 / 844, 800 / 915, 899 / 1024 (768 × 1024); en escritorio sin cambio (25 px de holgura en los
+    cinco). e2e `home-pagina.spec.ts` suma 360 × 740, 412 × 915 y 768 × 1024 y exige el reloj
+    entero en los diez tamaños. «Puesto en Bolivia» queda bajo el pliegue a 360 × 740.
+  - `251a23e` **la hoja se llama según el lote:** «Cada subasta, con su hoja» con un lote de subasta,
+    «Cada lote, con su hoja» con uno en stock. La ficha y `direccion-de-arte.md` dicen lo mismo.
+  - `9f90d12` **respaldo de Archivo sobre Roboto** (`design/tokens.css`): cinco caras gemelas con su
+    `size-adjust` (73 % el titular, 91 %, 119 %, 101 % y 105 %), antes de las de Arial en cada pila.
+    CLS del titular con Roboto forzado: 0,0015 como peor de 13 anchos (0,12 sin ajuste).
 - **Qué quedó en la segunda mitad, por cambio** (razones en `docs/DECISIONES.md`, 2026-10-09):
   - `6d09716` **la franja del reloj entra en la primera pantalla** de un portátil. El hero cede con
     el alto de la ventana: titular `min(7.6rem, max(clamp(2.25rem, 11.5vw - .25rem, 3rem),
@@ -31,7 +43,7 @@ min(7.4vw, 18.3svh - 4.75rem)))`, aire `3.4svh`, foto del plano con tope de alto
 - **Medido** (Chromium, build de producción, base demo local):
   - **Primera pantalla** (fin de la franja / alto de ventana): 720 / 720 a 1280 × 720, 800 / 800 a
     1280 × 800, 768 / 768 a 1366 × 768, 900 / 900 a 1440 × 900, 1080 / 1080 a 1920 × 1080,
-    1024 / 1024 a 768 × 1024; 989 / 812 (1,22) a 375 × 812 y 999 / 844 (1,18) a 390 × 844. Sin
+    1024 / 1024 a 768 × 1024; 989 / 812 (1,22) a 375 × 812 y 999 / 844 (1,18) a 390 × 844 (antes del ajuste del 2026-10-10; ver arriba). Sin
     subastas: 903 / 812 y 910 / 844.
   - **LCP** (móvil 375 × 812, 1,6 Mbps, 150 ms, CPU ×4; escritorio 1280 × 800, 10 Mbps; mediana de
     5): móvil **900 ms** y escritorio **820 ms**; antes de la tanda, 3572 y 1112 ms con el mismo
@@ -66,11 +78,17 @@ min(7.4vw, 18.3svh - 4.75rem)))`, aire `3.4svh`, foto del plano con tope de alto
   compactas llevan el origen y la ciudad en un solo chip, fondo papel y no blanco, precio en 700 y
   no 800, y son seis como máximo.
 - **Abierto, para decidir o pedir:**
-  - **En el teléfono el reloj sigue bajo el pliegue:** su borde inferior queda en 863 px de 812. La
-    franja termina dentro de 1,25 ventanas, que es lo que se pidió; verlo entero sin desplazar exige
-    quitar unos 56 px del hero (la lista de rótulos, el pie del plano o la bajada).
-  - **«Cada subasta, con su hoja» sobre un lote de oficina** cuando no hay subastas: el título no
-    cambia. La tabla de tokens de la ficha la llama «Cada lote, con su hoja».
+  - **La base local está vacía** (`public.vehicles` con 0 filas, `web.vehiculos` también) desde antes
+    de esta tanda: la home local no muestra lotes ni reloj. Los ajustes del 2026-10-10 se midieron
+    contra un PostgREST de mentira fuera del repositorio (26 lotes). Para volver a la demo hace falta
+    `supabase db reset` en `../ip`; no se tocó.
+  - **Ventana de ~12 px (1108–1120) en el titular con el respaldo de Roboto** donde necesita un
+    renglón más que Archivo (CLS 0,14); ningún `size-adjust` entre 70 y 76 % la cierra. El respaldo de
+    Liberation con su 70 % tiene una igual y más ancha (1108–1144), y a 1024 y 390 px dio CLS 0,14 y
+    0,03 con el mismo método. No se tocó; si molesta, el camino es `font-display: optional` en el
+    titular o fijar el corte con un `<br>`.
+  - **El pie del plano falta en el teléfono** (bajo 600 px) y la bajada del hero se ve a media: es
+    el precio de que el reloj entre entero. Sigue en el HTML.
   - **El orden del inventario** es el del listado (destacado, después lo más reciente), no el de
     `enStock` (oficina primero): con 14 unidades en oficina, ese no mostraría ninguna de China.
   - **`og.png` sigue siendo de «Hoja técnica»** (`design/marca.md`, línea 23), y
@@ -85,8 +103,9 @@ min(7.4vw, 18.3svh - 4.75rem)))`, aire `3.4svh`, foto del plano con tope de alto
   - **1024 × 768:** la franja termina en 876 px (el reloj sí se ve entero). No estaba en el objetivo.
   - **LCP móvil:** el número ya está bajo 2,5 s, pero la foto del hero pesa 124 KB y tarda 2,4 s;
     bajarla pide miniaturas del lote o fotos más livianas en origen (del CRM o de Storage).
-  - **Android no tiene Arial ni Liberation** (viene de la primera mitad): falta medir Roboto y darle
-    su `size-adjust`; el titular de dos renglones del teléfono se midió con Liberation.
+  - **Roboto en un teléfono real:** el `size-adjust` de Roboto se midió con el archivo de
+    `@fontsource/roboto` 5.3.0 servido por CSS, no con `local('Roboto')` en Android. Queda por ver en
+    un dispositivo que el nombre de la fuente local coincide.
   - De antes, sin cambio: una guía individual no se verificó con datos; la barra de venta de
     `/vehiculos` muestra `fechaSubasta` tal como la escribe el CRM.
 - **Resuelto de la lista anterior:** `.claude/rules/secciones.md`, «El hero», ya no dice
@@ -138,7 +157,7 @@ sigue con su formato anterior debajo del tablero, sin tocar.
 - **Abierto, para decidir o pedir:**
   - **Android no tiene Arial ni Liberation:** el respaldo de Archivo no se aplica y el titular
     del hero puede cambiar de renglones al llegar la fuente. Arreglado y medido en Linux (CLS 0,11
-    → 0,002); en Android falta medir Roboto y sumarlo a `local()` con su `size-adjust`.
+    → 0,002); el respaldo con Roboto quedó el 2026-10-10 (ver arriba).
   - **LCP móvil sobre el techo de 2,5 s** con estas condiciones de red y la foto demo. Lo que más
     pesa es que las fotos de «Lotes destacados» (323 KB, `lazy`) compiten con la del hero; se
     resuelve al rehacer esa sección, o con fotos de lote más livianas.
