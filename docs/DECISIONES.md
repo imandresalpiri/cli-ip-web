@@ -2681,3 +2681,39 @@ paso que la reemplaza por la ficha.
 (`rgba(22,112,74,.28)`) para «sí» y `rgba(242,199,126,.12)` para el título. Con el texto de estos
 tokens dan 8.78:1 y 9.16:1, también válidos; cuál se construye se decide cuando se hagan las filas,
 no aquí.
+
+## 2026-10-09 — Archivo con eje de ancho: woff2 local recortado al español, y el texto sale ~2–3 % más angosto
+
+**Contexto:** «Hoja de remate» necesita `font-stretch` (62..125 %) en los titulares y fija un tope de
+110 KB para las fuentes de una ruta. `next/font/google` sí acepta `axes: ['wdth']` para Archivo
+(con `weight` omitido), pero Google ignora el recorte de rangos: cualquier `wdth,wght@…` devuelve el
+mismo archivo `latin` de 90 104 B (probado con cinco rangos). Con JetBrains Mono (31 340 B) son
+121,4 KB, 11 KB sobre el tope.
+**Decisión:** `src/app/fonts/archivo-wdth-wght-es.woff2` (78 468 B), cargado con `next/font/local`:
+el archivo de Google recortado a los glifos del español (ASCII, Latin-1, comillas, rayas, viñeta,
+elipsis, euro, ™, flechas, menos) y a `wght 400..900` × `wdth 62..125`. Total medido de la home:
+109 808 B transferidos = **107,2 KB** (antes 64,7 KB). Licencia SIL OFL 1.1 en `OFL.txt`, receta de
+regeneración en `LEEME.md`. El recorte es idéntico al archivo de Google: mismas medidas de texto a
+siete combinaciones de peso y ancho (razón 1,0000), así que no se pierde kerning.
+**Respaldo:** `adjustFontFallback: false` y caras `local()` a mano en `design/tokens.css`. El
+respaldo que calculó next/font para el archivo local salió con `size-adjust: 102.8 %` y, además, un
+solo ancho; ahora hay uno por ancho (62 %, 80 %, 108 %, medidos) y el de ancho normal con cara
+regular y cara en negrita. Ver el comentario de `tokens.css` para las razones.
+**Alternativas:** dejar `next/font/google` y aceptar 121,4 KB — rompe el criterio medible del paso.
+Recortar también JetBrains Mono — fuera de alcance y ahorra poco. Conservar el archivo viejo
+(solo `wght`) para ancho normal y sumar uno con `wdth` para titulares — 144 KB, peor.
+**Consecuencias, declaradas:**
+
+- **Cambio visible en todo el sitio.** La versión de Archivo con eje `wdth` es otra que la de solo
+  `wght` que servía next/font: a igual peso el texto mide **2,3 % a 3,1 % menos** (el titular de
+  `/preguntas` a 700 y 43,5 px: 431,9 → 418,9 px; a 400: 395,9 → 386,9). Hay renglones que cambian
+  y varias páginas quedan más bajas: `/` a 1280 px 1733 → 1704; `/como-funciona` a 375 px 3844 → 3760. No se puede tener el eje sin este cambio.
+- **Glifos fuera de Latin-1** (`Š` de Škoda, `Ł`, `ő`…) caen al respaldo glifo por glifo; antes
+  llegaban con el archivo `latin-ext` bajo demanda. Si aparece una marca con esos glifos, se suma
+  un segundo archivo con su `unicode-range`.
+- **CLS** (Slow 4G, CPU 4×, mediana de corridas): home igual, 0 en móvil y 0,0002 en escritorio.
+  `/vehiculos` en escritorio sube de 0,0009 a 0,0136 (con `Arial` resolviendo, 0,0072 → 0,0216):
+  un bloque pierde un renglón al cambiar del respaldo a Archivo. Cuatro variantes del respaldo
+  dieron lo mismo ±0,0002, así que no es calibrable por ahí. Sigue muy bajo el 0,1.
+- En Android no hay `Arial`: `local(Arial)` falla y el respaldo es `sans-serif` sin `size-adjust`.
+  Es así desde antes y no lo cambia este paso.

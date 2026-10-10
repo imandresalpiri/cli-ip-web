@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { Archivo, JetBrains_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
+import { JetBrains_Mono } from 'next/font/google'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { construirOrganizationJsonLd } from '@/entities/ajustes/jsonld'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
@@ -11,11 +12,24 @@ import { JsonLd } from '@/shared/ui/jsonld'
 import { solicitarAsesor } from './_composicion/acciones'
 import './globals.css'
 
-const fuenteDisplay = Archivo({
+// Archivo variable en peso (400..900) y en ancho (62..125), local y recortado a
+// los glifos del español: `next/font/google` con `axes: ['wdth']` sirve 90 KB
+// y con JetBrains Mono rompe el tope de 110 KB de fuentes de «Hoja de remate»
+// (`design/ficha-hoja-de-remate.md`). Procedencia, licencia y cómo
+// regenerarlo: `src/app/fonts/LEEME.md`.
+//
+// `adjustFontFallback: false`: el respaldo que calcula next/font para un
+// archivo local salió con `size-adjust: 102.8%` (Archivo mide 98.9 % de Arial)
+// y de todos modos serviría a un solo ancho. Los respaldos, uno por ancho, se
+// declaran a mano en `design/tokens.css`.
+const archivo = localFont({
+  src: './fonts/archivo-wdth-wght-es.woff2',
   variable: '--fuente-display',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: '400 900',
+  style: 'normal',
   display: 'swap',
+  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
+  adjustFontFallback: false,
 })
 
 const fuenteMono = JetBrains_Mono({
@@ -49,7 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
   })
 
   return (
-    <html lang="es" className={`${fuenteDisplay.variable} ${fuenteMono.variable}`}>
+    <html lang="es" className={`${archivo.variable} ${fuenteMono.variable}`}>
       <body className="min-h-dvh">
         {organizacion && <JsonLd data={organizacion} />}
         {/* --color-carbon, no --color-rojo: el rojo es del anillo de foco del sitio

@@ -47,3 +47,49 @@ test('un <p> con whitespace-nowrap no se parte; uno sin utilidades sigue en pret
   expect(medidas.normal.textWrapMode).toBe('wrap')
   expect(medidas.normal.renglones).toBeGreaterThan(1)
 })
+
+// Archivo se carga con el eje `wdth` (62..125). Si el archivo servido no lo
+// trae, `font-stretch` se ignora en silencio y los titulares condensados de
+// «Hoja de remate» salen de ancho normal.
+test('Archivo usa su eje de ancho: font-stretch 62% es más angosto que 100%', async ({ page }) => {
+  await page.goto('/como-funciona')
+
+  const anchos = await page.evaluate(async () => {
+    await document.fonts.load('800 32px archivo')
+    const medir = (stretch: number) => {
+      const span = document.createElement('span')
+      span.style.cssText =
+        'position:absolute;white-space:nowrap;font-size:32px;font-weight:800;' +
+        `font-family:var(--fuente-display);font-stretch:${stretch.toString()}%`
+      span.textContent = 'Subastas abiertas · Chevrolet Silverado 2019 · cierra hoy'
+      document.body.append(span)
+      const ancho = span.getBoundingClientRect().width
+      span.remove()
+      return ancho
+    }
+    return { condensado: medir(62), normal: medir(100), ancho: medir(125) }
+  })
+
+  expect(anchos.condensado).toBeLessThan(anchos.normal * 0.75)
+  expect(anchos.ancho).toBeGreaterThan(anchos.normal * 1.15)
+})
+
+// Tope de `design/ficha-hoja-de-remate.md` («Presupuesto»): las fuentes de una
+// ruta típica, transferidas, no pasan de 110 KB. `pnpm presupuesto` no las
+// mide (CLAUDE.md, tabla de presupuesto).
+test('las fuentes que baja la home pesan 110 KB o menos', async ({ page }) => {
+  const fuentes: { url: string; bytes: number }[] = []
+  page.on('response', (respuesta) => {
+    if (respuesta.request().resourceType() !== 'font') return
+    void respuesta
+      .request()
+      .sizes()
+      .then((tamanos) => fuentes.push({ url: respuesta.url(), bytes: tamanos.responseBodySize }))
+  })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await page.evaluate(() => document.fonts.ready)
+
+  const total = fuentes.reduce((suma, fuente) => suma + fuente.bytes, 0)
+  expect(fuentes.length, 'al menos Archivo y JetBrains Mono').toBeGreaterThanOrEqual(2)
+  expect(total, JSON.stringify(fuentes)).toBeLessThanOrEqual(110 * 1024)
+})

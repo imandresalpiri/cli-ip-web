@@ -78,7 +78,7 @@
  * presupuesto de fuentes baja en vez de subir.
  */
 @theme inline {
-  --font-display: var(--fuente-display), Arial, sans-serif;
+  --font-display: var(--fuente-display), 'Archivo Fallback', Arial, sans-serif;
   --font-mono: var(--fuente-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
 
@@ -202,6 +202,163 @@ p {
 @layer base {
   p {
     text-wrap: pretty;
+  }
+}
+
+/* ── Archivo con eje de ancho: respaldos y roles de «Hoja de remate» ─────────
+ * Fuente: `design/ficha-hoja-de-remate.md`, tabla «Tipografía». Ningún
+ * componente usa estos roles todavía.
+ *
+ * Respaldos, uno por ancho. Archivo condensado a 62 % mide ~70 % de Arial
+ * Bold; con el respaldo de ancho normal el titular saltaría de ancho al
+ * cargar la fuente. `size-adjust` iguala el ancho (los glifos del respaldo se
+ * ven más chicos solo durante el intercambio) y no hay salto de maquetación.
+ * Los valores salen de medir en el navegador cuatro frases de 23 a 80
+ * caracteres, Archivo real contra Arial (Liberation Sans, métrica idéntica):
+ * con estos tres el respaldo queda a ±3–4 % del ancho real según la frase,
+ * contra +30–45 % sin ajuste.
+ *
+ * El respaldo de ancho normal tiene dos caras, porque Arial regular no sirve
+ * para un título en 700: con `font-synthesis-weight: none` el título se pintaba
+ * en regular mientras cargaba Archivo, y al intercambiar se rehacía el
+ * renglón (`/vehiculos` en escritorio: CLS 0.0136 contra 0.0009). Razón de
+ * Archivo contra Arial (media de seis frases): 400 → 1.00, 500 → 1.02 (cara
+ * regular, 100 %); 600 → 0.96, 700 → 0.98, 800 → 1.05 (cara en negrita, 97.5 %).
+ * El 98.7 % que calculaba next/font era para la versión de solo `wght`, que
+ * era ~2.4 % más ancha que la de dos ejes que se carga ahora.
+ * Ascenso, descenso e interlineado son los de Archivo (los mismos que
+ * calculaba next/font al cargarla de Google).
+ */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local(Arial);
+  font-weight: 400 500;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local(Arial);
+  font-weight: 600 900;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 97.5%;
+}
+@font-face {
+  font-family: 'Archivo Fallback 62';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local(Arial);
+  font-weight: 700 900;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 70%;
+}
+@font-face {
+  font-family: 'Archivo Fallback 80';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local(Arial);
+  font-weight: 700 900;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 83%;
+}
+@font-face {
+  font-family: 'Archivo Fallback 108';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local(Arial);
+  font-weight: 700 900;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 111%;
+}
+
+/* En la capa `components` y no sueltos, por lo mismo que `text-wrap` arriba:
+ * una clase sin capa le gana a cualquier utilidad de Tailwind. El condensado
+ * es solo para titulares; nombres de vehículo y cuerpo, ancho normal. Sin
+ * versales sostenidas en titulares. */
+@layer components {
+  /* Titular del hero. */
+  .remate-titular {
+    font-family: var(--fuente-display), 'Archivo Fallback 62', Arial, sans-serif;
+    font-weight: 760;
+    font-stretch: 62%;
+    font-size: clamp(3rem, 7.4vw, 7.6rem);
+    line-height: 0.86;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  /* Títulos de sección («Subastas abiertas», «Cada subasta, con su hoja»). */
+  .remate-titulo-seccion {
+    font-family: var(--fuente-display), 'Archivo Fallback 62', Arial, sans-serif;
+    font-weight: 800;
+    font-stretch: 62%;
+    font-size: clamp(2.4rem, 5vw, 4.6rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+  }
+
+  /* Reloj del próximo cierre: una sola vez por página. */
+  .remate-reloj {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(2.8rem, 9.2vw, 9.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 759.98px) {
+    .remate-reloj {
+      font-size: 14.5vw;
+    }
+  }
+
+  /* Título de la hoja de condición. */
+  .remate-titulo-hoja {
+    font-family: var(--fuente-display), 'Archivo Fallback 80', Arial, sans-serif;
+    font-weight: 800;
+    font-stretch: 80%;
+    font-size: clamp(1.6rem, 3.4vw, 2.7rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  /* Precio ancla: ancho 108 %, tabular. El tamaño lo pone quien lo usa. */
+  .remate-precio-ancla {
+    font-family: var(--fuente-display), 'Archivo Fallback 108', Arial, sans-serif;
+    font-weight: 800;
+    font-stretch: 108%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Etiquetas y rótulos: versales con .08em, mono 500, 11.5 px. */
+  .remate-rotulo {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.71875rem;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Datos corridos: mono 400, 13 px, cifras tabulares. */
+  .remate-dato {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cuerpo: Archivo 400, 17 px, interlineado 1.6. */
+  .remate-cuerpo {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
 }
 

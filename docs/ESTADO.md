@@ -26,6 +26,21 @@ ni página cambia.
   6.42:1 y el .62 de noche da 4.15:1 sobre tinta, que no alcanza. Tabla completa en
   `docs/DECISIONES.md`. **Encontrado:** el comentario de `--sobre-tinta` decía 6.9:1, mentira;
   corregido en `tokens.css`. `design/direccion-de-arte.md:48` todavía lo repite (paso 5).
+- **Paso 4 · Archivo con eje de ancho y los roles del hero.** Archivo pasa a un woff2 local
+  recortado (`src/app/fonts/`, 78 468 B; `next/font/google` con `wdth` daba 90 KB y 121,4 KB en
+  total, sobre el tope; ver `docs/DECISIONES.md`). Los ocho roles de la ficha viven en
+  `design/tokens.css` como clases `remate-*` en `@layer components` (`titular`, `titulo-seccion`,
+  `reloj`, `titulo-hoja`, `precio-ancla`, `rotulo`, `dato`, `cuerpo`); ningún componente los usa.
+  - **Medido:** `font-stretch: 62%` = 764 px, `100%` = 1154 px, `125%` = 1474 px (frase de 56
+    caracteres a 32 px, peso 800). Fuentes de la home transferidas: **Archivo 78 468 B + JetBrains
+    Mono 31 340 B = 109 808 B = 107,2 KB** (tope 110). CLS de la home: 0 móvil y 0,0002 escritorio,
+    antes y después. `pnpm presupuesto` en verde (home 57 KB de JS, igual).
+  - **Cambio visible, declarado:** el texto de todo el sitio sale 2–3 % más angosto (otra versión de
+    Archivo); páginas hasta 84 px más bajas a 375 px. Las capturas no se versionan.
+  - **`/vehiculos` en escritorio:** CLS 0,0009 → 0,0136 (un bloque pierde un renglón al cargar
+    Archivo). No tocado.
+  - **Prueba nueva:** `e2e/estilos-base.spec.ts` verifica el eje de ancho y que las fuentes de la home
+    pesen ≤ 110 KB; es la primera medición automática de peso de fuentes.
 - **Sin cambio visual verificable en las rutas con datos.** La base que sirve el sitio en esta
   máquina no tiene lotes publicados: `/comparar` redirige a `/vehiculos` y la ficha cae en no
   encontrado, así que esas dos capturas son del estado vacío. Para ellas queda la revisión del
