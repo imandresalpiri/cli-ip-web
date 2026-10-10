@@ -18,8 +18,14 @@ diseño genérico en la primera sesión tira a la basura todo el trabajo de dire
   botones de barra), `--radius` (7px, botones de acción/miniaturas), `--radius-panel` (12px,
   tarjetas/paneles/tablas), `--radius-pildora` (999px, chips/banderas). El avatar ya no es una
   excepción: usa la escala de diámetros de `design/direccion-de-arte.md`, no un radio propio.
-- **Dos sombras y ninguna más.** `--sombra-carta` (reposo de tarjeta) y `--sombra-alzada` (hover de
-  tarjeta y panel pegajoso). Ninguna otra sombra se inventa. El anillo de foco de
+- **Excepción declarada: los documentos de «Hoja de remate».** El plano del hero y la hoja de
+  condición van casi rectos, de **0 a 4 px** de radio, con **marcas de esquina** de 18 px y 2 px de
+  trazo en `--color-papel` (dos esquinas opuestas, con pseudo-elementos). Las tarjetas compactas del
+  inventario sin remate llevan marcas de 16 px sobre la foto. Solo esos tres casos: un panel, una
+  tarjeta o un botón siguen en la escala de cuatro.
+- **Tres sombras y ninguna más.** `--sombra-carta` (reposo de tarjeta), `--sombra-alzada` (hover de
+  tarjeta y panel pegajoso) y `--shadow-hoja` (`0 30px 60px -30px rgba(4,16,28,.8)`), **solo** para
+  la hoja de condición sobre tinta. Ninguna otra sombra se inventa. El anillo de foco de
   `design/tokens.css`, que usa `box-shadow` y 2px de radio por accesibilidad, sigue siendo
   intocable: no lo marques como infracción ni lo "corrijas".
 - **El rojo (`--color-rojo`) solo para lo que está vivo**: subasta en curso, cuenta regresiva, el
@@ -27,7 +33,9 @@ diseño genérico en la primera sesión tira a la basura todo el trabajo de dire
   `--color-tinta`) va **solo como bloque o como fondo de badge**, nunca como glifo ni como texto —
   `--color-rojo` sobre `--color-tinta` da 1.43:1, muy por debajo de cualquier mínimo de contraste.
 - **Los datos van en `--font-mono` con `tabular-nums`.** Es un sitio de números que se comparan en
-  columna.
+  columna. **Una excepción:** el precio ancla (la cifra grande «Puesto en Bolivia» de la franja del
+  reloj y de la hoja) va en Archivo con la clase `remate-precio-ancla` (800, `font-stretch: 108%`,
+  `tabular-nums`). Los precios de filas, tarjetas y tablas siguen en mono.
 - **Los tres badges de condición (`SÍ`/`NO`/`—`) tienen la misma presencia visual.** `true`, `false`
   y `null` son tres estados con el mismo peso de fondo y texto — ninguna condición se comunica
   bajando el contraste. Ver la tabla de `design/direccion-de-arte.md`.

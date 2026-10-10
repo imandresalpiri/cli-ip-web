@@ -66,6 +66,9 @@
 
   --shadow-carta: 0 1px 2px rgba(11, 32, 51, 0.04); /* reposo de una tarjeta */
   --shadow-alzada: 0 20px 42px -24px rgba(11, 32, 51, 0.55); /* hover de tarjeta/panel pegajoso */
+  /* La tercera y última: solo la hoja de condición sobre tinta («Hoja de remate»,
+   * .claude/rules/secciones.md). */
+  --shadow-hoja: 0 30px 60px -30px rgba(4, 16, 28, 0.8);
 }
 
 /* ── Tipografía ────────────────────────────────────────────────────────────
@@ -353,12 +356,13 @@ p {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Cuerpo: Archivo 400, 17 px, interlineado 1.6. */
+  /* Cuerpo: Archivo 400, 17 px, interlineado 1.7, el mismo del body (decisión
+   * del dueño, docs/DECISIONES.md 2026-10-09; la ficha pedía 1.6). */
   .remate-cuerpo {
     font-family: var(--font-display);
     font-weight: 400;
     font-size: 1.0625rem;
-    line-height: 1.6;
+    line-height: 1.7;
   }
 }
 

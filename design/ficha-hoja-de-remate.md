@@ -56,10 +56,14 @@ sobre noche **no** alcanza 4.5:1 sobre tinta. **Medido:** `--sobre-tinta` (.86) 
 | Título de la hoja         | Archivo 800, `font-stretch: 80%`, `clamp(1.6rem, 3.4vw, 2.7rem)`                   |
 | Precio ancla              | Archivo 800, `font-stretch: 108%`, tabular                                         |
 | Datos, etiquetas, rótulos | JetBrains Mono 400/500, 11–14 px, etiquetas en versales con `.08em`                |
-| Cuerpo                    | Archivo 400, 17 px, lh 1.6                                                         |
+| Cuerpo                    | Archivo 400, 17 px, lh 1.7 (corregido el 2026-10-09, ver abajo)                    |
 
 Sin versales sostenidas en titulares. El condensado es solo para titulares; nombres de vehículo y
 cuerpo, ancho normal.
+
+**Corrección del dueño (2026-10-09), única edición después de integrada:** el cuerpo queda en
+`line-height: 1.7`, el del `body` global, y no en el 1.6 que decía esta tabla: guías y preguntas son
+lectura larga (`docs/DECISIONES.md`).
 
 **Retícula.** Ancho máximo 1440 px, margen `clamp(16px, 3vw, 40px)`. Hero en dos zonas con
 `flex-wrap`: texto `flex: 1 1 380px`, plano `flex: 1.25 1 520px`. La retícula **dibujada** aparece

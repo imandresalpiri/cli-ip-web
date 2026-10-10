@@ -141,7 +141,7 @@ Roles de «Hoja de remate». Cada uno es una clase `remate-*` en `design/tokens.
 | Título de la hoja         | `remate-titulo-hoja`           | Archivo 800, `font-stretch: 80%`, `clamp(1.6rem, 3.4vw, 2.7rem)`                   |
 | Precio ancla              | `remate-precio-ancla`          | Archivo 800, `font-stretch: 108%`, tabular. El tamaño lo pone quien lo usa         |
 | Datos, etiquetas, rótulos | `remate-rotulo`, `remate-dato` | JetBrains Mono 400/500, 11–14 px, etiquetas en versales con `.08em`                |
-| Cuerpo                    | `remate-cuerpo`                | Archivo 400, 17 px, lh 1.6                                                         |
+| Cuerpo                    | `remate-cuerpo`                | Archivo 400, 17 px, lh 1.7                                                         |
 
 Sin versales sostenidas en titulares. El condensado es solo para titulares; nombres de vehículo y
 cuerpo, ancho normal.
@@ -152,7 +152,8 @@ regular y en negrita: ver el comentario de `design/tokens.css` para las razones 
 Escala: se conserva la escala fluida de `--paso--2` a `--paso-3`. `--display`
 (`clamp(1.7rem, 3.4vw, 2.9rem)`, `line-height: 1`, `letter-spacing: -0.03em`, **sin versales**)
 sigue rigiendo los h1 de las pantallas interiores; el titular del hero usa su rol propio. El `body`
-global sigue en `line-height: 1.7`; el 1.6 es el de `remate-cuerpo`, el de la hoja.
+global sigue en `line-height: 1.7`, y `remate-cuerpo` también: guías y preguntas son lectura larga
+(decisión del dueño, `docs/DECISIONES.md` 2026-10-09; la ficha pedía 1.6).
 
 Cifras siempre con `font-variant-numeric: tabular-nums`.
 
@@ -190,7 +191,8 @@ Sombras de la escala:
 **Los documentos** (el plano y la hoja) van casi rectos (0–4 px) con **marcas de esquina** de 18 px
 y 2 px de trazo en papel. Las tarjetas de la vitrina llevan marcas de esquina de 16 px sobre la
 foto. **La hoja usa una sombra propia:** `0 30px 60px -30px rgba(4,16,28,.8)` —una tercera, solo
-para ella.
+para ella, en el token `--shadow-hoja`. `.claude/rules/secciones.md` admite las tres excepciones
+(sombra, radios de documento con marcas de esquina, precio ancla en Archivo) desde el 2026-10-09.
 
 El anillo de foco no cambia: `outline: 2px solid var(--color-rojo)`, `outline-offset: 3px`,
 `box-shadow: 0 0 0 5px var(--color-papel)`.

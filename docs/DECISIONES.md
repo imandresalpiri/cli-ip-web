@@ -2755,3 +2755,28 @@ capturaron en su estado vacío.
 **Alternativas:** dejarlo solo en la home — dos márgenes en un mismo sitio desalinean la cabecera
 (global) con el hero.
 **Consecuencia:** en escritorio el contenido gana 25,6 px de ancho útil; en móvil, 3,2 px.
+
+## 2026-10-09 — El cuerpo se queda en `line-height: 1.7` (decisión del dueño)
+
+**Contexto:** la ficha «Hoja de remate» pedía 1.6 para el cuerpo; el `body` global va en 1.7.
+Discrepancia (c) de `docs/ESTADO.md`.
+**Decisión (del dueño):** 1.7. Guías y preguntas son lectura larga. Se corrigió la tabla de la
+ficha (con una nota: es su única edición después de integrada), la de `direccion-de-arte.md` y la
+clase `remate-cuerpo` de `design/tokens.css`, que pasa de 1.6 a 1.7 para no dejar dos interlineados
+de cuerpo; ningún componente la usaba, así que no cambia nada en pantalla.
+**Alternativas:** 1.6 solo en la hoja de condición — dos interlineados de cuerpo para el mismo rol.
+**Consecuencia:** un solo interlineado de cuerpo en todo el sitio.
+
+## 2026-10-09 — `secciones.md` admite la sombra de la hoja, los documentos de 0–4 px y el precio ancla en Archivo (decisión del dueño)
+
+**Contexto:** `.claude/rules/secciones.md` decía «dos sombras y ninguna más», «radios de la escala
+de cuatro» y «los datos van en mono»; la ficha agrega una sombra propia de la hoja, documentos casi
+rectos con marcas de esquina y un precio ancla en Archivo. Discrepancia (d) de `docs/ESTADO.md`.
+**Decisión (del dueño):** se permiten las tres, acotadas: la sombra solo para la hoja, como token
+`--shadow-hoja` en `@theme` (así un `shadow-[…]` suelto sigue siendo infracción visible); 0–4 px con
+marcas de esquina solo para el plano y la hoja (y marcas de 16 px en la foto de la tarjeta compacta);
+Archivo solo para la cifra ancla con `remate-precio-ancla`.
+**Alternativas:** describirlas solo en `direccion-de-arte.md` — `revisar` y quien lea la regla las
+marcaría como infracción.
+**Consecuencia:** la regla nombra las sombras como `--sombra-*` y el código como `--shadow-*`
+(ya era así antes); se dejó como estaba.
