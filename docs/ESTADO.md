@@ -6,6 +6,34 @@
 
 **Última actualización:** 2026-10-09
 
+**Cimientos de «Hoja de remate» (en curso, esta sesión).** La dirección está en
+`design/ficha-hoja-de-remate.md`, con su maqueta `design/maqueta-hoja-de-remate.html` (`81208a7`).
+Esta tanda solo toca tokens, tipografía, un bug de CSS y la documentación de arte: ningún componente
+ni página cambia.
+
+- **Paso 2 · `text-wrap` sale de la cascada suelta.** `p { text-wrap: pretty }` de
+  `design/tokens.css` vive ahora en `@layer base`, así que `whitespace-nowrap` (y `truncate`,
+  `text-balance`…) vuelven a mandar sobre un `<p>`. **`max-width: 68ch` de esa misma regla NO se
+  movió:** 14 `<p>` llevan `max-w-prose` (65ch) y hoy ganan los 68ch; moverlo los habría
+  achicado. Es el mismo defecto de capa (un `max-w-*` sobre `<p>` sigue sin efecto) y queda abierto.
+  Prueba: `e2e/estilos-base.spec.ts` (inyecta un `<p class="whitespace-nowrap">` y uno normal en
+  una página real; **falla** contra el build anterior con `white-space: normal`, pasa ahora).
+  **Medido:** 274 `<p>` auditados (estilo calculado) en 9 rutas × 375/1280 px, 0 con estilo
+  distinto; 18 capturas completas idénticas pixel a pixel.
+- **Sin cambio visual verificable en las rutas con datos.** La base que sirve el sitio en esta
+  máquina no tiene lotes publicados: `/comparar` redirige a `/vehiculos` y la ficha cae en no
+  encontrado, así que esas dos capturas son del estado vacío. Para ellas queda la revisión del
+  código: el único `<p>` con una utilidad de las que antes se anulaban es
+  `secciones/comparar/tabla-comparacion.tsx:87` (`line-clamp-2`, que no toca `text-wrap`).
+- **Esquivadores del bug, sin refactorizar (a pedido).** Ya no hacen falta, funcionan igual, y
+  conviene devolverlos a `<p>` cuando alguien toque esos archivos:
+  - `src/features/catalogo/componentes/tabla-vehiculos-celdas.tsx` — `CeldaPrecio`: `<div>` con
+    `whitespace-nowrap` (comentario en la línea 90).
+  - `src/shared/ui/precio-lote.tsx` — `AnclaPrecioLote`: la cifra va en `<div>` (comentario en el
+    docblock, línea 55).
+  - `src/secciones/comparar/secciones-tabla-comparacion.tsx` — la celda ancla de precio: `<div>`
+    (comentario en la línea 27).
+
 **Tercera tanda: el plan de `design/arquitectura-informacion-catalogo.md` queda completo (pasos 10,
 11, 12, 13 y 14), esta sesión.** `/vehiculos` y `/comparar` están hechos según el documento, salvo
 lo listado en «Falta» abajo.

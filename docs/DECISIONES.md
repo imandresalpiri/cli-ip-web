@@ -2629,3 +2629,22 @@ rótulos de sección huérfanos — una sección con título y nada debajo parec
 hidratar. Depende de `:has()`, soportado por todos los navegadores actuales; en uno que no lo
 soporte la casilla no hace nada y la tabla queda completa, que es un fallo seguro. Verificado en
 jsdom contra las reglas reales de `globals.css` y en Chromium por Playwright.
+
+## 2026-10-09 — `text-wrap: pretty` baja a `@layer base`; `max-width` de `p` se queda donde está
+
+**Contexto:** la entrada «`p { text-wrap: pretty }` de `tokens.css` anula `whitespace-nowrap`» (arriba)
+resolvió el bug esquivándolo: lo que no debe partirse iba en un `div`. La dirección «Hoja de remate»
+pone precios y cifras en muchos `<p>` y `<dd>`, y esa trampa se iba a repetir.
+**Decisión:** en `design/tokens.css`, `text-wrap: pretty` va dentro de `@layer base`. Sin capa le
+ganaba a toda utilidad; en la capa base pierde contra `whitespace-nowrap`, `truncate`, `text-balance`
+y compañía, y un `<p>` sin utilidades sigue en `pretty`. **Reemplaza** la decisión anterior: un `<p>`
+con `nowrap` ya es válido. `max-width: 68ch` de la misma regla **no** se movió.
+**Alternativas:** mover el bloque `p` entero — `max-width` pasaría a perder contra `max-w-prose`
+(65ch) en 14 `<p>` y se verían 3ch más angostos, un cambio visible que este paso no pedía. Usar
+`text-wrap-style: pretty` sin capa — no pisa `text-wrap-mode`, pero deja cualquier `text-balance` o
+`text-wrap` del autor perdiendo contra la regla suelta. Quitar la regla — `pretty` es lo correcto
+para párrafos.
+**Consecuencia:** `max-w-*` sobre un `<p>` sigue sin efecto (los 68ch ganan). Cuando se quiera
+arreglar, hay que decidir si esos 14 `<p>` quedan en 65ch. Los tres `div` que esquivaban el bug
+funcionan igual y están listados en `docs/ESTADO.md`. La prueba que lo cuida es
+`e2e/estilos-base.spec.ts`, en navegador: jsdom no mide texto.

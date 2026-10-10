@@ -174,7 +174,19 @@ body {
 
 p {
   max-width: 68ch;
-  text-wrap: pretty;
+}
+
+/* `text-wrap` va en la capa `base` y no suelto: una regla sin capa le gana a
+ * cualquier utilidad de Tailwind (que vive en `@layer utilities`), y
+ * `text-wrap: pretty` fija `text-wrap-mode: wrap`, que anulaba
+ * `whitespace-nowrap` (y `truncate`, `text-balance`…) sobre cualquier `<p>`.
+ * En la capa, las utilidades mandan y los párrafos sin utilidad siguen en
+ * `pretty`. `max-width` de arriba NO se movió: 14 `<p>` llevan `max-w-prose`
+ * (65ch) y hoy ganan los 68ch; moverlo les cambiaría el ancho. */
+@layer base {
+  p {
+    text-wrap: pretty;
+  }
 }
 
 /* ── El cuerpo de una guía, único lugar del sitio que imprime HTML guardado
