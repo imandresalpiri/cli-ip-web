@@ -9,8 +9,8 @@ name: ci
 #
 # Sin secretos del repo y sin acercarse a producción: nada de `secrets.*`. La base es la pila local del runner (la CLI fijada,
 # `pnpm exec supabase`) con la foto del esquema que publica el CRM (.proyecto/contratos/web-base.sql) y los datos inventados de
-# supabase/seed.sql; el `.env` lo escribe scripts/lib/env-de-prueba.mjs por lista blanca, con valores de prueba. Los chequeos contra
-# producción (`pnpm superficie` y `pnpm contrato`) los corre una persona antes de publicar.
+# supabase/seed.sql; el `.env` lo escribe scripts/lib/env-de-prueba.mjs por lista blanca, con valores de prueba. El chequeo contra
+# producción (`pnpm superficie`) lo corre una persona antes de publicar; las firmas de los RPC (`pnpm contrato`), en un carril.
 on:
   push:
     branches: [main]
@@ -76,8 +76,8 @@ jobs:
       # vitest (el sitio y los guiones del flujo) y las pruebas de `node --test` del kit.
       - run: pnpm test
 
-  # Los cuatro chequeos de código de la superficie pública (docs/SUPERFICIE-PUBLICA.md): no necesitan base ni dependencias. Los que
-  # miran la base de producción (grants, advisors, contrato de los RPC) son `pnpm superficie` y `pnpm contrato`, y los corre una persona.
+  # Los cuatro chequeos de código de la superficie pública (docs/SUPERFICIE-PUBLICA.md): no necesitan base ni dependencias. Lo que
+  # mira la base de producción (grants y advisors) es `pnpm superficie`, y lo corre una persona antes de desplegar.
   superficie:
     name: Superficie · secretos, esquema, FAQPage e imágenes
     runs-on: ubuntu-24.04
