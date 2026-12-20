@@ -32,8 +32,17 @@ worktree es un **carril** (a, b o c) con su pila de Supabase, sus puertos y su b
   funciones ✓. La suite e2e completa, en escritorio y móvil, da 266 pasados, 0 fallidos y 11
   saltados. Cada salto tiene su motivo. «Sin subastas abiertas» excluye a «con subastas». Con «más
   de ocho subastas», el inventario ya no cabría en la página 1. «Cierra hoy» depende de la hora del
-  reset. El drawer de filtros solo corre en móvil. `gen:types` desde el carril no cambia `src/shared/tipos/web.ts`. En la principal,
-  `db:reset` se niega, y la base local del CRM no cambió.
+  reset. El drawer de filtros solo corre en móvil. `gen:types` desde el carril no cambia
+  `src/shared/tipos/web.ts`. En la principal, `db:reset` se niega, y la base local del CRM no
+  cambió.
+- **En el PR #1:** el CI entero quedó en verde, con la suite completa repartida en 4 bloques (los
+  mismos 266 pasados y 11 saltados). `pnpm typecheck` corre ahora `next typegen` antes de `tsc`. En
+  un checkout limpio no existen `next-env.d.ts` ni `.next/types`, y el Nivel 1 caía, igual que en
+  el `main` de antes. Con el CI en verde, `main` quedó protegida como en el kit:
+  - exige «Listo · todo en verde» sobre la rama al día;
+  - pide historia lineal y no deja forzar ni borrar;
+  - solo admite squash, con auto-merge y con la rama borrada al integrar;
+  - tiene cola de integración, en el ruleset «cola de integración de main».
 - **Queda para después:** el orquestador y `.kit/omitir` son de W02. `setup.sh`, el andamio de la
   semilla que se corre una vez al crear el repositorio, todavía escribe en `package.json` el
   `gen:types` de producción. Si se volviera a correr, lo traería de vuelta.
