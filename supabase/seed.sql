@@ -5,8 +5,8 @@
 -- Ningún dato de una persona real ni de producción.
 --
 -- Se carga después de la foto del esquema que publica el CRM
--- (.proyecto/contratos/web-base.sql), con el rol postgres
--- (supabase/config.toml › [db.seed]).
+-- (.proyecto/contratos/web-base.sql, que entra como la única migración),
+-- con el rol postgres (supabase/config.toml › [db.seed]).
 -- =============================================================================
 
 -- La foto lo pide: sin la fila 1 de app_settings y la de web_settings, web.vehiculos sale vacía.

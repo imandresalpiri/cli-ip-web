@@ -49,7 +49,8 @@ $SALIDA"
     bloquear "$ARCHIVO es la copia fijada de lo que publicó el CRM: no se edita a mano. Si hace falta otra versión, se trae del main del CRM; si la foto no levanta, el arreglo es una tarea del CRM."
     ;;
   */supabase/migrations/* | supabase/migrations/*)
-    bloquear "La web no tiene migraciones: el esquema es del CRM. Un cambio de base se pide como tarea del CRM (.claude/rules/migraciones.md)."
+    # Lo único que hay ahí es el enlace a la foto del CRM (scripts/guardas/migraciones.test.ts).
+    bloquear "La web no escribe migraciones: el esquema es del CRM. Un cambio de base se pide como tarea del CRM (.claude/rules/migraciones.md). En supabase/migrations/ sólo va el enlace a la foto fijada."
     ;;
   *.sql)
     # El único .sql de la web es supabase/seed.sql, los datos de la base de un carril y del CI. Son inventados: ni un nombre, teléfono

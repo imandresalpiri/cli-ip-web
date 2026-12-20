@@ -2,7 +2,7 @@
 # Deja el worktree de un carril listo para trabajar, con su propio stack de Supabase, sin pisar a la principal, a otro carril, a la
 # base local del CRM ni a otro proyecto. Idempotente. Se corre en el worktree del carril, nunca en la principal. Viene de cli-ip-crm
 # (scripts/worktree/preparar.sh), adaptado a la web: el proyecto y los puertos salen del manifiesto (.proyecto/proyecto.yaml, bloque 6)
-# y la base es la foto del esquema que publica el CRM más los datos inventados de la web (supabase/config.toml › [db.seed]).
+# y la base es la foto del esquema que publica el CRM más los datos inventados de la web (supabase/config.toml).
 #
 #   bash scripts/worktree/preparar.sh [<carril>]
 #
@@ -100,8 +100,14 @@ fi
 sb status -o env | node scripts/lib/env-de-prueba.mjs --estado -
 echo "✓ .env"
 
-# 5) La base del carril, desde cero: la foto del CRM y supabase/seed.sql.
-pnpm --silent db:reset >/dev/null 2>&1 || pnpm --silent db:reset >/dev/null
+# 5) La base del carril, desde cero: la foto del CRM y supabase/seed.sql. La salida va a un archivo del git del worktree: si la foto
+# no carga, ese error es lo que se le lleva al CRM tal cual. Un reintento: el primer reset tras `start` a veces encuentra un servicio
+# reiniciándose.
+registro="$(git rev-parse --path-format=absolute --git-dir)/db-reset.log"
+if ! pnpm --silent db:reset >"$registro" 2>&1 && ! pnpm --silent db:reset >"$registro" 2>&1; then
+  tail -n 30 "$registro" >&2
+  falta "la base del carril no cargó (todo en $registro)."
+fi
 echo "✓ base del carril reseteada (foto del CRM + supabase/seed.sql)"
 trap - EXIT
 echo

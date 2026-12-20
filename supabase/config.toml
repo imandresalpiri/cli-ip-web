@@ -5,9 +5,9 @@
 # `.env.carril` con el project_id `cli-ip-web-<letra>` y los mismos puertos más 100, 200 o 300: la CLI los lee del entorno y este
 # archivo no cambia.
 #
-# La base NO sale de migraciones propias: la web no tiene (el esquema es del CRM, .claude/rules/migraciones.md). `db reset` (sólo en
-# un carril: `pnpm db:reset`) y `supabase start` cargan, como seed y en este orden, la foto del esquema que publica el CRM
-# (.proyecto/contratos/web-base.sql, fijada con el contrato web@1) y los datos inventados de la web (supabase/seed.sql).
+# La base NO sale de migraciones propias: la web no escribe ninguna (el esquema es del CRM, .claude/rules/migraciones.md).
+# `supabase start` y `db reset` (sólo en un carril: `pnpm db:reset`) cargan la foto del esquema que publica el CRM
+# (.proyecto/contratos/web-base.sql, fijada con el contrato web@1) y, encima, los datos inventados de la web (supabase/seed.sql).
 project_id = "cli-ip-web"
 
 [api]
@@ -27,12 +27,18 @@ major_version = 17
 [db.pooler]
 enabled = false
 
+# La única «migración» es un enlace a la foto (supabase/migrations/00000000000000_foto-del-crm.sql →
+# ../../.proyecto/contratos/web-base.sql), y no la escribe la web: lo exige scripts/guardas/migraciones.test.ts. Va como migración y
+# no como seed por dos razones de la CLI: (1) el seed sale en un lote con caché de sentencias, que prepara cada INSERT antes de que
+# corra el CREATE TABLE de su tabla, y la foto cae con «relation "public.quote_depreciation_factors" does not exist»; las migraciones
+# van sentencia por sentencia. (2) Las migraciones corren antes de que `start` espere a PostgREST, que sin el esquema `web` no
+# arranca (503).
 [db.migrations]
 enabled = true
 
 [db.seed]
 enabled = true
-sql_paths = ["../.proyecto/contratos/web-base.sql", "./seed.sql"]
+sql_paths = ["./seed.sql"]
 
 [realtime]
 enabled = false

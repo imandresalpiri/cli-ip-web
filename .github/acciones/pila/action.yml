@@ -1,5 +1,5 @@
 # La pila local de Supabase en un job de ci.yml (`pnpm exec supabase start`: la CLI fijada en package.json, 2.109.1), con sus puertos
-# reservados antes de levantarla. Levanta la foto del esquema del CRM y el seed de la web (supabase/config.toml › [db.seed]). Los
+# reservados antes de levantarla, y su base: la foto del esquema del CRM y el seed de la web (supabase/config.toml). Los
 # puertos de `supabase/config.toml` (5632x, el project_id «cli-ip-web», bloque 6 del manifiesto) caen en el rango efímero de Linux
 # (32768–60999): mientras `supabase start` baja sus imágenes en paralelo, una conexión saliente puede tomar uno y el contenedor cae con
 # «address already in use». Reservados en `ip_local_reserved_ports`, el kernel no los da como puerto de origen. Si aun así pasa, se
