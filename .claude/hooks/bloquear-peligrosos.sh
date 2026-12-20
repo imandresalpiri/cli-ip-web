@@ -24,8 +24,8 @@
 #                   `pnpm update` dentro de los rangos de package.json (sin --latest, -g, -i ni una versión) y `pnpm dedupe`. ORQ_PERMITE se
 #                   lee del entorno del hook, que es el del proceso `claude`: un `ORQ_PERMITE=x pnpm …` escrito en el comando no cuenta.
 #
-# Viene del kit por cli-ip-crm (.claude/hooks/bloquear-peligrosos.sh), con las reglas de la web y sin lo del orquestador que llega en
-# W02 (los secretos de su app, las esperas que sondean y el Bash de sólo lectura del revisor): .kit/omitir.
+# Viene del kit por cli-ip-crm (.claude/hooks/bloquear-peligrosos.sh), con las reglas de la web y sin lo del orquestador, que llega
+# en W02 con el orquestador mismo: los secretos de su app, las esperas que sondean y el Bash de sólo lectura del revisor.
 #
 # Un comando se parte en segmentos (`&&`, `||`, `;`, `|`, `$(`, comillas invertidas, saltos de línea) y de cada uno se
 # descartan los envoltorios (`VAR=x`, `sudo`, `npx`, `pnpm exec`, `bash -c`, `timeout`, `do`/`then`,

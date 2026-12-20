@@ -179,8 +179,8 @@ export default defineConfig([
 
   // --- los guiones del flujo, que vienen del kit ---
   // scripts/ (carriles, candado, CI, contratos, guardas y sus pruebas) viene del kit por cli-ip-crm y viaja en los dos sentidos
-  // (.kit/omitir, docs/DECISIONES.md): se mantiene igual a su origen, y partirlo acá para las medidas de tamaño de la web lo separaría
-  // del kit. Las reglas que atrapan bugs le siguen aplicando.
+  // (docs/DECISIONES.md): se mantiene igual a su origen, y partirlo acá para las medidas de tamaño de la web lo separaría del kit.
+  // Las reglas que atrapan bugs le siguen aplicando.
   {
     files: ['scripts/**/*.{ts,mts}'],
     rules: {
