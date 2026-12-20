@@ -3,3 +3,10 @@ node_modules
 pnpm-lock.yaml
 src/shared/tipos/web.ts
 public
+# Los carriles (worktrees) y los datos del orquestador: cada uno se formatea en el suyo.
+.claude/worktrees
+.orquestador
+# La copia fijada del contrato y la foto del esquema se comparan byte a byte con lo que publicó el CRM.
+/.proyecto/contratos/
+# Lo que grabó un Postgres de verdad para las pruebas de scripts/contratos: una respuesta por línea.
+scripts/contratos/fixtures/*.grabado.json
