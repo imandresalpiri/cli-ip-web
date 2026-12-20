@@ -197,7 +197,7 @@ jobs:
       - uses: ./.github/acciones/preparar
       - uses: ./.github/acciones/pila
         with:
-          sin: studio,imgproxy,inbucket
+          sin: studio,imgproxy,mailpit
       - name: el .env de prueba, desde supabase status (el sitio en el puerto del e2e)
         run: pnpm exec supabase status -o env | node scripts/lib/env-de-prueba.mjs --estado - --puerto-sitio e2e
       - run: pnpm build
@@ -246,7 +246,7 @@ jobs:
             || { echo "::warning::apt no respondió: chromium sin --with-deps"; pnpm exec playwright install chromium; }
       - uses: ./.github/acciones/pila
         with:
-          sin: studio,imgproxy,inbucket
+          sin: studio,imgproxy,mailpit
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: next-e2e

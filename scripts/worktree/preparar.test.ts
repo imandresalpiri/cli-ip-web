@@ -235,7 +235,7 @@ describe('preparar.sh', () => {
     // Supabase se llamó sólo con el stack del carril, y db:reset pasó la guarda del carril.
     const log = registro(p)
     expect(log).toMatch(
-      /supabase start -x studio,imgproxy,inbucket \| cli-ip-web-a 56422/,
+      /supabase start -x studio,imgproxy,mailpit \| cli-ip-web-a 56422/,
     )
     expect(log).toContain('db:reset | cli-ip-web-a')
     for (const l of log

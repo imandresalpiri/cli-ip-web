@@ -73,7 +73,7 @@ echo "✓ carril $CARRIL: stack $SUPABASE_PROJECT_ID, API $SUPABASE_API_PORT, ba
 # 3) El stack del carril. Si algo de aquí en adelante falla, se baja el stack y se suelta la letra (lo de quitar.sh): un carril a
 # medio preparar dejaba su Supabase arriba y su letra tomada.
 # Lo que el sitio no usa y config.toml no apaga ya (realtime, edge, analytics y el pooler van apagados ahí). El CI levanta lo mismo.
-SERVICIOS_FUERA=studio,imgproxy,inbucket
+SERVICIOS_FUERA=studio,imgproxy,mailpit
 sb() { "$SUPABASE" "$@" 2> >(grep -v -i -E 'new version|recommend updating|^We recommend' >&2); }
 soltar_al_fallar() {
   local codigo=$?
