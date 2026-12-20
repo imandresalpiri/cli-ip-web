@@ -43,16 +43,23 @@ $SALIDA"
     SALIDA="$(npx --no-install prettier --check "$ARCHIVO" 2>&1)" || \
       npx --no-install prettier --write "$ARCHIVO" >/dev/null 2>&1
     ;;
+  .proyecto/contratos/* | */.proyecto/contratos/*)
+    # La copia fijada del contrato y la foto del esquema son del CRM: se traen enteras con `pnpm contrato:usar` desde su main, nunca
+    # se parchan acá. Si la foto no levanta, el arreglo es una tarea del CRM.
+    bloquear "$ARCHIVO es la copia fijada de lo que publicó el CRM: no se edita a mano. Si hace falta otra versión, se trae del main del CRM; si la foto no levanta, el arreglo es una tarea del CRM."
+    ;;
+  */supabase/migrations/* | supabase/migrations/*)
+    bloquear "La web no tiene migraciones: el esquema es del CRM. Un cambio de base se pide como tarea del CRM (.claude/rules/migraciones.md)."
+    ;;
   *.sql)
-    # Las migraciones de este repositorio se aplican sobre la base de producción
-    # del CRM. Una que no diga qué hace es una que nadie va a poder revisar.
-    if ! head -n 12 "$ARCHIVO" | grep -qi "PRODUCCIÓN\|PRODUCCION"; then
-      bloquear "La migración $ARCHIVO no lleva el aviso de producción en la cabecera.
+    # El único .sql de la web es supabase/seed.sql, los datos de la base de un carril y del CI. Son inventados: ni un nombre, teléfono
+    # o correo de una persona real, ni un VIN. La cabecera lo dice, y quien lo edite lo lee.
+    if ! head -n 12 "$ARCHIVO" | grep -qi "inventad"; then
+      bloquear "$ARCHIVO no dice en su cabecera que sus datos son inventados.
 
-Toda migración de supabase/migrations/publico/ se aplica sobre la base real del
-CRM. Agregá en las primeras líneas el bloque de comentario que explica qué hace,
-de qué otra migración depende, y el aviso de revisar antes de aplicar. Copiá el
-formato de las migraciones que ya están ahí."
+El seed de la web es la base de los carriles y del CI. Agregá en las primeras líneas
+el comentario que dice qué siembra y que todo (nombres, teléfonos, correos, VIN) es
+inventado: ningún dato de una persona real ni de producción."
     fi
     ;;
 esac
