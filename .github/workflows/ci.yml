@@ -1,56 +1,90 @@
-name: CI
+name: ci
 
+# El CI de la web. Viene del kit por cli-ip-crm, recortado a lo que la web usa. Las reglas de este archivo las prueba
+# scripts/guardas/workflows.test.ts. Un PR corre el Nivel 1 (título, lint, tipos, pruebas, build y presupuesto), la superficie (los
+# cuatro chequeos de código), el contrato con el CRM (`pnpm contrato:usar`, sin base) y el e2e: los specs dirigidos a lo tocado o la
+# suite completa en 4 bloques si toca algo compartido (scripts/e2e-dirigidos.mjs). El job `listo` resume a todos: es el único check que
+# main exige, y con él en verde el PR entra a la cola de integración, que corre esto otra vez sobre el commit combinado con main
+# (`merge_group`, con `HEAD^1` como base) y lo integra con squash.
+#
+# Sin secretos del repo y sin acercarse a producción: nada de `secrets.*`. La base es la pila local del runner (la CLI fijada,
+# `pnpm exec supabase`) con la foto del esquema que publica el CRM (.proyecto/contratos/web-base.sql) y los datos inventados de
+# supabase/seed.sql; el `.env` lo escribe scripts/lib/env-de-prueba.mjs por lista blanca, con valores de prueba. Los chequeos contra
+# producción (`pnpm superficie` y `pnpm contrato`) los corre una persona antes de publicar.
 on:
   push:
     branches: [main]
   pull_request:
+  # La cola de integración: el grupo es main, los PR de delante y este, cada uno en un commit (squash).
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
 
+permissions:
+  contents: read
+
+# Un push nuevo a la misma rama (o al mismo PR) cancela la corrida anterior. Un dispatch tiene su propio grupo, con run_id, y nunca se
+# cancela. Un grupo de la cola de integración tiene su propia ref (`gh-readonly-queue/main/pr-<n>-<sha>`): su grupo es único.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && format('ci-manual-{0}-{1}', github.ref, github.run_id) || format('ci-{0}', github.head_ref || github.ref) }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.event_name != 'schedule' }}
+
+# Acciones de terceros admitidas, una por línea con su motivo (`# accion-de-terceros: <dueño/repo> — <motivo>`).
+# Hoy ninguna: sólo acciones de GitHub (`actions/*`), fijadas por SHA, y las locales de `./.github/acciones/`.
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  # Como la máquina donde la suite pasa: la hora de La Paz y el español (las fechas, los relojes de subasta y los formatos que miran
+  # los specs).
+  TZ: America/La_Paz
+  LANG: es_ES.UTF-8
 
 jobs:
-  calidad:
-    name: Lint · typecheck · tests · build
-    runs-on: ubuntu-latest
+  nivel-1:
+    name: Nivel 1 · título, lint, tipos y pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          fetch-depth: 2
+      - uses: ./.github/acciones/preparar
+      # El PR se integra con squash: su título es el mensaje del commit que queda en main.
+      - name: el título del PR es un commit convencional
+        if: github.event_name == 'pull_request'
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$TITULO" | pnpm exec commitlint
+      # La copia fijada de una versión del contrato (.proyecto/contratos/web@<n>.json) no cambia nunca: en un PR, contra el main recién
+      # bajado; en la cola de integración, contra HEAD^1 (main y los PR de delante).
+      - name: las versiones fijadas del contrato no cambian
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENTO" = merge_group ]; then
+            base=HEAD^1
+          else
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            base=FETCH_HEAD
+          fi
+          CONTRATOS_BASE=$base pnpm exec vitest run scripts/guardas/contratos-publicados.test.ts
       - run: pnpm lint
       - run: pnpm typecheck
+      # vitest (el sitio y los guiones del flujo) y las pruebas de `node --test` del kit.
       - run: pnpm test
-      - run: pnpm build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-          NEXT_PUBLIC_SITE_URL: https://elimportadordevehiculos.com
-      # El presupuesto se verifica, no se aspira. Un presupuesto que no falla el
-      # build es una intención, y las intenciones se erosionan en la tercera semana.
-      # Se llama al script directo porque el build ya corrió arriba; `pnpm
-      # presupuesto` construiría de nuevo.
-      - run: node scripts/presupuesto.mjs
 
+  # Los cuatro chequeos de código de la superficie pública (docs/SUPERFICIE-PUBLICA.md): no necesitan base ni dependencias. Los que
+  # miran la base de producción (grants, advisors, contrato de los RPC) son `pnpm superficie` y `pnpm contrato`, y los corre una persona.
   superficie:
-    name: Superficie pública
-    runs-on: ubuntu-latest
-    # A nivel de job para que los `if:` de abajo puedan leerlos: el contexto `env`
-    # de un step no está disponible en el `if` de ese mismo step.
-    env:
-      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+    name: Superficie · secretos, esquema, FAQPage e imágenes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-
-      # No necesita base de datos: es una verificación de código, y es la que más
-      # veces va a saltar. Corre siempre, también en los forks.
-      - name: Los secretos del portal no salieron de su módulo
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: los secretos del portal no salieron de su módulo
         run: |
           FUGA=$(grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY\|CLIENT_SESSION_SECRET\|sb_secret" src/ \
                    --include='*.ts' --include='*.tsx' 2>/dev/null \
@@ -60,42 +94,28 @@ jobs:
             echo "$FUGA"
             exit 1
           fi
-
-      - name: Nadie consulta el esquema public directamente
+      - name: nadie consulta el esquema public
         run: |
-          # El cliente está creado con db.schema = 'web', así que un .schema('public')
-          # explícito es la única forma de salirse, y siempre es un error.
-          MAL=$(grep -rn "\.schema(['\"]public['\"])" src/ \
-                  --include='*.ts' --include='*.tsx' 2>/dev/null || true)
+          # Cada lectura encadena `.schema('web')` (la revisa `pnpm contrato:usar`): un `.schema('public')` es la única forma de
+          # salirse, y siempre es un error.
+          MAL=$(grep -rn "\.schema(['\"]public['\"])" src/ --include='*.ts' --include='*.tsx' 2>/dev/null || true)
           if [ -n "$MAL" ]; then
             echo "::error::Hay consultas al esquema public. El sitio solo lee del esquema web."
             echo "$MAL"
             exit 1
           fi
-
-      - name: Sin marcado FAQPage
+      - name: sin marcado FAQPage
         run: |
-          # Google lo retiró en mayo de 2026: dejó de producir resultados
-          # enriquecidos y en agosto salió de la API de Search Console.
+          # Google lo retiró en mayo de 2026: el contenido sí, el marcado no.
           if grep -rn '"@type"[[:space:]]*:[[:space:]]*"FAQPage"' src/ 2>/dev/null; then
             echo "::error::FAQPage está retirado. Mantené el contenido en HTML y borrá el marcado."
             exit 1
           fi
-
       - name: remotePatterns de images no trae hosts fuera de la lista permitida
         run: |
-          # Un host en images.remotePatterns vuelve al optimizador de Next un
-          # proxy abierto hacia ese dominio. Es superficie pública que ni el
-          # agente auditor ni `pnpm superficie` ven, porque los dos grepean
-          # src/ y esto vive en next.config.ts. picsum.photos (agregado para
-          # probar avatares contra el seed local) ya reapareció dos veces
-          # después de revertirse — de ahí este paso.
-          #
-          # picsum.photos está permitido porque en next.config.ts solo entra
-          # al array dentro de `if (process.env.NODE_ENV === 'development')`:
-          # el build de producción nunca lo agrega. Este grep no distingue esa
-          # condición (lee el texto del archivo, no lo ejecuta), así que si
-          # picsum.photos aparece sin ese `if` alrededor, revisalo a mano.
+          # Un host en images.remotePatterns vuelve al optimizador de Next un proxy abierto hacia ese dominio. picsum.photos sólo entra
+          # dentro de `if (process.env.NODE_ENV === 'development')`: este grep lee el texto, no lo ejecuta; si aparece sin ese `if`,
+          # revisalo a mano.
           PERMITIDOS="**.supabase.co picsum.photos"
           HOSTS=$(grep -oP "hostname:\s*'\K[^']+" next.config.ts || true)
           for host in $HOSTS; do
@@ -109,85 +129,170 @@ jobs:
             fi
           done
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+  # El consumidor del contrato con el CRM (.claude/rules/superficie-publica.md): lo que lee src/**/infra está en la versión fijada
+  # (.proyecto/contratos/web@1.json). Lee el código con el compilador de TypeScript: no usa base.
+  contrato:
+    name: Contrato · lo que se lee está en web@1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/acciones/preparar
+      - run: pnpm contrato:usar
 
-      # A propósito NO hay un `supabase db push` acá, ni siquiera en seco: el CLI
-      # solo lee supabase/migrations/*.sql y las nuestras viven en el subdirectorio
-      # publico/, que no escanea — pero sobre todo porque este repositorio no es el
-      # dueño del esquema. Las migraciones se aplican desde el repositorio del CRM.
-      # Ver .claude/rules/migraciones.md.
-      - name: Las migraciones llevan su cabecera de producción
+  # Decide si corre el e2e (scripts/ci-cambios.sh) y cuál: el completo en 4 bloques, los dirigidos en 1 a 3, o ninguno
+  # (scripts/e2e-dirigidos.mjs). Fuera de un PR o de la cola, el completo.
+  cambios:
+    name: Cambios · ¿qué e2e?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      e2e: ${{ steps.filtro.outputs.e2e }}
+      e2e_modo: ${{ steps.e2e.outputs.e2e_modo }}
+      e2e_specs: ${{ steps.e2e.outputs.e2e_specs }}
+      e2e_bloques: ${{ steps.e2e.outputs.e2e_bloques }}
+      e2e_de: ${{ steps.e2e.outputs.e2e_de }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # El diff necesita `before` (push) y la base del PR: con un clon superficial no están y todo corre.
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - id: filtro
+        env:
+          EVENTO: ${{ github.event_name }}
+          ANTES: ${{ github.event.before }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-cambios.sh >> "$GITHUB_OUTPUT"
+      - id: e2e
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
         run: |
-          for f in supabase/migrations/publico/*.sql; do
-            if ! head -n 12 "$f" | grep -qi "PRODUCCIÓN\|PRODUCCION"; then
-              echo "::error file=$f::Falta el aviso de producción en la cabecera"
+          if [ "$EVENTO" = pull_request ] || [ "$EVENTO" = merge_group ]; then
+            # En la cola de integración, lo que trae el PR es HEAD^1...HEAD (el grupo integra con squash): lo mismo que pidió el PR.
+            desde=$BASE_PR
+            if [ "$EVENTO" = merge_group ] && ! desde=$(git rev-parse -q --verify 'HEAD^1'); then
+              echo "::error::el commit del grupo no tiene padre: ¿la cola integra con squash?"
+              git log --oneline -3
               exit 1
             fi
-          done
+            node scripts/e2e-dirigidos.mjs --rango "$desde...HEAD" --github >> "$GITHUB_OUTPUT"
+          else
+            printf '%s\n' e2e_modo=completo e2e_specs= 'e2e_bloques=[1,2,3,4]' e2e_de=4 >> "$GITHUB_OUTPUT"
+          fi
 
-      # Un fork sin secretos no puede correr las verificaciones contra la base,
-      # así que el paso de abajo se omite ahí — pero en push a main SÍ hay
-      # secretos, y si faltan, es una rotación rota o un secreto borrado, no un
-      # motivo para quedar verde sin haber verificado nada real.
-      - name: SUPABASE_DB_URL es obligatoria en push a main
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && env.SUPABASE_DB_URL == ''
-        run: |
-          echo "::error::SUPABASE_DB_URL está vacía en un push a main. Las verificaciones contra la base (grants, advisors, contrato de los RPC) no pueden omitirse acá. Revisá el secreto SUPABASE_DB_URL del repositorio."
-          exit 1
-
-      - name: Grants de anon, advisors y contrato de los RPC
-        if: env.SUPABASE_DB_URL != ''
-        run: |
-          sudo apt-get install -y --no-install-recommends postgresql-client
-          curl -fsSL https://raw.githubusercontent.com/supabase/splinter/main/splinter.sql \
-            -o scripts/splinter.sql
-          bash scripts/verificar-superficie.sh
-          pnpm contrato
-
-  e2e:
-    name: Playwright
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+  # El sitio prerenderiza con datos: la build lee la base, así que va contra la pila del runner (foto del CRM + seed de la web), con el
+  # sitio en el puerto del e2e. La misma build pasa el presupuesto y, si hay e2e, la bajan los bloques con el `.env` con el que se
+  # compiló (las NEXT_PUBLIC_* van inlineadas).
+  build:
+    name: Nivel 1 · build y presupuesto
+    needs: cambios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
-
-      # Hasta la fase 1 no hay specs. Sin esta guarda, el job fallaría en cada PR
-      # desde el primer día y la gente aprendería a ignorar el rojo.
-      - id: hay_specs
-        run: |
-          if ls e2e/*.spec.ts >/dev/null 2>&1; then echo "si=true" >> "$GITHUB_OUTPUT";
-          else echo "si=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay specs de Playwright."; fi
-
-      - uses: pnpm/action-setup@v4
-        if: steps.hay_specs.outputs.si == 'true'
-      - uses: actions/setup-node@v5
-        if: steps.hay_specs.outputs.si == 'true'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/acciones/preparar
+      - uses: ./.github/acciones/pila
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        if: steps.hay_specs.outputs.si == 'true'
-      - run: pnpm exec playwright install --with-deps chromium
-        if: steps.hay_specs.outputs.si == 'true'
-      # playwright.config.ts levanta el sitio con su `webServer`: el job no tiene
-      # que servirlo aparte.
-      - run: pnpm test:e2e
-        if: steps.hay_specs.outputs.si == 'true'
+          sin: studio,imgproxy,inbucket
+      - name: el .env de prueba, desde supabase status (el sitio en el puerto del e2e)
+        run: pnpm exec supabase status -o env | node scripts/lib/env-de-prueba.mjs --estado - --puerto-sitio e2e
+      - run: pnpm build
+      # El presupuesto se verifica, no se aspira: falla el CI si una ruta pasa el techo de JS o una imagen el de peso.
+      - run: node scripts/presupuesto.mjs
+      - name: empaquetar la build (sin su caché) y su .env
+        if: needs.cambios.outputs.e2e == 'true' && needs.cambios.outputs.e2e_modo != 'ninguno'
+        run: tar --exclude=.next/cache -czf "$RUNNER_TEMP/next-e2e.tgz" .next .env
+      - if: needs.cambios.outputs.e2e == 'true' && needs.cambios.outputs.e2e_modo != 'ninguno'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: next-e2e
+          path: ${{ runner.temp }}/next-e2e.tgz
+          retention-days: 1
+          if-no-files-found: error
+
+  # Cada bloque tiene su runner y su pila de Supabase: una base por bloque, `workers: 1` (playwright.config.ts) y sin reintentos. La
+  # causa de un fallo va a los artefactos (test-results/ y el reporte).
+  e2e:
+    name: e2e · bloque ${{ matrix.bloque }} de ${{ needs.cambios.outputs.e2e_de }}
+    needs: [cambios, build]
+    if: needs.cambios.outputs.e2e == 'true' && needs.cambios.outputs.e2e_modo != 'ninguno'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 4 bloques para el completo; los dirigidos de un PR, uno cada 6 specs y hasta 3 (scripts/e2e-dirigidos.mjs).
+        bloque: ${{ fromJSON(needs.cambios.outputs.e2e_bloques || '[1,2,3,4]') }}
+    env:
+      # Vacío: el completo. Si no, los specs dirigidos, separados por espacios.
+      ESPECS: ${{ needs.cambios.outputs.e2e_specs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/acciones/preparar
+      - id: playwright
+        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # `--with-deps` llama a apt; si el espejo no responde, el navegador solo (la imagen ya trae las bibliotecas).
+      - name: chromium y lo que pide del sistema
+        run: |
+          timeout --kill-after=10 240 pnpm exec playwright install --with-deps chromium \
+            || { echo "::warning::apt no respondió: chromium sin --with-deps"; pnpm exec playwright install chromium; }
+      - uses: ./.github/acciones/pila
+        with:
+          sin: studio,imgproxy,inbucket
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: next-e2e
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/next-e2e.tgz"
+      # Lo de Supabase sale de la pila del bloque; el sitio y los secretos, de la build. Falla si las NEXT_PUBLIC_* no son las de la build.
+      - name: el .env del bloque, desde supabase status
+        run: pnpm exec supabase status -o env | node scripts/lib/env-de-prueba.mjs --estado - --misma-build
+      - name: e2e (${{ needs.cambios.outputs.e2e_modo }}), bloque ${{ matrix.bloque }} de ${{ needs.cambios.outputs.e2e_de }}
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-          # 3001, no 3000: `pnpm start` bindea -p 3001 (package.json) porque
-          # el CRM ocupa el 3000 en desarrollo local, y este job usa el mismo
-          # comando de arranque.
-          NEXT_PUBLIC_SITE_URL: http://localhost:3001
-      - uses: actions/upload-artifact@v4
+          E2E_PROD: '1'
+          DE: ${{ needs.cambios.outputs.e2e_de || '4' }}
+        run: |
+          read -ra especs <<< "$ESPECS"
+          pnpm exec playwright test --shard=${{ matrix.bloque }}/"$DE" "${especs[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
+          # Con el intento en el nombre: al volver a correr lo que cayó, el artefacto del primer intento ya existía.
+          name: e2e-bloque-${{ matrix.bloque }}-intento-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # El veredicto del CI en un solo check: verde si ningún job cayó ni se canceló (uno que no tocaba correr cuenta como verde). Es el
+  # único que la protección de main exige: los demás cambian de nombre con la matriz o no corren en todo PR, y GitHub no puede esperar
+  # a un check que nunca aparece.
+  listo:
+    name: Listo · todo en verde
+    if: always()
+    needs:
+      - nivel-1
+      - superficie
+      - contrato
+      - cambios
+      - build
+      - e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "resultados: $RESULTADOS"
+          case " $RESULTADOS " in
+            *" failure "* | *" cancelled "*) echo "::error::Algún job cayó o se canceló."; exit 1 ;;
+          esac

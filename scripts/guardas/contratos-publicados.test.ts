@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -19,10 +25,14 @@ import {
 let repo = ''
 
 function git(...args: string[]): string {
-  return execFileSync('git', ['-c', 'user.name=ci', '-c', 'user.email=ci@ejemplo.test', ...args], {
-    cwd: repo,
-    encoding: 'utf8',
-  }).trim()
+  return execFileSync(
+    'git',
+    ['-c', 'user.name=ci', '-c', 'user.email=ci@ejemplo.test', ...args],
+    {
+      cwd: repo,
+      encoding: 'utf8',
+    },
+  ).trim()
 }
 
 function escribir(archivo: string, texto: string) {
@@ -31,7 +41,10 @@ function escribir(archivo: string, texto: string) {
 }
 
 const modificadas = () =>
-  versionesModificadas(leerPublicados('HEAD', repo) ?? new Map(), leerDelArbol(repo))
+  versionesModificadas(
+    leerPublicados('HEAD', repo) ?? new Map(),
+    leerDelArbol(repo),
+  )
 
 beforeAll(() => {
   repo = mkdtempSync(join(tmpdir(), 'contratos-publicados-'))
@@ -55,7 +68,10 @@ describe('las versiones publicadas: la regla', () => {
   it('modificar una versión publicada cae, la del proveedor y la copia del consumidor', () => {
     escribir('contratos/agenda@1.json', '{ "version": 1, "otra": true }\n')
     escribir('.proyecto/contratos/pagos@3.json', '{ "version": 3 }')
-    expect(modificadas()).toEqual(['.proyecto/contratos/pagos@3.json', 'contratos/agenda@1.json'])
+    expect(modificadas()).toEqual([
+      '.proyecto/contratos/pagos@3.json',
+      'contratos/agenda@1.json',
+    ])
     git('checkout', '-q', '--', '.')
   })
 
@@ -70,14 +86,18 @@ describe('las versiones publicadas: la regla', () => {
   it('sin la referencia de comparación no compara', () => {
     expect(leerPublicados('origin/main', repo)).toBeNull()
     expect(baseDePublicados({})).toBe('origin/main')
-    expect(baseDePublicados({ CONTRATOS_BASE: 'FETCH_HEAD' })).toBe('FETCH_HEAD')
+    expect(baseDePublicados({ CONTRATOS_BASE: 'FETCH_HEAD' })).toBe(
+      'FETCH_HEAD',
+    )
   })
 
   it('dice qué hacer en su lugar', () => {
     expect(explicarModificada('contratos/agenda@1.json', 'FETCH_HEAD')).toBe(
       'contratos/agenda@1.json cambió respecto de FETCH_HEAD: una versión publicada no cambia nunca. Lo nuevo va en agenda@2 (`provee`).',
     )
-    expect(explicarModificada('.proyecto/contratos/pagos@3.json', 'origin/main')).toMatch(
+    expect(
+      explicarModificada('.proyecto/contratos/pagos@3.json', 'origin/main'),
+    ).toMatch(
       /tal cual sale de main del proveedor: para otra versión se cambia `consume`\.$/,
     )
   })
@@ -97,8 +117,8 @@ describe('las versiones publicadas: el repo', () => {
       return
     }
     expect(
-      versionesModificadas(publicados, leerDelArbol(process.cwd())).map((ruta) =>
-        explicarModificada(ruta, base),
+      versionesModificadas(publicados, leerDelArbol(process.cwd())).map(
+        (ruta) => explicarModificada(ruta, base),
       ),
     ).toEqual([])
   })

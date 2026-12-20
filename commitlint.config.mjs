@@ -16,6 +16,8 @@ const configuracion = {
         'home', 'catalogo', 'ficha', 'asesores', 'contacto', 'portal',
         'guias', 'legales', 'medicion', 'seo', 'diseno', 'db',
         'ci', 'deps', 'config', 'docs',
+        // El flujo que viene del kit (carriles, candado, hooks, guardas) y los specs de Playwright.
+        'flujo', 'e2e',
       ],
     ],
   },
