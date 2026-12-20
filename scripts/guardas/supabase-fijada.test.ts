@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// La CLI de Supabase va fijada en package.json, exacta, y todo la toma de node_modules: la global (3.x en esta máquina) o
-// `pnpm dlx supabase` sin versión dejan a `anon` con privilegios de tabla que las migraciones no pretenden (CLAUDE.md,
-// «Supabase local»; docs/DECISIONES.md, 2026-10-02). `pnpm verify:leaks` en verde lo confirma en el CI.
+// La CLI de Supabase va fijada en package.json, exacta, y todo la toma de node_modules: la misma versión en un carril y en el
+// CI, la misma con la que el CRM prueba su foto. Otra (la global, o `pnpm dlx supabase` sin versión, que además la baja de la red)
+// levanta otra pila: la foto puede cargar distinto y dejar a `anon` con privilegios que el CRM no pretende. Viene del CRM.
 const RAIZ = resolve(import.meta.dirname, '../..')
 const VERSION = '2.109.1'
 const leer = (f: string) => readFileSync(join(RAIZ, f), 'utf8')
