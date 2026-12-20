@@ -239,12 +239,12 @@ valida con `campoRequerido()` los campos que en la práctica nunca son null (`id
 
 **Contexto:** `pnpm gen:types` (`package.json`) corre
 `supabase gen types typescript --project-id "$SUPABASE_PROJECT_ID" --schema web`, que pega contra la
-API de gestión del proyecto remoto vía login del CLI. La base local del CRM (`../ip`,
+API de gestión del proyecto remoto vía login del CLI. La base local del CRM (`../crm`,
 `supabase start`) no se genera contra eso: es una base Postgres corriendo en Docker con sus propios
 puertos, sin relación con el flujo de `--project-id`.
 **Decisión:** para regenerar `src/shared/tipos/web.ts` contra la base local se corrió una vez, a
 mano, `supabase gen types typescript --db-url "$SUPABASE_DB_URL" --schema web` (con el `DB_URL` que
-imprime `cd ../ip && npx supabase status`), en vez de tocar el script de `package.json`.
+imprime `cd ../crm && npx supabase status`), en vez de tocar el script de `package.json`.
 **Alternativas:** cambiar `gen:types` para usar `--db-url $SUPABASE_DB_URL` siempre — descartado: ese
 script está pensado para el flujo real de despliegue, donde la fuente de verdad es el proyecto de
 Supabase de producción (compartido con el CRM), no la base local de un desarrollador; forzarlo a
@@ -1458,7 +1458,7 @@ de intentar la descarga.
 dos últimas compartían exactamente la misma caja: mismo `bg-papel-hondo`, mismo tamaño, misma
 `etiqueta` en `--color-tinta`. Distinguir «esto es de hace dos semanas» de «esto es de hoy»
 dependía de leer el texto de la etiqueta, y en un vistazo rápido se confundían — con IPV-HDN29 (el
-quinto acceso de prueba del portal, ver `../ip/docs/DECISIONES.md` del CRM,
+quinto acceso de prueba del portal, ver `../crm/docs/DECISIONES.md` del CRM,
 2026-09-12 «Quinto acceso de prueba del portal») como caso reproducible: su Jeep Grand Cherokee
 está en «Reservado», sin `client_label`, y cae siempre a este caso.
 **Decisión:** la caja de «Última actualización visible» apaga el color en vez de prender uno de
@@ -1529,7 +1529,7 @@ encontró que ese job corre `pnpm test:e2e` con `NEXT_PUBLIC_SUPABASE_URL`/
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` apuntando al proyecto de Supabase **real** (los mismos
 secretos que usa el job `calidad` para el build de producción), no a una base local reseteada. Los
 seis códigos de prueba del portal (`IPV-PRUEB` y compañía) solo existen ahí: el bloque 4 de
-`../ip/supabase/seed/08_web_publica.sql` corre nada más que en un `supabase db reset` local, y a
+`../crm/supabase/seed/08_web_publica.sql` corre nada más que en un `supabase db reset` local, y a
 propósito nunca contra producción (`CLAUDE.md`: «Nunca... consultar una tabla del esquema `public`
 desde el sitio» es sobre lectura, pero el principio de fondo —nada de datos de prueba en
 producción— es el mismo que ya regía ese seed). Agregar solo las dos variables de entorno no
@@ -1557,7 +1557,7 @@ además tiene que decidirse junto con el repositorio del CRM (dueño de las migr
 Queda pendiente, no descartada.
 
 **Consecuencia:** los tres specs solo corren en local por ahora (`pnpm test:e2e`, contra la base
-reseteada de `../ip`) — verificado: los 6 casos (2 de ingreso × 2 proyectos, más los 2 de servidor
+reseteada de `../crm`) — verificado: los 6 casos (2 de ingreso × 2 proyectos, más los 2 de servidor
 solo en `escritorio`) pasan contra un build de producción real (`pnpm build && pnpm start`).
 `CI=true pnpm exec playwright test --list` confirma que el job de CI no los lista. El resto de la
 suite de e2e (asesores, contacto, guías) sigue corriendo en CI sin cambios. Se pierde cobertura de
@@ -1588,7 +1588,7 @@ por escrito para que la próxima persona no tenga que rederivarlo.
 **Alternativas:** (1) conseguir el id llamando a algo del sitio — descartado, es imposible por
 diseño: si hubiera una forma de que el sitio revelara el id de un documento invisible, el test 5
 mismo estaría fallando. (2) hardcodear el uuid del documento como constante en el spec, leído una
-vez a mano — descartado: es un dato que vive en el seed de `../ip`, no en este repositorio, y un
+vez a mano — descartado: es un dato que vive en el seed de `../crm`, no en este repositorio, y un
 `supabase db reset` que reordene el seed lo dejaría desincronizado en silencio (el mismo motivo por
 el que `seed-storage-fixtures.ts`, del lado del CRM, resuelve su `storage_path` en vivo en vez de
 hardcodearlo).
@@ -1604,7 +1604,7 @@ test, nunca de una respuesta HTTP.
 
 **Contexto:** los cinco Playwright del portal (arriba) necesitan una base local reseteada y
 sembrada, y hasta ahora eso era una secuencia manual en dos repositorios (`supabase db reset` +
-`pnpm seed:storage` en `../ip`, después `pnpm test:e2e` acá) que nadie dejaba escrita —
+`pnpm seed:storage` en `../crm`, después `pnpm test:e2e` acá) que nadie dejaba escrita —
 `docs/LANZAMIENTO.md` §8 lo señala como pendiente. `scripts/portal-e2e.mjs` la encadena en un solo
 comando. El problema: `supabase db reset` BORRA la base a la que apunte, y aunque en la práctica el
 CLI de Supabase resetea siempre el stack local salvo que se le pase `--linked` explícito (que este
@@ -1829,13 +1829,13 @@ criterio de quien lo use, igual que ya pasaba con el `string`.
 
 ## 2026-09-15 — El cuerpo de las guías deja de renderizarse: el CRM cambió a HTML, el sitio pasa a imprimir
 
-**Contexto:** el CRM (`../ip`) movió `web_articles.body_md` (Markdown) a `body_html`: el editor pasa
+**Contexto:** el CRM (`../crm`) movió `web_articles.body_md` (Markdown) a `body_html`: el editor pasa
 a ser un WYSIWYG (Tiptap) que sanitiza y guarda HTML al confirmar, no texto para convertir en
 lectura. `web.guias` acompaña el cambio — `cuerpo` se renombra a `cuerpo_html` — y además reemplaza
 el `category` de texto libre por un catálogo (`web_article_categories`): la vista suma `categoria`
 (slug) y `categoria_etiqueta` (label), y deja de tener sentido el mapa `ETIQUETAS` hardcodeado que
 vivía en `entities/guia/categoria.ts`. Migración y razonamiento completo del lado del CRM en
-`../ip/docs/DECISIONES.md` (2026-09-15, «Cuerpo de las guías: HTML sanitizado en origen…») — no se
+`../crm/docs/DECISIONES.md` (2026-09-15, «Cuerpo de las guías: HTML sanitizado en origen…») — no se
 duplica acá, solo lo que cambia de este lado.
 **Decisión:** `shared/markdown.ts` (`micromark`) se borra — el sitio ya no convierte nada, imprime
 `cuerpo` con `dangerouslySetInnerHTML` tal cual llega. Pero **no confía** en que ese HTML sea seguro:
@@ -1860,7 +1860,7 @@ de por medio. Envolver las tablas en un `<div>` con `overflow-x` — descartada 
 `.cuerpo-guia table` bajo un `@media` en `design/tokens.css`, sin ampliar superficie del sanitizador.
 **Consecuencia:** la relación «allowlist de edición (CRM) ⊆ allowlist de seguridad (acá)» es una
 invariante que ningún test de este repositorio puede verificar contra el otro — no hay forma de leer
-un archivo de `../ip` desde acá. Si el CRM algún día se sale del superconjunto, el modo de falla es
+un archivo de `../crm` desde acá. Si el CRM algún día se sale del superconjunto, el modo de falla es
 que una etiqueta desaparece en el sitio y no en la vista previa del CRM: ruidoso y visible, nunca un
 XSS silencioso, pero tampoco algo que esta suite detecte sola. Las imágenes intercaladas del cuerpo
 nunca pasan por `next/image` (son `<img>` crudas dentro del HTML guardado, como ya pasaba con el
@@ -1875,7 +1875,7 @@ número. Hoy `shared/ui/tarjeta-vehiculo.tsx` imprime un solo `formatearPrecioUs
 etiqueta, y no estaba escrito en ningún lado de qué columna sale cada nivel. Hacía falta contestarlo
 contra el esquema del CRM antes de tocar el componente, no después.
 
-**Decisión:** tres respuestas, todas contra las migraciones de `../ip` y contra la base local.
+**Decisión:** tres respuestas, todas contra las migraciones de `../crm` y contra la base local.
 
 1. **`precio_usd` ya es el costo puesto en Bolivia, en los tres orígenes.** No es el precio en
    origen y no hay que derivarlo de nada. Lo dice el esquema, columna por columna:
@@ -2040,7 +2040,7 @@ y no toca el problema real, que es la sintaxis interna de `or=(...)` una vez dec
 visitante entre las comillas — verificado con test para coma, paréntesis, punto y comilla doble
 (`entities/vehiculo/busqueda.test.ts`). `ilike` sigue sin ignorar acentos (`Camión` no aparece al
 buscar `Camion`): es una limitación conocida de Postgres, no de este código, y no se corrige acá —
-arreglarla exigiría `unaccent()` en la vista, que es una migración de `../ip` fuera de esta tarea.
+arreglarla exigiría `unaccent()` en la vista, que es una migración de `../crm` fuera de esta tarea.
 
 **Decisión 2 — el conteo de cada faceta también filtra por `q`.** `contadoresFaceta()` calcula sus
 números sobre `proyeccionFaceta()`, una proyección aparte de columnas que no traía `titulo` ni
@@ -2230,7 +2230,7 @@ variantes de tamaño a mano en vez de reintroducir el optimizador.
 
 ## 2026-09-17 — Precio público como rango real (`precio_hasta_usd`/`precio_bob_hasta`), filtro por solapamiento
 
-**Contexto:** el CRM (`../ip`) migró `web.vehiculos` para que `precio_usd` pase a ser el PISO de un
+**Contexto:** el CRM (`../crm`) migró `web.vehiculos` para que `precio_usd` pase a ser el PISO de un
 rango real (sellado contra fórmula y tipo de cambio) y sume `precio_hasta_usd` (techo, NULL sin
 rango) y `precio_bob`/`precio_bob_hasta` en los tres orígenes (antes solo oficina). El interruptor
 `web_settings.show_price_ranges` vive en la base, apagado hoy: mientras esté apagado, las dos
@@ -2569,9 +2569,9 @@ una migración de su lado. Era la decisión 8 del dueño.
 **Decisión:** un `BotonContactar` por columna, en una fila `<tfoot>`, ligado a `vehiculoId` **y**
 `origen` con `fuente: 'listado'` y `rutaOrigen: '/comparar'`. El esquema `ContextoServidor` y el
 RPC `web.solicitar_asesor(p_vehiculo_id, p_origen)` ya lo admiten: verificado contra la migración
-del CRM (`../ip/supabase/migrations/20261007120000_esquema.sql`), sin tocarla. `BotonContactar`
+del CRM (`../crm/supabase/migrations/20261007120000_esquema.sql`), sin tocarla. `BotonContactar`
 gana `ancho="columna"` (llena su celda y deja envolver la etiqueta).
-**Alternativas:** fuente `comparar` — migración en `../ip`, descartada por el dueño. Un botón por
+**Alternativas:** fuente `comparar` — migración en `../crm`, descartada por el dueño. Un botón por
 fila de la tabla — repetiría el contacto y no diría cuál es el lote.
 **Consecuencia:** el RPC resuelve el lote contra `web.vehiculos` (necesita `p_origen` **y**
 `p_vehiculo_id`) y arma el mensaje con su nombre; el asesor no ve «comparar» como origen, ve
@@ -3157,7 +3157,7 @@ Un (b) más fuerte en lugar de (c) — no hay más aire que quitar sin juntar lo
   termina en 828 px; a 375 × 812 en 833, también pasa). El objetivo era el reloj, y se cumple.
 - El plano ya no dice, en el teléfono, que «así se publica cada lote» ni de qué lote es la foto; el
   `alt` de la foto y los rótulos numerados siguen. Desde 600 px el pie se dibuja.
-- **Cómo se midió:** la base local estaba vacía (`public.vehicles` con 0 filas, no se tocó `../ip`),
+- **Cómo se midió:** la base local estaba vacía (`public.vehicles` con 0 filas, no se tocó `../crm`),
   así que se midió contra un PostgREST de mentira fuera del repositorio con 4 subastas, 14 lotes en
   oficina y 8 de China (26 lotes). Reproduce a la décima los números que ya se habían medido con la
   base de demostración (854, 864 y 874 px antes del cambio), pero no es esa base.
@@ -3169,10 +3169,10 @@ Un (b) más fuerte en lugar de (c) — no hay más aire que quitar sin juntar lo
 **Contexto:** la decisión del 2026-09-01 («El precio se muestra siempre como rango, calculado en
 código») fijaba −10 % / +12 % en `shared/precio.ts` y excluía a propósito una configuración en base
 de datos. Desde entonces el CRM pasó a sellar el rango (2026-09-17: `precio_usd` es el piso y
-`precio_hasta_usd` el techo, en USD y en Bs) y, el 2026-10-10 (`../ip`, commit `b6c8e1c0`, sin
+`precio_hasta_usd` el techo, en USD y en Bs) y, el 2026-10-10 (`../crm`, commit `b6c8e1c0`, sin
 migración), dejó la «Holgura del rango» configurable por origen en `/configuracion/sitio-web`. Con
 holgura 0 publica `hasta = desde` = el piso de la base en la grilla 100/500/1.000. En producción
-China ya está en 0. Ver `../ip/docs/precio-publico.md` §4 y `../ip/docs/DECISIONES.md` (2026-10-10).
+China ya está en 0. Ver `../crm/docs/precio-publico.md` §4 y `../crm/docs/DECISIONES.md` (2026-10-10).
 Con la regla vieja, un lote de China de `$us 14.500` fijo se leía `$us 14.500 – 14.500`.
 **Decisión:** el rango se configura en el CRM, por origen, y el sitio lo pinta tal cual.
 `formatearPrecioUsd`/`formatearPrecioBob` resuelven en este orden: piso NULL, 0 o que redondea a 0

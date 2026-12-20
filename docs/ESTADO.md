@@ -7,7 +7,7 @@
 **Última actualización:** 2026-10-10
 
 **El precio se pinta como rango o como precio único, según lo que publica el CRM (2026-10-10).**
-El CRM (`../ip`, `b6c8e1c0`) configura la «Holgura del rango» por origen; en 0 publica `hasta = desde`
+El CRM (`../crm`, `b6c8e1c0`) configura la «Holgura del rango» por origen; en 0 publica `hasta = desde`
 y el sitio muestra un solo número: `$us 14.500`, `Bs 100.920`. Con techo mayor, el rango de siempre;
 con techo NULL, el respaldo −10 / +12 % (lo que se ve mientras `show_price_ranges` esté apagado);
 con piso NULL o ≤ 0, «Consultar precio» (Bs: `null`); con techo menor que el piso, el piso solo.
@@ -30,7 +30,7 @@ Revierte la decisión del 2026-09-01 (`docs/DECISIONES.md`, 2026-10-10).
   `filas-comparacion.test.ts`, y el caso de ancho cero en `filtro-precio.test.ts`. 825 tests (antes 785).
 - **Docs:** `.claude/rules/precios.md` reescrita, `design/marca.md`, `design/direccion-de-arte.md`,
   `design/arquitectura-informacion-catalogo.md` y la línea de «Nunca» de `CLAUDE.md`.
-- **Visto en navegador** (build de producción sobre la base demo de `../ip`, con `show_price_ranges`
+- **Visto en navegador** (build de producción sobre la base demo de `../crm`, con `show_price_ranges`
   prendido, China en 0 y USA y oficina en 0,20, todo desde la UI del CRM; Chromium a 375 y 1280):
   China publica 4 lotes con `hasta = desde` en USD y en Bs; USA (8) y oficina (14) publican rango.
   Un lote de China se ve «$us 21.500» y «Bs 215.000» en la tarjeta (Rejilla y Lista), en la Tabla
@@ -38,7 +38,7 @@ Revierte la decisión del 2026-09-01 (`docs/DECISIONES.md`, 2026-10-10).
   («$us 14.500 – 17.500», «Bs 145.000 – 175.000») sin que ninguno rompa su columna ni desborde la
   página. JS sin subir: `/` 56 KB, `/vehiculos` 75 KB, `/a/[handle]` 73 KB, ficha 60 KB (esta
   última sin cifra anterior en este archivo con qué comparar; no se tocó ningún módulo cliente). Al
-  terminar, `supabase db reset` en `../ip`: la base local vuelve a estar vacía.
+  terminar, `supabase db reset` en `../crm`: la base local vuelve a estar vacía.
 - **Abierto:** con holgura 0 el número publicado es el piso de la base, no un precio comprometido;
   eso es política del CRM. El respaldo con un precio entre 1 y 49 da «$us 0 – 100» (no existe en el
   inventario).
@@ -118,7 +118,7 @@ min(7.4vw, 18.3svh - 4.75rem)))`, aire `3.4svh`, foto del plano con tope de alto
   - **La base local está vacía** (`public.vehicles` con 0 filas, `web.vehiculos` también) desde antes
     de esta tanda: la home local no muestra lotes ni reloj. Los ajustes del 2026-10-10 se midieron
     contra un PostgREST de mentira fuera del repositorio (26 lotes). Para volver a la demo hace falta
-    `supabase db reset` en `../ip`; no se tocó.
+    `supabase db reset` en `../crm`; no se tocó.
   - **Ventana de ~12 px (1108–1120) en el titular con el respaldo de Roboto** donde necesita un
     renglón más que Archivo (CLS 0,14); ningún `size-adjust` entre 70 y 76 % la cierra. El respaldo de
     Liberation con su 70 % tiene una igual y más ancha (1108–1144), y a 1024 y 390 px dio CLS 0,14 y
@@ -419,7 +419,7 @@ vivo). Decisión y alternativas en `docs/DECISIONES.md`, 2026-10-09.
 
 **El sitio ya sabe pintar y filtrar el precio como rango real cuando el CRM prenda el switch, esta
 sesión — pero el switch (`web_settings.show_price_ranges`) sigue apagado y este repositorio no lo
-tocó.** El CRM (`../ip`) migró `web.vehiculos`: `precio_usd` pasa a ser el PISO de un rango sellado
+tocó.** El CRM (`../crm`) migró `web.vehiculos`: `precio_usd` pasa a ser el PISO de un rango sellado
 contra fórmula y tipo de cambio, suma `precio_hasta_usd` (techo, NULL sin rango) y publica
 `precio_bob`/`precio_bob_hasta` en los tres orígenes (antes solo oficina); `compra_inmediata_usd`
 pasa a NULL siempre. Detalle completo y las cuatro decisiones no obvias en `docs/DECISIONES.md`,
@@ -783,7 +783,7 @@ text-(--tenue)` sin `!`) pinta el guion en tinta, no en tenue — igual que `bad
   transparencia quedan para los próximos prompts.
 
 **El cuerpo de las guías deja de ser Markdown: el CRM ahora guarda HTML, el sitio imprime en vez de
-renderizar.** El schema del CRM cambió (`../ip`, `docs/DECISIONES.md` de acá y de allá,
+renderizar.** El schema del CRM cambió (`../crm`, `docs/DECISIONES.md` de acá y de allá,
 2026-09-15): `web.guias.cuerpo` pasa a `cuerpo_html`, y suma `categoria` (slug) +
 `categoria_etiqueta` (label) desde un catálogo nuevo en vez de un `category` de texto libre.
 
@@ -1159,7 +1159,7 @@ cambió de `/asesores`) y con capturas en escritorio y 390px contra `pnpm dev`.
 **`pnpm test:e2e:portal`, esta sesión: los cinco Playwright del portal corren reproducibles con un
 solo comando.** `scripts/portal-e2e.mjs` encadena, contra una base local limpia, lo que antes era
 manual en dos repositorios: `supabase db reset` y `pnpm seed:storage` en el CRM (ruta de
-`RUTA_CRM`, default `../ip`), después los cinco specs acá. Antes de tocar nada resuelve la base
+`RUTA_CRM`, default `../crm`), después los cinco specs acá. Antes de tocar nada resuelve la base
 real del CRM con `supabase status` y aborta si su host no es `127.0.0.1`/`localhost` — sin
 bypass —, imprime qué va a destruir y exige escribir `si` a mano (`--si` salta solo esa
 confirmación, nunca el chequeo de host). Detalle y alternativas descartadas en
@@ -1186,7 +1186,7 @@ de antes de la corrida (60 leads, mismos siete códigos). Detalle en `docs/DECIS
 
 **Fase 4d, tercera parte y última: test 3 de `.claude/rules/portal.md`, esta sesión —
 `portal-bloqueo.spec.ts`.** El usuario agregó el séptimo acceso del lado del CRM
-(`c0000000-...-0034` / `IPV-TRABA` / `trabame1`, `../ip/supabase/seed/08_web_publica.sql`,
+(`c0000000-...-0034` / `IPV-TRABA` / `trabame1`, `../crm/supabase/seed/08_web_publica.sql`,
 dedicado en exclusiva a este test). El spec bloquea con **cinco intentos fallidos reales** vía la
 app (nunca escribiendo `failed_attempts` a mano) y confirma que el sexto, con la clave CORRECTA,
 también falla — `web.portal_login()` chequea `locked_until` antes de comparar la clave, así que el
@@ -1209,7 +1209,7 @@ correr `afterEach` — la corrida siguiente se recuperó sola, sin esperar los 1
 id da exactamente la misma respuesta —byte a byte— que un uuid inventado, sin `storage_path` ni
 `vehicle-files` en ninguna de las dos. La tercera afirmación (que no se generó una URL firmada) no
 se puede observar desde afuera del servidor, así que el test se apoya en que
-`web.portal_document_path` (`../ip`) une las cuatro condiciones de fallo con `AND` en una sola
+`web.portal_document_path` (`../crm`) une las cuatro condiciones de fallo con `AND` en una sola
 consulta SQL que devuelve cero filas — el documento oculto toma el mismo camino, a nivel de base,
 que un id que no existe en absoluto, y ninguno de los dos llega nunca a `createSignedUrl()`. El
 comentario del propio spec explica por qué esto es prueba suficiente y no una aserción que aparenta
@@ -1234,14 +1234,14 @@ misma respuesta). Los tests 3 (bloqueo por cinco intentos) y 5 (documento no vis
 el prompt siguiente, según lo acordado con el usuario: los dos necesitan escribir en la base entre
 corridas y eso tiene su propia decisión.
 
-Antes de escribir un test se confirmó la base: `supabase db reset` en `../ip`, `pnpm contrato` en
+Antes de escribir un test se confirmó la base: `supabase db reset` en `../crm`, `pnpm contrato` en
 verde (las seis funciones, sin rastro del `DROP`+`CREATE` de prueba de la sesión anterior sobre
 `web.portal_login`) y `pnpm seed:storage`. El test 2 necesitaba un acceso ya bloqueado que no
 existía entre los cinco sembrados —bloquear uno a mano lo habría dejado inutilizable 15 minutos
 para los demás tests—, así que se agregó un **sexto código de prueba, `IPV-BLQD2` / `bloqueada1`**,
-al bloque 4 de `../ip/supabase/seed/08_web_publica.sql`: ya bloqueado desde el `INSERT`
+al bloque 4 de `../crm/supabase/seed/08_web_publica.sql`: ya bloqueado desde el `INSERT`
 (`is_enabled=true`, `failed_attempts=5`, `locked_until` cien años al futuro, no 15 minutos, para
-que sobreviva días entre resets). Detalle completo en `../ip/docs/DECISIONES.md`, 2026-09-14.
+que sobreviva días entre resets). Detalle completo en `../crm/docs/DECISIONES.md`, 2026-09-14.
 
 **Los tres specs nuevos NO corren en el job `e2e` de CI**, a diferencia del resto de la suite:
 ese job apunta al proyecto de Supabase real (mismos secretos que el build de producción), y los
@@ -1514,14 +1514,14 @@ todavía, y cada una en `LEGALES-BRIEF.md` apunta a ese bloque. De paso, `LEGALE
 de contradecirse sobre testimonios: la pantalla de consentimiento ya existe, falta cargar un
 testimonio real.
 
-**Documentación sincronizada con el CRM, commits `1e5ce3d`..`e810ef5` de `../ip` (esta sesión, solo
+**Documentación sincronizada con el CRM, commits `1e5ce3d`..`e810ef5` de `../crm` (esta sesión, solo
 docs, nada de `src/`).** El CRM construyó cuatro editores en `/configuracion/sitio-web` (ajustes
 generales, preguntas, guías con portada, testimonios con consentimiento granular) y un trigger que
 avisa a `/api/revalidar` cuando cambian `web_settings`/`web_faqs`/`web_articles`; también corrigió
 el `WHERE`/`JOIN` de `web.guias`, `web.testimonios` y `web.faqs`, y despublicó las diez FAQ
 sembradas. `docs/LANZAMIENTO.md`, `docs/LEGALES-BRIEF.md` (P-19 cerrada, P-36 a P-39 nuevas),
 `docs/PENDIENTES-CRM.md` (punto 7 cerrado) y `docs/SUPERFICIE-PUBLICA.md` quedan al día — fuente:
-`../ip/docs/web-publica.md` y `../ip/docs/DECISIONES.md`. **`/preguntas` en local muestra hoy el
+`../crm/docs/web-publica.md` y `../crm/docs/DECISIONES.md`. **`/preguntas` en local muestra hoy el
 estado vacío**: verificado contra la base compartida (`supabase_db_ip`, puerto 54342), las diez
 filas de `web_faqs` están despublicadas (`0` de `10`). `pnpm gen:types:local` no tuvo diff — las
 vistas conservan sus columnas y tipos, solo cambió el `WHERE`/`JOIN`/default.
@@ -2071,7 +2071,7 @@ follow: false }`, sin entrada en `sitemap.ts`. Con menos de dos lotes que resuel
   se omite en silencio, sin inventar texto. Un handle inexistente, despublicado o sin `whatsapp` da
   el mismo 404 (mismo copy, mismo código — no se puede distinguir cuál pasó).
 - **El contrato con `web.solicitar_asesor` y `web.registrar_evento` está confirmado contra la base
-  real** (local, `../ip`), no adivinado: `src/shared/tipos/web.ts` es generado
+  real** (local, `../crm`), no adivinado: `src/shared/tipos/web.ts` es generado
   (`supabase gen types`), `src/infra/repositorios/solicitudes.ts` mapea las once columnas reales del
   RPC (incluido `es_directo`/`es_respaldo` en la pantalla de confirmación, no solo tipados), y tanto
   `p_source` como `p_event` tienen su tipo unión (`FuenteSolicitud`, `TipoEvento`) y su Zod en
@@ -2165,7 +2165,7 @@ follow: false }`, sin entrada en `sitemap.ts`. Con menos de dos lotes que resuel
   `CabeceraCatalogo`) y un cuerpo de lectura que reusa el criterio de las legales (retícula apagada,
   columna de 68ch). Expande las cuatro etapas de `shared/etapas-proceso.ts` —la fuente única, que no
   se tocó— con material verificado contra `docs/SUPERFICIE-PUBLICA.md` (qué se publica de cada
-  vehículo) y `../ip/docs/web-publica.md` (el reparto de turnos: cola, asignación pegada por un
+  vehículo) y `../crm/docs/web-publica.md` (el reparto de turnos: cola, asignación pegada por un
   tiempo configurable —sin publicar el número, que es `web_settings` vivo—, vencimiento y reingreso
   a la cola, y que `/a/<handle>` te escribe directo a esa persona). Ninguna condición comercial
   nueva: la etapa 03 solo expande el contrato por escrito ya aprobado (P-06) sin tocar anticipo ni
@@ -2184,7 +2184,7 @@ follow: false }`, sin entrada en `sitemap.ts`. Con menos de dos lotes que resuel
 - **`/preguntas` está construida y publicada** (esta sesión). La vista `web.faqs` no estaba
   documentada en `docs/SUPERFICIE-PUBLICA.md` — se confirmó columna por columna con
   `pg_get_viewdef('web.faqs'::regclass, true)` contra la base local del CRM (la migración fuente,
-  `20260901030000_web_contenido.sql` de `../ip`, quedó aplastada en el `remote_schema.sql` de ese
+  `20260901030000_web_contenido.sql` de `../crm`, quedó aplastada en el `remote_schema.sql` de ese
   repositorio) y se documentó ahí: `pregunta`/`respuesta`/`categoria`/`orden`, una sola condición de
   publicación (`is_published`), sin `ORDER BY` en la vista. `src/shared/tipos/web.ts` ya traía la
   forma exacta — no hizo falta `pnpm gen:types`. Nuevo `entities/pregunta/` (mapper con
@@ -2422,7 +2422,7 @@ supuesto que ya sabemos falso.)_
   a mano con el puerto real del contenedor (`docker port supabase_db_ip` → `54342`) antes de correr
   `pnpm superficie`. Es el mismo problema que ya documentaba la entrada de abajo sobre este mismo
   tema — persiste porque el shim vive en un directorio de sesión, no en el repositorio.
-- **`.env.local` ya apunta a la base local del CRM** (`../ip`, `supabase status`) y
+- **`.env.local` ya apunta a la base local del CRM** (`../crm`, `supabase status`) y
   `NEXT_PUBLIC_SITE_URL=http://localhost:3001` — **3001, no 3000**: el CRM ya tiene el 3000 tomado
   con su propio dev server, y `pnpm dev`/`pnpm start` de este repositorio bindean `-p 3001`
   (`package.json`). `pnpm gen:types` sigue pegando contra la API de gestión del proyecto remoto
@@ -2571,7 +2571,7 @@ supuesto que ya sabemos falso.)_
   bajo el layout raíz que ya hace streaming responde 200, no 404, porque el código de estado se
   manda antes de que el `Suspense` resuelva el `notFound()` interno). Verificado a mano: el body es
   el 404 correcto, el status HTTP es 200. Es el mismo límite de Next, no un bug nuevo — no perseguir.
-- **El seed local (`../ip`) usa avatares de `picsum.photos`, no de Supabase Storage**, así que
+- **El seed local (`../crm`) usa avatares de `picsum.photos`, no de Supabase Storage**, así que
   `next/image` los rechaza con el mismo error que cualquier host fuera de `remotePatterns` («Invalid
   src prop... hostname not configured»). No es un bug de este repositorio ni hay que agregar
   `picsum.photos` a `next.config.ts`: en producción los avatares salen del bucket de Supabase, que

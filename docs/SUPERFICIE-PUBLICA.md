@@ -108,7 +108,7 @@ CREATE VIEW web.guias AS
 ```
 
 Confirmado contra la definición real (`pg_get_viewdef`) en la base local del CRM, no contra la
-migración fuente — igual que `web.faqs`, `20260901030000_web_contenido.sql` (`../ip`) quedó
+migración fuente — igual que `web.faqs`, `20260901030000_web_contenido.sql` (`../crm`) quedó
 aplastada en `supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio. Esta
 forma sale de `20260915120000_web_articles_body_html_category_catalog.sql`, que reemplaza a la
 anterior (`cuerpo` era `body_md`, `categoria` era `a.category` directo).
@@ -201,7 +201,7 @@ CREATE VIEW web.testimonios AS
 ```
 
 Confirmado contra la migración fuente (`20260911190000_web_testimonios_alcance_y_bucket.sql`,
-`../ip`), que reescribió esta vista para el alcance granular del consentimiento. No se construyó
+`../crm`), que reescribió esta vista para el alcance granular del consentimiento. No se construyó
 ninguna sección nueva sobre esta vista: `docs/LEGALES-BRIEF.md` P-18 y P-19 (consentimiento y su
 alcance) están cerradas, y la guarda de CI que fallaba ante cualquier consulta a `testimonios` en
 `src/` ya se retiró (`docs/PENDIENTES-CRM.md`, punto 7). Lo que falta hoy es que exista al menos un
@@ -231,7 +231,7 @@ CREATE VIEW web.faqs AS
 ```
 
 Confirmado contra la definición real (`pg_get_viewdef`) en la base local del CRM, no contra la
-migración fuente — `20260901030000_web_contenido.sql` (`../ip`) quedó aplastada en
+migración fuente — `20260901030000_web_contenido.sql` (`../crm`) quedó aplastada en
 `supabase/migrations/20260907123007_remote_schema.sql` de ese mismo repositorio.
 
 | Columna     | De dónde sale | Por qué es pública / nota                                                                                                             |
@@ -266,7 +266,7 @@ Dos buckets de Supabase Storage por fuera de `catalog`/`office`, ambos de 5 MB y
 
 Ambos con escritura (`insert`/`update`/`delete`) restringida a `admin`/`owner` vía
 `public.get_my_role()`. Fuente: `20260911180000_web_articles_cover_storage.sql` y
-`20260911190000_web_testimonios_alcance_y_bucket.sql` (`../ip`).
+`20260911190000_web_testimonios_alcance_y_bucket.sql` (`../crm`).
 
 ---
 
