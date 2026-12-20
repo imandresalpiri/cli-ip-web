@@ -197,6 +197,9 @@ export default defineConfig([
 
   prettier,
   globalIgnores([
+    // Los carriles (worktrees de .claude/worktrees) y los datos del orquestador: cada uno se revisa en el suyo.
+    '.claude/worktrees/**',
+    '.orquestador/**',
     '.next/**',
     'out/**',
     'build/**',
