@@ -16,7 +16,7 @@
     "test:e2e": "node scripts/test-e2e.mjs",
     "presupuesto": "next build && node scripts/presupuesto.mjs",
     "superficie": "bash scripts/verificar-superficie.sh",
-    "contrato": "node scripts/verificar-contrato.mjs",
+    "contrato": "bash scripts/worktree/solo-carril.sh contrato -- node scripts/verificar-contrato.mjs",
     "contrato:usar": "node_modules/.bin/jiti scripts/contratos/contrato.ts usar",
     "db:reset": "bash scripts/worktree/solo-carril.sh db:reset -- bash scripts/candado.sh db:reset -- supabase db reset",
     "gen:types": "bash scripts/worktree/solo-carril.sh gen:types -- bash scripts/candado.sh gen:types -- sh -c 'supabase gen types typescript --db-url \"postgresql://postgres:postgres@127.0.0.1:${SUPABASE_DB_PORT}/postgres\" --schema web > src/shared/tipos/web.ts.tmp' && mv src/shared/tipos/web.ts.tmp src/shared/tipos/web.ts && prettier --write src/shared/tipos/web.ts",
