@@ -29,7 +29,7 @@ pnpm install          # instalar
 pnpm dev              # desarrollo (en un carril, en su puerto y con su base)
 pnpm test             # tests unitarios (vitest) y los del kit (node --test)
 pnpm lint             # eslint
-pnpm typecheck        # tsc --noEmit
+pnpm typecheck        # next typegen y tsc --noEmit
 pnpm presupuesto      # falla si la ruta pasa el techo de JS o de imagen
 pnpm contrato:usar    # src/**/infra llama sólo lo que fija .proyecto/contratos/web@1.json
 

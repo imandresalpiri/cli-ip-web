@@ -9,7 +9,7 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run && pnpm -s test:kit",
     "test:kit": "node --test scripts/lib/*.test.mjs scripts/proyecto/*.test.mjs",
     "test:watch": "vitest",

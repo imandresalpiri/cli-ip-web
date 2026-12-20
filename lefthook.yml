@@ -13,7 +13,8 @@ pre-commit:
       stage_fixed: true
     - name: typecheck
       glob: '*.{ts,tsx,mts}'
-      run: npx tsc --noEmit
+      # Con los tipos de Next (next typegen): en un carril recién creado no hay next-env.d.ts ni .next/types.
+      run: pnpm typecheck
     - name: service-key
       # La única regla de seguridad que depende de la ruta del archivo.
       # Cubre los dos secretos del portal: filtrar CLIENT_SESSION_SECRET permite
