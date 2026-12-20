@@ -8,7 +8,11 @@ export const ajustesRepositorio: AjustesRepositorio = {
     'use cache'
     cacheTag('ajustes')
     cacheLife('max')
-    const { data, error } = await supabasePublico.from('ajustes').select('*').maybeSingle()
+    const { data, error } = await supabasePublico
+      .schema('web')
+      .from('ajustes')
+      .select('*')
+      .maybeSingle()
     if (error || !data) return null
 
     // A diferencia de `asesorRepositorio` (que solo atrapa errores de red),

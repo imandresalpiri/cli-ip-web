@@ -7,7 +7,9 @@ import { PISO_INGRESO_MS } from '@/features/portal/acciones/ingresar'
  * ninguna clave.
  */
 const rpc = vi.fn()
-vi.mock('@/infra/supabase/portal/cliente', () => ({ clientePortal: () => ({ rpc }) }))
+vi.mock('@/infra/supabase/portal/cliente', () => ({
+  clientePortal: () => ({ schema: () => ({ rpc }) }),
+}))
 
 const { POST } = await import('./route')
 

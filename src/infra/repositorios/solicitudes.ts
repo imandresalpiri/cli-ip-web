@@ -7,13 +7,15 @@ import { supabasePublico } from '@/infra/supabase/publico'
 
 export const solicitudRepositorio: SolicitudRepositorio = {
   async solicitar(entrada: EntradaSolicitud): Promise<ResultadoSolicitud> {
-    const { data, error } = await supabasePublico.rpc('solicitar_asesor', {
+    const { data, error } = await supabasePublico.schema('web').rpc('solicitar_asesor', {
       p_visitor_token: entrada.visitorToken,
       p_source: entrada.fuente,
       p_source_path: entrada.rutaOrigen,
-      ...(entrada.vehiculoId != null && { p_vehiculo_id: entrada.vehiculoId }),
-      ...(entrada.origen != null && { p_origen: entrada.origen }),
-      ...(entrada.asesorHandle != null && { p_asesor_handle: entrada.asesorHandle }),
+      // Una clave `undefined` no viaja (el cuerpo es JSON) y la RPC usa su default. Van escritas para que `pnpm contrato:usar`
+      // revise sus nombres contra el contrato fijado.
+      p_vehiculo_id: entrada.vehiculoId ?? undefined,
+      p_origen: entrada.origen ?? undefined,
+      p_asesor_handle: entrada.asesorHandle ?? undefined,
     })
 
     if (error || !data[0]) {

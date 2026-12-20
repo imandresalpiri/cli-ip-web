@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import expedienteCompleto from '../../../../e2e/fixtures/portal/expediente-completo.json'
 
 const rpc = vi.fn()
-let clientePortalMock = vi.fn(() => ({ rpc }))
+let clientePortalMock = vi.fn(() => ({ schema: () => ({ rpc }) }))
 vi.mock('./cliente', () => ({ clientePortal: () => clientePortalMock() }))
 
 const { portalRepositorio } = await import('./repositorio')
@@ -11,7 +11,7 @@ let spyConsoleError: ReturnType<typeof vi.spyOn> | null = null
 
 beforeEach(() => {
   rpc.mockReset()
-  clientePortalMock = vi.fn(() => ({ rpc }))
+  clientePortalMock = vi.fn(() => ({ schema: () => ({ rpc }) }))
   // Spía nueva en cada test: reusar la misma acumularía las llamadas de los
   // tests anteriores y los `not.toHaveBeenCalled()` darían falsos negativos.
   spyConsoleError?.mockRestore()

@@ -9,7 +9,7 @@ const rpc = vi.fn()
 const from = vi.fn()
 const createSignedUrl = vi.fn()
 vi.mock('@/infra/supabase/portal/cliente', () => ({
-  clientePortal: () => ({ rpc, storage: { from } }),
+  clientePortal: () => ({ schema: () => ({ rpc }), storage: { from } }),
 }))
 
 const leerSesionActual = vi.fn()

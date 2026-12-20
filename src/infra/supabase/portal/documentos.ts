@@ -40,7 +40,7 @@ export async function obtenerArchivoDocumento(
   leadId: string,
   documentoId: string,
 ): Promise<ArchivoDocumento | null> {
-  const { data, error } = await clientePortal().rpc('portal_document_path', {
+  const { data, error } = await clientePortal().schema('web').rpc('portal_document_path', {
     p_lead_id: leadId,
     p_document_id: documentoId,
   })

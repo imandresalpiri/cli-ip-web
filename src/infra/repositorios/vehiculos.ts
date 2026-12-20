@@ -17,7 +17,7 @@ import { ORIGENES_VEHICULO } from '@/entities/vehiculo/tipos'
 import { supabasePublico } from '@/infra/supabase/publico'
 
 function baseConsulta() {
-  return supabasePublico.from('vehiculos').select('*', { count: 'exact' })
+  return supabasePublico.schema('web').from('vehiculos').select('*', { count: 'exact' })
 }
 
 type Consulta = ReturnType<typeof baseConsulta>
@@ -125,6 +125,7 @@ async function proyeccionFaceta() {
   // proyección, sin repetir la consulta ni traer las columnas completas
   // (imágenes, descripción...).
   const { data } = await supabasePublico
+    .schema('web')
     .from('vehiculos')
     .select(
       'origen, titulo, marca, modelo, anio, carroceria, combustible, transmision, dano_principal, codigo_titulo, enciende_y_anda, tiene_llave',
@@ -174,6 +175,7 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
     cacheTag('catalogo')
     cacheLife('hours')
     const { data } = await supabasePublico
+      .schema('web')
       .from('vehiculos')
       .select('*')
       .eq('origen', origen)
@@ -187,6 +189,7 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
     cacheTag('catalogo')
     cacheLife('hours')
     const { data } = await supabasePublico
+      .schema('web')
       .from('vehiculos')
       .select('*')
       .eq('destacado', true)
@@ -200,6 +203,7 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
     cacheTag('catalogo')
     cacheLife('hours')
     const { data } = await supabasePublico
+      .schema('web')
       .from('vehiculos')
       .select('*')
       .order('publicado_en', { ascending: false })
@@ -216,6 +220,7 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
     // así que el "ahora" que usa el filtro queda fijo en el resultado cacheado
     // hasta la próxima revalidación, no se recalcula por request.
     const { data } = await supabasePublico
+      .schema('web')
       .from('vehiculos')
       .select('*')
       .not('fin_subasta_utc', 'is', null)
@@ -250,6 +255,7 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
     const resultados = await Promise.all(
       ORIGENES_VEHICULO.map(async (origen) => {
         const { count } = await supabasePublico
+          .schema('web')
           .from('vehiculos')
           .select('*', { count: 'exact', head: true })
           .eq('origen', origen)

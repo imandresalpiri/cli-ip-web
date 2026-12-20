@@ -9,6 +9,7 @@ export const preguntaRepositorio: PreguntaRepositorio = {
     cacheTag('preguntas')
     cacheLife('days')
     const { data, error } = await supabasePublico
+      .schema('web')
       .from('faqs')
       .select('*')
       .order('orden', { ascending: true, nullsFirst: false })
