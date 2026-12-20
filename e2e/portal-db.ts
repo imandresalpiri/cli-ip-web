@@ -1,41 +1,78 @@
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { stackLocal } from '../scripts/lib/stack-local.mjs'
 
 /**
- * Acceso directo a la base local por `psql`, mismo mecanismo que ya usa
- * `scripts/verificar-contrato.mjs` contra `SUPABASE_DB_URL`. Existe porque
- * el arnés de Playwright necesita armar y limpiar fixtures que el propio
- * sitio nunca podría pedir: un documento invisible no tiene forma legítima
- * de que su id salga del snapshot (por diseño no aparece ahí), y un acceso
- * bloqueado para el test 3 tiene que volver a su estado inicial entre
- * corridas, no quedar bloqueado 15 minutos para el resto de la suite.
+ * Acceso directo a la base del carril (o a la del CI), por `psql` dentro de su
+ * contenedor de Supabase. Existe porque el arnés de Playwright necesita armar y
+ * limpiar fixtures que el propio sitio nunca podría pedir: un documento
+ * invisible no tiene forma legítima de que su id salga del snapshot (por diseño
+ * no aparece ahí), y un acceso bloqueado para el test 3 tiene que volver a su
+ * estado inicial entre corridas, no quedar bloqueado 15 minutos para el resto
+ * de la suite.
  *
  * Por qué esto no choca con `.claude/rules/superficie-publica.md` ni con la
- * regla de `CLAUDE.md` de no tocar el esquema `public`: las dos gobiernan
- * qué puede hacer EL SITIO — el código bajo `src/`, lo que se compila,
- * despliega y sirve a un visitante anónimo. Este archivo vive bajo `e2e/`,
- * nunca se importa desde `src/`, no se empaqueta en ningún build y no corre
- * nunca contra producción: exige `SUPABASE_DB_URL`, que solo tiene sentido
- * apuntando a la base LOCAL reseteada (igual que `verificar-contrato.mjs`,
- * que ya hace exactamente esto para leer `pg_proc`). La frontera que esas
- * reglas protegen es la superficie del PRODUCTO — qué puede leer o escribir
- * un visitante real a través del sitio desplegado. El arnés de tests no es
- * el producto, no tiene visitantes, y leer o corregir filas de `public` acá
- * para preparar o limpiar un fixture no ensancha esa superficie ni un bit:
- * es lo mismo que ya hace el seed de `../ip` (`08_web_publica.sql`) al
- * escribir esas mismas tablas antes de que exista cualquier test. La
- * pregunta que importa no es «¿lee o escribe?», es «¿esto se despliega
- * alguna vez?» — y esto no.
+ * regla de `CLAUDE.md` de no tocar el esquema `public`: las dos gobiernan qué
+ * puede hacer EL SITIO — el código bajo `src/`, lo que se compila, despliega y
+ * sirve a un visitante anónimo. Este archivo vive bajo `e2e/`, nunca se importa
+ * desde `src/`, no se empaqueta en ningún build y no corre nunca contra
+ * producción ni contra la base local del CRM (la de la persona): sólo contra
+ * la del carril, que se arma con la foto del esquema del CRM y
+ * `supabase/seed.sql` y se tira con `pnpm db:reset`.
+ *
+ * LA BARANDILLA. Se niega si este árbol no es un carril (ni el CI), y si
+ * `SUPABASE_DB_URL` está definida y no apunta a la base del carril: una
+ * variable que alguien dejó exportada no elige la base. La base sale del stack
+ * de este árbol (`.env.carril`, o `supabase/config.toml` en el CI).
  */
-function consultarValor(sql: string): string {
-  const dbUrl = process.env['SUPABASE_DB_URL']
-  if (!dbUrl) {
+function baseDelCarril(): string {
+  const stack = stackLocal()
+  if (!existsSync('.env.carril') && !process.env['CI']) {
     throw new Error(
-      'SUPABASE_DB_URL no está definida. Estos specs necesitan la base local reseteada de ' +
-        '../ip (`cd ../ip && npx supabase status` para la connection string) — mismo ' +
-        'requisito que `pnpm contrato`.',
+      'e2e/portal-db.ts corre sólo en un carril (scripts/worktree/preparar.sh) o en el CI: en la ' +
+        'principal no se escribe ninguna base (ni la local del CRM, que es de la persona).',
     )
   }
-  return execFileSync('psql', [dbUrl, '-tA', '-c', sql], { encoding: 'utf8' }).trim()
+  const pedida = process.env['SUPABASE_DB_URL']
+  if (pedida) {
+    let url: URL | null = null
+    try {
+      url = new URL(pedida)
+    } catch {
+      url = null
+    }
+    const local = url !== null && ['127.0.0.1', 'localhost'].includes(url.hostname)
+    if (!local || Number(url?.port) !== stack.puertoDb) {
+      throw new Error(
+        `SUPABASE_DB_URL no apunta a la base de este carril (127.0.0.1:${String(stack.puertoDb)}): ` +
+          'e2e/portal-db.ts se niega. Quitala del entorno; la base sale del carril.',
+      )
+    }
+  }
+  return stack.contenedorDb
+}
+
+function consultarValor(sql: string): string {
+  const contenedor = baseDelCarril()
+  return execFileSync(
+    'docker',
+    [
+      'exec',
+      '-i',
+      contenedor,
+      'psql',
+      '-U',
+      'postgres',
+      '-d',
+      'postgres',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-tA',
+      '-c',
+      sql,
+    ],
+    { encoding: 'utf8' },
+  ).trim()
 }
 
 /**
@@ -57,7 +94,7 @@ export function idDocumentoPorTipo(vehicleId: string, nombreTipo: string): strin
   if (!id) {
     throw new Error(
       `No se encontró el documento "${nombreTipo}" del vehículo ${vehicleId}. ` +
-        '¿Corriste `supabase db reset` en ../ip antes de esta corrida?',
+        '¿La base del carril está reseteada (`pnpm db:reset`)?',
     )
   }
   return id
@@ -78,8 +115,8 @@ export function storagePathDeDocumento(documentoId: string): string {
  * devolverlo a su estado sembrado entre corridas, o la segunda corrida (o un
  * reintento de CI) lo encontraría todavía bloqueado 15 minutos. El mismo
  * razonamiento del comentario de arriba aplica sin cambios: sigue sin ser el
- * sitio quien escribe, es el arnés contra su propia base local, deshaciendo
- * lo que él mismo hizo.
+ * sitio quien escribe, es el arnés contra la base de su carril, deshaciendo lo
+ * que él mismo hizo.
  *
  * `codigoAcceso` es siempre un literal fijo del propio test, igual que en
  * las funciones de lectura de arriba.

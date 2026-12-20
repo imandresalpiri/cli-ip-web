@@ -8,6 +8,9 @@ build
 .env
 .env.local
 .env.*.local
+# el de un carril: lo escribe scripts/worktree/preparar.sh
+.env.carril
+.env.nuevo
 
 # Next 16 lo regenera en cada build
 next-env.d.ts
@@ -25,3 +28,9 @@ coverage
 # supabase
 supabase/.branches
 supabase/.temp
+# lo que escribe pnpm gen:types antes de mover el archivo
+src/shared/tipos/web.ts.tmp
+
+# los worktrees de los carriles (scripts/worktree/preparar.sh) y los datos del orquestador
+/.claude/worktrees/
+/.orquestador/
