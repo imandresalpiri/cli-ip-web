@@ -8,15 +8,15 @@ import { iniciarSesionPortal } from './portal-helpers'
 // El caso ya está sembrado: el «Checklist de alistamiento» de la Ford F-150
 // de IPV-PRUEB es de un tipo permitido (document_types.is_client_visible_allowed
 // = true) y pertenece a ese lead, pero is_client_visible = false a propósito
-// (../ip/supabase/seed/05_logistica_ops.sql). Su id sale de la base por
+// (supabase/seed.sql). Su id sale de la base por
 // portal-db.ts, no del snapshot: por diseño, un documento invisible NUNCA
 // aparece en la respuesta de web.portal_snapshot, así que no hay forma
 // legítima de conseguir su id llamando al RPC — ver el comentario de
 // portal-db.ts para por qué leer la base acá, desde e2e/, es distinto a que
 // el sitio lo hiciera.
 //
-// web.portal_document_path (../ip/supabase/migrations/
-// 20260912170000_web_portal_document_path.sql) une con AND cuatro
+// web.portal_document_path (en la foto fijada, .proyecto/contratos/
+// web-base.sql) une con AND cuatro
 // condiciones —no borrado, is_client_visible, tipo permitido, pertenencia
 // del vehículo al lead— y devuelve CERO filas si falta cualquiera, sin
 // distinguir cuál. Eso significa que este documento (falla solo por

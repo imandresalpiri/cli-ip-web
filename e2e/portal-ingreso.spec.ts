@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test'
 // cookie es lo único que lo ata a un lead concreto.
 //
 // Suma el caso de IPV-CAMB2 (must_change_password=true, ver
-// ip/supabase/seed/08_web_publica.sql): esa cuenta solo puede llegar a la
+// supabase/seed.sql): esa cuenta solo puede llegar a la
 // pantalla de cambio de clave, nunca al expediente, ni siquiera navegando ahí
 // a mano.
 

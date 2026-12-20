@@ -6,7 +6,7 @@ import { resetearAccesoPortal } from './portal-db'
 // explícitamente, y la que importa, es la segunda: mientras dure el
 // bloqueo, NI SIQUIERA LA CLAVE CORRECTA entra. Si el bloqueo solo se
 // evaluara después de comparar la clave, no serviría de nada —
-// web.portal_login() (ip/supabase/migrations/20260907123007_remote_schema.sql)
+// web.portal_login() (en la foto fijada, .proyecto/contratos/web-base.sql)
 // chequea `locked_until` ANTES de `extensions.crypt(...)`.
 //
 // Consecuencia de ese orden: el propio quinto intento —el que hace que
@@ -25,8 +25,8 @@ import { resetearAccesoPortal } from './portal-db'
 // esta misma corrida acaba de producir con intentos reales — el camino real
 // que un atacante recorrería.
 //
-// IPV-TRABA es un séptimo acceso sembrado (ip/supabase/seed/
-// 08_web_publica.sql) que existe para un solo propósito: este test lo
+// IPV-TRABA es un séptimo acceso sembrado (supabase/seed.sql) que existe
+// para un solo propósito: este test lo
 // bloquea con cinco intentos fallidos reales y después lo devuelve a su
 // estado. Por eso nada más puede usarlo: si otro test entra con él, el
 // bloqueo lo rompe. Se bloquea vía la app, nunca escribiendo
