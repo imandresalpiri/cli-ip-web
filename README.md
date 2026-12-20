@@ -7,37 +7,33 @@ Next.js 16 · React 19 · Tailwind 4 · Supabase (solo lectura del esquema `web`
 
 ## Arrancar en local
 
+Se trabaja en un **carril**: un worktree con su propia pila de Supabase, sus puertos y su base, que
+es la foto del esquema que publica el CRM (`.proyecto/contratos/web-base.sql`) más los datos
+inventados de `supabase/seed.sql`. Necesita Docker.
+
 ```bash
-bash setup.sh                     # scaffolding con las versiones del día
-cp .env.example .env.local        # y completar
-pnpm gen:types                    # tipos del esquema web (contra producción; ver abajo)
-pnpm dev
+git worktree add .claude/worktrees/mi-tarea -b mi-rama
+cd .claude/worktrees/mi-tarea
+bash scripts/worktree/preparar.sh   # elige la letra (a, b o c), levanta la pila, escribe .env y la base
+pnpm dev                            # en el puerto de la app del carril (lo imprime preparar.sh)
+bash scripts/worktree/quitar.sh     # al terminar: baja la pila y suelta la letra
 ```
 
-**Antes de que el sitio vea algo**, alguien tiene que hacer el paso 0 de
-[`docs/PENDIENTES-CRM.md`](docs/PENDIENTES-CRM.md): exponer el esquema `web` en PostgREST, marcar
-qué estados de vehículo son vitrina, publicar a los asesores con su WhatsApp, y llenar
-`web_settings`. Hasta entonces las vistas existen pero devuelven cero filas — **eso es correcto, no
-es un bug**.
+El `.env` del carril se escribe por lista blanca: Supabase sale de la pila del carril y los
+secretos son de prueba. Nada del `.env.local` de la principal llega ahí, y `preparar.sh` falla si
+la URL de Supabase no es `127.0.0.1`.
 
-**Puerto 3001, no 3000.** `pnpm dev` y `pnpm start` bindean `-p 3001`: el CRM (`../ip`) corre su
-propio dev server en el 3000, y sin fijar el puerto Playwright terminaba reusando ese servidor
-ajeno en vez de levantar este sitio. `playwright.config.ts` y `.env.local` (`NEXT_PUBLIC_SITE_URL`)
-tienen que coincidir con eso.
+**En la principal** (sin carril), `pnpm dev` corre en el **puerto 3001** y lee lo que diga
+`.env.local` (plantilla en `.env.example`). Puede apuntar a la base local del CRM (`../crm`,
+`http://127.0.0.1:54341`), que es de la persona: ningún script de la web la resetea ni le escribe.
+`db:reset`, `gen:types`, `test:e2e` y `contrato` se niegan en la principal.
 
 ## Ver asesores en local
 
-Los perfiles de asesor viven en el CRM (`../ip`, tabla `profiles`), no en este repositorio, y la
-semilla por defecto (`supabase/seed`) **no trae ninguno**: sobre esa base `/asesores` muestra el
-estado vacío, y eso es correcto. Para verlos, en `../ip`:
-
-```bash
-pnpm db:reset:demo    # migraciones + supabase/seed-demo/; resetea la base LOCAL
-supabase db reset     # (después) vuelve a la semilla por defecto
-```
-
-Un asesor aparece en `/asesores` cuando cumple **todas** estas condiciones. Las cinco primeras las
-aplica la vista `web.asesores`; la última, el repositorio del sitio (`src/infra/repositorios/asesores.ts`):
+En un carril, el seed trae asesores publicados (y uno sin publicar, a propósito). Los perfiles
+viven en el CRM (tabla `profiles`), no en este repositorio. Un asesor aparece en `/asesores` cuando
+cumple **todas** estas condiciones. Las cinco primeras las aplica la vista `web.asesores`; la última,
+el repositorio del sitio (`src/infra/repositorios/asesores.ts`):
 
 | Condición                                 | Dónde                |
 | ----------------------------------------- | -------------------- |
@@ -56,57 +52,35 @@ sitio». El refresco del sitio tras ese cambio depende de los secretos `web_reva
 lista anterior hasta que expire la caché (`hours`).
 
 **Si `/asesores` dice «No pudimos cargar al equipo en este momento»** no es un dato faltante: la
-lectura de `web.asesores` falló (Supabase caído, clave mal puesta, vista inexistente tras una
-migración) y el sitio no la guarda en caché. «Estamos completando los perfiles del equipo» es el
-estado vacío real. Revisá primero la consola del servidor, que registra la causa.
+lectura de `web.asesores` falló (Supabase caído, clave mal puesta, vista inexistente) y el sitio no
+la guarda en caché. «Estamos completando los perfiles del equipo» es el estado vacío real. Revisá
+primero la consola del servidor, que registra la causa.
 
 ## Comandos
 
 ```bash
 pnpm dev            pnpm build          pnpm start
-pnpm lint           pnpm typecheck
-pnpm test           pnpm test:e2e
+pnpm lint           pnpm typecheck      pnpm test
 pnpm presupuesto        # falla si una ruta pasa el techo de JS o de imagen
-pnpm superficie         # las cuatro verificaciones de seguridad
-pnpm contrato           # nombres y orden de parámetros de los RPC de web, contra SUPABASE_DB_URL
-pnpm gen:types          # tipos del esquema web, contra el proyecto de PRODUCCIÓN (requiere login del CLI)
-pnpm gen:types:local    # lo mismo, contra la base LOCAL del CRM (requiere SUPABASE_DB_URL exportada)
-pnpm test:e2e:portal    # los cinco Playwright de .claude/rules/portal.md, de punta a punta — ver abajo
+pnpm contrato:usar      # src/**/infra llama sólo lo que fija el contrato web@1
+
+# Sólo en un carril:
+pnpm db:reset           # la base del carril, desde cero: la foto del CRM y supabase/seed.sql
+pnpm gen:types          # tipos del esquema web, leídos de la base del carril
+pnpm test:e2e [spec]    # build y Playwright (escritorio y móvil, con el portal) en el puerto del e2e
+pnpm contrato           # firmas de los RPC de web, contra la base del carril
+
+# Antes de desplegar, a mano:
+pnpm superficie         # las cuatro verificaciones de seguridad; dice contra qué base corre
 ```
 
-### `pnpm test:e2e:portal` — los cinco tests del portal, reproducibles
+## El CI
 
-Encadena, en un solo comando, lo que antes se hacía a mano en dos repositorios: `supabase db reset`
-y `pnpm seed:storage` en el CRM, después los cinco Playwright de `.claude/rules/portal.md` acá,
-contra esa base ya limpia.
-
-**Prerrequisitos, además de lo que ya pide `pnpm dev`** (el comando los verifica antes de tocar
-nada, así que si falta alguno se entera sin haber borrado la base):
-
-- **`psql` en el PATH.** Lo usa `e2e/portal-db.ts` (tests 3 y 5) para leer y escribir la base local
-  directo. Si tu sistema no trae cliente de Postgres, `postgresql-client` (Debian/Ubuntu) o, sin
-  permisos de administrador, `brew install libpq` + agregar `$(brew --prefix libpq)/bin` al PATH
-  (libpq queda keg-only en Homebrew/Linuxbrew, no se symlinkea solo).
-- **Los navegadores de Playwright instalados** (`npx playwright install chromium`, o
-  `npx playwright install` para los tres).
-
-```bash
-pnpm test:e2e:portal                            # busca el CRM en ../ip
-RUTA_CRM=/otra/ruta/ip pnpm test:e2e:portal      # o donde esté clonado
-pnpm test:e2e:portal -- --si                     # salta la confirmación interactiva
-```
-
-`supabase db reset` **borra**. El comando primero resuelve la base real del CRM con
-`supabase status` y aborta si su host no es `127.0.0.1`/`localhost` — sin excepción, sin bandera
-que lo salte. Después imprime qué va a destruir y pide escribir `si` a mano antes de tocar nada;
-`--si` existe solo para saltar ese paso interactivo cuando ya se decidió, nunca el chequeo de host.
-Detalle y por qué se eligió confirmación interactiva y no solo una bandera, en el encabezado de
-`scripts/portal-e2e.mjs`.
-
-No corre los `recorrido-*.spec.ts`: `recorrido-contacto.spec.ts` escribe contra Supabase real (no
-tiene sentido en un runner que resetea la base local) y `recorrido-asesor.spec.ts` está roto por
-una deuda preexistente sin relación con el portal (`docs/ESTADO.md`, "Encontrado de paso, sin
-tocar"). CI sigue sin correr esto — ver `docs/LANZAMIENTO.md` §8.
+Cada PR corre `.github/workflows/ci.yml`, **sin ningún secreto** y sin acercarse a producción: lint,
+typecheck, tests, build y presupuesto; los chequeos de código de la superficie; `contrato:usar`; y
+el e2e contra una base efímera levantada con la misma foto y el mismo seed que un carril (los specs
+de lo tocado, o la suite completa si cambia algo compartido). Termina en un único check, **«Listo ·
+todo en verde»**, que es el que exige `main`.
 
 ## Por dónde empezar a leer
 
@@ -123,20 +97,22 @@ tocar"). CI sigue sin correr esto — ver `docs/LANZAMIENTO.md` §8.
 ## Las tres cosas que hay que entender antes de tocar código
 
 1. **Este repositorio no es dueño de nada de la base.** El sitio lee vistas del esquema `web` y
-   ejecuta tres funciones. Nunca una tabla de `public`. Las migraciones de
-   `supabase/migrations/publico/` se copian al repositorio del CRM y se aplican desde ahí.
+   ejecuta sus funciones, fijadas en el contrato `web@1`. Nunca una tabla de `public`. Un cambio de
+   base se pide como tarea del CRM (`.claude/rules/migraciones.md`).
 
-2. **El sitio es anónimo.** No hay sesión de Supabase, no hay `@supabase/ssr`, no hay `proxy.ts`.
-   El único inicio de sesión es el del acceso de cliente (fase 4), y usa una cookie propia firmada.
+2. **El sitio es anónimo.** No hay sesión de Supabase ni `@supabase/ssr`. El único inicio de sesión
+   es el del acceso de cliente (fase 4), y usa una cookie propia firmada; `src/proxy.ts` solo la
+   renueva en `/mi-vehiculo`.
 
 3. **La dirección de arte se decidió antes que el código y está escrita.** Si vas a construir un
    bloque que no está en `design/direccion-de-arte.md`, primero se decide cómo se ve y se anota.
 
 ## Migraciones
 
-`supabase/migrations/publico/` tiene cuatro migraciones que **se aplican sobre la base de producción
-del CRM**. Revisarlas antes, ensayar con `--dry-run`, y aplicarlas desde el repositorio del CRM, que
-es el dueño del esquema. El detalle está al final de `docs/PENDIENTES-CRM.md`.
+La web **no tiene**. El esquema es del CRM: un cambio de base se pide como tarea del CRM, que
+publica una versión nueva del contrato y de la foto, y la web la adopta en una tarea propia
+(`.claude/rules/migraciones.md`). Lo único que hay en `supabase/migrations/` es un enlace a la foto
+fijada, para que la pila de un carril la cargue.
 
 ## Despliegue
 
