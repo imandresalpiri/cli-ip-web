@@ -46,15 +46,7 @@ stackLocal(raiz)
 
 const sitio = `http://localhost:${String(puerto)}`
 const pasos = [
-  [
-    'bash',
-    [
-      path.join(raiz, 'scripts/worktree/solo-carril.sh'),
-      'test:e2e',
-      '--',
-      'true',
-    ],
-  ],
+  ['bash', [path.join(raiz, 'scripts/worktree/solo-carril.sh'), 'test:e2e', '--', 'true']],
   [bin('next'), ['build'], { NEXT_PUBLIC_SITE_URL: sitio }],
 ]
 for (const [comando, args, extra] of pasos) {
