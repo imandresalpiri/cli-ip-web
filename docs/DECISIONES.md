@@ -3203,3 +3203,123 @@ es la razón por la que ese módulo existe.
   dueño, uno por uno): no son falsos en general y el segundo no se toca sin él.
 - Un precio entre 1 y 49 con el techo NULL todavía sale como «$us 0 – 100» (el respaldo no
   cambió). No existe en el inventario; se deja anotado.
+
+## 2026-12-20 — La base de un carril es la foto del CRM, cargada como la única migración (un enlace)
+
+**Contexto:** desde W01, un carril y el CI levantan la foto del esquema que publica el CRM
+(`.proyecto/contratos/web-base.sql`) y, encima, el seed de la web. La CLI fijada (2.109.1) manda el
+seed en un lote con caché de sentencias: prepara cada `INSERT` antes de que corra el DDL. La foto
+cargada como seed cae con `relation "public.quote_depreciation_factors" does not exist
+(SQLSTATE 42P01)`. La misma foto entra limpia por `psql`, que es como la carga el CRM, así que el
+defecto no es de la foto. Tampoco sirve cargarla por `psql` después del arranque, con migraciones y
+seed apagados: el arranque espera a PostgREST, que expone el esquema `web` y responde 503 mientras
+ese esquema no exista. El arranque cae.
+**Decisión:** `supabase/migrations/00000000000000_foto-del-crm.sql` es un enlace simbólico a
+`../../.proyecto/contratos/web-base.sql`. `[db.migrations]` está prendido y `[db.seed]` apunta solo a
+`./seed.sql`. Las migraciones corren sentencia por sentencia y antes del chequeo de salud. Así, la
+foto entra antes de que PostgREST la busque y el seed después. `scripts/guardas/migraciones.test.ts`
+exige que el enlace sea lo único de la carpeta, que apunte a la foto y que el seed no traiga DDL. El
+hook de edición bloquea escribir ahí.
+**Alternativas:** (a) la foto como seed: cae por el lote. (b) un script que la cargue por `psql`:
+cae por el 503. (c) copiar la foto a una migración propia: deja dos copias que se desincronizan, y
+sería una migración escrita en la web, que es justo lo que la tarea saca.
+**Consecuencias:**
+
+- Una versión nueva de la foto no toca `supabase/`: el enlace la sigue.
+- La foto figura en `schema_migrations` como `00000000000000_foto-del-crm`. No es una migración de
+  la web, que sigue sin escribirlas (`.claude/rules/migraciones.md`).
+- Si una CLI futura manda el seed sin caché, la foto puede volver a cargarse como seed y el enlace
+  se borra.
+
+## 2026-12-20 — Las fotos del seed son SVG embebidos
+
+**Contexto:** varios specs piden que la foto de un lote cargue (`naturalWidth > 0`): `home`,
+`home-inventario` y `comparador`. Con una URL externa (picsum, como en la base demo del CRM), el CI
+sale a internet por datos de prueba, y la foto puede caer o tardar sin aviso. El sitio pinta las
+fotos de los lotes con un `<img>` simple, y el mapper no valida la URL.
+**Decisión:** cada foto del seed es una URI `data:image/svg+xml` con su ancho y su alto, armada en el
+mismo `INSERT`. El Nissan Frontier va sin foto a propósito: es el caso «Sin foto».
+**Alternativas:** (a) imágenes en `public/`: suman al presupuesto de imágenes y viajan al sitio de
+producción. (b) servirlas desde el storage de la pila local: más piezas para lo mismo.
+**Consecuencia:** si las fotos de los lotes pasan algún día a `next/image`, una `data:` no entra en
+`remotePatterns`, y hay que revisar este seed.
+
+## 2026-12-20 — El e2e corre en el puerto del e2e del carril, no en el de la app
+
+**Contexto:** el manifiesto (`.proyecto/proyecto.yaml`, bloque 6) da a cada carril un puerto para la
+app y otro para el e2e (en el carril a, 9100 y 9310). La build lleva su URL adentro
+(`NEXT_PUBLIC_SITE_URL`: canónica, sitemap, OG). Playwright no adopta un servidor ajeno
+(`reuseExistingServer: false`).
+**Decisión:** `pnpm test:e2e` compila con la URL del puerto del e2e y levanta `next start` ahí.
+`pnpm dev` sigue en el puerto de la app. Es como lo hace el CRM, de donde viene
+`scripts/test-e2e.mjs`. El CI hace lo mismo con el puerto del e2e de la principal.
+**Alternativas:** el puerto de la app, como sugería la spec de W01. Se descartó porque, con un
+`pnpm dev` abierto, Playwright aborta por puerto ocupado, y la build quedaría con la URL de
+desarrollo adentro.
+**Consecuencia:** en un carril se puede tener el sitio abierto en desarrollo mientras corre la suite.
+
+## 2026-12-20 — `pnpm contrato` corre solo contra la base del carril
+
+**Contexto:** `scripts/verificar-contrato.mjs` comparaba las firmas de los RPC con la base de
+`SUPABASE_DB_URL`, que en la principal puede ser producción. W01 saca de la web todo lo que habla
+con la base remota.
+**Decisión:** `pnpm contrato` corre solo en un carril o en el CI. Lee la base con `psql`, dentro del
+contenedor del carril, y antes dice contra cuál corre. Se niega si `SUPABASE_DB_URL` apunta a otra.
+`pnpm superficie` sigue leyendo la base de `SUPABASE_DB_URL`, porque es el chequeo de antes de
+desplegar. Ahora imprime contra qué base corre, sin las credenciales.
+**Alternativas:** dejar `contrato` contra `SUPABASE_DB_URL` con un aviso. Se descartó porque el
+contrato es lo que promete el `main` del CRM, y la foto del carril es eso mismo.
+**Consecuencia:** la web verifica la foto que publica el CRM. Lo que corre en producción lo despliega
+el CRM.
+
+## 2026-12-20 — `scripts/` sin las medidas de tamaño del lint
+
+**Contexto:** `scripts/` (carriles, candado, CI, contratos y guardas) viene del kit a través del CRM.
+Varias piezas pasan las 300 líneas o la complejidad que el lint de la web le exige a `src/`.
+**Decisión:** en `scripts/**/*.{ts,mts}` se apagan `complexity`, `max-lines` y
+`max-lines-per-function`. Las reglas que atrapan bugs siguen.
+**Alternativas:** partir los archivos. Se separarían de su origen, y cada actualización del kit sería
+un merge a mano.
+**Consecuencia:** la regla de `CLAUDE.md` «si pasa de 300 líneas, se parte» rige en `src/`, no en
+`scripts/`.
+
+## 2026-12-20 — El e2e corre sin reintentos y con un solo worker, también en el CI
+
+**Contexto:** los specs del portal escriben en la base (intentos fallidos, bloqueos, cambio de
+clave), y toda la suite comparte una base, la del carril o la de cada bloque del CI. Con
+reintentos, un spec que cae de vez en cuando pasa en verde y esconde un fallo real.
+**Decisión:** `retries: 0` y `workers: 1`. En el CI, el paralelismo sale de partir la suite en
+bloques, cada uno con su runner y su base.
+**Alternativas:** varios workers con un acceso de portal por worker. Habría más datos sembrados, y el
+seed quedaría atado a la cantidad de workers.
+**Consecuencia:** en un carril, la suite completa tarda más. En el CI se reparte en cuatro bloques.
+
+## 2026-12-20 — La copia web del manifiesto declara `consume: [web@1]`
+
+**Contexto:** `.proyecto/proyecto.yaml` es copia del CRM, y su comentario dice que el `consume` de
+la web lo escribe ella al fijar su copia.
+**Decisión:** la copia de la web dice `consume: [web@1]` en su repositorio. Es la única diferencia
+con la del CRM.
+**Consecuencia:** cuando el CRM sincronice su copia, trae esa línea. `pnpm contrato:usar` verifica que
+`src/**/infra` llame solo lo que fija `web@1`.
+
+## 2026-12-20 — La build del CI levanta su propia pila
+
+**Contexto:** con `cacheComponents`, la build prerenderiza páginas con datos, así que lee la base.
+Sin base, el prerender sale vacío y el e2e probaría otro sitio.
+**Decisión:** el job `build` levanta la pila (la foto y el seed), compila con las `NEXT_PUBLIC_*` de
+esa pila y en el puerto del e2e, y empaqueta la build con su `.env`. Cada bloque del e2e levanta su
+propia pila con el mismo seed, y el job falla si sus `NEXT_PUBLIC_*` no son las de la build.
+**Alternativas:** compilar en cada bloque, con cuatro builds por corrida.
+**Consecuencia:** el prerender lee una base distinta de la que mira el e2e (otra pila, minutos
+antes). Por eso las fechas del seed son relativas a `now()` y quedan a horas o días de distancia.
+
+## 2026-12-20 — El seed prende `show_price_ranges`
+
+**Contexto:** con `show_price_ranges` apagado, que es el valor por defecto de la foto, las vistas
+dan `precio_usd = public_price_usd` y el sitio pinta el respaldo −10/+12 %. Así no se verían ni el
+precio único ni el «hasta» que publica el CRM.
+**Decisión:** el seed prende `show_price_ranges` y siembra, en cada lote con precio, el piso, el
+techo y el sello: el dólar paralelo y el oficial iguales a los de `app_settings`. Hay precio único,
+rango y «Consultar precio».
+**Consecuencia:** el respaldo −10/+12 % lo prueban los tests de `shared/precio.ts`, no el e2e.

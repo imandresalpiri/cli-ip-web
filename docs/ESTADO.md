@@ -4,7 +4,39 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-10-10
+**Última actualización:** 2026-12-20
+
+**CI sin producción y carriles con base propia (W01, 2026-12-20, rama `chore/ci-y-carriles`).**
+La web ya no habla con ninguna base remota y no escribe migraciones. Un PR corre un CI sin
+secretos, contra una base efímera, que termina en un único check: «Listo · todo en verde». Un
+worktree es un **carril** (a, b o c) con su pila de Supabase, sus puertos y su base.
+
+- **La base:** es la foto del esquema que publica el CRM (`.proyecto/contratos/web-base.sql`,
+  fijada junto con el contrato `web@1`), más los datos inventados de `supabase/seed.sql`. La foto
+  entra como la única migración, por un enlace (`docs/DECISIONES.md`, 2026-12-20). El seed siembra
+  9 lotes de los tres orígenes (precio único, rango y sin precio; con y sin foto; con y sin fecha),
+  tres asesores publicados (uno sin WhatsApp), uno despublicado (`jorge-rivero`), guías, preguntas
+  frecuentes, testimonios y los siete accesos del portal, con los cuatro expedientes de
+  `e2e/fixtures/portal/`.
+- **Quién escribe una base:** solo un carril. `pnpm db:reset`, `gen:types`, `test:e2e` y `contrato`
+  exigen `.env.carril` y en la principal salen con 64. La principal puede leer la base local del
+  CRM para `pnpm dev`, y nada más. El `.env` del carril se arma por lista blanca, y nada del
+  `.env.local` llega ahí (`scripts/worktree/preparar.test.ts`). El hook de Bash bloquea del todo la
+  base remota.
+- **El CI** (`.github/workflows/ci.yml`, con solo `actions/*` fijadas por SHA): título del PR,
+  lint, tipos, pruebas, build y presupuesto, los cuatro chequeos de superficie, `contrato:usar` y
+  e2e en bloques, cada uno con su pila. El e2e va dirigido a lo tocado, o completo si cambia algo
+  compartido. Los specs del portal corren en el CI, y `SOLO_LOCAL` ya no existe. `pnpm superficie`
+  queda fuera del CI y avisa contra qué base corre.
+- **Verificado:** en el carril a, `db:reset` carga la foto y el seed, y `pnpm contrato` da las 6
+  funciones ✓. La suite e2e completa, en escritorio y móvil, da 266 pasados, 0 fallidos y 11
+  saltados. Cada salto tiene su motivo. «Sin subastas abiertas» excluye a «con subastas». Con «más
+  de ocho subastas», el inventario ya no cabría en la página 1. «Cierra hoy» depende de la hora del
+  reset. El drawer de filtros solo corre en móvil. `gen:types` desde el carril no cambia `src/shared/tipos/web.ts`. En la principal,
+  `db:reset` se niega, y la base local del CRM no cambió.
+- **Queda para después:** el orquestador y `.kit/omitir` son de W02. `setup.sh`, el andamio de la
+  semilla que se corre una vez al crear el repositorio, todavía escribe en `package.json` el
+  `gen:types` de producción. Si se volviera a correr, lo traería de vuelta.
 
 **El precio se pinta como rango o como precio único, según lo que publica el CRM (2026-10-10).**
 El CRM (`../crm`, `b6c8e1c0`) configura la «Holgura del rango» por origen; en 0 publica `hasta = desde`
