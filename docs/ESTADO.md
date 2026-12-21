@@ -4,7 +4,12 @@
 > tarea; la skill `piloto-prompts` lo lee para saber qué pedir después. Si está desactualizado, el
 > siguiente prompt va a asumir cosas falsas. Manténlo corto y cierto.
 
-**Última actualización:** 2026-12-20
+**Última actualización:** 2026-12-21
+
+**Orquestador en la web (W02, 2026-12-21).** La web tiene su cola en los issues con la etiqueta
+`cola` y un orquestador (`scripts/orquestador/`) que hace cada tarea en un carril, abre el PR y lo
+integra con el CI en verde. Cómo entra un cambio: `docs/FLUJO.md`. Sin demo ni despliegue: publicar
+es de la persona.
 
 **CI sin producción y carriles con base propia (W01, 2026-12-20, rama `chore/ci-y-carriles`).**
 La web ya no habla con ninguna base remota y no escribe migraciones. Un PR corre un CI sin

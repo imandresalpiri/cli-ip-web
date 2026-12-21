@@ -1,44 +1,32 @@
 ---
 name: entregar
-description: Corre las cuatro verificaciones, actualiza el estado y la bitácora, y commitea.
+description: Cierra el trabajo actual de la web — verificación, docs que toca el cambio, commits convencionales y el PR integrado en main con el CI en verde.
 ---
 
-# Entregar
+# /entregar
 
-En este orden, y si algo falla se para y se arregla antes de seguir:
+Una tarea está terminada cuando su PR quedó integrado en `main` (`docs/FLUJO.md`). Una tarea es un PR; nunca dos tareas en un PR.
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm presupuesto
-```
+1. **Rama.** Si estás en `main`, crea la rama del cambio (`git switch -c <tipo>/<tema>`); el trabajo sin commitear viaja con ella.
+2. **Verificar.** `bash scripts/flujo/verificar.sh` (una vez, al final: corre en paralelo `pnpm lint`, `pnpm typecheck`, `pnpm test` y
+   `bash scripts/mapa.sh --check`, más `shellcheck` si la rama toca un `.sh`; no repite si el árbol ya pasó; `--forzar` lo corre igual).
+   Si tocaste `src/`, además `pnpm presupuesto`. Si trajiste un contrato nuevo, en un carril: `pnpm contrato:usar`, `pnpm db:reset`,
+   `pnpm gen:types`. Si tocaste `src/` o `e2e/`: los e2e de lo tocado, sin elegirlos a mano
+   (`node scripts/e2e-dirigidos.mjs --rango origin/main...HEAD` dice cuáles y por qué), con `pnpm test:e2e <specs>` en un carril, en
+   una sola corrida (`escritorio`, y `movil` si toca interfaz). Si algo falla, arréglalo: no se entrega trabajo rojo.
+3. **Docs que toca el cambio** (la tabla de `docs/FLUJO.md`): borra de `docs/PENDIENTES.md` lo que cerraste y anota en una línea lo que
+   descubriste y no hiciste; `docs/DECISIONES.md` si hubo una decisión no obvia; `docs/LECCIONES.md` si una trampa costó tiempo;
+   `docs/ESTADO.md` si cambió lo que el sitio hace. Nunca historia.
+4. **Commits.** `git status` en este turno y Conventional Commits (`tipo(scope): descripción`, en español; scopes en `CLAUDE.md`); un
+   commit, un cambio. Nunca saltarse los hooks.
+5. **Publicar.** `bash scripts/flujo/publicar.sh` (con `--titulo '<tipo(scope): descripción>'` si la rama lleva más de un commit, y
+   `--cuerpo <archivo.md>` con qué cambió, por qué y cómo se verificó; si toca interfaz, antes las tomas con
+   `node scripts/flujo/tomar-capturas.mjs <escenas.ts>` y las subes con `node scripts/flujo/capturas.mjs` (`docs/FLUJO.md` ›
+   «Capturas»; sin ellas ni `Sin capturas: <motivo>` en el cuerpo, el guion no publica)). Empuja, abre el PR con auto-merge (en verde
+   entra a la cola de integración) y espera a verlo integrado:
+   - integrado → ya estás en `main` al día, con las ramas integradas borradas;
+   - rojo → lee el job que cayó (`gh run view <id> --log-failed`), arregla en la misma rama, commitea y vuelve a correr el guion;
+   - choca con `main` → `git merge origin/main`, resuelve, commitea y vuelve a correrlo.
+6. **Reportar** en tres líneas: qué quedó en `main` (el PR), qué se anotó en `docs/PENDIENTES.md` y qué decisión espera a la persona.
 
-Si tocaste `supabase/` o `src/infra/supabase/`, además:
-
-```bash
-bash scripts/verificar-superficie.sh
-```
-
-La primera consulta —grants de `anon` fuera del esquema `web`— **debe devolver cero filas**. Una
-sola fila ahí es un incidente: se para todo y se avisa.
-
-Después:
-
-1. Actualizá `docs/ESTADO.md`: qué quedó funcionando, qué descubriste que el plan no preveía, qué
-   quedó pendiente. La sección **«Descubierto sobre la marcha» es la más valiosa del archivo** — es
-   lo que evita que el próximo prompt repita un supuesto que ya sabemos falso.
-2. Si tomaste una decisión no obvia, agregala a `docs/DECISIONES.md` con contexto, alternativas y
-   consecuencia.
-3. Una línea en `docs/BITACORA.md`: `AAAA-MM-DD — qué se hizo — qué sigue`.
-4. Commiteá con Conventional Commits: tipo en inglés, descripción en español, infinitivo,
-   minúscula, sin punto final, máximo 72 caracteres.
-
-```
-feat(catalogo): agregar filtro por marca y rango de precio
-```
-
-Scopes válidos: home, catalogo, ficha, asesores, contacto, portal, guias, legales, medicion, seo,
-diseno, db, ci, deps, config, docs.
-
-**Nunca `--no-verify`.** Si un hook falla, el problema es el código.
+Producción (base, Vercel, secretos) es de la persona; una sesión no la lee ni la escribe.

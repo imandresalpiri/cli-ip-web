@@ -43,6 +43,31 @@ bloquear() {
   exit 2
 }
 
+# La herramienta (Bash o Monitor: el mismo hook, el mismo `command`) y si el Bash va en segundo plano (`bloquear-esperas.sh`).
+HERRAMIENTA=$(printf '%s' "$ENTRADA" | jq -r '.tool_name // empty' 2>/dev/null)
+SEGUNDO_PLANO=$(printf '%s' "$ENTRADA" | jq -r '.tool_input.run_in_background // false' 2>/dev/null)
+
+if [ "$(printf '%s' "$ENTRADA" | jq -r '.agent_type // empty' 2>/dev/null)" = revisor ]; then
+  printf '%s' "$ENTRADA" | bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/solo-lectura.sh" || exit $?
+fi
+
+bloquear() {
+  printf '%s\n' "$1" >&2
+  exit 2
+}
+
+# La clave de la app del orquestador y el token de GitHub (`bloquear-secretos.sh`), y las esperas que sondean (`bloquear-esperas.sh`;
+# por eso el hook corre sobre `Bash|Monitor`, settings.json). Vienen de calesa-app. Sin uno de los dos al lado, el hook no sabe qué
+# dejar pasar: bloquea todo.
+SECRETOS="$(dirname "${BASH_SOURCE[0]}")/bloquear-secretos.sh"
+# shellcheck source=bloquear-secretos.sh
+. "$SECRETOS" 2>/dev/null || bloquear "Falta $SECRETOS (las reglas de secretos del hook): sin él no corre nada."
+revisar_secretos
+ESPERAS="$(dirname "${BASH_SOURCE[0]}")/bloquear-esperas.sh"
+# shellcheck source=bloquear-esperas.sh
+. "$ESPERAS" 2>/dev/null || bloquear "Falta $ESPERAS (las reglas de esperas del hook): sin él no corre nada."
+revisar_esperas
+
 # --- Sobre el comando entero (lo de siempre) ---
 case "$CMD" in
   *"--no-verify"*) bloquear "Nunca git commit --no-verify: si un hook falla, el problema es el código." ;;

@@ -1,0 +1,8 @@
+# Registros compartidos que ninguna llave por pantalla ve. Una línea por registro: <regex> <llave>.
+# La regex (grep -E, sin distinguir mayúsculas) se aplica al título, al objetivo y a las decisiones de la spec; la llave es la
+# última palabra de la línea (minúsculas, números y guiones). Si coincide, la tarea retiene esa llave como si la declarara en
+# `conflicto`. Una línea mal escrita se avisa y se salta.
+# ip web: dos tareas que traen un contrato nuevo del CRM no corren a la vez (la foto y los tipos se pisan); tampoco dos que cambian la
+# semilla.
+contrato nuevo|adoptar el contrato|contrato:usar contrato
+semilla|seed|sembrar semilla

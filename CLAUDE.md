@@ -8,6 +8,9 @@ Documentos: `@docs/ARQUITECTURA.md` para las capas. `docs/PLAN.md` para las fase
 `docs/ESTADO.md` para saber en qué vamos, `docs/SUPERFICIE-PUBLICA.md` para qué expone el backend,
 `design/direccion-de-arte.md` para cómo se ve. **Lee `docs/ESTADO.md` al empezar cualquier sesión.**
 
+Cómo entra un cambio a `main` (rama, PR, cola de integración, orquestador): `docs/FLUJO.md`; antes de explorar,
+`docs/MAPA.md` (`bash scripts/mapa.sh`).
+
 **Reglas por capa en `.claude/rules/`.** Ahí vive lo específico que no cabe acá, y es de lectura
 obligatoria antes de tocar la capa que le toca. Si vas a trabajar en una y no la leíste, leela:
 
@@ -175,9 +178,8 @@ integra solo con el check «Listo · todo en verde».
 3. `pnpm presupuesto` pasa. Construye primero, así que tarda: es el precio de que el presupuesto
    sea real y no una aspiración.
 4. El cambio respeta las dependencias entre capas.
-5. `docs/ESTADO.md` refleja lo que acabas de hacer; si tomaste una decisión no obvia, está en
-   `docs/DECISIONES.md` con su razón.
-6. El commit está hecho con mensaje convencional bien formado.
+5. Los docs que toca el cambio están al día (`docs/FLUJO.md` › «Docs: qué se toca»).
+6. El PR quedó integrado en `main` (skill `entregar`), no sólo commiteado en la rama.
 
 ## Nunca
 
@@ -190,4 +192,4 @@ integra solo con el check «Listo · todo en verde».
 - Un elemento del hero que nazca con `opacity: 0`, ni un canvas como elemento LCP.
 - Integrar la API de WhatsApp. El contacto es un enlace `wa.me` al número del asesor, y punto.
 - Marcado `FAQPage`: Google lo retiró en mayo de 2026. El contenido sí, el marcado no.
-- Implementar más de una fase de `docs/PLAN.md` sin parar a reportar.
+- Dos tareas en un PR: una tarea es un PR.
