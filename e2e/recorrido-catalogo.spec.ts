@@ -38,18 +38,10 @@ async function primeraRutaAsesorPublicado(): Promise<string> {
   return `/a/${filas[0].handle}`
 }
 
-// Decisión explícita, no dejada implícita: hoy, tras un `supabase db reset`
-// local, los 26 lotes publicados (8 usa, 4 china, 14 oficina) tienen
-// `precio_usd` no nulo — confirmado contra la base local, no solo contra el
-// comentario de docs/ESTADO.md sobre los 8 de usa. No se siembra acá un lote
-// sin precio para forzar el caso: el seed vive en otro repositorio
-// (`../ip/supabase/seed/08_web_publica.sql`), y tocarlo es una decisión de
-// ese repositorio, fuera de esta tarea — mismo precedente que ya agregó ahí
-// el sexto y séptimo código del portal, pero no una autorización para
-// repetirlo desde acá sin que alguien lo pida. Queda anotado en
-// docs/PENDIENTES-CRM.md y los dos casos que lo necesitan se saltan solos con
-// un mensaje explícito, mismo criterio que el asesor sin whatsapp de
-// recorrido-asesor.spec.ts — no es un fallo silencioso.
+// El lote publicado sin precio lo siembra supabase/seed.sql (el Honda CR-V
+// EX). Si la base no lo tiene, los dos casos que lo necesitan se saltan
+// solos con un mensaje explícito, mismo criterio que el asesor sin whatsapp
+// de recorrido-asesor.spec.ts — no es un fallo silencioso.
 async function buscarLotePublicadoSinPrecio(): Promise<{
   origen: string
   slug: string
@@ -225,8 +217,8 @@ test.describe('la faceta de precio «Puesto en Bolivia (USD)»', () => {
     const lote = await buscarLotePublicadoSinPrecio()
     test.skip(
       lote == null,
-      'No hay en la base local ningún lote publicado con precio_usd nulo: sembrar uno ' +
-        '(docs/PENDIENTES-CRM.md) antes de correr este caso.',
+      'No hay en la base ningún lote publicado con precio_usd nulo: resetear la base del ' +
+        'carril (`pnpm db:reset`) antes de correr este caso.',
     )
 
     await page.goto('/vehiculos')
@@ -259,7 +251,7 @@ test.describe('«Consultar precio» para un lote sin precio_usd', () => {
     const lote = await buscarLotePublicadoSinPrecio()
     test.skip(
       lote == null,
-      'No hay en la base local ningún lote publicado con precio_usd nulo (docs/PENDIENTES-CRM.md). ' +
+      'No hay en la base ningún lote publicado con precio_usd nulo (`pnpm db:reset`). ' +
         'La lógica de "Consultar precio" ya tiene test de componente en shared/precio.test.ts y ' +
         'shared/ui/tarjeta-vehiculo.test.tsx, que sí simulan precioUsd: null — lo que falta acá es ' +
         'el dato real para la vuelta completa por HTTP.',

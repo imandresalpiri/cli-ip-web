@@ -177,8 +177,29 @@ export default defineConfig([
     },
   },
 
+  // --- los guiones del flujo, que vienen del kit ---
+  // scripts/ (carriles, candado, CI, contratos, guardas y sus pruebas) viene del kit por cli-ip-crm y viaja en los dos sentidos
+  // (docs/DECISIONES.md): se mantiene igual a su origen, y partirlo acá para las medidas de tamaño de la web lo separaría del kit.
+  // Las reglas que atrapan bugs le siguen aplicando.
+  {
+    files: ['scripts/**/*.{ts,mts}'],
+    rules: {
+      complexity: 'off',
+      'max-lines': 'off',
+      'max-lines-per-function': 'off',
+    },
+  },
+  // La base de ejemplo de las pruebas del contrato implementa una interfaz async con datos en memoria.
+  {
+    files: ['scripts/contratos/fixtures/**/*.ts'],
+    rules: { '@typescript-eslint/require-await': 'off' },
+  },
+
   prettier,
   globalIgnores([
+    // Los carriles (worktrees de .claude/worktrees) y los datos del orquestador: cada uno se revisa en el suyo.
+    '.claude/worktrees/**',
+    '.orquestador/**',
     '.next/**',
     'out/**',
     'build/**',

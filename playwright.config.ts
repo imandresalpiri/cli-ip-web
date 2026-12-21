@@ -1,79 +1,78 @@
-import { existsSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
+import { baseDelRepo } from './scripts/lib/stack-local.mjs'
 
 // Playwright cubre lo que Vitest no puede: Server Components async y los flujos
 // completos. Los tres que no se negocian están en docs/PLAN.md — el botón de
 // contacto de punta a punta, el filtrado del catálogo, y que el acceso de
 // cliente no deje entrar con código ajeno.
 
-// A diferencia de `next dev`/`next build`, el CLI de Playwright NO carga
-// `.env.local` solo — este archivo lo ejecuta directamente, sin el loader de
-// entorno de Next. Sin esto, BASE caía siempre al valor por defecto de abajo y
-// `reuseExistingServer` terminaba reusando lo que sea que responda en ese
-// puerto (en este equipo, el CRM), en vez de levantar el sitio real. En CI no
-// hay `.env.local`: las variables llegan por `env:` del job y esto no hace nada.
-if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+// El CLI de Playwright NO carga los `.env` solo (no pasa por el loader de
+// Next). Primero el `.env.carril` del carril (scripts/worktree/preparar.sh: su
+// E2E_PORT y su stack), después su `.env` de prueba (scripts/lib/env-de-prueba.mjs).
+// `loadEnvFile` no pisa lo que ya está en el entorno. NUNCA `.env.local`: en la
+// principal puede tener los valores de producción. En el CI no hay
+// `.env.carril` y el `.env` lo escribe el job.
+for (const archivo of ['.env.carril', '.env']) {
+  try {
+    process.loadEnvFile(archivo)
+  } catch {
+    // Sin el archivo: los tests que lo necesiten fallan con su propio mensaje.
+  }
+}
 
-// 3001, no 3000: el CRM (../ip) ocupa el 3000 en desarrollo local.
-const BASE = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3001'
+// El puerto del e2e de este stack: el del carril o, en el CI, el de la
+// principal del manifiesto (bloque 6: 9210). Nunca un 3001 fijo.
+const PUERTO = Number(
+  process.env['E2E_PORT'] ?? baseDelRepo(process.cwd(), () => undefined).E2E_PORT,
+)
+const BASE = `http://localhost:${String(PUERTO)}`
 
-// El job `e2e` de CI corre contra el proyecto de Supabase REAL (su `env:` en
-// .github/workflows/ci.yml usa secrets.NEXT_PUBLIC_SUPABASE_URL), no contra
-// una base local reseteada. Los siete códigos de prueba del portal (IPV-PRUEB
-// y compañía) y los fixtures que arma e2e/portal-db.ts por psql
-// (SUPABASE_DB_URL) solo existen en la base local: `../ip/supabase/seed/
-// 08_web_publica.sql` corre nada más que en un `supabase db reset` local, y
-// a propósito nunca en producción (`CLAUDE.md`: nunca correr un seed ahí).
-// Hasta que el job `e2e` tenga su propia base efímera, estos specs solo
-// pueden correr en local — en CI se excluyen en vez de fallar siempre por
-// datos que no pueden existir del otro lado.
+// Verifican comportamiento de servidor con el request context de Playwright,
+// no render: correrlos también en móvil no agrega cobertura, solo duplica
+// intentos de login contra los mismos accesos sembrados.
 const SPECS_PORTAL_SERVIDOR = [
   '**/portal-ingreso-fallido.spec.ts',
   '**/portal-cookie-manipulada.spec.ts',
   '**/portal-bloqueo.spec.ts',
 ]
-const SPECS_PORTAL_TODOS = [
-  '**/portal-ingreso.spec.ts',
-  '**/portal-documento-oculto.spec.ts',
-  ...SPECS_PORTAL_SERVIDOR,
-]
-const SOLO_LOCAL = process.env['CI'] ? SPECS_PORTAL_TODOS : []
 
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
-  retries: process.env['CI'] ? 2 : 0,
-  workers: process.env['CI'] ? 1 : undefined,
+  // Sin reintentos, tampoco en CI: un spec que cae una vez de cada tantas es un fallo, no ruido. Un solo worker: los specs del portal
+  // escriben en la base del carril (intentos, bloqueos, claves) y la comparten con los demás (scripts/guardas/workflows.ts).
+  retries: 0,
+  workers: 1,
   reporter: process.env['CI'] ? [['html'], ['github']] : 'list',
 
   use: {
     baseURL: BASE,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
 
   projects: [
-    { name: 'escritorio', use: { ...devices['Desktop Chrome'] }, testIgnore: SOLO_LOCAL },
+    { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
     // El tráfico de este sitio viene de Facebook y TikTok: es mayoritariamente
     // móvil. Si un flujo solo funciona en escritorio, no funciona.
     {
       name: 'movil',
       use: { ...devices['Pixel 7'] },
-      // SPECS_PORTAL_SERVIDOR siempre (verifican comportamiento de servidor
-      // con el request context de Playwright, no render — correrlos también
-      // acá no agrega cobertura real, solo duplica intentos de login contra
-      // los mismos accesos sembrados) + SOLO_LOCAL en CI.
-      testIgnore: [...new Set([...SOLO_LOCAL, ...SPECS_PORTAL_SERVIDOR])],
+      testIgnore: SPECS_PORTAL_SERVIDOR,
     },
   ],
 
-  // Levanta el sitio solo si no hay uno corriendo. Sin esto, el job de CI
-  // apuntaría a localhost:3000 sin que nadie lo sirva.
+  // El servidor propio del e2e, en su puerto y sin adoptar uno ajeno: si el
+  // puerto está ocupado, Playwright aborta. Con E2E_PROD=1 la app ya está
+  // compilada (`pnpm test:e2e` o el job `e2e-build` del CI); en el CI sin
+  // E2E_PROD se compila acá.
   webServer: {
-    command: 'pnpm build && pnpm start',
+    command: process.env['E2E_PROD']
+      ? `pnpm exec next start -p ${String(PUERTO)}`
+      : `pnpm build && pnpm exec next start -p ${String(PUERTO)}`,
     url: BASE,
-    reuseExistingServer: !process.env['CI'],
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 })

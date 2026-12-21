@@ -1,63 +1,47 @@
 ---
 paths:
   - 'supabase/**'
+  - '.proyecto/contratos/**'
 ---
 
 # Migraciones
 
-**Este repositorio no es el dueño del esquema.** El CRM lo es. Lo que se escribe acá se copia al
-repositorio del CRM y se aplica desde ahí.
+**La web no escribe migraciones.** El esquema, `public` y `web`, es del CRM (`../crm`). Lo que la web
+puede leer está fijado en el contrato `.proyecto/contratos/web@1.json`. La base con la que levanta
+sus carriles y su CI es la foto que publica el CRM: `.proyecto/contratos/web-base.sql`.
 
-Todo lo de `supabase/migrations/publico/` se aplica **sobre la base de datos de producción de la
-empresa**, la misma que usa el sistema interno todos los días. Un error acá no rompe una web: para
-la operación.
+## Si hace falta un cambio de base
 
-## Antes de escribir una
+Una vista, una columna, un RPC, un permiso o un índice: **se pide como tarea del CRM**, nunca se
+escribe acá. El CRM lo hace en su repositorio. Si el cambio toca la superficie `web`, publica una
+versión nueva del contrato y regenera la foto. Después, la web trae las dos desde el `main` del CRM
+en una tarea propia, con `pnpm contrato:usar` en verde y `pnpm gen:types` en el mismo commit.
 
-1. ¿De verdad hace falta? La mayoría de las veces el dato ya está en una vista de `web` y lo que
-   falta es leerlo bien. Revisá `docs/SUPERFICIE-PUBLICA.md` primero.
-2. ¿Toca algo de `public` que el CRM usa? Si sí, hay que avisar antes de escribirla, no después.
-3. ¿Se puede hacer sin tocar ninguna política existente? Si no, parás y lo consultás.
+Antes de pedirla, hay que revisar `docs/SUPERFICIE-PUBLICA.md`. Casi siempre el dato ya está en una
+vista de `web` y lo que falta es leerlo bien.
 
-## Reglas
+## Lo que hay en `supabase/`
 
-- **Nunca `DROP`, `ALTER TYPE` destructivo ni `RENAME` sobre nada de `public`** que el CRM use.
-- **Toda función nueva lleva `set search_path = ''`**, sea definer o no. En una `security definer`
-  no es decorativo: sin eso es explotable manipulando el `search_path` de la sesión.
-- `security definer` **solo cuando la función cruza una frontera de permisos** — cuando `anon` o el
-  portal necesitan hacer algo que su rol no puede hacer directamente. Una función auxiliar que solo
-  transforma texto no lleva definer, y en ese caso hay que darle `GRANT EXECUTE` explícito a los
-  roles que la van a invocar: si la llama un trigger, la ejecuta el rol que escribe, no el dueño.
-- Toda tabla nueva: RLS habilitada. Sin excepción.
-- **Grant explícito por vista.** Desde `20260902020000` ya no hay privilegio por defecto en el
-  esquema `web`: una vista nueva sin su `GRANT SELECT` devuelve «permission denied». Es a propósito:
-  la frontera de seguridad falla cerrada.
-- `anon` no recibe **nada** sobre `public`. Ni con RLS, ni «solo esta columna», ni «solo mientras
-  probamos».
-- Índice en toda columna que use una política o el `WHERE` de una vista pública.
-- `ALTER TYPE ... ADD VALUE` **no puede** ir en la misma transacción que consume el valor nuevo. Va
-  en su propia migración. Ya pasó dos veces en este esquema (`20260827020000` y `20260901005000`):
-  no lo repitas.
+- `migrations/00000000000000_foto-del-crm.sql` es un **enlace** a la foto fijada, no una migración
+  de la web. Está ahí para que `supabase start` y `db reset` carguen la foto antes que el seed. La
+  razón está en `supabase/config.toml`. `scripts/guardas/migraciones.test.ts` exige que sea lo
+  único que hay en esa carpeta, y el hook de edición bloquea escribir ahí.
+- `seed.sql` tiene los datos **inventados** de los carriles y del CI. Solo siembra filas: no crea,
+  cambia ni borra esquema, permisos ni políticas, y lo verifica la misma guarda. Ni un nombre,
+  teléfono, correo ni VIN de una persona real o de producción.
 
-## Cabecera obligatoria
+## Si la foto no levanta
 
-El hook de `PostToolUse` bloquea cualquier `.sql` cuyas primeras doce líneas no mencionen
-producción. La cabecera dice: qué hace, de qué migración depende, y el aviso de revisar antes de
-aplicar. Copiá el formato de las que ya están.
+El arreglo es una **tarea del CRM**: allá se regenera (`pnpm contrato:foto`) y acá se vuelve a
+fijar. La copia de `.proyecto/contratos/` no se parcha a mano, y el hook de edición lo bloquea. La
+tarea de la web que lo encontró queda trabada con el error exacto: está en el
+`supabase-start.log` del git del worktree o en la salida de `pnpm db:reset`.
 
-## Aplicar
+## Nunca
 
-```bash
-pnpm dlx supabase db push --dry-run   # SIEMPRE primero — el hook bloquea el push sin esto
-# revisar la salida, línea por línea
-# y recién entonces, desde el repositorio del CRM:
-pnpm dlx supabase db push
-```
-
-Después de aplicar: `pnpm gen:types` en este repositorio, en el mismo commit.
-
-## Verificar
-
-`scripts/verificar-superficie.sh` corre las cuatro consultas de `docs/SUPERFICIE-PUBLICA.md`. La
-primera —grants de `anon` fuera del esquema `web`— **debe devolver cero filas**. Una sola fila ahí
-es un incidente, no un aviso.
+- `supabase db push`, `link`, `--linked`, `--project-ref`, un `--db-url` que no sea la base del
+  carril, `migration new|repair` ni `secrets`: el hook de Bash los bloquea. La web no habla con la
+  base remota.
+- Resetear o escribir una base fuera de un carril. `pnpm db:reset` exige `.env.carril` y se niega
+  en la principal. La base local del CRM (5434x) es de la persona: la web la puede leer en
+  `pnpm dev` y nada más.

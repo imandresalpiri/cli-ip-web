@@ -10,8 +10,8 @@ import { ANCHOS, loteDeCadaOrigen, lotesPublicados } from './ayudas-lotes'
 //
 // Los casos que necesitan un lote que la base no tenga (una subasta abierta,
 // un lote sin foto, una subasta sin fecha) se saltan con su motivo, nunca se
-// borran: con la base demo de `../ip` (`pnpm db:reset:demo`) corren los que
-// pueden.
+// borran: con la base del carril (`pnpm db:reset`, supabase/seed.sql) corren
+// todos.
 
 const VISTAS = ['rejilla', 'lista', 'tabla'] as const
 type Vista = (typeof VISTAS)[number]
@@ -230,7 +230,7 @@ test.describe('/vehiculos: grupos por remate', () => {
     test.skip(
       usaAbierta == null || oficina == null,
       'Hace falta una subasta abierta y un lote de stock para que la página tenga más de un grupo: ' +
-        'cargar la base demo (`pnpm db:reset:demo` en ../ip).',
+        'resetear la base del carril (`pnpm db:reset`).',
     )
     await page.goto('/vehiculos')
     await expect(page.getByRole('heading', { level: 2, name: /Subastas abiertas/u })).toBeVisible()

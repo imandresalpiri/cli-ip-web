@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Las cuatro verificaciones de docs/SUPERFICIE-PUBLICA.md.
-# Es un test de seguridad, no de código: corre en CI y antes de cada despliegue.
+# Es un test de seguridad, no de código. La primera no necesita base y la corre también el CI (el job
+# `superficie`). Las otras tres leen la base de SUPABASE_DB_URL y no corren en el CI, que no tiene
+# secretos: las corre una persona antes de cada despliegue, contra producción. Sólo leen. Antes de
+# empezar dicen contra qué base corren (servidor, puerto y base, sin la clave).
 #
 # Uso:  SUPABASE_DB_URL=postgres://... bash scripts/verificar-superficie.sh
 set -uo pipefail
@@ -27,6 +30,8 @@ if [ -z "${SUPABASE_DB_URL:-}" ]; then
   echo "  Son obligatorias antes de un despliegue a producción."
   exit "$FALLOS"
 fi
+BASE_LEGIBLE="$(printf '%s' "$SUPABASE_DB_URL" | sed -E 's#^[a-z]+://([^@/]*@)?([^/?]*)(/[^?]*)?.*#\2\3#')"
+echo "Contra la base: $BASE_LEGIBLE (de SUPABASE_DB_URL). Sólo lee."
 
 # ── 2. anon no toca ninguna tabla fuera del esquema web ─────────────────────
 # privilege_type se acota a SELECT/INSERT/UPDATE/DELETE: son los únicos cuatro
@@ -64,7 +69,7 @@ DEFACL="$(psql "$SUPABASE_DB_URL" -tA -c "
    where defaclnamespace = 'web'::regnamespace;" 2>&1)"
 if echo "$DEFACL" | grep -q "anon=r"; then
   rojo "ALTER DEFAULT PRIVILEGES le devuelve SELECT a anon sobre toda tabla futura de web."
-  rojo "Volvé a aplicar supabase/migrations/publico/20260902020000_web_grants_explicitos.sql"
+  rojo "Lo arregla el CRM (el esquema es suyo): pedilo como tarea del CRM (.claude/rules/migraciones.md)."
 else
   verde "Sin privilegio por defecto para anon en el esquema web"
 fi

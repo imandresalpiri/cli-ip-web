@@ -13,8 +13,6 @@
       "Bash(pnpm gen:types*)",
       "Bash(pnpm install*)",
       "Bash(pnpm exec *)",
-      "Bash(pnpm dlx supabase *)",
-      "Bash(npx supabase *)",
       "Bash(bash scripts/*)",
       "Bash(bash setup.sh*)",
       "Bash(git status*)",

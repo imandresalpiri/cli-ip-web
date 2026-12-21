@@ -8,8 +8,10 @@ paths:
 # Leer del backend
 
 El sitio consulta **solo el esquema `web`**. Nunca una tabla de `public`, ni siquiera para "una
-consulta rápida". Si el dato que necesitás no está en una vista de `web`, la solución es una
-migración en `supabase/migrations/publico/`, no una consulta lateral.
+consulta rápida". Si el dato que necesitás no está en una vista de `web`, la solución es pedirlo
+como tarea del CRM (`.claude/rules/migraciones.md`), no una consulta lateral. Lo que se puede llamar
+está fijado en `.proyecto/contratos/web@1.json`, y `pnpm contrato:usar` (también en el CI) revisa
+que `src/**/infra` no llame otra cosa: siempre con `.schema('web')` encadenado y nombres literales.
 
 ```ts
 // src/infra/supabase/publico.ts — el ÚNICO cliente del 99 % del sitio
@@ -81,8 +83,11 @@ columna. Cuando la vista cambie una columna, se toca un archivo.
 ## Tipos
 
 ```bash
-pnpm gen:types   # supabase gen types typescript --schema web
+pnpm gen:types   # en un carril: los tipos de --schema web, leídos de la base del carril
 ```
+
+La base del carril es la foto fijada del CRM, nunca producción ni la base de la persona: `gen:types`
+se niega fuera de un carril.
 
 **Solo `--schema web`.** Generar los tipos del esquema interno mete en este repositorio el mapa
 completo de la base de datos de la empresa, y no lo necesita.

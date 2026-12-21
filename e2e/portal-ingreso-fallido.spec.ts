@@ -8,8 +8,8 @@ import { iniciarSesionPortal } from './portal-helpers'
 // si esa rama saliera distinta, probar seis veces cada código revelaría
 // cuáles existen: los que se bloquean.
 //
-// IPV-BLQD2 es un sexto acceso sembrado ya bloqueado (ip/supabase/seed/
-// 08_web_publica.sql, ip/docs/DECISIONES.md 2026-09-14) para poder probar
+// IPV-BLQD2 es un sexto acceso sembrado ya bloqueado (supabase/seed.sql;
+// la razón, en ../crm/docs/DECISIONES.md 2026-09-14) para poder probar
 // esta rama sin gastar 5 intentos reales contra uno de los otros cinco
 // códigos — eso los habría dejado bloqueados 15 minutos a ELLOS.
 

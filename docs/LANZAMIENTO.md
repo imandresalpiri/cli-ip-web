@@ -5,7 +5,7 @@ resolverlo. Este documento es una lista, no una ejecución: nada de lo de abajo 
 acá. Cada ítem dice cómo comprobar que quedó hecho — un paso sin verificación es un paso que
 alguien va a marcar como hecho sin haberlo hecho.
 
-Lo que no se pudo comprobar desde este repositorio ni desde `../ip` queda marcado
+Lo que no se pudo comprobar desde este repositorio ni desde `../crm` queda marcado
 **[sin verificar]**, en vez de darlo por bueno.
 
 ---
@@ -126,11 +126,11 @@ lleguen):
 
 ## 2. Configuración del lado de la base
 
-`../ip/docs/web-publica.md` lista cuatro pasos obligatorios después de aplicar las migraciones de
+`../crm/docs/web-publica.md` lista cuatro pasos obligatorios después de aplicar las migraciones de
 `supabase/migrations/publico/`, más un quinto ([e](#e-cargar-los-secretos-de-revalidación-después-de-desplegar))
 que solo tiene sentido después de desplegar el sitio. Ninguno es código: son configuración de la
 nube y `UPDATE`s (o pantallas del CRM) sobre la base de producción, que solo se corren desde el
-repositorio del CRM (`../ip`) o desde su interfaz, nunca desde acá.
+repositorio del CRM (`../crm`) o desde su interfaz, nunca desde acá.
 
 **No hay forma de comprobar desde ninguno de los dos repositorios si estos pasos ya se
 hicieron en la nube.** Ni `elimportador-web` ni `ip` guardan el estado de la base de producción:
@@ -267,12 +267,12 @@ vacío. [sin verificar] hoy.
 
 ### e) Cargar los secretos de revalidación (después de desplegar)
 
-Este paso no puede hacerse antes: necesita la URL real del sitio ya desplegado. `../ip` agregó un
+Este paso no puede hacerse antes: necesita la URL real del sitio ya desplegado. `../crm` agregó un
 trigger de base (`public.notify_web_content_revalidate()`, migración
 `20260911163000_web_revalidate_webhook.sql`) que avisa a `POST /api/revalidar` cada vez que cambia
 `web_settings`, `web_faqs` o `web_articles` — sin los dos secretos de `vault` cargados, el trigger
 no hace nada (no falla, simplemente no manda el aviso). Primero aplicar las migraciones `20260911*`
-de `../ip` si todavía no están en producción, y después, desde el Dashboard/SQL editor de
+de `../crm` si todavía no están en producción, y después, desde el Dashboard/SQL editor de
 producción del CRM (nunca en una migración ni en el seed):
 
 ```sql
@@ -478,7 +478,7 @@ más líneas en este repositorio.
 ## 8. Pendientes de las últimas sesiones, sin escribir en ningún lado
 
 Salieron de trabajo reciente y no quedaron anotados en ningún documento. Tres son del CRM
-(`../ip`), no de este repositorio — se marcan como tal — pero el lanzamiento es un solo evento y
+(`../crm`), no de este repositorio — se marcan como tal — pero el lanzamiento es un solo evento y
 este es el documento que se lee antes de soltarlo, así que van todos acá. Ninguno de los seis está
 resuelto: lo que sigue es la descripción del problema y cómo comprobar que se cerró, no una
 confirmación de que ya se cerró.

@@ -22,7 +22,7 @@ import { cerrarPanelSiEsDrawer, faceta, panelFiltros } from './ayudas-panel-filt
 //
 // Necesita al menos un asesor publicado con `public_whatsapp` en
 // `web.asesores` — mismo requisito de datos que
-// e2e/recorrido-contacto.spec.ts (docs/PENDIENTES-CRM.md, paso 0.c). Ver
+// e2e/recorrido-contacto.spec.ts; los siembra supabase/seed.sql. Ver
 // docs/ESTADO.md, «Descubierto sobre la marcha»: el locator de un link de nav
 // necesita `exact: true` si puede colisionar con el logo por substring, y si
 // `pnpm test:e2e` falla sin sentido, revisar que no quede un `pnpm start`
@@ -39,7 +39,7 @@ test('un visitante abre un perfil desde /asesores, filtra el inventario, contact
   const filas = page.locator('a[href^="/a/"]')
   await expect(
     filas.first(),
-    'No hay ningún asesor publicado con whatsapp en /asesores — sembrar uno en la base local antes de correr este spec (docs/PENDIENTES-CRM.md, paso 0.c).',
+    'No hay ningún asesor publicado con whatsapp en /asesores — resetear la base del carril (`pnpm db:reset`) antes de correr este spec.',
   ).toBeVisible()
 
   await filas.first().click()
@@ -125,11 +125,11 @@ test.describe('handle de asesor no disponible', () => {
   test('un handle despublicado da el mismo 404, sin filtrar que la persona existe', async ({
     page,
   }) => {
-    // miguel-torrez: asesor real del seed local del CRM, calificado para
-    // /asesores (role advisor, activo, no bloqueado, con handle) pero
-    // dejado deliberadamente sin publicar para ejercitar justo este caso
-    // (ip/supabase/seed/08_web_publica.sql).
-    await page.goto('/a/miguel-torrez')
+    // jorge-rivero: asesor inventado del seed del carril, calificado para
+    // /asesores (role advisor, activo, no bloqueado, con handle y con
+    // WhatsApp) pero dejado deliberadamente sin publicar para ejercitar
+    // justo este caso (supabase/seed.sql).
+    await page.goto('/a/jorge-rivero')
     await expect(page.getByRole('heading', { name: COPY_NO_DISPONIBLE })).toBeVisible()
   })
 
@@ -139,8 +139,8 @@ test.describe('handle de asesor no disponible', () => {
       handle == null,
       'No hay en la base local ningún asesor publicado (is_public_profile=true) con whatsapp nulo: ' +
         'web.asesores no filtra por whatsapp —ese filtro vive entero en infra/repositorios/asesores.ts—, ' +
-        'así que hace falta un fixture así para ejercitar este caso de verdad. No se siembra acá porque ' +
-        'el prompt de esta tarea lo prohíbe: sumado a docs/PENDIENTES-CRM.md para que el seed del CRM lo agregue.',
+        'así que hace falta un fixture así para ejercitar este caso de verdad: supabase/seed.sql ' +
+        'siembra uno (ines-calderon). Resetear la base del carril (`pnpm db:reset`).',
     )
     await page.goto(`/a/${handle}`)
     await expect(page.getByRole('heading', { name: COPY_NO_DISPONIBLE })).toBeVisible()

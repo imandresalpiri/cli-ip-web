@@ -27,7 +27,7 @@ export const portalRepositorio: PortalRepositorio = {
    */
   async ingresar(codigo: string, clave: string): Promise<ResultadoIngreso> {
     try {
-      const { data, error } = await clientePortal().rpc('portal_login', {
+      const { data, error } = await clientePortal().schema('web').rpc('portal_login', {
         p_access_code: codigo,
         p_password: clave,
       })
@@ -68,7 +68,7 @@ export const portalRepositorio: PortalRepositorio = {
    */
   async cambiarClave(leadId: string, actual: string, nueva: string): Promise<ResultadoCambioClave> {
     try {
-      const { data, error } = await clientePortal().rpc('portal_change_password', {
+      const { data, error } = await clientePortal().schema('web').rpc('portal_change_password', {
         p_lead_id: leadId,
         p_current: actual,
         p_new: nueva,
@@ -95,7 +95,9 @@ export const portalRepositorio: PortalRepositorio = {
    * `undefined`.
    */
   async obtenerExpediente(leadId: string): Promise<Expediente> {
-    const { data, error } = await clientePortal().rpc('portal_snapshot', { p_lead_id: leadId })
+    const { data, error } = await clientePortal()
+      .schema('web')
+      .rpc('portal_snapshot', { p_lead_id: leadId })
     if (error) throw new Error(`portal_snapshot falló: ${error.message}`)
     return aExpediente(data)
   },

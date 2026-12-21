@@ -13,7 +13,7 @@ import { supabasePublico } from '@/infra/supabase/publico'
 // descarta la entrada). Atraparlo acá lo volvería a convertir en «no hay
 // asesores» cacheado. Ver docs/DECISIONES.md, 2026-10-09.
 function construirConsulta() {
-  return supabasePublico.from('asesores').select('*').not('whatsapp', 'is', null)
+  return supabasePublico.schema('web').from('asesores').select('*').not('whatsapp', 'is', null)
 }
 
 export const asesorRepositorio: AsesorRepositorio = {

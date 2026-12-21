@@ -239,12 +239,12 @@ valida con `campoRequerido()` los campos que en la práctica nunca son null (`id
 
 **Contexto:** `pnpm gen:types` (`package.json`) corre
 `supabase gen types typescript --project-id "$SUPABASE_PROJECT_ID" --schema web`, que pega contra la
-API de gestión del proyecto remoto vía login del CLI. La base local del CRM (`../ip`,
+API de gestión del proyecto remoto vía login del CLI. La base local del CRM (`../crm`,
 `supabase start`) no se genera contra eso: es una base Postgres corriendo en Docker con sus propios
 puertos, sin relación con el flujo de `--project-id`.
 **Decisión:** para regenerar `src/shared/tipos/web.ts` contra la base local se corrió una vez, a
 mano, `supabase gen types typescript --db-url "$SUPABASE_DB_URL" --schema web` (con el `DB_URL` que
-imprime `cd ../ip && npx supabase status`), en vez de tocar el script de `package.json`.
+imprime `cd ../crm && npx supabase status`), en vez de tocar el script de `package.json`.
 **Alternativas:** cambiar `gen:types` para usar `--db-url $SUPABASE_DB_URL` siempre — descartado: ese
 script está pensado para el flujo real de despliegue, donde la fuente de verdad es el proyecto de
 Supabase de producción (compartido con el CRM), no la base local de un desarrollador; forzarlo a
@@ -1458,7 +1458,7 @@ de intentar la descarga.
 dos últimas compartían exactamente la misma caja: mismo `bg-papel-hondo`, mismo tamaño, misma
 `etiqueta` en `--color-tinta`. Distinguir «esto es de hace dos semanas» de «esto es de hoy»
 dependía de leer el texto de la etiqueta, y en un vistazo rápido se confundían — con IPV-HDN29 (el
-quinto acceso de prueba del portal, ver `../ip/docs/DECISIONES.md` del CRM,
+quinto acceso de prueba del portal, ver `../crm/docs/DECISIONES.md` del CRM,
 2026-09-12 «Quinto acceso de prueba del portal») como caso reproducible: su Jeep Grand Cherokee
 está en «Reservado», sin `client_label`, y cae siempre a este caso.
 **Decisión:** la caja de «Última actualización visible» apaga el color en vez de prender uno de
@@ -1529,7 +1529,7 @@ encontró que ese job corre `pnpm test:e2e` con `NEXT_PUBLIC_SUPABASE_URL`/
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` apuntando al proyecto de Supabase **real** (los mismos
 secretos que usa el job `calidad` para el build de producción), no a una base local reseteada. Los
 seis códigos de prueba del portal (`IPV-PRUEB` y compañía) solo existen ahí: el bloque 4 de
-`../ip/supabase/seed/08_web_publica.sql` corre nada más que en un `supabase db reset` local, y a
+`../crm/supabase/seed/08_web_publica.sql` corre nada más que en un `supabase db reset` local, y a
 propósito nunca contra producción (`CLAUDE.md`: «Nunca... consultar una tabla del esquema `public`
 desde el sitio» es sobre lectura, pero el principio de fondo —nada de datos de prueba en
 producción— es el mismo que ya regía ese seed). Agregar solo las dos variables de entorno no
@@ -1557,7 +1557,7 @@ además tiene que decidirse junto con el repositorio del CRM (dueño de las migr
 Queda pendiente, no descartada.
 
 **Consecuencia:** los tres specs solo corren en local por ahora (`pnpm test:e2e`, contra la base
-reseteada de `../ip`) — verificado: los 6 casos (2 de ingreso × 2 proyectos, más los 2 de servidor
+reseteada de `../crm`) — verificado: los 6 casos (2 de ingreso × 2 proyectos, más los 2 de servidor
 solo en `escritorio`) pasan contra un build de producción real (`pnpm build && pnpm start`).
 `CI=true pnpm exec playwright test --list` confirma que el job de CI no los lista. El resto de la
 suite de e2e (asesores, contacto, guías) sigue corriendo en CI sin cambios. Se pierde cobertura de
@@ -1588,7 +1588,7 @@ por escrito para que la próxima persona no tenga que rederivarlo.
 **Alternativas:** (1) conseguir el id llamando a algo del sitio — descartado, es imposible por
 diseño: si hubiera una forma de que el sitio revelara el id de un documento invisible, el test 5
 mismo estaría fallando. (2) hardcodear el uuid del documento como constante en el spec, leído una
-vez a mano — descartado: es un dato que vive en el seed de `../ip`, no en este repositorio, y un
+vez a mano — descartado: es un dato que vive en el seed de `../crm`, no en este repositorio, y un
 `supabase db reset` que reordene el seed lo dejaría desincronizado en silencio (el mismo motivo por
 el que `seed-storage-fixtures.ts`, del lado del CRM, resuelve su `storage_path` en vivo en vez de
 hardcodearlo).
@@ -1604,7 +1604,7 @@ test, nunca de una respuesta HTTP.
 
 **Contexto:** los cinco Playwright del portal (arriba) necesitan una base local reseteada y
 sembrada, y hasta ahora eso era una secuencia manual en dos repositorios (`supabase db reset` +
-`pnpm seed:storage` en `../ip`, después `pnpm test:e2e` acá) que nadie dejaba escrita —
+`pnpm seed:storage` en `../crm`, después `pnpm test:e2e` acá) que nadie dejaba escrita —
 `docs/LANZAMIENTO.md` §8 lo señala como pendiente. `scripts/portal-e2e.mjs` la encadena en un solo
 comando. El problema: `supabase db reset` BORRA la base a la que apunte, y aunque en la práctica el
 CLI de Supabase resetea siempre el stack local salvo que se le pase `--linked` explícito (que este
@@ -1829,13 +1829,13 @@ criterio de quien lo use, igual que ya pasaba con el `string`.
 
 ## 2026-09-15 — El cuerpo de las guías deja de renderizarse: el CRM cambió a HTML, el sitio pasa a imprimir
 
-**Contexto:** el CRM (`../ip`) movió `web_articles.body_md` (Markdown) a `body_html`: el editor pasa
+**Contexto:** el CRM (`../crm`) movió `web_articles.body_md` (Markdown) a `body_html`: el editor pasa
 a ser un WYSIWYG (Tiptap) que sanitiza y guarda HTML al confirmar, no texto para convertir en
 lectura. `web.guias` acompaña el cambio — `cuerpo` se renombra a `cuerpo_html` — y además reemplaza
 el `category` de texto libre por un catálogo (`web_article_categories`): la vista suma `categoria`
 (slug) y `categoria_etiqueta` (label), y deja de tener sentido el mapa `ETIQUETAS` hardcodeado que
 vivía en `entities/guia/categoria.ts`. Migración y razonamiento completo del lado del CRM en
-`../ip/docs/DECISIONES.md` (2026-09-15, «Cuerpo de las guías: HTML sanitizado en origen…») — no se
+`../crm/docs/DECISIONES.md` (2026-09-15, «Cuerpo de las guías: HTML sanitizado en origen…») — no se
 duplica acá, solo lo que cambia de este lado.
 **Decisión:** `shared/markdown.ts` (`micromark`) se borra — el sitio ya no convierte nada, imprime
 `cuerpo` con `dangerouslySetInnerHTML` tal cual llega. Pero **no confía** en que ese HTML sea seguro:
@@ -1860,7 +1860,7 @@ de por medio. Envolver las tablas en un `<div>` con `overflow-x` — descartada 
 `.cuerpo-guia table` bajo un `@media` en `design/tokens.css`, sin ampliar superficie del sanitizador.
 **Consecuencia:** la relación «allowlist de edición (CRM) ⊆ allowlist de seguridad (acá)» es una
 invariante que ningún test de este repositorio puede verificar contra el otro — no hay forma de leer
-un archivo de `../ip` desde acá. Si el CRM algún día se sale del superconjunto, el modo de falla es
+un archivo de `../crm` desde acá. Si el CRM algún día se sale del superconjunto, el modo de falla es
 que una etiqueta desaparece en el sitio y no en la vista previa del CRM: ruidoso y visible, nunca un
 XSS silencioso, pero tampoco algo que esta suite detecte sola. Las imágenes intercaladas del cuerpo
 nunca pasan por `next/image` (son `<img>` crudas dentro del HTML guardado, como ya pasaba con el
@@ -1875,7 +1875,7 @@ número. Hoy `shared/ui/tarjeta-vehiculo.tsx` imprime un solo `formatearPrecioUs
 etiqueta, y no estaba escrito en ningún lado de qué columna sale cada nivel. Hacía falta contestarlo
 contra el esquema del CRM antes de tocar el componente, no después.
 
-**Decisión:** tres respuestas, todas contra las migraciones de `../ip` y contra la base local.
+**Decisión:** tres respuestas, todas contra las migraciones de `../crm` y contra la base local.
 
 1. **`precio_usd` ya es el costo puesto en Bolivia, en los tres orígenes.** No es el precio en
    origen y no hay que derivarlo de nada. Lo dice el esquema, columna por columna:
@@ -2040,7 +2040,7 @@ y no toca el problema real, que es la sintaxis interna de `or=(...)` una vez dec
 visitante entre las comillas — verificado con test para coma, paréntesis, punto y comilla doble
 (`entities/vehiculo/busqueda.test.ts`). `ilike` sigue sin ignorar acentos (`Camión` no aparece al
 buscar `Camion`): es una limitación conocida de Postgres, no de este código, y no se corrige acá —
-arreglarla exigiría `unaccent()` en la vista, que es una migración de `../ip` fuera de esta tarea.
+arreglarla exigiría `unaccent()` en la vista, que es una migración de `../crm` fuera de esta tarea.
 
 **Decisión 2 — el conteo de cada faceta también filtra por `q`.** `contadoresFaceta()` calcula sus
 números sobre `proyeccionFaceta()`, una proyección aparte de columnas que no traía `titulo` ni
@@ -2230,7 +2230,7 @@ variantes de tamaño a mano en vez de reintroducir el optimizador.
 
 ## 2026-09-17 — Precio público como rango real (`precio_hasta_usd`/`precio_bob_hasta`), filtro por solapamiento
 
-**Contexto:** el CRM (`../ip`) migró `web.vehiculos` para que `precio_usd` pase a ser el PISO de un
+**Contexto:** el CRM (`../crm`) migró `web.vehiculos` para que `precio_usd` pase a ser el PISO de un
 rango real (sellado contra fórmula y tipo de cambio) y sume `precio_hasta_usd` (techo, NULL sin
 rango) y `precio_bob`/`precio_bob_hasta` en los tres orígenes (antes solo oficina). El interruptor
 `web_settings.show_price_ranges` vive en la base, apagado hoy: mientras esté apagado, las dos
@@ -2569,9 +2569,9 @@ una migración de su lado. Era la decisión 8 del dueño.
 **Decisión:** un `BotonContactar` por columna, en una fila `<tfoot>`, ligado a `vehiculoId` **y**
 `origen` con `fuente: 'listado'` y `rutaOrigen: '/comparar'`. El esquema `ContextoServidor` y el
 RPC `web.solicitar_asesor(p_vehiculo_id, p_origen)` ya lo admiten: verificado contra la migración
-del CRM (`../ip/supabase/migrations/20261007120000_esquema.sql`), sin tocarla. `BotonContactar`
+del CRM (`../crm/supabase/migrations/20261007120000_esquema.sql`), sin tocarla. `BotonContactar`
 gana `ancho="columna"` (llena su celda y deja envolver la etiqueta).
-**Alternativas:** fuente `comparar` — migración en `../ip`, descartada por el dueño. Un botón por
+**Alternativas:** fuente `comparar` — migración en `../crm`, descartada por el dueño. Un botón por
 fila de la tabla — repetiría el contacto y no diría cuál es el lote.
 **Consecuencia:** el RPC resuelve el lote contra `web.vehiculos` (necesita `p_origen` **y**
 `p_vehiculo_id`) y arma el mensaje con su nombre; el asesor no ve «comparar» como origen, ve
@@ -3157,7 +3157,7 @@ Un (b) más fuerte en lugar de (c) — no hay más aire que quitar sin juntar lo
   termina en 828 px; a 375 × 812 en 833, también pasa). El objetivo era el reloj, y se cumple.
 - El plano ya no dice, en el teléfono, que «así se publica cada lote» ni de qué lote es la foto; el
   `alt` de la foto y los rótulos numerados siguen. Desde 600 px el pie se dibuja.
-- **Cómo se midió:** la base local estaba vacía (`public.vehicles` con 0 filas, no se tocó `../ip`),
+- **Cómo se midió:** la base local estaba vacía (`public.vehicles` con 0 filas, no se tocó `../crm`),
   así que se midió contra un PostgREST de mentira fuera del repositorio con 4 subastas, 14 lotes en
   oficina y 8 de China (26 lotes). Reproduce a la décima los números que ya se habían medido con la
   base de demostración (854, 864 y 874 px antes del cambio), pero no es esa base.
@@ -3169,10 +3169,10 @@ Un (b) más fuerte en lugar de (c) — no hay más aire que quitar sin juntar lo
 **Contexto:** la decisión del 2026-09-01 («El precio se muestra siempre como rango, calculado en
 código») fijaba −10 % / +12 % en `shared/precio.ts` y excluía a propósito una configuración en base
 de datos. Desde entonces el CRM pasó a sellar el rango (2026-09-17: `precio_usd` es el piso y
-`precio_hasta_usd` el techo, en USD y en Bs) y, el 2026-10-10 (`../ip`, commit `b6c8e1c0`, sin
+`precio_hasta_usd` el techo, en USD y en Bs) y, el 2026-10-10 (`../crm`, commit `b6c8e1c0`, sin
 migración), dejó la «Holgura del rango» configurable por origen en `/configuracion/sitio-web`. Con
 holgura 0 publica `hasta = desde` = el piso de la base en la grilla 100/500/1.000. En producción
-China ya está en 0. Ver `../ip/docs/precio-publico.md` §4 y `../ip/docs/DECISIONES.md` (2026-10-10).
+China ya está en 0. Ver `../crm/docs/precio-publico.md` §4 y `../crm/docs/DECISIONES.md` (2026-10-10).
 Con la regla vieja, un lote de China de `$us 14.500` fijo se leía `$us 14.500 – 14.500`.
 **Decisión:** el rango se configura en el CRM, por origen, y el sitio lo pinta tal cual.
 `formatearPrecioUsd`/`formatearPrecioBob` resuelven en este orden: piso NULL, 0 o que redondea a 0
@@ -3203,3 +3203,123 @@ es la razón por la que ese módulo existe.
   dueño, uno por uno): no son falsos en general y el segundo no se toca sin él.
 - Un precio entre 1 y 49 con el techo NULL todavía sale como «$us 0 – 100» (el respaldo no
   cambió). No existe en el inventario; se deja anotado.
+
+## 2026-12-20 — La base de un carril es la foto del CRM, cargada como la única migración (un enlace)
+
+**Contexto:** desde W01, un carril y el CI levantan la foto del esquema que publica el CRM
+(`.proyecto/contratos/web-base.sql`) y, encima, el seed de la web. La CLI fijada (2.109.1) manda el
+seed en un lote con caché de sentencias: prepara cada `INSERT` antes de que corra el DDL. La foto
+cargada como seed cae con `relation "public.quote_depreciation_factors" does not exist
+(SQLSTATE 42P01)`. La misma foto entra limpia por `psql`, que es como la carga el CRM, así que el
+defecto no es de la foto. Tampoco sirve cargarla por `psql` después del arranque, con migraciones y
+seed apagados: el arranque espera a PostgREST, que expone el esquema `web` y responde 503 mientras
+ese esquema no exista. El arranque cae.
+**Decisión:** `supabase/migrations/00000000000000_foto-del-crm.sql` es un enlace simbólico a
+`../../.proyecto/contratos/web-base.sql`. `[db.migrations]` está prendido y `[db.seed]` apunta solo a
+`./seed.sql`. Las migraciones corren sentencia por sentencia y antes del chequeo de salud. Así, la
+foto entra antes de que PostgREST la busque y el seed después. `scripts/guardas/migraciones.test.ts`
+exige que el enlace sea lo único de la carpeta, que apunte a la foto y que el seed no traiga DDL. El
+hook de edición bloquea escribir ahí.
+**Alternativas:** (a) la foto como seed: cae por el lote. (b) un script que la cargue por `psql`:
+cae por el 503. (c) copiar la foto a una migración propia: deja dos copias que se desincronizan, y
+sería una migración escrita en la web, que es justo lo que la tarea saca.
+**Consecuencias:**
+
+- Una versión nueva de la foto no toca `supabase/`: el enlace la sigue.
+- La foto figura en `schema_migrations` como `00000000000000_foto-del-crm`. No es una migración de
+  la web, que sigue sin escribirlas (`.claude/rules/migraciones.md`).
+- Si una CLI futura manda el seed sin caché, la foto puede volver a cargarse como seed y el enlace
+  se borra.
+
+## 2026-12-20 — Las fotos del seed son SVG embebidos
+
+**Contexto:** varios specs piden que la foto de un lote cargue (`naturalWidth > 0`): `home`,
+`home-inventario` y `comparador`. Con una URL externa (picsum, como en la base demo del CRM), el CI
+sale a internet por datos de prueba, y la foto puede caer o tardar sin aviso. El sitio pinta las
+fotos de los lotes con un `<img>` simple, y el mapper no valida la URL.
+**Decisión:** cada foto del seed es una URI `data:image/svg+xml` con su ancho y su alto, armada en el
+mismo `INSERT`. El Nissan Frontier va sin foto a propósito: es el caso «Sin foto».
+**Alternativas:** (a) imágenes en `public/`: suman al presupuesto de imágenes y viajan al sitio de
+producción. (b) servirlas desde el storage de la pila local: más piezas para lo mismo.
+**Consecuencia:** si las fotos de los lotes pasan algún día a `next/image`, una `data:` no entra en
+`remotePatterns`, y hay que revisar este seed.
+
+## 2026-12-20 — El e2e corre en el puerto del e2e del carril, no en el de la app
+
+**Contexto:** el manifiesto (`.proyecto/proyecto.yaml`, bloque 6) da a cada carril un puerto para la
+app y otro para el e2e (en el carril a, 9100 y 9310). La build lleva su URL adentro
+(`NEXT_PUBLIC_SITE_URL`: canónica, sitemap, OG). Playwright no adopta un servidor ajeno
+(`reuseExistingServer: false`).
+**Decisión:** `pnpm test:e2e` compila con la URL del puerto del e2e y levanta `next start` ahí.
+`pnpm dev` sigue en el puerto de la app. Es como lo hace el CRM, de donde viene
+`scripts/test-e2e.mjs`. El CI hace lo mismo con el puerto del e2e de la principal.
+**Alternativas:** el puerto de la app, como sugería la spec de W01. Se descartó porque, con un
+`pnpm dev` abierto, Playwright aborta por puerto ocupado, y la build quedaría con la URL de
+desarrollo adentro.
+**Consecuencia:** en un carril se puede tener el sitio abierto en desarrollo mientras corre la suite.
+
+## 2026-12-20 — `pnpm contrato` corre solo contra la base del carril
+
+**Contexto:** `scripts/verificar-contrato.mjs` comparaba las firmas de los RPC con la base de
+`SUPABASE_DB_URL`, que en la principal puede ser producción. W01 saca de la web todo lo que habla
+con la base remota.
+**Decisión:** `pnpm contrato` corre solo en un carril o en el CI. Lee la base con `psql`, dentro del
+contenedor del carril, y antes dice contra cuál corre. Se niega si `SUPABASE_DB_URL` apunta a otra.
+`pnpm superficie` sigue leyendo la base de `SUPABASE_DB_URL`, porque es el chequeo de antes de
+desplegar. Ahora imprime contra qué base corre, sin las credenciales.
+**Alternativas:** dejar `contrato` contra `SUPABASE_DB_URL` con un aviso. Se descartó porque el
+contrato es lo que promete el `main` del CRM, y la foto del carril es eso mismo.
+**Consecuencia:** la web verifica la foto que publica el CRM. Lo que corre en producción lo despliega
+el CRM.
+
+## 2026-12-20 — `scripts/` sin las medidas de tamaño del lint
+
+**Contexto:** `scripts/` (carriles, candado, CI, contratos y guardas) viene del kit a través del CRM.
+Varias piezas pasan las 300 líneas o la complejidad que el lint de la web le exige a `src/`.
+**Decisión:** en `scripts/**/*.{ts,mts}` se apagan `complexity`, `max-lines` y
+`max-lines-per-function`. Las reglas que atrapan bugs siguen.
+**Alternativas:** partir los archivos. Se separarían de su origen, y cada actualización del kit sería
+un merge a mano.
+**Consecuencia:** la regla de `CLAUDE.md` «si pasa de 300 líneas, se parte» rige en `src/`, no en
+`scripts/`.
+
+## 2026-12-20 — El e2e corre sin reintentos y con un solo worker, también en el CI
+
+**Contexto:** los specs del portal escriben en la base (intentos fallidos, bloqueos, cambio de
+clave), y toda la suite comparte una base, la del carril o la de cada bloque del CI. Con
+reintentos, un spec que cae de vez en cuando pasa en verde y esconde un fallo real.
+**Decisión:** `retries: 0` y `workers: 1`. En el CI, el paralelismo sale de partir la suite en
+bloques, cada uno con su runner y su base.
+**Alternativas:** varios workers con un acceso de portal por worker. Habría más datos sembrados, y el
+seed quedaría atado a la cantidad de workers.
+**Consecuencia:** en un carril, la suite completa tarda más. En el CI se reparte en cuatro bloques.
+
+## 2026-12-20 — La copia web del manifiesto declara `consume: [web@1]`
+
+**Contexto:** `.proyecto/proyecto.yaml` es copia del CRM, y su comentario dice que el `consume` de
+la web lo escribe ella al fijar su copia.
+**Decisión:** la copia de la web dice `consume: [web@1]` en su repositorio. Es la única diferencia
+con la del CRM.
+**Consecuencia:** cuando el CRM sincronice su copia, trae esa línea. `pnpm contrato:usar` verifica que
+`src/**/infra` llame solo lo que fija `web@1`.
+
+## 2026-12-20 — La build del CI levanta su propia pila
+
+**Contexto:** con `cacheComponents`, la build prerenderiza páginas con datos, así que lee la base.
+Sin base, el prerender sale vacío y el e2e probaría otro sitio.
+**Decisión:** el job `build` levanta la pila (la foto y el seed), compila con las `NEXT_PUBLIC_*` de
+esa pila y en el puerto del e2e, y empaqueta la build con su `.env`. Cada bloque del e2e levanta su
+propia pila con el mismo seed, y el job falla si sus `NEXT_PUBLIC_*` no son las de la build.
+**Alternativas:** compilar en cada bloque, con cuatro builds por corrida.
+**Consecuencia:** el prerender lee una base distinta de la que mira el e2e (otra pila, minutos
+antes). Por eso las fechas del seed son relativas a `now()` y quedan a horas o días de distancia.
+
+## 2026-12-20 — El seed prende `show_price_ranges`
+
+**Contexto:** con `show_price_ranges` apagado, que es el valor por defecto de la foto, las vistas
+dan `precio_usd = public_price_usd` y el sitio pinta el respaldo −10/+12 %. Así no se verían ni el
+precio único ni el «hasta» que publica el CRM.
+**Decisión:** el seed prende `show_price_ranges` y siembra, en cada lote con precio, el piso, el
+techo y el sello: el dólar paralelo y el oficial iguales a los de `app_settings`. Hay precio único,
+rango y «Consultar precio».
+**Consecuencia:** el respaldo −10/+12 % lo prueban los tests de `shared/precio.ts`, no el e2e.

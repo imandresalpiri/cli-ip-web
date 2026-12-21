@@ -3,11 +3,10 @@ import { expect, test } from '@playwright/test'
 // El recorrido que no se negocia (docs/PLAN.md, fase 1): home → filtrar el
 // catálogo → abrir una ficha → contactar → terminar con un enlace a WhatsApp.
 //
-// Necesita el esquema `web` expuesto en PostgREST y al menos un vehículo
-// público con un asesor con `public_whatsapp` (docs/PENDIENTES-CRM.md, paso 0).
-// Mientras el backend no esté conectado con datos reales, este spec falla en
-// el paso de abrir una ficha porque el catálogo está vacío — es el estado
-// esperado, no un bug de la web. Ver docs/ESTADO.md.
+// Necesita el esquema `web` expuesto en PostgREST, al menos un vehículo
+// público y un asesor con `public_whatsapp`: los siembra supabase/seed.sql
+// en la base del carril y en la del CI. Con el catálogo vacío, este spec
+// falla en el paso de abrir una ficha.
 test('un visitante filtra el catálogo, abre una ficha y contacta a un asesor', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

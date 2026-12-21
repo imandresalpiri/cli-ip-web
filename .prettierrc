@@ -2,5 +2,16 @@
   "semi": false,
   "singleQuote": true,
   "printWidth": 100,
-  "trailingComma": "all"
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": [
+        "scripts/{contratos,guardas,lib,proyecto,worktree}/**",
+        "scripts/{candado,ci-cambios,e2e-dirigidos,nivel}.*"
+      ],
+      "options": {
+        "printWidth": 80
+      }
+    }
+  ]
 }

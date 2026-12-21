@@ -9,6 +9,7 @@ export const guiaRepositorio: GuiaRepositorio = {
     cacheTag('guias')
     cacheLife('days')
     const { data, error } = await supabasePublico
+      .schema('web')
       .from('guias')
       .select('*')
       .order('orden', { ascending: true, nullsFirst: false })
@@ -21,7 +22,12 @@ export const guiaRepositorio: GuiaRepositorio = {
     'use cache'
     cacheTag('guias')
     cacheLife('days')
-    const { data } = await supabasePublico.from('guias').select('*').eq('slug', slug).maybeSingle()
+    const { data } = await supabasePublico
+      .schema('web')
+      .from('guias')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle()
     return data ? mapearFilaGuia(data) : null
   },
 }

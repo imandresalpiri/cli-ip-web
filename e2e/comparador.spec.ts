@@ -4,7 +4,7 @@ import { idComparacion, loteDeCadaOrigen, lotesPublicados } from './ayudas-lotes
 // `/comparar` a 1280 y 1920 px, con lotes reales mezclando subasta y stock
 // (`design/arquitectura-informacion-catalogo.md`, G). Los lotes salen de la
 // base por PostgREST y el caso se salta con su motivo si la base no los
-// tiene: con la base demo de `../ip` (`pnpm db:reset:demo`) corren todos.
+// tiene: con la base del carril (`pnpm db:reset`, supabase/seed.sql) corren todos.
 
 async function irAComparar(page: Page, ids: string[]) {
   await page.goto(`/comparar?comparar=${ids.map((id) => encodeURIComponent(id)).join(',')}`)
@@ -29,7 +29,7 @@ async function dosYTresLotes() {
   test.skip(
     usaAbierta == null || oficina == null || china == null,
     'Hace falta una subasta abierta, un lote de oficina y uno de China para mezclar subasta ' +
-      'y stock: cargar la base demo (`pnpm db:reset:demo` en ../ip).',
+      'y stock: resetear la base del carril (`pnpm db:reset`).',
   )
   return {
     dos: [usaAbierta!, oficina!],

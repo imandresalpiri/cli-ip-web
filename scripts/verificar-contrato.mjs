@@ -8,10 +8,17 @@
 // devuelve 204). Si alguien renombra un parámetro, una columna de salida, o
 // abre un GRANT de más sobre las cuatro del portal, el sitio sigue
 // compilando, sigue desplegando, y no hay señal — nadie lo nota a tiempo.
-// Esta es la única barandilla que puede ver esa clase de bug, así que, a
-// diferencia de scripts/verificar-superficie.sh, NO se omite en silencio si
-// falta SUPABASE_DB_URL.
+// Esta es la única barandilla que puede ver esa clase de bug.
+//
+// CONTRA QUÉ BASE. Sólo la del carril (`pnpm contrato` pasa por
+// scripts/worktree/solo-carril.sh): la foto del esquema que publica el CRM,
+// fijada con el contrato web@1 en .proyecto/contratos/. Nunca producción ni la
+// base local del CRM, que es de la persona. Se niega si SUPABASE_DB_URL está
+// definida y no apunta a la base del carril: una variable que alguien dejó
+// exportada no elige la base. Lee por el `psql` del contenedor de la pila.
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { stackLocal } from './lib/stack-local.mjs'
 
 // Los parámetros nunca comparan tipo ni DEFAULT: son más frágiles de comparar
 // y no es lo que puede romper una llamada existente (un parámetro nuevo al
@@ -84,15 +91,38 @@ const rojo = (m) => {
 }
 const verde = (m) => console.log(`\x1b[1;32m✓ ${m}\x1b[0m`)
 
-const dbUrl = process.env['SUPABASE_DB_URL']
-if (!dbUrl) {
-  console.error(
-    '⚠ SUPABASE_DB_URL no está definida. A diferencia de `pnpm superficie`, este chequeo no se ' +
-      'omite: es la única forma de detectar que un RPC del CRM cambió de firma. Exportá ' +
-      'SUPABASE_DB_URL y volvé a correr `pnpm contrato`.',
-  )
-  process.exit(1)
+function negarse(motivo) {
+  console.error(`\x1b[1;31m✗ ${motivo}\x1b[0m`)
+  process.exit(64)
 }
+
+if (!existsSync('.env.carril') && process.env['GITHUB_ACTIONS'] !== 'true') {
+  negarse('`pnpm contrato` corre sólo en un carril (scripts/worktree/preparar.sh) o en el CI.')
+}
+const stack = stackLocal()
+const pedida = process.env['SUPABASE_DB_URL']
+if (pedida) {
+  let url = null
+  try {
+    url = new URL(pedida)
+  } catch {
+    url = null
+  }
+  const esLaDelCarril =
+    url !== null &&
+    ['127.0.0.1', 'localhost'].includes(url.hostname) &&
+    Number(url.port) === stack.puertoDb
+  if (!esLaDelCarril) {
+    negarse(
+      `SUPABASE_DB_URL no apunta a la base del carril (127.0.0.1:${String(stack.puertoDb)}): ` +
+        'me niego. Quitala del entorno; la base sale del carril.',
+    )
+  }
+}
+console.log(
+  `Contra la base del carril: ${stack.proyecto} (127.0.0.1:${String(stack.puertoDb)}), ` +
+    'la foto del esquema del CRM fijada con web@1. No es producción.',
+)
 
 // Separa por coma a profundidad cero y se queda con la primera palabra de
 // cada segmento — sirve tanto para "p_foo text DEFAULT ..." (parámetros)
@@ -123,9 +153,29 @@ function columnasDeTabla(pgGetFunctionResult) {
 
 function ejecutar(sql) {
   try {
-    return execFileSync('psql', [dbUrl, '-tA', '-F', '|', '-c', sql], { encoding: 'utf8' })
+    return execFileSync(
+      'docker',
+      [
+        'exec',
+        '-i',
+        stack.contenedorDb,
+        'psql',
+        '-U',
+        'postgres',
+        '-d',
+        'postgres',
+        '-tA',
+        '-F',
+        '|',
+        '-c',
+        sql,
+      ],
+      { encoding: 'utf8' },
+    )
   } catch (error) {
-    console.error('⚠ No se pudo consultar la base. ¿SUPABASE_DB_URL es correcta y la base está arriba?')
+    console.error(
+      `⚠ No se pudo consultar la base del carril (${stack.contenedorDb}). ¿Está arriba? bash scripts/worktree/preparar.sh`,
+    )
     console.error(error.message)
     process.exit(1)
   }

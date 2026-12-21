@@ -22,7 +22,7 @@ const cadena = {
   then: (resolver: (r: Respuesta) => unknown) => Promise.resolve(respuesta).then(resolver),
 }
 const from = vi.fn(() => cadena)
-vi.mock('@/infra/supabase/publico', () => ({ supabasePublico: { from } }))
+vi.mock('@/infra/supabase/publico', () => ({ supabasePublico: { schema: () => ({ from }) } }))
 
 const { asesorRepositorio } = await import('./asesores')
 

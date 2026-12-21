@@ -12,7 +12,7 @@
 
 **Fecha:** 2026-09-10. **Alcance:** siete rutas — `/`, `/vehiculos`, una ficha de vehículo
 (`/vehiculos/usa/chevrolet-silverado-2021-lote-56008357`), `/asesores`, un perfil de asesor
-(`/a/diego-vargas`), `/legales/cookies`, `/legales/privacidad` — contra la base local (`../ip`) con
+(`/a/diego-vargas`), `/legales/cookies`, `/legales/privacidad` — contra la base local (`../crm`) con
 datos reales de la semilla, no vacíos ni mockeados.
 
 ## Método

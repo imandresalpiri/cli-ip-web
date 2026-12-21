@@ -465,7 +465,7 @@ cara de neutra.
   · respuesta: sí / no / parcial · bloquea: Privacidad §Datos de terceros
   · mientras siga abierta: ídem P-18.
   > **Resuelta 2026-09-11, por diseño, no por respuesta del dueño.** La migración
-  > `20260911190000_web_testimonios_alcance_y_bucket.sql` (commit `2478379e`, `../ip`) agrega
+  > `20260911190000_web_testimonios_alcance_y_bucket.sql` (commit `2478379e`, `../crm`) agrega
   > `consent_scope_city`, `consent_scope_vehicle` y `consent_scope_photo` — tres casillas
   > independientes, `NOT NULL DEFAULT false` cada una — más `consent_withdrawn_at`, el retiro
   > fechado. La respuesta es: **no en bloque, por dato** — un testimonio puede autorizar el
@@ -477,7 +477,7 @@ cara de neutra.
   · respuesta: dos nombres de región · bloquea: Privacidad §Transferencias
   · mientras siga abierta: se dice que hay proveedores en el exterior sin nombrar el país.
   > R 2026-09-10: verificada, no decidida — y sigue sin poder responderse. `supabase/config.toml`
-  > de este repositorio y de `../ip` solo traen `project_id`, sin región; ninguno de los dos `.env`
+  > de este repositorio y de `../crm` solo traen `project_id`, sin región; ninguno de los dos `.env`
   > guarda más que la URL del proyecto (que trae la referencia, no la región); no hay `vercel.json`
   > ni configuración de Vercel versionada en ningún repositorio. La región no está escrita en
   > ninguna parte a la que este documento tenga acceso. **Sigue abierta.** La página de privacidad
@@ -776,9 +776,9 @@ home: Ley 453 art. 18 mira lo ofertado, no el pie de página.
 
 `web_faqs` se sembró con `is_published DEFAULT true`, así que sus diez filas quedaron visibles en
 `web.faqs` sin que nadie las revisara contra lo que este sitio puede sostener hoy —
-`20260911171500_web_faqs_despublicar_y_fix_comentario_revalidate.sql` (`../ip`) las despublicó a
+`20260911171500_web_faqs_despublicar_y_fix_comentario_revalidate.sql` (`../crm`) las despublicó a
 todas y cambió el `DEFAULT` a `false` (`docs/SUPERFICIE-PUBLICA.md`). Tabla completa, fuente
-`../ip/docs/DECISIONES.md` (2026-09-11, "`web_faqs` despublicada hasta revisión..."):
+`../crm/docs/DECISIONES.md` (2026-09-11, "`web_faqs` despublicada hasta revisión..."):
 
 | Fila(s) | Afirma                                                                       | Lo bloquea                                                                                                         |
 | ------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |

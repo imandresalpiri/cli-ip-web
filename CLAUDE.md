@@ -26,23 +26,41 @@ obligatoria antes de tocar la capa que le toca. Si vas a trabajar en una y no la
 
 ```bash
 pnpm install          # instalar
-pnpm dev              # desarrollo
-pnpm test             # tests unitarios (vitest)
-pnpm test:e2e         # Playwright
+pnpm dev              # desarrollo (en un carril, en su puerto y con su base)
+pnpm test             # tests unitarios (vitest) y los del kit (node --test)
 pnpm lint             # eslint
-pnpm typecheck        # tsc --noEmit
+pnpm typecheck        # next typegen y tsc --noEmit
 pnpm presupuesto      # falla si la ruta pasa el techo de JS o de imagen
-pnpm gen:types        # regenerar tipos SOLO del esquema web
+pnpm contrato:usar    # src/**/infra llama sólo lo que fija .proyecto/contratos/web@1.json
+
+# Sólo en un carril (un worktree con .env.carril): se niegan en la principal.
+bash scripts/worktree/preparar.sh   # el carril: su pila de Supabase, su .env y su base
+pnpm db:reset         # la base del carril: la foto del CRM y supabase/seed.sql
+pnpm gen:types        # tipos SOLO del esquema web, leídos de la base del carril
+pnpm test:e2e [spec]  # build y Playwright en el puerto del e2e del carril
+pnpm contrato         # firmas de los RPC contra la base del carril
+bash scripts/worktree/quitar.sh     # baja la pila y suelta la letra
+
+pnpm superficie       # antes de desplegar: lee la base de SUPABASE_DB_URL y dice cuál es
 ```
+
+## Carriles y base
+
+Un worktree es un **carril** (a, b o c) con su propia pila de Supabase, sus puertos (bloque 6 del
+manifiesto, `.proyecto/proyecto.yaml`) y su `.env` de prueba, escrito por lista blanca: nada del
+`.env.local` de la principal llega ahí. Su base es la foto del esquema que publica el CRM
+(`.proyecto/contratos/web-base.sql`) más los datos inventados de `supabase/seed.sql`. Todo lo que
+resetea o escribe una base exige `.env.carril` y se niega en la principal. La principal puede leer
+la base local del CRM (5434x) para `pnpm dev`, y nada más. El CI levanta la misma base, sin secretos.
 
 ## Este repositorio NO es el sistema interno
 
 El CRM vive en otro repositorio, otro dominio y otro despliegue. Comparten **un solo proyecto de
 Supabase** y nada más. En consecuencia:
 
-- **No se toca ninguna tabla, política ni función del esquema `public`.** Lo único que este
-  repositorio puede cambiar de la base son las migraciones de `supabase/migrations/publico/`, y
-  esas se revisan a mano antes de aplicarse contra producción.
+- **No se toca ninguna tabla, política ni función, ni de `public` ni de `web`.** La web no escribe
+  migraciones: todo cambio de base se pide como tarea del CRM (`.claude/rules/migraciones.md`), y
+  la web lo adopta trayendo la versión nueva del contrato. Nunca habla con la base remota.
 - **No se copia nada de la librería de componentes del CRM.** Comparten los colores de marca, no
   los botones. Un sitio de marketing hecho con componentes de panel se ve exactamente como eso.
 - **La vitrina es anónima.** No hay sesión de Supabase y no hay `@supabase/ssr`. El único inicio
@@ -90,7 +108,8 @@ Dónde va cada cosa:
   antes de usarse. El tipo de TypeScript no es una validación.
 - Los errores se modelan como valores del dominio, no se lanzan como excepciones entre capas.
 - Toda función exportada de `entities/` y de `shared/precio.ts` lleva test.
-- Si tocas `supabase/migrations/publico/`, regeneras tipos en el mismo commit.
+- Si traes una versión nueva del contrato (`.proyecto/contratos/`), regeneras tipos en el mismo
+  commit.
 
 ## Gotchas de este stack
 
@@ -145,8 +164,9 @@ refactor(entities): extraer el cálculo del rango de precio a una función pura
 ```
 
 Scopes válidos: home, catalogo, ficha, asesores, contacto, portal, guias, legales, medicion, seo,
-diseno, db, ci, deps, config, docs. Un commit = un cambio coherente. Si el mensaje necesita "y",
-son dos commits.
+diseno, db, ci, deps, config, docs, flujo, e2e. Un commit = un cambio coherente. Si el mensaje
+necesita "y", son dos commits. El título de un PR sigue la misma forma (lo revisa el CI), y un PR se
+integra solo con el check «Listo · todo en verde».
 
 ## Terminado significa
 
