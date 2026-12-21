@@ -94,3 +94,7 @@ termine la primera tanda.
 | `docs/MAPA.md`       | No se escribe a mano ni se versiona: `bash scripts/mapa.sh`          |
 
 Un doc dice lo que es y qué no hacer, nunca cómo se llegó: la historia de un cambio es su PR.
+
+Topes en KB, para que no vuelvan a crecer: `CLAUDE.md` 8, `DECISIONES.md` 80, `ESTADO.md` 15, `PENDIENTES.md` 25, `LECCIONES.md` 40
+y cualquier otro 20 (`LEGALES-BRIEF.md` se queda entero hasta que existan las cinco páginas legales). Al pasarse, se poda; no se
+parte en dos. Lo de antes de la poda de 2026-12 se lee en la etiqueta: `git show docs-hasta-2026-12:docs/<archivo>`.
