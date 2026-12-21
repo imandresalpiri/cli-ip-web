@@ -43,19 +43,18 @@ aceptó cookies), cuánto se conserva, y cómo ejercer derechos. Marco boliviano
 inc. 2 y la acción de protección de privacidad; si al escribirla hay una ley de protección de datos
 vigente en Bolivia, **verificala** y citala; si no la hay, decilo sin inventar una norma.
 
-**Política de cookies** — la tabla real de lo que el sitio pone, y solo eso. Hoy, en fase 2, es una
-sola fila:
+**Política de cookies** — la tabla real de lo que el sitio pone, y solo eso
+(`src/secciones/legales/tabla-cookies.tsx`). Hoy son dos filas:
 
-| Cookie      | Tipo            | Para qué                                                    | Vida  |
-| ----------- | --------------- | ----------------------------------------------------------- | ----- |
-| `visitante` | Técnica, propia | Que te toque el mismo asesor si volvés, y medición agregada | 1 año |
+| Cookie               | Tipo                                     | Vida                           |
+| -------------------- | ---------------------------------------- | ------------------------------ |
+| `visitante`          | Técnica, propia                          | 1 año                          |
+| `ipv_sesion_cliente` | Técnica, propia, estrictamente necesaria | 2 horas, se renueva con el uso |
 
 Las demás filas se agregan recién cuando el código las pone, **en el mismo commit** que las
-implementa — el mismo criterio que `medicion.md` ya fija para el pixel de TikTok:
-`ipv_consentimiento` cuando exista el banner, la del acceso de cliente cuando exista el portal
-(`portal.md`), `_ga`/`_ga_*` y `_fbp` cuando se cargue GA4/Meta tras aceptar. Publicar hoy una fila
-para una cookie que el sitio todavía no pone sería la tabla desactualizada que esta misma regla
-llama política falsa — no importa si está planeada, importa si existe.
+implementa (`ipv_consentimiento` con el banner, `_ga`/`_ga_*` y `_fbp` con GA4 y Meta, el pixel de
+TikTok). Una fila para una cookie que el sitio todavía no pone es una política falsa: no importa si
+está planeada, importa si existe.
 
 **Accesibilidad** — el compromiso con WCAG 2.2 nivel AA, qué se hizo (contraste medido, foco
 visible, navegación por teclado, `prefers-reduced-motion`, alternativas de texto), qué se sabe que
@@ -74,4 +73,4 @@ pero el marcado se borra.
 ## Advertencia
 
 Estas páginas las redacta la IA como **borrador para revisión**. Que las mire un abogado antes del
-lanzamiento, y que quede dicho en `docs/ESTADO.md` si todavía no pasó por esa revisión.
+lanzamiento, y que quede dicho en `docs/PENDIENTES.md` si todavía no pasó por esa revisión.

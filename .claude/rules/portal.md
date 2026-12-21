@@ -3,6 +3,7 @@ paths:
   - 'src/app/mi-vehiculo/**'
   - 'src/infra/supabase/portal/**'
   - 'src/features/portal/**'
+  - 'src/proxy.ts'
 ---
 
 # Acceso de cliente — la parte más delicada del proyecto
@@ -27,10 +28,28 @@ navegador
 por eso el `lead_id` nunca viene de la URL, del formulario ni de un campo oculto — **solo del
 contenido verificado de la cookie**.
 
+## Firmas y formato
+
+Tal como las fija el contrato (`.proyecto/contratos/web@1.json`):
+
+| Función                  | Argumentos                                   | Devuelve                                                       |
+| ------------------------ | -------------------------------------------- | -------------------------------------------------------------- |
+| `portal_login`           | `p_access_code text, p_password text`        | `TABLE(lead_id uuid, nombre text, debe_cambiar_clave boolean)` |
+| `portal_change_password` | `p_lead_id uuid, p_current text, p_new text` | `boolean`                                                      |
+| `portal_snapshot`        | `p_lead_id uuid`                             | `jsonb`                                                        |
+| `portal_document_path`   | `p_lead_id uuid, p_document_id uuid`         | `TABLE(storage_path text, tipo text)`                          |
+
+`portal_change_password` exige la clave actual (la pantalla pide tres campos) y lanza `22023` si la
+nueva tiene menos de 8 caracteres. El código de acceso es `IPV-` y 5 caracteres de un alfabeto de 32
+sin `I`, `O`, `0` ni `1` (`^IPV-[2-9A-HJ-NP-Z]{5}$`).
+
+`src/proxy.ts` solo corre en `/mi-vehiculo`: renueva la cookie y redirige, **no autoriza nada**. Las
+páginas conservan su propio `redirect()`.
+
 ## Reglas que no se negocian
 
-- `web.portal_login`, `web.portal_snapshot` y `web.portal_change_password` están otorgadas
-  **únicamente a `service_role`**. `anon` no puede llamarlas, y no se cambia eso.
+- `web.portal_login`, `web.portal_snapshot`, `web.portal_change_password` y
+  `web.portal_document_path` están otorgadas **únicamente a `service_role`**. `anon` no puede llamarlas, y no se cambia eso.
 - La clave de servicio y `CLIENT_SESSION_SECRET` se leen **solo** dentro de
   `src/infra/supabase/portal/`. Nunca en una variable `NEXT_PUBLIC_*`. Cuatro verificaciones fallan
   si alguno aparece fuera: el hook de `Stop`, `lefthook.yml`, el job `superficie` de CI y
