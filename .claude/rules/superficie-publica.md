@@ -3,6 +3,7 @@ paths:
   - 'src/infra/supabase/**'
   - 'src/entities/**'
   - 'src/features/catalogo/**'
+  - 'src/infra/repositorios/**'
 ---
 
 # Leer del backend
@@ -28,15 +29,41 @@ export const supabasePublico = createClient<Database>(
 - `persistSession: false` porque el sitio es anónimo y no hay sesión que guardar.
 - La clave se llama **publishable key** (`sb_publishable_…`), no anon key. Las heredadas se deprecan
   a fines de 2026.
-- No hace falta `@supabase/ssr` ni `proxy.ts`. Eso es para sitios con sesión: acá sobra, y cada
-  pieza que sobra es superficie de error.
+- No hace falta `@supabase/ssr` ni `proxy.ts` para leer: eso es para sitios con sesión, y cada pieza
+  que sobra es superficie de error. El único `proxy.ts` está acotado a `/mi-vehiculo`.
 - **La service key no se importa acá.** Vive solo en `src/infra/supabase/portal/`.
 
 ## Las vistas y qué devuelven
 
 `web.vehiculos` (unión de `_usa`, `_china`, `_oficina`, discriminadas por `origen`), `web.asesores`,
-`web.ajustes`, `web.guias`, `web.faqs`, `web.testimonios`. El detalle columna por columna está en
-`docs/SUPERFICIE-PUBLICA.md` — **léelo antes de escribir la primera consulta**, no después.
+`web.ajustes`, `web.guias`, `web.faqs` y `web.testimonios`. Las columnas y sus tipos están en el
+contrato (`.proyecto/contratos/web@1.json`) y la definición de cada vista en
+`.proyecto/contratos/web-base.sql`: **léelos antes de escribir la primera consulta**, no después. Qué
+no sale nunca, en `docs/SUPERFICIE-PUBLICA.md`.
+
+**Las vistas corren con los permisos de su dueño** (`security_invoker = false`): **la cláusula
+`WHERE` de cada vista es la única frontera de seguridad que hay**. No hay RLS debajo que salve un
+filtro mal escrito. El aviso `security_definer_view` del linter de Supabase es esperado; no lo
+«arregles».
+
+Qué tiene que cumplir una fila para salir (basta que falle una condición):
+
+- **USA:** `vehicles.is_public` · `deleted_at is null` · su estado actual con `is_public_listing` y
+  `is_active` · `web_settings.show_usa`.
+- **China:** `catalog_vehicles.is_public` · `is_active` · `deleted_at is null` · categoría `is_active` ·
+  `web_settings.show_china`.
+- **Oficina:** `office_vehicles.is_public` · `is_active` · `deleted_at is null` · `status = 'available'` ·
+  `web_settings.show_office`.
+- **Asesores:** `is_public_profile` · `is_active` · `not is_blocked` · `handle` no nulo ·
+  `role = 'advisor'`. Sale `public_whatsapp`, nunca `profiles.email` ni `profiles.phone`.
+- **Testimonios:** `is_published` · `consent_given_by`, `consent_given_at` y `consent_channel`
+  cargados · `consent_withdrawn_at` nulo. Ciudad, vehículo y foto tienen además su casilla de
+  alcance, independiente. El bucket `web-testimonials` es público pero **no listable**: son caras de
+  clientes reales y no tienen que poder enumerarse.
+
+`cuerpo_html` de `web.guias` **se sanitiza dos veces**: el CRM al guardar (allowlist de edición) y el
+sitio antes de imprimirlo (`src/shared/html-guia.ts`, allowlist de seguridad: nada que ejecute, sin
+`class` ni `style`). El sitio no confía en el HTML que recibe y no tiene CSP. No lo quites.
 
 Dos cosas que parecen bugs y no lo son:
 
@@ -45,11 +72,9 @@ Dos cosas que parecen bugs y no lo son:
 - **Los campos NULL de China** para lote, daño y título son correctos: un vehículo de catálogo no
   viene de un remate. La ficha se adapta al `origen`, no rellena con guiones.
 
-`lote` y `vin_parcial` siguen en `web.vehiculos` — nadie tocó la migración —, pero desde 2026-09-14
-el sitio no los muestra: `entities/vehiculo/mapper.ts`, el único archivo que conoce estos nombres de
-columna, ya no los mapea a `Vehiculo`. Es una decisión de producto (`docs/DECISIONES.md`), no un
-hueco de la vista ni una migración pendiente — no los agregues de vuelta sin volver a leer esa
-entrada.
+`lote` y `vin_parcial` siguen en `web.vehiculos`, pero el sitio no los muestra:
+`entities/vehiculo/mapper.ts` no los mapea a `Vehiculo`. Es una decisión de producto
+(`docs/DECISIONES.md`, 2026-09-14): no los agregues de vuelta sin leer esa entrada.
 
 ## Caché
 

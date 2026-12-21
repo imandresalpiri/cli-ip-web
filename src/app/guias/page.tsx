@@ -44,7 +44,7 @@ async function ResultadoGuias({ botonContacto }: { botonContacto: ReactNode }) {
 export default function Page() {
   const accionEvento = registrarEvento.bind(null, { tipo: 'page_view', rutaOrigen: '/guias' })
   // Sin origen de cola dedicado a esta página, igual que /preguntas
-  // (`docs/SUPERFICIE-PUBLICA.md`, `source` de `web_contact_requests` no
+  // (`.proyecto/contratos/web-base.sql`, `source` de `web_contact_requests` no
   // tiene un valor 'guias').
   const accionContacto = solicitarAsesor.bind(null, {
     fuente: 'boton_general',

@@ -9,6 +9,9 @@ de huecos.** Ni un plazo de entrega, ni una garantía, ni una política de devol
 condición de reserva se infiere «porque es lo razonable». Una obligación inventada es exigible
 igual que una real, y cuesta lo mismo que una omitida.
 
+Las citas con número de línea a otros docs, y las que nombran `PENDIENTES-CRM.md`, se leen en la
+etiqueta `docs-hasta-2026-12` (`git show docs-hasta-2026-12:docs/<archivo>`).
+
 ## 1. Cómo se usa
 
 | Quién         | Qué hace con esto                                                                             |
@@ -109,7 +112,7 @@ estadounidense.
 Banner de consentimiento (fase 5) · GA4, Meta y TikTok (fase 5) · portal del cliente y su cookie de
 sesión (fase 4) · **cualquier ruta o RPC para borrar un `visitor_token` y sus eventos** ·
 **cualquier mecanismo de retención o purga de `web_events` / `web_contact_requests`, en ninguno de
-los dos repositorios** — el único `pg_cron` documentado (`docs/web-publica.md` del repositorio
+los dos repositorios** — el único `pg_cron` documentado (`web-publica.md` del repositorio
 `ip`) vence solicitudes para reasignarlas, no borra nada · las cinco páginas legales · un solo
 enlace legal en el pie.
 
@@ -120,15 +123,15 @@ están cerradas o escaladas — ver la columna Estado. Ninguna se redacta en una
 cerrar la discrepancia solo significa que las tres fuentes (código, regla, este brief) ya dicen lo
 mismo.
 
-| #   | La regla dice                                                                                 | El código hace                                                                                                                                                                                                                                                     | Qué gana para redactar                                                                                                                                                                 | Estado                                                                                                                                                          |
-| --- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D-1 | La cookie es `ipv_visitante` (`.claude/rules/legales.md:50`)                                  | Se llama `visitante` (`src/shared/visitante.ts:2`)                                                                                                                                                                                                                 | **El código.** Se publica el nombre real, o se renombra la cookie antes (→ P-23)                                                                                                       | **Resuelta — código gana.** `legales.md` publica ahora una tabla con `visitante`. Responde P-23. Ver `docs/DECISIONES.md`.                                      |
-| D-2 | Tabla de **cinco** cookies (`legales.md:48-54`)                                               | El sitio pone **una**                                                                                                                                                                                                                                              | **El código.** Publicar las cinco declara dos cookies propias inexistentes y dos de terceros que no se cargan — «una tabla desactualizada es una política falsa», dice la propia regla | **Resuelta — código gana.** Misma edición que D-1: la tabla se recorta a la fila real, las demás se agregan cuando existan.                                     |
-| D-3 | `precio_bob` aparece «solo si `mostrar_bob` está prendido» (`.claude/rules/precios.md:27-28`) | `bloque-precio.tsx:12,18` lo muestra siempre que `precioBob` exista; `mostrarBob` se mapea y **no lo consume ningún componente**                                                                                                                                   | **Hay que decidirlo** (→ sección 10; es decisión de código, no del dueño)                                                                                                              | **Resuelta — regla gana.** `bloque-precio.tsx` ahora exige `mostrarBob`, con test que cubre el caso `mostrarBob=false` con `precioBob` presente.                |
-| D-4 | —                                                                                             | No hay ruta ni RPC de supresión                                                                                                                                                                                                                                    | Declarar el derecho de borrado sería declarar algo que el sistema no puede cumplir (→ P-15)                                                                                            | **Escalada, sin cambio.** No hay nada que este repositorio pueda tocar sin decidir producto; ver P-15.                                                          |
-| D-5 | —                                                                                             | **No hay ningún mecanismo de retención en ninguno de los dos repositorios.** El único `pg_cron` documentado (`docs/web-publica.md` de `ip`) corre `web_expire_stale_requests()` cada 5 minutos, y vence solicitudes para reasignarlas — no borra ni anonimiza nada | No es una búsqueda pendiente en el CRM: es una ausencia real. Los plazos y la purga de P-13/P-14 son trabajo nuevo, no algo que ya exista y falte auditar                              | **Resuelta — es ausencia, no incógnita.** Respondida en P-13/P-14; la purga queda anotada en `docs/PENDIENTES-CRM.md`.                                          |
-| D-6 | —                                                                                             | `pantalla-confirmacion.tsx:60` abre `wa.me` con `rel="noopener"` **sin** `noreferrer`, y el `mensajePrearmado` lo redacta el CRM                                                                                                                                   | Hay una transferencia a Meta iniciada por el sitio, y su contenido no es auditable acá (→ P-21)                                                                                        | **Parcial.** El enlace ya lleva `rel="noopener noreferrer"` (no era un compromiso comercial). El contenido del mensaje sigue sin poder auditarse acá; ver P-21. |
-| D-7 | El campo se llama `visitante` (`.claude/rules/acciones.md:35`)                                | En código es `visitorToken`; la cookie es `visitante`                                                                                                                                                                                                              | Cosmético, pero la política de cookies debe nombrar **la cookie**, no el campo                                                                                                         | **Resuelta — código gana.** `acciones.md` ahora usa `visitorToken` en el ejemplo.                                                                               |
+| #   | La regla dice                                                                                 | El código hace                                                                                                                                                                                                                                                | Qué gana para redactar                                                                                                                                                                 | Estado                                                                                                                                                          |
+| --- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-1 | La cookie es `ipv_visitante` (`.claude/rules/legales.md:50`)                                  | Se llama `visitante` (`src/shared/visitante.ts:2`)                                                                                                                                                                                                            | **El código.** Se publica el nombre real, o se renombra la cookie antes (→ P-23)                                                                                                       | **Resuelta — código gana.** `legales.md` publica ahora una tabla con `visitante`. Responde P-23. Ver `docs/DECISIONES.md`.                                      |
+| D-2 | Tabla de **cinco** cookies (`legales.md:48-54`)                                               | El sitio pone **una**                                                                                                                                                                                                                                         | **El código.** Publicar las cinco declara dos cookies propias inexistentes y dos de terceros que no se cargan — «una tabla desactualizada es una política falsa», dice la propia regla | **Resuelta — código gana.** Misma edición que D-1: la tabla se recorta a la fila real, las demás se agregan cuando existan.                                     |
+| D-3 | `precio_bob` aparece «solo si `mostrar_bob` está prendido» (`.claude/rules/precios.md:27-28`) | `bloque-precio.tsx:12,18` lo muestra siempre que `precioBob` exista; `mostrarBob` se mapea y **no lo consume ningún componente**                                                                                                                              | **Hay que decidirlo** (→ sección 10; es decisión de código, no del dueño)                                                                                                              | **Resuelta — regla gana.** `bloque-precio.tsx` ahora exige `mostrarBob`, con test que cubre el caso `mostrarBob=false` con `precioBob` presente.                |
+| D-4 | —                                                                                             | No hay ruta ni RPC de supresión                                                                                                                                                                                                                               | Declarar el derecho de borrado sería declarar algo que el sistema no puede cumplir (→ P-15)                                                                                            | **Escalada, sin cambio.** No hay nada que este repositorio pueda tocar sin decidir producto; ver P-15.                                                          |
+| D-5 | —                                                                                             | **No hay ningún mecanismo de retención en ninguno de los dos repositorios.** El único `pg_cron` documentado (`web-publica.md` de `ip`) corre `web_expire_stale_requests()` cada 5 minutos, y vence solicitudes para reasignarlas — no borra ni anonimiza nada | No es una búsqueda pendiente en el CRM: es una ausencia real. Los plazos y la purga de P-13/P-14 son trabajo nuevo, no algo que ya exista y falte auditar                              | **Resuelta — es ausencia, no incógnita.** Respondida en P-13/P-14; la purga queda anotada en `PENDIENTES-CRM.md`.                                               |
+| D-6 | —                                                                                             | `pantalla-confirmacion.tsx:60` abre `wa.me` con `rel="noopener"` **sin** `noreferrer`, y el `mensajePrearmado` lo redacta el CRM                                                                                                                              | Hay una transferencia a Meta iniciada por el sitio, y su contenido no es auditable acá (→ P-21)                                                                                        | **Parcial.** El enlace ya lleva `rel="noopener noreferrer"` (no era un compromiso comercial). El contenido del mensaje sigue sin poder auditarse acá; ver P-21. |
+| D-7 | El campo se llama `visitante` (`.claude/rules/acciones.md:35`)                                | En código es `visitorToken`; la cookie es `visitante`                                                                                                                                                                                                         | Cosmético, pero la política de cookies debe nombrar **la cookie**, no el campo                                                                                                         | **Resuelta — código gana.** `acciones.md` ahora usa `visitorToken` en el ejemplo.                                                                               |
 
 ## 5. Normativa boliviana
 
@@ -391,7 +394,7 @@ cara de neutra.
   > R 2026-09-10: 12 meses, y se borra (fila eliminada, no anonimizada). Es medición agregada de
   > primera parte sin valor de registro pasado ese plazo, así que no hay motivo para retenerla más.
   > La purga es un `pg_cron` que hay que crear — hoy no existe ninguno (ver nota bajo la tabla del
-  > punto 3.4) — en el repositorio del CRM: anotado en `docs/PENDIENTES-CRM.md`.
+  > punto 3.4) — en el repositorio del CRM: anotado en el `PENDIENTES-CRM.md` de entonces.
 - **P-14** `[bloqueante]` ¿Y las de `public.web_contact_requests`?
   · respuesta: un número de días, o «indefinido» · bloquea: Privacidad §Conservación
   · mientras siga abierta: ídem.
@@ -399,12 +402,12 @@ cara de neutra.
   > los 12 meses se anonimiza el `visitor_token` —y solo el token— en las solicitudes que **nunca**
   > se vincularon a un lead. Las que sí se vincularon (`link_web_contact_to_lead`) no se tocan: el
   > CRM las ata a un lead y un trigger sobre `follow_ups` (`trg_follow_ups_web_contact`, ver
-  > `docs/web-publica.md` del repositorio `ip`) las usa para confirmar el contacto solo; borrarlas o
+  > `web-publica.md` del repositorio `ip`) las usa para confirmar el contacto solo; borrarlas o
   > anonimizarlas rompe esa cadena. Y son registro comercial, no solo medición: cuánto tiempo exige
   > conservarlas el Código de Comercio boliviano queda `[sin verificar]` — es pregunta para el
   > abogado, no una aproximación de este documento. La purga (la anonimización a los 12 meses de las
   > no vinculadas) es otro `pg_cron` a crear en el repositorio del CRM: anotado en
-  > `docs/PENDIENTES-CRM.md`.
+  > `PENDIENTES-CRM.md`.
 - **P-15** `[bloqueante]` Si alguien pide por WhatsApp que se borre su `visitor_token` y sus
   eventos, ¿hay hoy forma de hacerlo? · respuesta: sí, manual / sí, automatizada / no
   · bloquea: Privacidad §Derechos, y es lo que exige la CPE art. 130
@@ -445,7 +448,7 @@ cara de neutra.
   > es que falte el permiso— pero no vale como prueba: antes de publicar un testimonio tiene que
   > existir un registro guardado y fechado de ese permiso, y hoy no existe ninguno. Eso es una
   > columna nueva en el CRM (`leads` o `testimonials`, con quién autorizó y cuándo), no trabajo de
-  > este repositorio: anotado en `docs/PENDIENTES-CRM.md`. **La guarda de CI sobre
+  > este repositorio: anotado en el `PENDIENTES-CRM.md` de entonces. **La guarda de CI sobre
   > `web.testimonios` no se retira con esta respuesta.** Se retira cuando esa columna exista y esté
   > llena para el testimonio que se vaya a publicar, no antes. El paso de CI y `PENDIENTES-CRM.md`
   > quedan corregidos para decir eso en vez de «cuando P-18 esté contestada» — la condición correcta
@@ -456,7 +459,7 @@ cara de neutra.
   > la propia vista deja de devolver a un cliente que no lo tiene — no importa si quien escribe la
   > consulta sabía que el problema existía. Por eso se retira la guarda de CI que grepeaba
   > `.from('testimonios')` en `src/` (`.github/workflows/ci.yml`): no porque el pendiente de la
-  > columna de consentimiento se haya resuelto —sigue sin existir, ver `docs/PENDIENTES-CRM.md`
+  > columna de consentimiento se haya resuelto —sigue sin existir, ver `PENDIENTES-CRM.md`
   > punto 7—, sino porque esa columna ya no es lo único que impide publicar a alguien sin permiso.
   > Una cláusula que la base no deja saltear vale más que un grep que sí. La vista sigue devolviendo
   > cero filas hoy — no hay ningún testimonio con consentimiento registrado — y va a seguir así
@@ -594,7 +597,7 @@ el negocio. Las filas de fases 4 y 5 (`ipv_consentimiento`, `ipv_sesion_cliente`
   > antes.
   > R 2026-09-10 (segunda vuelta, mismo día): los tres incumplimientos que esta respuesta citaba
   > como ejemplo —contraste de los bordes de control, el comentario falso de `--tenue`, el modal sin
-  > trampa de foco— ya se cerraron (`docs/ACCESIBILIDAD.md`, «Las tres escaladas, cerradas»). **La
+  > trampa de foco— ya se cerraron (`docs/ACCESIBILIDAD.md`). **La
   > respuesta no cambia igual:** «objetivo declarado» no es una etiqueta que dependa de cuántos
   > hallazgos queden abiertos, depende de que axe-core cubre una fracción de los criterios y de que
   > nadie ajeno a quien escribió el código auditó el conjunto. Esas dos condiciones siguen iguales
@@ -611,7 +614,7 @@ el negocio. Las filas de fases 4 y 5 (`ipv_consentimiento`, `ipv_sesion_cliente`
   > dos, y es el único que la empresa tiene hoy.
 
 Esta página casi no genera preguntas al dueño: **su contenido lo decide el código.** Lo que genera
-son pendientes técnicos, y esos van a `docs/ESTADO.md`, no acá.
+son pendientes técnicos, y esos van a `docs/PENDIENTES.md`, no acá.
 
 ### 6.5 Aviso legal
 
@@ -766,7 +769,7 @@ home: Ley 453 art. 18 mira lo ofertado, no el pie de página.
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `etapas-proceso.ts`, etapa 03 — **aplicado** | «La mayoría de las unidades llega entre 45 y 70 días desde el remate. El plazo y las condiciones de pago de cada operación se acuerdan por escrito antes de ofertar.» | Ya no es una condición ofertada sin salvedad: describe lo típico y remite al contrato escrito de cada operación                                                |
 | `etapas-proceso.ts`, etapa 03 — **aplicado** | Se retiró «Si no se gana la subasta, no pagás nada.»                                                                                                                  | Era falso — el anticipo depende del vehículo (P-03) — y se reemplazó por la mención al contrato escrito, que sí es universal                                   |
-| `etapas-proceso.ts`, etapa 04 — **aplicado** | Se retiró «Acceso de solo lectura al estado de tu vehículo»                                                                                                           | Describía en presente algo que hoy reciben solo algunos clientes, no todos (`docs/PENDIENTES-CRM.md`, punto 9, para cuando vuelva a mencionarse)               |
+| `etapas-proceso.ts`, etapa 04 — **aplicado** | Se retiró «Acceso de solo lectura al estado de tu vehículo»                                                                                                           | Describía en presente algo que hoy reciben solo algunos clientes, no todos (`PENDIENTES-CRM.md`, punto 9, para cuando vuelva a mencionarse)                    |
 | `bloque-precio.tsx:16`                       | «Puesto en Bolivia», sin desglose                                                                                                                                     | Art. 25 castiga la omisión sobre el precio. Con P-08 resuelto, alcanza con enlazar «qué incluye» a Términos                                                    |
 | Tarjeta, hero e inventario reciente          | El rango va **sin ningún rótulo**                                                                                                                                     | Peor que en la ficha: el número aparece sin decir siquiera que es puesto en Bolivia                                                                            |
 | `bloque-precio.tsx:12,18`                    | D-3 resuelta: ya exige `mostrarBob`, no solo `precioBob`                                                                                                              | Cuando se prenda `mostrar_bob`, el Bs que se muestre roza el art. 14 d, que pide el precio total en moneda nacional — revisarlo en ese momento, no antes       |
@@ -871,7 +874,7 @@ había bajado de las doce de la auditoría previa porque P-03 y P-06 ya se respo
 CRM pasó a exigir consentimiento registrado, así que la vista misma no puede devolver a alguien sin
 permiso. Que la sección de testimonios todavía no se pueda construir es un hecho aparte, de datos y
 no de consentimiento — la vista devuelve cero filas hasta que exista la interfaz de carga del punto
-7 de `docs/PENDIENTES-CRM.md`, y eso queda anotado en `docs/ESTADO.md`, no en este índice. **P-34, nueva esta
+7 de `PENDIENTES-CRM.md`, y eso queda anotado en `docs/PENDIENTES.md`, no en este índice. **P-34, nueva esta
 sesión, también se respondió y sigue marcada bloqueante**: el contrato firmado es insumo
 obligatorio de Términos y hoy no está disponible — la página no se escribe hasta que la empresa lo
 entregue. Tres de las diez que siguen abiertas —**P-27, P-28 y P-31**— bloquean las cinco páginas a
@@ -885,14 +888,14 @@ que van a llegar días después de escrito esto.
 ## 12. Antes de publicar
 
 1. **Ninguna de las cinco pasó por abogado.** `.claude/rules/legales.md:73-76` lo exige antes del
-   lanzamiento y pide que la falta quede dicha en `docs/ESTADO.md`. Lo que salga de la sección 5
+   lanzamiento y pide que la falta quede dicha en `docs/PENDIENTES.md`. Lo que salga de la sección 5
    marcado `[fuera de alcance]` o `[sin verificar]` es exactamente lo que hay que llevarle.
 2. **Cargar `legal_business_name` y `tax_id` en `public.web_settings`** antes de publicar. Hoy están
    en NULL y las cinco páginas mostrarían el aviso de dato faltante. Ya hay formulario para esto en
    el CRM (`/configuracion/sitio-web`, ver `docs/LANZAMIENTO.md` §1) — no hace falta el `UPDATE` a
    mano, aunque sigue siendo una alternativa válida.
 3. **P-18 y P-19 están cerradas, y la pantalla de testimonios ya existe** —
-   `/configuracion/sitio-web/testimonios`, `docs/PENDIENTES-CRM.md` punto 7, resuelto. Lo que falta
+   `/configuracion/sitio-web/testimonios`, `PENDIENTES-CRM.md` punto 7, resuelto. Lo que falta
    no es interfaz: es que alguien cargue ahí un testimonio real con su consentimiento —
    `web.testimonios` devuelve cero filas hasta entonces.
 4. **Decidir P-15 como producto, no como redacción.** Si no hay forma de borrar, o se construye, o
@@ -904,10 +907,10 @@ que van a llegar días después de escrito esto.
 
 - El texto de las páginas. No se redactó ninguna, a propósito.
 - La retención real de datos: respondida en P-13/P-14. El mecanismo que la implemente (los `pg_cron`
-  nuevos) va en el repositorio del CRM, no en este — descrito en `docs/PENDIENTES-CRM.md`. Las
+  nuevos) va en el repositorio del CRM, no en este — descrito en `PENDIENTES-CRM.md`. Las
   migraciones `20260901*` que este documento citaba antes ya no existen: fueron aplastadas en
   `supabase/migrations/20260907123007_remote_schema.sql`; lo que describe el esquema hoy es
-  `docs/web-publica.md`, ambos del repositorio `ip`.
+  `web-publica.md`, ambos del repositorio `ip`.
 - El contenido del `mensajePrearmado`, que redacta el CRM.
 - Qué guarda `portal_snapshot`: devuelve `Json` opaco y el portal es fase 4.
 - Los registros de IP de Vercel y Supabase. El código de la aplicación no lee ninguna IP, pero los

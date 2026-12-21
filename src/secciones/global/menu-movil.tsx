@@ -7,7 +7,7 @@ import { ContenidoMenuMovil } from './contenido-menu-movil'
 /** La versión de `NavPrincipal` + la tira de utilidades para menos de 768px:
  * un botón de tres barras en la banda principal abre los mismos enlaces
  * dentro de un `Drawer` que entra desde la derecha — segundo consumidor real
- * de `shared/ui/drawer.tsx` (docs/ESTADO.md ya lo anotaba como pendiente).
+ * de `shared/ui/drawer.tsx`.
  * El botón de contacto no vive acá: se queda en la banda principal a
  * cualquier ancho, ver `secciones/global/cabecera.tsx`.
  */

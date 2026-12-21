@@ -12,7 +12,7 @@ El sitio se cuelga del mismo Supabase que el CRM de la empresa. Un dato que se e
 bug de una web de marketing: es la lista de clientes, los costos de compra o el margen de la
 importadora, publicados en internet.
 
-Empezá leyendo `docs/SUPERFICIE-PUBLICA.md`. Es el contrato; todo lo que sigue se mide contra él.
+Empezá leyendo `docs/SUPERFICIE-PUBLICA.md` y `.proyecto/contratos/web@1.json`; todo lo que sigue se mide contra ellos.
 
 ## 1. Consultas al backend
 
@@ -25,8 +25,8 @@ tabla de `public` es un hallazgo grave**, aunque parezca inocente.
 
 ## 2. Columnas que se escapan
 
-Para cada campo que llega a un componente, verificá contra la tabla de
-`docs/SUPERFICIE-PUBLICA.md`. Marcá si aparece cualquiera de estos, aunque sea en un `console.log`,
+Para cada campo que llega a un componente, verificá contra las columnas de
+`.proyecto/contratos/web@1.json`. Marcá si aparece cualquiera de estos, aunque sea en un `console.log`,
 en un atributo `data-*`, en un JSON-LD o en las props serializadas de un componente cliente:
 
 `fob_usd` · `purchase_price_china` · `min_price_usd` · `sold_price_usd` · `reserved_for_lead_id` ·

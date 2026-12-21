@@ -84,15 +84,15 @@ todo en verde»**, que es el que exige `main`.
 
 ## Por dónde empezar a leer
 
-| Archivo                                                      | Qué responde                                           |
-| ------------------------------------------------------------ | ------------------------------------------------------ |
-| [`CLAUDE.md`](CLAUDE.md)                                     | Comandos, capas, gotchas del stack, qué nunca se hace  |
-| [`docs/ESTADO.md`](docs/ESTADO.md)                           | En qué vamos ahora mismo — **léelo primero**           |
-| [`docs/PLAN.md`](docs/PLAN.md)                               | Las cinco fases y el criterio de terminado de cada una |
-| [`docs/SUPERFICIE-PUBLICA.md`](docs/SUPERFICIE-PUBLICA.md)   | Qué expone el backend y por qué cada columna está o no |
-| [`design/direccion-de-arte.md`](design/direccion-de-arte.md) | Cómo se ve el sitio, con los tokens                    |
-| [`docs/CONVERSION.md`](docs/CONVERSION.md)                   | Qué objeción responde cada sección y qué se mide       |
-| [`docs/PENDIENTES-CRM.md`](docs/PENDIENTES-CRM.md)           | Lo que falta **en el otro repositorio**                |
+| Archivo                                                      | Qué responde                                     |
+| ------------------------------------------------------------ | ------------------------------------------------ |
+| [`CLAUDE.md`](CLAUDE.md)                                     | Comandos, capas, reglas y qué nunca se hace      |
+| [`docs/ESTADO.md`](docs/ESTADO.md)                           | En qué vamos ahora mismo — **léelo primero**     |
+| [`docs/PENDIENTES.md`](docs/PENDIENTES.md)                   | Lo que falta, acá y en el CRM                    |
+| [`docs/DECISIONES.md`](docs/DECISIONES.md)                   | Lo que se decidió y por qué                      |
+| [`docs/SUPERFICIE-PUBLICA.md`](docs/SUPERFICIE-PUBLICA.md)   | Qué nunca sale del backend y cómo se verifica    |
+| [`design/direccion-de-arte.md`](design/direccion-de-arte.md) | Cómo se ve el sitio, con los tokens              |
+| [`docs/CONVERSION.md`](docs/CONVERSION.md)                   | Qué objeción responde cada sección y qué se mide |
 
 ## Las tres cosas que hay que entender antes de tocar código
 

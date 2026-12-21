@@ -1,10 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
 import { faceta, panelFiltros } from './ayudas-panel-filtros'
 
-// Cierre del rediseño del inventario (docs/PLAN.md): el buscador, las tres
+// Cierre del rediseño del inventario: el buscador, las tres
 // vistas en /a/[handle], la faceta de precio renombrada y la franja de
 // transparencia — las cuatro se reescribieron en sesiones recientes
-// (docs/ESTADO.md, docs/DECISIONES.md 2026-09-16) sin que ningún spec de
+// (docs/DECISIONES.md, 2026-09-16) sin que ningún spec de
 // Playwright quedara al día. Reusa los helpers de
 // `e2e/ayudas-panel-filtros.ts`, los mismos que `recorrido-asesor.spec.ts`.
 //

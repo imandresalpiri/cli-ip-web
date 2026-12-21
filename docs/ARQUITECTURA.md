@@ -40,12 +40,9 @@ renderiza los tres tipos de dato estructurado, reusado por el layout raíz y por
 Mover algo ahí en el primer uso es adivinar qué se va a repetir.
 
 **Por qué `shared/config.ts` existe.** Valores de todo el sitio (`urlSitio`, `idOrganizacion`) que
-`secciones/` necesita y no puede leer de `infra/`, y que ningún archivo de `app/` debería releer de
-una variable de entorno por su cuenta: `layout.tsx`, `sitemap.ts` y cada ruta que arma un
-`BreadcrumbList` los import de acá. Antes de que existiera, cada archivo repetía
-`process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3000'` — y alguno se desincronizaba, como
-`sitemap.ts`, que se quedó con el puerto de respaldo equivocado (`3000`, no el `3001` de este
-proyecto) hasta que se corrigió.
+`secciones/` necesita y no puede leer de `infra/`. Ningún archivo relee
+`NEXT_PUBLIC_SITE_URL` por su cuenta: `layout.tsx`, `sitemap.ts` y cada ruta que arma un
+`BreadcrumbList` los importan de acá.
 
 ## Cómo entra un dato
 
@@ -82,13 +79,11 @@ export async function listarVehiculos() {
 }
 ```
 
-El webhook de Supabase apunta a `/api/revalidar` con una cabecera secreta. El cuerpo acepta una
-lista opcional de etiquetas (`{ "etiquetas": ["ajustes"] }`), validada con Zod contra las tres que
-existen (`catalogo`, `asesores`, `ajustes`) — una etiqueta fuera de esa lista da 400. **Sin
-cuerpo, revalida las tres**: es el comportamiento retrocompatible con lo que el CRM manda hoy. El
-secreto sigue siendo la única autorización; si es inválido, la ruta ni siquiera lee el cuerpo. Así
-el sitio se actualiza cuando el equipo cambia un vehículo, un asesor o los ajustes del negocio en
-el CRM, sin desplegar nada.
+Un trigger del CRM avisa a `/api/revalidar` con una cabecera secreta. El cuerpo acepta una lista
+opcional de etiquetas (`{ "etiquetas": ["ajustes"] }`), validada con Zod contra las de
+`src/app/api/revalidar/esquemas/entrada.ts` (`catalogo`, `asesores`, `ajustes`, `preguntas`,
+`guias`): una fuera de la lista da 400. **Sin cuerpo, revalida todas.** El secreto es la única
+autorización; si es inválido, la ruta ni siquiera lee el cuerpo.
 
 ⚠️ **Cuidado con `'seconds'`**: cualquier `expire` menor a 5 minutos o `stale` menor a 30 segundos
 saca la ruta del prerender y convierte la vitrina en una página dinámica sin que nadie se dé
@@ -117,4 +112,4 @@ importa la clave desde fuera de ahí. La razón está en `docs/DECISIONES.md`.
   pierdas horas peleando con eso. Los flujos que sí o sí llevan e2e: el botón de contacto de punta
   a punta, el filtrado del catálogo, y que el acceso de cliente no deje entrar con código ajeno.
 - **`scripts/verificar-superficie.sh`** en CI: es un test de seguridad, no de código. Corre las
-  cuatro consultas de `docs/SUPERFICIE-PUBLICA.md`.
+  verificaciones de `docs/SUPERFICIE-PUBLICA.md` (en CI, las que no leen la base).

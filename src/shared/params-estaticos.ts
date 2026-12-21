@@ -14,7 +14,7 @@
  * valor inexistente nunca aparece como enlace. En cuanto haya al menos una
  * fila real, deja de usarse solo.
  *
- * Ver `docs/ESTADO.md` («Descubierto sobre la marcha») y `docs/LANZAMIENTO.md`.
+ * Ver `docs/LECCIONES.md` y `docs/LANZAMIENTO.md`.
  */
 export function paramsOValorInexistente<Fila, Campo extends string>(
   filas: Fila[],

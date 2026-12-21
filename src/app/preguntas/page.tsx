@@ -50,7 +50,7 @@ async function ResultadoPreguntas({ botonContacto }: { botonContacto: ReactNode 
 export default function Page() {
   const accionEvento = registrarEvento.bind(null, { tipo: 'page_view', rutaOrigen: '/preguntas' })
   // Sin origen de cola dedicado a esta página: usa la misma fuente genérica
-  // que el botón de la home (docs/SUPERFICIE-PUBLICA.md, `source` de
+  // que el botón de la home (.proyecto/contratos/web-base.sql, `source` de
   // `web_contact_requests` no tiene un valor 'preguntas').
   const accionContacto = solicitarAsesor.bind(null, {
     fuente: 'boton_general',
