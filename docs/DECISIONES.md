@@ -3323,3 +3323,10 @@ precio único ni el «hasta» que publica el CRM.
 techo y el sello: el dólar paralelo y el oficial iguales a los de `app_settings`. Hay precio único,
 rango y «Consultar precio».
 **Consecuencia:** el respaldo −10/+12 % lo prueban los tests de `shared/precio.ts`, no el e2e.
+
+## 2026-12-21 · El flujo de la web sale del que ya adaptó el CRM
+
+El kit no tiene la cola de integración ni lo que ip necesitó; el CRM sí, y sale del mismo commit del
+kit (`.kit/version`). Se trae de `cli-ip-crm` y se recorta: sin migraciones, sin demo, sin e2e de la
+noche (`.kit/omitir` dice cada cosa). Las capturas entran al portal con los accesos del seed en vez
+de con cuentas.

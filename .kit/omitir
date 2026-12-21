@@ -1,0 +1,67 @@
+# Lo que la web (cli-ip-web) no quiere del flujo del kit (scripts/kit/flujo.txt), con su motivo. Misma sintaxis que flujo.txt: una ruta o
+# patrón por línea. Lo que se lista aquí, `scripts/kit/actualizar.mjs` no lo trae ni lo mezcla. El flujo de la web sale del kit 004dc9f
+# por cli-ip-crm (docs/FLUJO.md › «El flujo con el kit»).
+
+# Las reglas del kit describen src/modules y su capa de datos. La web tiene sus propias reglas por capa (CLAUDE.md, .claude/rules/) y no
+# escribe migraciones.
+.claude/rules/*.md
+
+# El CI, sus acciones y la plantilla del PR son de la web (W01): sin secretos, con la foto del CRM, el presupuesto y la superficie. Lo
+# mismo las guardas que los vigilan y las piezas que eligen qué corre.
+.github/workflows/ci.yml
+.github/acciones/pila/action.yml
+.github/pull_request_template.md
+scripts/guardas/workflows.ts
+scripts/guardas/workflows.test.ts
+scripts/guardas/workflows-flujo.test.ts
+scripts/guardas/workflows-contratos.test.ts
+scripts/guardas/primer-push-de-main.test.ts
+scripts/ci-cambios.sh
+scripts/ci-cambios.test.ts
+scripts/nivel.mjs
+scripts/nivel.test.ts
+scripts/e2e-dirigidos.mjs
+scripts/e2e-dirigidos.test.ts
+
+# lefthook de la web: sus scopes y sus pasos. El commit-msg de lefthook ya juzga el mensaje.
+lefthook.yml
+.claude/hooks/bloquear-mensaje.sh
+.claude/hooks/mensaje-del-commit.mjs
+scripts/guardas/bloquear-mensaje.casos.ts
+scripts/guardas/bloquear-mensaje.test.ts
+
+# El hook de edición es de la web: bloquea editar el contrato fijado y escribir migraciones.
+.claude/hooks/lint-archivo.sh
+
+# El e2e de la web: specs dirigidos, proyectos escritorio/movil, rastros en test-results/. Sin e2e de la noche (su CI no corre por
+# horario), sin reintentos anotados ni reporteros propios.
+scripts/flujo/noche.mjs
+scripts/flujo/noche-textos.mjs
+scripts/flujo/noche.test.ts
+scripts/flujo/noche-gh.test.ts
+scripts/e2e-afectados.mjs
+scripts/e2e-afectados.test.ts
+scripts/e2e-afectados-piezas.test.ts
+scripts/e2e-afectados/*
+scripts/e2e-fallos.ts
+scripts/e2e-fallos.test.ts
+e2e/soporte/reporter-de-inestables.ts
+e2e/soporte/reporter-de-repeticiones.ts
+e2e/soporte/reporter-de-fallos.ts
+scripts/salida-de-test.ts
+scripts/salida-de-test.test.ts
+scripts/reporter-de-salida.ts
+vitest.config.mts
+
+# Sin migraciones en la web: no hay orden que guardar.
+scripts/guardas/orden-de-migraciones.test.ts
+
+# Las piezas compartidas que vienen del CRM y la web ya adaptó en W01: el stack local, el manifiesto y la carpeta temporal.
+scripts/lib/stack-local.mjs
+scripts/lib/stack-local.test.mjs
+scripts/lib/temporal.mjs
+scripts/proyecto/manifiesto.mjs
+scripts/proyecto/manifiesto.test.mjs
+
+# La memoria mínima de la web es FLUJO, LECCIONES, PENDIENTES y MAPA (generado): sin el doc del kit.
+docs/KIT.md

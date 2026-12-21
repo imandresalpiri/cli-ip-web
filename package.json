@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run && pnpm -s test:kit",
-    "test:kit": "node --test scripts/lib/*.test.mjs scripts/proyecto/*.test.mjs",
+    "test:kit": "node --test scripts/lib/*.test.mjs scripts/proyecto/*.test.mjs scripts/orquestador/*.test.mjs",
     "test:watch": "vitest",
     "test:e2e": "node scripts/test-e2e.mjs",
     "presupuesto": "next build && node scripts/presupuesto.mjs",

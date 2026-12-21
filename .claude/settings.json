@@ -9,12 +9,10 @@
       "Bash(pnpm typecheck*)",
       "Bash(pnpm test*)",
       "Bash(pnpm presupuesto*)",
-      "Bash(pnpm superficie*)",
       "Bash(pnpm gen:types*)",
       "Bash(pnpm install*)",
       "Bash(pnpm exec *)",
       "Bash(bash scripts/*)",
-      "Bash(bash setup.sh*)",
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
@@ -27,7 +25,44 @@
       "Read(./.env.local)",
       "Read(./.env.production)",
       "Bash(npm i -g *)",
-      "Bash(npm install -g *)"
+      "Bash(npm install -g *)",
+      "Bash(git commit --no-verify*)",
+      "Bash(git commit -n *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .*)",
+      "Bash(git branch -D*)",
+      "Bash(gh workflow run*)",
+      "Bash(vercel*)",
+      "Bash(npx vercel*)",
+      "Bash(pnpm dlx vercel*)",
+      "Bash(supabase db push*)",
+      "Bash(npx supabase db push*)",
+      "Bash(pnpm exec supabase db push*)",
+      "Bash(supabase link*)",
+      "Bash(npx supabase link*)",
+      "Bash(pnpm exec supabase link*)",
+      "Bash(supabase secrets*)",
+      "Bash(npx supabase secrets*)",
+      "Bash(pnpm exec supabase secrets*)",
+      "Bash(supabase migration repair*)",
+      "Bash(npx supabase migration repair*)",
+      "Bash(pnpm exec supabase migration repair*)",
+      "Bash(pkill*)",
+      "Bash(killall*)",
+      "Bash(pnpm add*)",
+      "Bash(npx next upgrade*)",
+      "Bash(pnpm next upgrade*)",
+      "Bash(pnpm exec next upgrade*)",
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.production)",
+      "Read(.env.development)",
+      "Read(~/.config/orquestador/**)"
     ]
   },
   "hooks": {
@@ -49,16 +84,16 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/verificar.sh",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/verificar-al-terminar.sh",
             "timeout": 300,
-            "statusMessage": "Verificando: typecheck, lint y tests…"
+            "statusMessage": "Verificando antes de terminar (mapa, typecheck y lo tocado)…"
           }
         ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|Monitor",
         "hooks": [
           {
             "type": "command",

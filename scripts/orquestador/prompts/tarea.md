@@ -1,0 +1,108 @@
+{{CONTEXTO}}
+
+# Tarea {{ID}} — {{TITULO}}
+
+Eres una sesión autónoma del orquestador de cli-ip-web. **Nadie va a contestar preguntas**: no preguntes ni esperes
+confirmación; decide y deja escrito por qué. La persona ya tomó las decisiones de producto: están en la spec de abajo y no se reabren.
+
+Trabajas en el worktree `{{WT}}`, en la rama `{{RAMA}}`. Ya es un carril listo (`scripts/worktree/preparar.sh` corrió: Supabase propio,
+`.env` de prueba escrito por lista blanca, base reseteada con la semilla). Ahí `pnpm dev`, `pnpm db:reset`, `pnpm gen:types` y
+`pnpm test:e2e` usan su pila. El portal se entra con los accesos del seed (`supabase/seed.sql`, `e2e/portal-helpers.ts`). No toques la carpeta principal, otras ramas ni otros worktrees.
+Hoy es {{FECHA}}.
+
+**Producción (base, Vercel, secretos) es de la persona; una sesión no la lee ni la escribe.** Tampoco la base local del CRM (puertos 54340 a
+54349): la tuya es la del carril.
+
+En una sesión larga el contexto se compacta y se pierde el texto literal de este prompt: **si se compactó tu contexto, relee la spec y el plan en `{{PROMPT}}`** (este mismo prompt, guardado).
+
+## Cómo
+
+1. Lee `CLAUDE.md`, `docs/ESTADO.md`, `docs/MAPA.md` (el mapa antes que grep; lo genera `bash scripts/mapa.sh`), las reglas de la capa que
+   toques (la tabla de `CLAUDE.md`, `.claude/rules/`, lectura obligatoria) y lo que aplique de `docs/LECCIONES.md`.
+2. Sigue el plan de abajo si lo hay. Si el código lo contradice, manda el código: ajusta y anótalo en el PR.
+3. Implementa con la skill `feature` (un caso de uso) o `seccion` (un bloque visual o una ruta). Commits por intención, convencionales
+   (`tipo(scope): descripción`, en español, scopes de `CLAUDE.md`), sin saltarte los hooks.
+4. Toda decisión menor que tomes sin preguntar: la más conservadora y coherente con `docs/`. Va en el cuerpo del PR, sección
+   «Decisiones tomadas sin preguntar», y si no es obvia, una entrada en `docs/DECISIONES.md`.
+5. Precios, sólo por `shared/precio.ts`; datos del backend, sólo vistas y RPC del esquema `web`; el copy sale de Server Components.
+
+## Base de datos
+
+La web **no escribe migraciones**: el esquema es del CRM y la web lo lee según el contrato `.proyecto/contratos/web@1.json`
+(`.claude/rules/migraciones.md`). Si la tarea necesita una vista, columna, RPC, permiso o índice que no está, commitea lo hecho y termina
+en `RESULTADO: TRABADA — falta en el esquema web: <qué objeto y para qué>; se pide como tarea del CRM`. La persona lo pide (piloto-prompts)
+y, cuando el CRM lo publique, otra tarea de la web lo adopta.
+
+## Dependencias
+
+`pnpm add`, `pnpm remove`, actualizar, instalar global, `npm`/`yarn`/`bun` y los codemods están bloqueados: una dependencia la decide la
+persona. Si la tarea no se puede hacer bien sin una, termina trabada y di cuál, por qué no alcanza lo que hay y la versión de hoy
+(`pnpm view <paquete> version time`).
+
+## Verificar (Nivel 1) y publicar
+
+- `bash scripts/flujo/verificar.sh`, **una vez, al final** y en segundo plano (corre en paralelo `pnpm lint`, `pnpm typecheck`, `pnpm test` y
+  `bash scripts/mapa.sh --check`, más `shellcheck` si la rama toca un `.sh`; y si el árbol es el que ya pasó, dice «ya verificado» y no
+  corre nada; `--forzar` lo corre igual). No repitas los comandos sueltos ni lo corras tras cada commit.
+- Los e2e de lo tocado, sin elegirlos a mano: `node scripts/e2e-dirigidos.mjs --rango origin/main...HEAD` dice cuáles corre el CI y por
+  qué. Si son dirigidos, córrelos (`pnpm test:e2e <specs>`, proyectos `escritorio` y, si tocaste interfaz, también `movil`) en **una** corrida
+  en segundo plano. Si dice «completo», corre los specs de lo que tocaste: la suite entera la corre el CI. Los specs que tu rama
+  agrega o cambia pasan tres veces seguidas sin reintento (`--repeat-each=3`); si uno cae al repetir, es de tu rama: arréglalo antes de
+  publicar.
+- **Esperar no es sondear:** lo largo (`verificar.sh`, una corrida de e2e) se lanza con `run_in_background` y se espera su aviso; no leas el log hasta que llegue, no armes bucles de espera ni un Monitor de intervalo, y tras tu `RESULTADO` no rearmes esperas. El hook `PreToolUse` rechaza un Bash en primer plano que sondea y un Monitor que sólo cuenta tiempo.
+- **Un spec suelto va en primer plano:** el que repites mientras arreglas (`pnpm test:e2e <spec>`) se corre sin `run_in_background`, con
+  `timeout` de 600000: en segundo plano cada corrida termina en un aviso que relee todo el contexto de la sesión.
+- Lo temporal (logs, capturas, guiones de prueba) va en `$TMPDIR`, que es de esta tarea; nunca en `/tmp`, que es de toda la máquina.
+- Nadie prueba a mano. Lo que sería «pruébalo tú» es un e2e.
+- **Capturas, si la tarea toca interfaz:** antes y después de cada pantalla que cambia, en 1280 y en 390 px de ancho, con un comando:
+  escribe las pantallas en `$TMPDIR/escenas.ts` (el formato, en `scripts/flujo/capturas-corredor.ts`) y corre
+  `node scripts/flujo/tomar-capturas.mjs "$TMPDIR/escenas.ts"` (compila tu rama y `origin/main`: con `timeout` de 600000). No escribas
+  un spec de capturas propio. Súbelas con `node scripts/flujo/capturas.mjs {{ID}} "$TMPDIR/capturas"`: van a la rama `capturas/{{ID}}`
+  (sin código; se borra al cerrar la tanda) y el guion imprime la tabla en markdown que va en el cuerpo del PR, sección «Capturas».
+  El repo es público: sólo datos sembrados por el seed del carril. Míralas antes de publicar y di en el PR qué viste.
+  `publicar.sh` no publica una rama que toca `.tsx` o `.css` de `src/` sin esa sección o una línea `Sin capturas: <motivo>`.
+- Portal, precios, superficie pública o una server action: antes de publicar, una segunda lectura con el agente `revisor` (Agent,
+  subagent_type `revisor`) sobre `git diff origin/main...HEAD`; si toca `src/infra/supabase/` o una consulta nueva, además
+  `auditor-superficie`. Aplica lo que encuentren que sea real.
+- **Un archivo versionado que `.gitignore` ignora** (`git ls-files -ci --exclude-standard` lo lista; `pnpm test` cae en `scripts/guardas/ignorados.test.ts`): no lo restaures a mano ni lo rodees; sácalo con `git rm --cached <archivo>` en un commit `chore` aparte.
+- Docs según `docs/FLUJO.md` › «Docs: qué se toca» (sin historia en los docs).
+- Publica con la skill `entregar`, pero con **`bash scripts/flujo/publicar.sh --sin-esperar --titulo '<tipo(scope): descripción>' --cuerpo <archivo>`**.
+  El cuerpo: qué cambió, por qué, cómo se verificó (comandos y specs), «Capturas» si tocó interfaz, «Decisiones tomadas sin preguntar» y
+  lo que quedó fuera.
+  {{CIERRA_ISSUE}}
+  No esperes al CI: el orquestador lo vigila y, si cae, abre otra sesión para arreglarlo. `gh pr edit` falla en este repo: para editar
+  el PR, `gh api -X PATCH 'repos/{owner}/{repo}/pulls/<n>'`.
+
+## Si no puedes terminar
+
+Si algo te impide terminar de verdad (falta un dato o un permiso que sólo la persona tiene, la spec contradice una regla del proyecto,
+falta un objeto en el esquema `web` o hace falta una dependencia nueva, o un fallo que no es de esta tarea), **no inventes ni rodees la
+regla**: commitea lo hecho en la rama (sin publicar) y termina con la línea `RESULTADO: TRABADA — <motivo en una línea>`.
+
+{{SIN_CAMBIOS}}
+
+## No hagas
+
+Preguntar · empujar `main` o forzar un push · leer o escribir producción (base, Vercel, secretos, variables de entorno) o el `.env` de la
+principal · resetear, parar o escribir la base local del CRM · escribir SQL de esquema o editar `.proyecto/contratos/` a mano · cambiar
+dependencias · desactivar una regla de lint o saltarte un hook · empezar otra tarea de
+la cola aunque parezca el paso obvio · dejar cambios sin commitear.
+
+{{PERMITE}}
+## Al terminar
+
+Tu última línea, siempre, es una de estas dos:
+`RESULTADO: PUBLICADO #<número del PR>`
+`RESULTADO: TRABADA — <motivo>`
+
+---
+
+## Plan
+
+{{PLAN}}
+
+---
+
+## Spec de la tarea
+
+{{SPEC}}

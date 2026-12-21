@@ -5,12 +5,9 @@ build
 .DS_Store
 
 # entorno
-.env
-.env.local
-.env.*.local
-# el de un carril: lo escribe scripts/worktree/preparar.sh
-.env.carril
-.env.nuevo
+# Cubre `.env.local`, `.env.carril` (scripts/worktree/preparar.sh) y `.env.nuevo`.
+.env*
+!.env.example
 
 # Next 16 lo regenera en cada build
 next-env.d.ts
@@ -32,5 +29,13 @@ supabase/.temp
 src/shared/tipos/web.ts.tmp
 
 # los worktrees de los carriles (scripts/worktree/preparar.sh) y los datos del orquestador
-/.claude/worktrees/
-/.orquestador/
+.claude/worktrees/
+.orquestador/
+
+# Claude Code: el contador del hook Stop y su huella verde (verificar-al-terminar.sh, scripts/huella.sh)
+.claude/.intentos-stop
+.claude/.verificado-stop
+# El mapa lo genera scripts/mapa.sh: no se versiona (dos PR en paralelo lo cambiarían y chocarían)
+docs/MAPA.md
+# lo que scripts/flujo/tomar-capturas.mjs copia mientras corre; lo borra al terminar
+/e2e/.capturas/

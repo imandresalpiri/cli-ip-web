@@ -2,7 +2,7 @@
 # Anillo 1 — corre después de cada Edit/Write.
 #
 # Lintea SOLO el archivo tocado. No corre `tsc`: un typecheck completo por cada
-# edición hace la sesión insoportable, y ese es trabajo del anillo 2 (verificar.sh).
+# edición hace la sesión insoportable, y ese es trabajo del anillo 2 (verificar-al-terminar.sh).
 #
 # Si falla, escribe el error en STDERR y sale con código 2. Ese es el canal que
 # Claude recibe: con exit 2, stdout se descarta y stderr vuelve al modelo. Por
@@ -10,20 +10,24 @@
 # este hook: corregir ahora, no tres prompts después.
 set -uo pipefail
 
-RAIZ="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-cd "$RAIZ" || exit 0
-
-ENTRADA="$(cat)"
-ARCHIVO="$(printf '%s' "$ENTRADA" | node -e '
-  let s="";
-  process.stdin.on("data",d=>s+=d).on("end",()=>{
-    try { const j=JSON.parse(s); process.stdout.write(j?.tool_input?.file_path ?? ""); }
-    catch { process.stdout.write(""); }
-  });
-' 2>/dev/null)"
+# Corre en el repo de `cwd` de la entrada y no en `${CLAUDE_PROJECT_DIR}`, que no sigue a un worktree (un carril).
+ENTRADA=$(cat)
+CWD=$(printf '%s' "$ENTRADA" | jq -r '.cwd // empty' 2>/dev/null)
+cd "${CWD:-${CLAUDE_PROJECT_DIR:-.}}" || exit 0
+RAIZ_REPO=$(git rev-parse --show-toplevel 2>/dev/null) && { cd "$RAIZ_REPO" || exit 0; }
+ARCHIVO=$(printf '%s' "$ENTRADA" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
 
 [ -z "$ARCHIVO" ] && exit 0
 [ -f "$ARCHIVO" ] || exit 0
+
+# Sólo lo de este repo: un archivo de afuera (el plan, el scratchpad, otro proyecto) no tiene nuestra configuración de ESLint.
+# Se comparan rutas reales, para que un enlace simbólico no engañe.
+RAIZ=$(pwd -P)
+REAL="$(cd "$(dirname "$ARCHIVO")" 2>/dev/null && pwd -P)/$(basename "$ARCHIVO")"
+case "$REAL" in
+  "$RAIZ"/*) ;;
+  *) exit 0 ;;
+esac
 
 bloquear() {
   # STDERR + exit 2: es lo que vuelve al modelo. Un JSON en stdout con exit 2
@@ -34,7 +38,7 @@ bloquear() {
 
 case "$ARCHIVO" in
   *.ts|*.tsx|*.mts|*.mjs|*.js|*.jsx)
-    SALIDA="$(npx --no-install eslint --fix --max-warnings 0 "$ARCHIVO" 2>&1)" || \
+    SALIDA="$(npx eslint --max-warnings 0 --no-warn-ignored --fix "$ARCHIVO" 2>&1)" || \
       bloquear "ESLint falló en $ARCHIVO. Arreglalo antes de seguir:
 
 $SALIDA"

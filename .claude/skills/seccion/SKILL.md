@@ -31,5 +31,5 @@ Después:
   Components async — no pierdas tiempo intentándolo.
 
 Al terminar: `pnpm lint && pnpm typecheck && pnpm test && pnpm presupuesto`, actualizá
-`docs/ESTADO.md`, y commiteá con mensaje convencional. **Una sección por vez.** Si el pedido son
-tres, hacés la primera y reportás.
+`docs/ESTADO.md`, y entregá con la skill `entregar` (el final es un PR integrado, no un commit). **Una tarea es un PR; nunca dos
+tareas en un PR.** Si el pedido son tres secciones distintas, hacés la primera y reportás.
