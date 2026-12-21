@@ -89,7 +89,6 @@ dependencias · desactivar una regla de lint o saltarte un hook · empezar otra 
 la cola aunque parezca el paso obvio · dejar cambios sin commitear.
 
 {{PERMITE}}
-
 ## Al terminar
 
 Tu última línea, siempre, es una de estas dos:

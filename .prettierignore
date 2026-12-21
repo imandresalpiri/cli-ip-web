@@ -10,3 +10,9 @@ public
 /.proyecto/contratos/
 # Lo que grabó un Postgres de verdad para las pruebas de scripts/contratos: una respuesta por línea.
 scripts/contratos/fixtures/*.grabado.json
+# Las plantillas y los prompts del orquestador: Prettier reescribe los marcadores {{X}} del frontmatter como { { X } } y el texto que
+# se pega en el prompt.
+scripts/orquestador/plantilla-tarea.md
+scripts/orquestador/prompts
+scripts/orquestador/plantillas
+docs/MAPA.md
