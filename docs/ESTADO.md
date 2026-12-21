@@ -6,6 +6,10 @@
 
 **Última actualización:** 2026-12-21
 
+**Ficha abierta desde un perfil (2026-12-21).** Los vehículos de `/a/<handle>` abren la ficha con
+`?asesor=<handle>`: dice «Te atiende {nombre}» y el botón contacta directo a esa persona. Desde
+cualquier otro lado la ficha va a la cola (`docs/DECISIONES.md`).
+
 **Orquestador en la web (W02, 2026-12-21).** La web tiene su cola en los issues con la etiqueta
 `cola` y un orquestador (`scripts/orquestador/`) que hace cada tarea en un carril, abre el PR y lo
 integra con el CI en verde. Cómo entra un cambio: `docs/FLUJO.md`. Sin demo ni despliegue: publicar

@@ -3330,3 +3330,17 @@ El kit no tiene la cola de integración ni lo que ip necesitó; el CRM sí, y sa
 kit (`.kit/version`). Se trae de `cli-ip-crm` y se recorta: sin migraciones, sin demo, sin e2e de la
 noche (`.kit/omitir` dice cada cosa). Las capturas entran al portal con los accesos del seed en vez
 de con cuentas.
+
+## 2026-12-21 — El asesor del perfil viaja en la URL de la ficha (`?asesor=`)
+
+**Contexto:** quien abre un vehículo desde `/a/<handle>` vino por esa persona, y el botón de la ficha
+lo mandaba a la cola.
+**Decisión:** las tarjetas del inventario del perfil enlazan a la ficha con `?asesor=<handle>`, y con
+él el contacto es directo (`es_directo`). Lo conservan «Lotes parecidos» y el comparador de la
+ficha; cualquier otro enlace lo pierde. El enlace compartido lo conserva. Un handle que no se publica
+se ignora sin aviso, y la ficha declara como canónica la URL limpia. `source_path` y la medición
+guardan la ruta sin el parámetro: el asesor ya va en la solicitud.
+**Alternativas:** cookie o `Referer` — descartados: cambian la ficha sin que se vea en la URL, y la
+cookie seguiría atando al visitante cuando llega por otro lado.
+**Consecuencia:** un enlace nuevo a una ficha se arma con `shared/ruta-ficha.ts`; si sale de una
+pantalla que tiene asesor, se le pasa.

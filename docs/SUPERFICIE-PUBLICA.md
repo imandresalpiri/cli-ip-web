@@ -283,8 +283,10 @@ prearmado y el código de referencia `#WEB-XXXX`. Cuatro salidas posibles:
 | ----------------------------------- | ------------------------------------------ | ------------- |
 | Ya tiene una solicitud abierta      | la misma, con el reloj en cero             | no            |
 | Volvió dentro de `sticky_days` (30) | el mismo asesor de la vez pasada           | sí            |
-| Entró por `/a/<handle>`             | ese asesor, sin vencimiento (`es_directo`) | no            |
+| Entró por `/a/<handle>`¹            | ese asesor, sin vencimiento (`es_directo`) | no            |
 | Nadie con cupo                      | el WhatsApp de respaldo, fila `unassigned` | no            |
+
+¹ El perfil, o una ficha abierta desde él (`?asesor=<handle>`).
 
 **Llámala solo desde una Server Action**, nunca desde el navegador: el `origen` y la ruta los pone
 el servidor, no el cliente.
