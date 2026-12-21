@@ -22,6 +22,9 @@ type Props = {
    * `ListaVehiculos` (de `secciones/`) a la vez — ninguna de las dos capas
    * puede importar a la otra, solo `app/`, la raíz de composición. */
   conComparador?: boolean
+  /** `/a/[handle]` la pasa: sus fichas recuerdan de qué perfil vino el
+   * visitante (`shared/ruta-ficha.ts`). */
+  asesorHandle?: string
 }
 
 /** El interruptor de vista de los mismos datos ya paginados/ordenados
@@ -34,6 +37,7 @@ export function VistaResultados({
   basePath,
   total,
   conComparador = false,
+  asesorHandle,
 }: Props) {
   const casillaComparar = conComparador
     ? (idComparacion: string, etiqueta: string) => (
@@ -62,11 +66,24 @@ export function VistaResultados({
           basePath={basePath}
           totalPaginas={total ? Math.ceil(total / TAMANO_PAGINA_CATALOGO) : undefined}
           casillaComparar={casillaComparar}
+          asesorHandle={asesorHandle}
         />
       )
     case 'lista':
-      return <ListaVehiculos grupos={grupos} casillaComparar={casillaComparar} />
+      return (
+        <ListaVehiculos
+          grupos={grupos}
+          casillaComparar={casillaComparar}
+          asesorHandle={asesorHandle}
+        />
+      )
     case 'rejilla':
-      return <RejillaVehiculos grupos={grupos} casillaComparar={casillaComparar} />
+      return (
+        <RejillaVehiculos
+          grupos={grupos}
+          casillaComparar={casillaComparar}
+          asesorHandle={asesorHandle}
+        />
+      )
   }
 }

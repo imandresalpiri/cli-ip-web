@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ContextoServidor } from './solicitar-asesor'
+import { ContextoServidor, handleDeParametro } from './solicitar-asesor'
 
 function contextoBase() {
   return { fuente: 'boton_general', rutaOrigen: '/' }
@@ -31,5 +31,20 @@ describe('ContextoServidor de solicitar-asesor', () => {
   it('rechaza un vehiculoId que no tiene ni forma de GUID', () => {
     const resultado = ContextoServidor.safeParse({ ...contextoBase(), vehiculoId: 'no-es-un-id' })
     expect(resultado.success).toBe(false)
+  })
+})
+
+describe('handleDeParametro, el ?asesor= de la ficha', () => {
+  it('acepta un handle y lo pasa a minúsculas', () => {
+    expect(handleDeParametro('tomas-guzman')).toBe('tomas-guzman')
+    expect(handleDeParametro('Tomas-GUZMAN')).toBe('tomas-guzman')
+    expect(handleDeParametro('a'.repeat(40))).toBe('a'.repeat(40))
+  })
+
+  it('ignora lo que no tiene forma de handle', () => {
+    expect(handleDeParametro(undefined)).toBeNull()
+    expect(handleDeParametro('')).toBeNull()
+    expect(handleDeParametro('a'.repeat(41))).toBeNull()
+    expect(handleDeParametro(['tomas-guzman', 'valentina-arce'])).toBeNull()
   })
 })

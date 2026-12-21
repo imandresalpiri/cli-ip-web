@@ -1,5 +1,9 @@
 # Estado
 
+**Ficha abierta desde un perfil (2026-12-21).** Los vehículos de `/a/<handle>` abren la ficha con
+`?asesor=<handle>`: dice «Te atiende {nombre}» y el botón contacta directo a esa persona. Desde
+cualquier otro lado la ficha va a la cola (`docs/DECISIONES.md`).
+
 Sitio público de El Importador de vehículos: vitrina del inventario (subasta EE. UU., China y oficina), contacto por turno
 con un asesor y acceso de solo lectura del cliente a su expediente, sobre el Supabase del CRM. Claude Code lo actualiza
 al cerrar cada tarea y `piloto-prompts` lo lee: corto y cierto, sin historia.

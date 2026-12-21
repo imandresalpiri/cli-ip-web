@@ -17,6 +17,8 @@ type Props = {
    * estado y el `basePath`. Sin esta prop (home, «Lotes parecidos», el perfil
    * de asesor) la tarjeta no lleva casilla. */
   casillaComparar?: (idComparacion: string, etiqueta: string) => ReactNode
+  /** Solo en `/a/<handle>`: los enlaces a las fichas lo llevan. */
+  asesorHandle?: string | undefined
 }
 
 /** Vista Rejilla: la tarjeta de la home, a `minmax(258px,1fr)`, más la
@@ -25,7 +27,7 @@ type Props = {
  * rama dinámica por `searchParams` (ver `app/vehiculos/page.tsx`).
  * `Date.now()` directo dispara `react-hooks/purity`; `new Date().getTime()`
  * no. */
-export function RejillaVehiculos({ grupos, casillaComparar }: Props) {
+export function RejillaVehiculos({ grupos, casillaComparar, asesorHandle }: Props) {
   const ahoraMs = new Date().getTime()
   const conEncabezados = grupos.length > 1
 
@@ -62,6 +64,7 @@ export function RejillaVehiculos({ grupos, casillaComparar }: Props) {
                     badge: calcularBadgeCierre(vehiculo.finSubastaUtc, vehiculo.origen, ahoraMs),
                   }}
                   casillaComparar={casillaComparar?.(idComparacion, vehiculo.titulo)}
+                  asesorHandle={asesorHandle}
                 />
               )
             })}

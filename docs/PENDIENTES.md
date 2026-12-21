@@ -1,5 +1,7 @@
 # Pendientes
 
+- El sitio corta el handle de un asesor en 40 caracteres (contacto y `?asesor=`) y la base admite 50: con uno más largo, el botón falla en su perfil y su ficha va a la cola.
+
 Una línea por cosa descubierta y no hecha. «(CRM)» es trabajo del otro repositorio, con lo que tiene
 que exponer. «(prod)» no se puede comprobar ni hacer desde acá: es de la persona.
 

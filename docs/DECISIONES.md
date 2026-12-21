@@ -149,3 +149,17 @@ La historia completa está en la etiqueta `docs-hasta-2026-12` (`git show docs-h
 - **2026-12-20 · `scripts/` sin `complexity`, `max-lines` ni `max-lines-per-function`:** viene del kit y partirlo haría cada actualización un merge a mano. El tope de 300 líneas rige en `src/`.
 - **2026-12-21 · El flujo de la web sale del que ya adaptó el CRM,** que comparte versión del kit (`.kit/version`), recortado: sin migraciones, demo ni e2e nocturno (`.kit/omitir`); las capturas entran al portal con los accesos del seed.
 - **2026-12-21 · Docs y `CLAUDE.md` podados, con topes en KB:** `CLAUDE.md` 8, `DECISIONES.md` 80, `ESTADO.md` 15, `PENDIENTES.md` 25, `LECCIONES.md` 40, `LANZAMIENTO.md`, `SUPERFICIE-PUBLICA.md`, `ACCESIBILIDAD.md` y cualquier otro 20. Excepción: `LEGALES-BRIEF.md` se queda entero porque faltan `/legales/terminos` y `/legales/aviso-legal`. Lo anterior se lee en la etiqueta `docs-hasta-2026-12`; lo de cada capa vive en `.claude/rules/`. Una decisión que reemplaza a otra edita su entrada, no suma una.
+
+## 2026-12-21 — El asesor del perfil viaja en la URL de la ficha (`?asesor=`)
+
+**Contexto:** quien abre un vehículo desde `/a/<handle>` vino por esa persona, y el botón de la ficha
+lo mandaba a la cola.
+**Decisión:** las tarjetas del inventario del perfil enlazan a la ficha con `?asesor=<handle>`, y con
+él el contacto es directo (`es_directo`). Lo conservan «Lotes parecidos» y el comparador de la
+ficha; cualquier otro enlace lo pierde. El enlace compartido lo conserva. Un handle que no se publica
+se ignora sin aviso, y la ficha declara como canónica la URL limpia. `source_path` y la medición
+guardan la ruta sin el parámetro: el asesor ya va en la solicitud.
+**Alternativas:** cookie o `Referer` — descartados: cambian la ficha sin que se vea en la URL, y la
+cookie seguiría atando al visitante cuando llega por otro lado.
+**Consecuencia:** un enlace nuevo a una ficha se arma con `shared/ruta-ficha.ts`; si sale de una
+pantalla que tiene asesor, se le pasa.
