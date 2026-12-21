@@ -38,6 +38,7 @@ async function esperarFichaDeCola(page: Page) {
 test('desde el perfil, la ficha contacta directo a ese asesor', async ({ page }) => {
   const rutaLimpia = await abrirPrimeraFichaDelPerfil(page)
 
+  const titulo = (await page.getByRole('heading', { level: 1 }).textContent())!
   const panel = page.locator('aside').filter({ hasText: 'Puesto en Bolivia' })
   await expect(panel.getByText(`Te atiende ${ASESOR.nombre}`)).toBeVisible()
   await expect(panel.getByRole('link', { name: ASESOR.nombre })).toHaveAttribute(
@@ -53,10 +54,14 @@ test('desde el perfil, la ficha contacta directo a ese asesor', async ({ page })
   const confirmacion = await contactar(page, BOTON_DIRECTO)
   await expect(confirmacion.getByText(ASESOR.nombre)).toBeVisible()
   await expect(confirmacion.getByText(/Turno reservado hasta las/u)).toHaveCount(0)
-  await expect(confirmacion.getByRole('link', { name: 'Abrir WhatsApp' })).toHaveAttribute(
+  const enlace = confirmacion.getByRole('link', { name: 'Abrir WhatsApp' })
+  await expect(enlace).toHaveAttribute(
     'href',
     new RegExp(`^https://wa\\.me/${ASESOR.telefono}\\?`, 'u'),
   )
+  // El mensaje nombra el vehículo: el RPC recibió la ficha además del asesor.
+  const mensaje = new URL((await enlace.getAttribute('href'))!).searchParams.get('text')
+  expect(mensaje).toContain(`vi el ${titulo}`)
 })
 
 for (const vista of ['lista', 'tabla']) {
