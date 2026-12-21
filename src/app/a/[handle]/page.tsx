@@ -106,6 +106,7 @@ async function ResultadoInventario({
         estado={estado}
         basePath={rutaOrigen}
         total={total}
+        asesorHandle={asesor.handle}
       />
       <PaginacionCatalogo estado={estado} total={total} basePath={rutaOrigen} />
     </>

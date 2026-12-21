@@ -6,6 +6,7 @@ import type { EstadoRemate, OrigenVehiculo } from '@/shared/tipos/dominio'
 import { BadgesCondicionUsa } from './badges-condicion-usa'
 import { BadgeCierre } from './badge-cierre'
 import { formatearPrecioUsd } from '@/shared/precio'
+import { rutaFicha, type RutaFicha } from '@/shared/ruta-ficha'
 import {
   ChipEstadoOrigen,
   ChipOrigenCompacto,
@@ -73,7 +74,7 @@ const FOTO_COMPACTA = { ancho: 320, alto: 240 } as const
  * una línea de datos y el precio a 1.2rem. No lleva badge de cierre ni
  * casilla de comparar. La foto es `lazy` y trae `width` y `height`: está lejos
  * de la primera pantalla y no compite con la del hero. */
-function TarjetaCompacta({ vehiculo }: { vehiculo: LoteVehiculo }) {
+function TarjetaCompacta({ vehiculo, ficha }: { vehiculo: LoteVehiculo; ficha: RutaFicha }) {
   return (
     <li>
       <div className="border-(--linea) hover:shadow-(--shadow-alzada) rounded-(--radius-panel) relative flex h-full overflow-hidden border transition-shadow duration-160">
@@ -106,7 +107,7 @@ function TarjetaCompacta({ vehiculo }: { vehiculo: LoteVehiculo }) {
             />
           </span>
           <Link
-            href={`/vehiculos/${vehiculo.origen}/${vehiculo.slug}`}
+            href={ficha}
             className="after:absolute after:inset-0 line-clamp-2 text-[1.05rem] leading-tight font-bold text-carbon"
           >
             {vehiculo.titulo}
@@ -154,17 +155,24 @@ function TarjetaCompacta({ vehiculo }: { vehiculo: LoteVehiculo }) {
  * toque es de 44×44; el margen negativo la devuelve a la línea del título
  * sin agrandar la tarjeta.
  *
- * `variante` es `rejilla` (la de siempre) o `compacta`. */
+ * `variante` es `rejilla` (la de siempre) o `compacta`.
+ *
+ * `asesorHandle` la pasan quienes vienen de un perfil: el enlace a la ficha
+ * recuerda a esa persona (`shared/ruta-ficha.ts`). */
 export function TarjetaVehiculo({
   vehiculo,
   casillaComparar,
   variante = 'rejilla',
+  asesorHandle,
 }: {
   vehiculo: LoteVehiculo
   casillaComparar?: ReactNode
   variante?: 'rejilla' | 'compacta'
+  asesorHandle?: string | undefined
 }) {
-  if (variante === 'compacta') return <TarjetaCompacta vehiculo={vehiculo} />
+  const ficha = rutaFicha(vehiculo.origen, vehiculo.slug, asesorHandle)
+
+  if (variante === 'compacta') return <TarjetaCompacta vehiculo={vehiculo} ficha={ficha} />
 
   return (
     <li>
@@ -207,7 +215,7 @@ export function TarjetaVehiculo({
         </div>
         <div className="mt-3 flex items-start justify-between gap-2">
           <Link
-            href={`/vehiculos/${vehiculo.origen}/${vehiculo.slug}`}
+            href={ficha}
             className="after:absolute after:inset-0 line-clamp-2 font-semibold text-carbon"
           >
             {vehiculo.titulo}

@@ -5,6 +5,7 @@ import { estadoRemate } from '@/entities/vehiculo/estado-remate'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { etiquetaCombustible, etiquetaTransmision } from '@/shared/etiquetas-tecnicas'
 import { calcularBadgeCierre } from '@/shared/fecha'
+import { rutaFicha } from '@/shared/ruta-ficha'
 import { BadgeCierre } from '@/shared/ui/badge-cierre'
 import { CondicionLote } from '@/shared/ui/condicion-lote'
 import { ChipEstadoOrigen, COLOR_ORIGEN, ETIQUETAS_ORIGEN } from '@/shared/ui/origen-vehiculo'
@@ -21,6 +22,8 @@ type Props = {
    * ella (`/a/[handle]`, que no tiene bandeja de comparación) la fila no
    * lleva casilla. */
   casillaComparar?: (idComparacion: string, etiqueta: string) => ReactNode
+  /** Solo en `/a/<handle>`: los enlaces a las fichas lo llevan. */
+  asesorHandle?: string | undefined
 }
 
 /** Línea 3 del orden de lectura: año · km · transmisión · combustible, y el
@@ -66,10 +69,12 @@ function FilaLista({
   vehiculo,
   ahoraMs,
   casilla,
+  asesorHandle,
 }: {
   vehiculo: Vehiculo
   ahoraMs: number
   casilla: ReactNode
+  asesorHandle: string | undefined
 }) {
   const segmentos = segmentosMono(vehiculo)
 
@@ -103,7 +108,7 @@ function FilaLista({
           </span>
         </div>
         <Link
-          href={`/vehiculos/${vehiculo.origen}/${vehiculo.slug}`}
+          href={rutaFicha(vehiculo.origen, vehiculo.slug, asesorHandle)}
           className="lote-titulo after:absolute after:inset-0 line-clamp-2 font-semibold text-carbon"
         >
           {vehiculo.titulo}
@@ -142,7 +147,7 @@ function FilaLista({
  * tramos según el ancho del contenedor de resultados, no de la ventana —
  * vive en `.lote-lista` de `globals.css`. `new Date()` directo en vez de
  * `Date.now()`: ver la nota de `rejilla-vehiculos.tsx`. */
-export function ListaVehiculos({ grupos, casillaComparar }: Props) {
+export function ListaVehiculos({ grupos, casillaComparar, asesorHandle }: Props) {
   const ahoraMs = new Date().getTime()
   const conEncabezados = grupos.length > 1
 
@@ -162,6 +167,7 @@ export function ListaVehiculos({ grupos, casillaComparar }: Props) {
                 vehiculo={vehiculo}
                 ahoraMs={ahoraMs}
                 casilla={casillaComparar?.(`${vehiculo.origen}:${vehiculo.slug}`, vehiculo.titulo)}
+                asesorHandle={asesorHandle}
               />
             ))}
           </ul>

@@ -13,7 +13,13 @@ const LIMITE = 4
  * no se puede resolver en el shell prerenderizado — mismo patrón que
  * `barra-venta.tsx`.
  */
-export async function LotesParecidosConectada({ vehiculo }: { vehiculo: Vehiculo }) {
+export async function LotesParecidosConectada({
+  vehiculo,
+  asesorHandle,
+}: {
+  vehiculo: Vehiculo
+  asesorHandle?: string | undefined
+}) {
   await connection()
   const ahora = new Date()
 
@@ -46,5 +52,5 @@ export async function LotesParecidosConectada({ vehiculo }: { vehiculo: Vehiculo
     badge: calcularBadgeCierre(otro.finSubastaUtc, otro.origen, ahora.getTime()),
   }))
 
-  return <LotesParecidos vehiculos={vehiculos} />
+  return <LotesParecidos vehiculos={vehiculos} asesorHandle={asesorHandle} />
 }

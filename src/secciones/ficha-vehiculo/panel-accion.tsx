@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { formatearPrecioBob, formatearPrecioUsd } from '@/shared/precio'
@@ -75,6 +76,22 @@ function FilaReferencia({ etiqueta, valor }: { etiqueta: string; valor: number |
   )
 }
 
+/** Solo cuando la ficha viene de un perfil: a quién le va a escribir. El
+ * enlace va al perfil, sin `?asesor=`. */
+function LineaAsesor({ asesor }: { asesor: { nombre: string; handle: string } }) {
+  return (
+    <p className="-mb-2 text-sm text-(--tenue)">
+      Te atiende{' '}
+      <Link
+        href={`/a/${asesor.handle}`}
+        className="inline-block py-0.5 font-semibold text-carbon underline"
+      >
+        {asesor.nombre}
+      </Link>
+    </p>
+  )
+}
+
 function ControlComparador({
   enComparador,
   compararLleno,
@@ -108,6 +125,8 @@ type Props = {
   mostrarBob: boolean
   /** `<BotonContactar>` ya compuesto en `app/`: `secciones` no puede importar `features`. */
   botonContacto: ReactNode
+  /** El asesor de `?asesor=`, ya resuelto; sin él el contacto va a la cola. */
+  asesor?: { nombre: string; handle: string } | null
   enComparador: boolean
   compararLleno: boolean
   compararHref: string
@@ -117,6 +136,7 @@ export function PanelAccion({
   vehiculo,
   mostrarBob,
   botonContacto,
+  asesor,
   enComparador,
   compararLleno,
   compararHref,
@@ -135,6 +155,7 @@ export function PanelAccion({
         <BloquePrecioPanel vehiculo={vehiculo} mostrarBob={mostrarBob} />
         <FilaReferencia etiqueta="Valor de mercado EE. UU." valor={vehiculo.valorMercadoUsaUsd} />
 
+        {asesor ? <LineaAsesor asesor={asesor} /> : null}
         {botonContacto}
         <ControlComparador
           enComparador={enComparador}

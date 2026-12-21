@@ -8,10 +8,12 @@ import {
   construirIdComparacion,
   TOPE_COMPARACION,
 } from '@/entities/vehiculo/comparacion'
+import { resolverAsesorDeFicha } from '@/features/contacto/acciones/resolver-asesor-de-ficha'
 import { BotonContactar } from '@/features/contacto/componentes/boton-contactar'
 import { parsersFiltrosCatalogo } from '@/features/catalogo/esquemas/filtros'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { ajustesRepositorio } from '@/infra/repositorios/ajustes'
+import { asesorRepositorio } from '@/infra/repositorios/asesores'
 import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { DanoCondicion } from '@/secciones/ficha-vehiculo/dano-condicion'
 import { DescripcionVehiculo } from '@/secciones/ficha-vehiculo/descripcion-vehiculo'
@@ -20,6 +22,7 @@ import { PanelAccion } from '@/secciones/ficha-vehiculo/panel-accion'
 import { TablaTecnica } from '@/secciones/ficha-vehiculo/tabla-tecnica'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { urlSitio } from '@/shared/config'
+import { rutaFicha } from '@/shared/ruta-ficha'
 import { ORIGENES_VEHICULO, type OrigenVehiculo } from '@/shared/tipos/dominio'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { BarraVentaConectada } from '../../../_composicion/barra-venta'
@@ -40,6 +43,18 @@ function esOrigenValido(valor: string): valor is OrigenVehiculo {
   return (ORIGENES_VEHICULO as readonly string[]).includes(valor)
 }
 
+/** El enlace que suma o quita esta ficha del comparador y vuelve a ella. */
+function estadoComparador(consulta: SearchParams, idActual: string, ruta: string) {
+  const actual = cacheDeComparar.parse(consulta).comparar ?? []
+  const enComparador = actual.includes(idActual)
+  const siguiente = alternarComparacion(actual, idActual)
+  return {
+    enComparador,
+    compararLleno: actual.length >= TOPE_COMPARACION && !enComparador,
+    compararHref: serializarComparar(ruta, { comparar: siguiente.length ? siguiente : null }),
+  }
+}
+
 type Props = {
   params: Promise<{ origen: string; slug: string }>
   searchParams: Promise<SearchParams>
@@ -54,6 +69,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: vehiculo.titulo,
     description:
       vehiculo.descripcion ?? `${vehiculo.titulo} — daño, título y precio puesto en Bolivia.`,
+    // `?asesor=` y `?comparar=` son la misma ficha.
+    alternates: { canonical: rutaFicha(origen, slug) },
   }
 }
 
@@ -64,12 +81,15 @@ export default async function Page({ params, searchParams }: Props) {
   if (!vehiculo) notFound()
   const ajustes = await ajustesRepositorio.obtener()
 
-  const rutaOrigen = `/vehiculos/${origen}/${slug}`
+  const consulta = await searchParams
+  const asesor = await resolverAsesorDeFicha(consulta['asesor'], asesorRepositorio)
+  const rutaOrigen = rutaFicha(origen, slug)
   const accionContacto = solicitarAsesor.bind(null, {
     fuente: 'ficha_vehiculo',
     rutaOrigen,
     vehiculoId: vehiculo.id,
     origen: vehiculo.origen,
+    asesorHandle: asesor?.handle,
   })
   const accionEvento = registrarEvento.bind(null, {
     tipo: 'vehiculo_view',
@@ -82,15 +102,11 @@ export default async function Page({ params, searchParams }: Props) {
     { nombre: vehiculo.titulo, url: `${urlSitio}${rutaOrigen}` },
   ])
 
-  const { comparar } = cacheDeComparar.parse(await searchParams)
-  const compararActual = comparar ?? []
-  const idActual = construirIdComparacion({ origen, slug })
-  const enComparador = compararActual.includes(idActual)
-  const compararLleno = compararActual.length >= TOPE_COMPARACION && !enComparador
-  const siguienteComparar = alternarComparacion(compararActual, idActual)
-  const compararHref = serializarComparar(rutaOrigen, {
-    comparar: siguienteComparar.length ? siguienteComparar : null,
-  })
+  const comparador = estadoComparador(
+    consulta,
+    construirIdComparacion({ origen, slug }),
+    rutaFicha(origen, slug, asesor?.handle),
+  )
 
   return (
     <>
@@ -115,15 +131,19 @@ export default async function Page({ params, searchParams }: Props) {
           <PanelAccion
             vehiculo={vehiculo}
             mostrarBob={ajustes?.mostrarBob ?? false}
-            botonContacto={<BotonContactar accion={accionContacto} />}
-            enComparador={enComparador}
-            compararLleno={compararLleno}
-            compararHref={compararHref}
+            botonContacto={
+              <BotonContactar
+                accion={accionContacto}
+                {...(asesor ? { etiqueta: `Contactar a ${asesor.nombre}` } : {})}
+              />
+            }
+            asesor={asesor ? { nombre: asesor.nombre, handle: asesor.handle } : null}
+            {...comparador}
           />
         </div>
       </div>
       <Suspense fallback={null}>
-        <LotesParecidosConectada vehiculo={vehiculo} />
+        <LotesParecidosConectada vehiculo={vehiculo} asesorHandle={asesor?.handle} />
       </Suspense>
     </>
   )

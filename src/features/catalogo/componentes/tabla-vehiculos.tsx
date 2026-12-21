@@ -3,6 +3,7 @@ import { type GrupoVehiculos, tituloGrupo } from '@/entities/vehiculo/agrupar-po
 import { estadoRemate } from '@/entities/vehiculo/estado-remate'
 import type { Vehiculo } from '@/entities/vehiculo/tipos'
 import { finDeHoyEnLaPaz } from '@/shared/fecha'
+import { rutaFicha } from '@/shared/ruta-ficha'
 import { EtiquetaGrupoRemate } from '@/shared/ui/etiqueta-grupo-remate'
 import { ETIQUETAS_ORDEN } from './selector-orden'
 import { CeldaCondicion, CeldaEstado, CeldaPrecio, CeldaVehiculo } from './tabla-vehiculos-celdas'
@@ -24,6 +25,8 @@ type Props = {
    * contrato opcional que ya usa `RejillaVehiculos` (`docs/DECISIONES.md`,
    * 2026-09-16). */
   casillaComparar?: FabricaCasillaComparar
+  /** Solo en `/a/<handle>`: los enlaces a las fichas lo llevan. */
+  asesorHandle?: string | undefined
 }
 
 const ID_TITULO = 'titulo-tabla-vehiculos'
@@ -33,13 +36,15 @@ function FilaTabla({
   casillaComparar,
   ahoraMs,
   finDeHoyUtc,
+  asesorHandle,
 }: {
   vehiculo: Vehiculo
   casillaComparar?: FabricaCasillaComparar
   ahoraMs: number
   finDeHoyUtc: string
+  asesorHandle: string | undefined
 }) {
-  const ficha = `/vehiculos/${vehiculo.origen}/${vehiculo.slug}`
+  const ficha = rutaFicha(vehiculo.origen, vehiculo.slug, asesorHandle)
   const idComparacion = `${vehiculo.origen}:${vehiculo.slug}`
   const estado = estadoRemate(vehiculo, ahoraMs)
   const cierraHoy =
@@ -85,7 +90,14 @@ function FilaTabla({
  *
  * `new Date()` en vez de `Date.now()`: dispara `react-hooks/purity`, ver
  * `rejilla-vehiculos.tsx` en `secciones/catalogo/`. */
-export function TablaVehiculos({ grupos, estado, basePath, totalPaginas, casillaComparar }: Props) {
+export function TablaVehiculos({
+  grupos,
+  estado,
+  basePath,
+  totalPaginas,
+  casillaComparar,
+  asesorHandle,
+}: Props) {
   const ahora = new Date()
   const ahoraMs = ahora.getTime()
   const finDeHoyUtc = finDeHoyEnLaPaz(ahora).toISOString()
@@ -134,6 +146,7 @@ export function TablaVehiculos({ grupos, estado, basePath, totalPaginas, casilla
                     casillaComparar={casillaComparar}
                     ahoraMs={ahoraMs}
                     finDeHoyUtc={finDeHoyUtc}
+                    asesorHandle={asesorHandle}
                   />
                 ))}
               </tbody>
