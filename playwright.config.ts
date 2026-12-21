@@ -2,9 +2,9 @@ import { defineConfig, devices } from '@playwright/test'
 import { baseDelRepo } from './scripts/lib/stack-local.mjs'
 
 // Playwright cubre lo que Vitest no puede: Server Components async y los flujos
-// completos. Los tres que no se negocian están en docs/PLAN.md — el botón de
-// contacto de punta a punta, el filtrado del catálogo, y que el acceso de
-// cliente no deje entrar con código ajeno.
+// completos. Los tres que no se negocian están en docs/ARQUITECTURA.md
+// («Testing») — el botón de contacto de punta a punta, el filtrado del
+// catálogo, y que el acceso de cliente no deje entrar con código ajeno.
 
 // El CLI de Playwright NO carga los `.env` solo (no pasa por el loader de
 // Next). Primero el `.env.carril` del carril (scripts/worktree/preparar.sh: su

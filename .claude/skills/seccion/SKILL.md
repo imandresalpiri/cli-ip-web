@@ -10,11 +10,11 @@ Argumento: `$1` — la ruta (`/vehiculos`) o el nombre del bloque (`hero-hoja-te
 
 Antes de escribir nada, en este orden:
 
-1. `docs/ESTADO.md` — qué hay hecho, qué se descubrió que el plan no preveía.
+1. `docs/ESTADO.md` — qué hace hoy el sitio; `docs/LECCIONES.md` — las trampas que ya costaron.
 2. `design/direccion-de-arte.md` — **cómo se ve esto**. Si el bloque que te piden no está descrito
    ahí, primero decidís cómo se ve, lo escribís en ese archivo, y después construís. Improvisar un
    diseño genérico tira a la basura el trabajo de dirección de arte.
-3. `docs/SUPERFICIE-PUBLICA.md` — qué columnas existen de verdad. No supongas ninguna.
+3. `.proyecto/contratos/web@1.json` — qué columnas existen de verdad. No supongas ninguna.
 4. `docs/CONVERSION.md` — qué objeción responde esta sección. Si no responde ninguna y no es
    navegación, preguntá por qué existe antes de construirla.
 

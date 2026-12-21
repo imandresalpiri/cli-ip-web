@@ -27,7 +27,7 @@ type Props = {
  * cerrarse).
  *
  * Excepción documentada al criterio de "a shared/ui recién en el segundo
- * consumidor real" (docs/ESTADO.md): las cuatro direcciones existen desde el
+ * consumidor real": las cuatro direcciones existen desde el
  * primer consumidor — el panel de filtros en móvil usa solo "abajo" — porque
  * el dueño las pidió así de entrada y el segundo consumidor (la cabecera en
  * móvil) ya está anotado como el prompt siguiente.
