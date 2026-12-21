@@ -17,8 +17,8 @@ escribe acá. El CRM lo hace en su repositorio. Si el cambio toca la superficie 
 versión nueva del contrato y regenera la foto. Después, la web trae las dos desde el `main` del CRM
 en una tarea propia, con `pnpm contrato:usar` en verde y `pnpm gen:types` en el mismo commit.
 
-Antes de pedirla, hay que revisar `docs/SUPERFICIE-PUBLICA.md`. Casi siempre el dato ya está en una
-vista de `web` y lo que falta es leerlo bien.
+Antes de pedirla, hay que revisar `.proyecto/contratos/web@1.json`. Casi siempre el dato ya está en
+una vista de `web` y lo que falta es leerlo bien.
 
 ## Lo que hay en `supabase/`
 
