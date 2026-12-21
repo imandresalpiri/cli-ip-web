@@ -33,7 +33,7 @@ El sitio escribe en exactamente tres lugares. No hay un cuarto, y si aparece uno
 'use server'
 const Entrada = z.object({
   visitorToken: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/), // el RPC lo exige, y lanza si no cumple
-  vehiculoId: z.uuid().optional(),
+  vehiculoId: z.guid().optional(), // guid, no uuid: Postgres no exige versión RFC 4122
   origen: z.enum(['usa', 'china', 'oficina']).optional(),
   asesorHandle: z.string().min(1).max(40).optional(), // solo en /a/<handle>
 })
@@ -47,6 +47,10 @@ Cuatro salidas posibles del RPC, y las cuatro tienen su pantalla — ninguna es 
 | Ya tenía una solicitud abierta  | El mismo asesor, sin decir «ya pediste»: para el visitante es la misma acción                                                  |
 | Contacto directo (`es_directo`) | Ese asesor, sin cuenta regresiva                                                                                               |
 | `es_respaldo = true`            | El WhatsApp de respaldo, presentado como normal. **Nunca** «no hay asesores disponibles»: eso es información interna y espanta |
+
+Consumen turno de la cola «asesor asignado» por primera vez y quien vuelve dentro de `sticky_days`
+(30, con el mismo asesor). No consumen: la solicitud ya abierta, el contacto directo ni el respaldo.
+La llamada se hace **solo desde una Server Action**, nunca desde el navegador.
 
 La **pantalla de confirmación es una pieza de diseño**, no una alerta del navegador: es la última
 impresión del sitio antes de que la persona se vaya a WhatsApp.

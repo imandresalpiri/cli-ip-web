@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  // `web.asesores` no tiene ninguna columna de fecha (docs/SUPERFICIE-PUBLICA.md):
+  // `web.asesores` no tiene ninguna columna de fecha (.proyecto/contratos/web@1.json):
   // sin `lastModified`, no inventado con `new Date()`, que rompería el shell
   // prerenderizado con cacheComponents.
   const deAsesores: MetadataRoute.Sitemap = asesores.map((asesor) => ({

@@ -164,7 +164,7 @@ async function FiltrosConOpciones({ searchParams }: { searchParams: Promise<Sear
 // trata ese acceso a `params` como "runtime data fuera de Suspense" y bloquea
 // el prerender de toda la ruta, incluidos los handles que sí son estáticos.
 // Envolver el cuerpo en Suspense deja los handles conocidos completamente
-// estáticos y solo el que falta cae a streaming. Ver docs/ESTADO.md.
+// estáticos y solo el que falta cae a streaming. Ver docs/LECCIONES.md.
 function CargandoPerfil() {
   return (
     <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">

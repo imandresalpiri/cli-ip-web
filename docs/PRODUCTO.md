@@ -39,8 +39,8 @@ perseguir. En orden de intensidad:
 
 1. **Contenido que resuelve la duda real** — guías, la página de cómo funciona, preguntas
    frecuentes. Nadie deja su contacto para leer nada.
-2. **La ficha del vehículo como argumento** — daño, título, si enciende, si tiene llave, VIN
-   parcial, y el rango puesto en Bolivia. La transparencia es la venta.
+2. **La ficha del vehículo como argumento** — daño, título, si enciende, si tiene llave, y el
+   precio puesto en Bolivia. La transparencia es la venta.
 3. **Un solo llamado a la acción, siempre el mismo** — «Contactar asesor disponible». No hay
    formulario de once campos, no hay ventana emergente, no hay descuento por tiempo limitado.
 4. **La única urgencia real** — el reloj de cierre del lote de subasta. Es cierta, así que se
@@ -63,8 +63,8 @@ preguntas frecuentes, testimonios, cinco páginas legales, medición propia y de
   clave que entrega el asesor.
 - **Sesión compartida con el CRM.** Están en dominios distintos; intentar sincronizarlas es una
   fuente de bugs sin retorno. El enlace «soy del equipo» lleva al dominio del CRM y punto.
-- **Publicar el precio calculado automáticamente.** El motor de fórmulas existe en la base, pero
-  correrlo para llenar `public_price_usd` arriesga publicar el margen. Lo escribe un humano.
+- **Calcular el precio en el sitio.** El motor de fórmulas existe en la base, pero correrlo desde
+  la web arriesga publicar el margen. Se muestra lo que publica el CRM.
 
 ## Qué cuenta como éxito
 

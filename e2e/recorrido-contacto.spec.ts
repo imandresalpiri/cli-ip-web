@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// El recorrido que no se negocia (docs/PLAN.md, fase 1): home → filtrar el
+// El recorrido que no se negocia (docs/ARQUITECTURA.md, «Testing»): home → filtrar el
 // catálogo → abrir una ficha → contactar → terminar con un enlace a WhatsApp.
 //
 // Necesita el esquema `web` expuesto en PostgREST, al menos un vehículo

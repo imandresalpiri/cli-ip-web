@@ -8,7 +8,7 @@ type Props = {
   nit: string | null
   fechaActualizacion: string
   /** Ninguna de las cinco páginas pasó por un abogado todavía
-   * (`.claude/rules/legales.md`, `docs/ESTADO.md`). El día que una lo haga,
+   * (`.claude/rules/legales.md`, `docs/PENDIENTES.md`). El día que una lo haga,
    * su `page.tsx` pasa `true` y esta caja deja de mostrarse en esa página. */
   revisadoPorAbogado?: boolean
 }

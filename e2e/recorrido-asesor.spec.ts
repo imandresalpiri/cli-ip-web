@@ -1,14 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { cerrarPanelSiEsDrawer, faceta, panelFiltros } from './ayudas-panel-filtros'
 
-// El recorrido de asesores (docs/PLAN.md, fase 2): /asesores → abrir un perfil
+// El recorrido de asesores: /asesores → abrir un perfil
 // → filtrar su inventario → contactar directo a esa persona → terminar en la
 // pantalla de confirmación con `es_directo` (sin cuenta regresiva) y el
 // WhatsApp de ese asesor, no de otro.
 //
 // Esta sesión pone al día el filtro de origen (era un `<select>`, hace
-// varias sesiones que es un grupo de casillas — docs/ESTADO.md, «Encontrado
-// de paso, sin tocar») y suma el filtrado del catálogo, uno de los tres
+// varias sesiones que es un grupo de casillas) y suma el filtrado del catálogo, uno de los tres
 // recorridos de Playwright que `playwright.config.ts` marca como no
 // negociables: `recorrido-contacto.spec.ts` dice en su docblock que lo cubre
 // pero nunca llegó a ejercitarlo, y el panel de filtros se reescribió entero
@@ -23,10 +22,9 @@ import { cerrarPanelSiEsDrawer, faceta, panelFiltros } from './ayudas-panel-filt
 // Necesita al menos un asesor publicado con `public_whatsapp` en
 // `web.asesores` — mismo requisito de datos que
 // e2e/recorrido-contacto.spec.ts; los siembra supabase/seed.sql. Ver
-// docs/ESTADO.md, «Descubierto sobre la marcha»: el locator de un link de nav
-// necesita `exact: true` si puede colisionar con el logo por substring, y si
-// `pnpm test:e2e` falla sin sentido, revisar que no quede un `pnpm start`
-// viejo en el puerto 3001 (`ss -ltnp | grep 3001`).
+// docs/LECCIONES.md: el locator de un link de nav necesita `exact: true` si
+// puede colisionar con el logo por substring, y un servidor viejo en el
+// puerto del e2e se reusa.
 
 const COPY_NO_DISPONIBLE = 'Este perfil no está disponible'
 
@@ -112,9 +110,8 @@ test('dos perfiles de asesor distintos terminan con un WhatsApp distinto en la c
 test.describe('handle de asesor no disponible', () => {
   // Los tres casos dan el mismo 404 a propósito: la web nunca distingue si el
   // handle no existe, el asesor está despublicado o no tiene whatsapp — así
-  // no delata que la persona existe (docs/PLAN.md, fase 2, «terminado
-  // cuando»). El status HTTP de esta ruta es 200, no 404 — límite conocido de
-  // Next con streaming bajo el layout raíz (docs/ESTADO.md) — por eso se
+  // no delata que la persona existe. El status HTTP de esta ruta es 200, no 404 — límite conocido de
+  // Next con streaming bajo el layout raíz (docs/LECCIONES.md) — por eso se
   // verifica el copy del body, no el código de estado.
 
   test('un handle inexistente da el 404 propio', async ({ page }) => {
@@ -148,7 +145,7 @@ test.describe('handle de asesor no disponible', () => {
 })
 
 test.describe('filtrado del catálogo (/vehiculos)', () => {
-  // Las cuatro cosas que `docs/PLAN.md` (fase 1, "el filtrado del catálogo")
+  // Las cuatro cosas que el filtrado del catálogo
   // no negocia, en escritorio y en móvil. `panelFiltros` adapta cada test a
   // las dos vistas sin condicionar por proyecto — salvo el test del drawer,
   // que por definición no tiene equivalente en escritorio.

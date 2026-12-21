@@ -16,7 +16,7 @@ preguntar.
 | Objeción                         | Cómo suena en la cabeza del visitante        | Dónde se responde                                                                                                                                                                   |
 | -------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Miedo al fraude**              | «Mando veinte mil dólares y ¿si no aparece?» | Perfil de asesor con nombre, foto y antigüedad · testimonios con ciudad y vehículo real · dirección y horario de oficina visibles · vehículos en oficina que se pueden ir a ver hoy |
-| **Miedo al estado del vehículo** | «Es de remate, ¿qué le pasó?»                | La ficha completa: daño principal y secundario, código de título, si enciende y anda, si tiene llave, VIN parcial, todas las fotos del lote. **La transparencia es la venta**       |
+| **Miedo al estado del vehículo** | «Es de remate, ¿qué le pasó?»                | La ficha completa: daño principal y secundario, código de título, si enciende y anda, si tiene llave, todas las fotos del lote. **La transparencia es la venta**                    |
 | **Miedo al costo oculto**        | «Me dicen 20 y termino pagando 30»           | El rango puesto en Bolivia, siempre, con `precio_nota` diciendo qué incluye · la página de cómo funciona con los costos enumerados                                                  |
 | **Miedo al plazo**               | «¿Y si tarda un año?»                        | «45 a 70 días desde el remate hasta tu garaje», dicho con esos números y no con «rápido» · el acceso de cliente, que convierte la espera en algo que se puede mirar                 |
 | **No entiende el proceso**       | «¿Yo qué tengo que hacer?»                   | `/como-funciona` en cuatro etapas · las guías · la ficha del asesor que va a acompañarlo                                                                                            |
@@ -49,9 +49,9 @@ Facebook / TikTok / Google
 disponible». Aparece en el hero, en cada ficha, en cada perfil de asesor y al final de cada guía.
 Que sea siempre el mismo botón es lo que hace que no se lea como presión.
 
-**La única excepción declarada** es `/a/<handle>` (perfil de asesor, fase 2): ahí la etiqueta es
-«Contactar a `<Nombre>`», porque el visitante ya eligió a la persona y el RPC responde `es_directo`.
-Razonado en `docs/DECISIONES.md`.
+**Las excepciones declaradas** son dos. Donde se elige una persona (perfil y tarjetas de asesor) la
+etiqueta es «Contactar a `<Nombre>`», porque el RPC responde `es_directo`; en el catálogo vacío es
+«Buscalo por mí». Razonado en `docs/DECISIONES.md`.
 
 **El único acelerador legítimo** es el reloj de cierre del lote de subasta, porque la subasta cierra
 de verdad a esa hora. Ninguna otra urgencia es real y ninguna otra se inventa.

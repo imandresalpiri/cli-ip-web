@@ -3,7 +3,7 @@ import { z } from 'zod'
 /**
  * El mismo CHECK que `public.lead_portal_access.access_code`, copiado literal:
  * alfabeto de 32 símbolos sin `I`, `O`, `0` ni `1` para poder dictarlo por
- * teléfono sin ambigüedad (`docs/PENDIENTES-CRM.md`, punto 4).
+ * teléfono sin ambigüedad (`.claude/rules/portal.md`).
  *
  * Que el formato se valide acá y no en la base es lo que hace que un código mal
  * formado ni siquiera salga a la red — y por eso mismo el piso de tiempo de

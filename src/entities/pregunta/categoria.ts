@@ -8,8 +8,8 @@ const ETIQUETAS: Record<string, string> = {
 }
 
 /**
- * Los seis valores de `categoria` que documenta `docs/SUPERFICIE-PUBLICA.md`
- * (`web.faqs`). Un valor fuera de esa lista no debería llegar nunca, pero se
+ * Los seis valores de `categoria` que fija el CHECK de `web_faqs` en
+ * `.proyecto/contratos/web-base.sql` (`web.faqs`). Un valor fuera de esa lista no debería llegar nunca, pero se
  * muestra capitalizado en vez de romper la página.
  */
 export function etiquetaCategoriaPregunta(categoria: string): string {

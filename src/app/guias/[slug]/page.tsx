@@ -19,7 +19,7 @@ type Props = {
 }
 
 // `web.guias` arranca vacía — es el estado normal de lanzamiento
-// (`docs/SUPERFICIE-PUBLICA.md`). Ver `paramsOValorInexistente` para por qué
+// (`docs/LANZAMIENTO.md`). Ver `paramsOValorInexistente` para por qué
 // hace falta y por qué es seguro (`src/shared/params-estaticos.ts`).
 export async function generateStaticParams() {
   const guias = await guiaRepositorio.listar()
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // acceso a `params` fuera de un `<Suspense>` bloquea el prerender de toda la
 // ruta. Envolver el cuerpo en Suspense deja los slugs conocidos
 // completamente estáticos y solo el que falta cae a streaming. Ver
-// docs/ESTADO.md.
+// docs/LECCIONES.md.
 function CargandoGuia() {
   return (
     <div className="px-margen py-seccion mx-auto max-w-(--ancho-max)">
