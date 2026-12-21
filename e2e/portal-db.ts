@@ -110,7 +110,7 @@ export function storagePathDeDocumento(documentoId: string): string {
 
 /**
  * Primera función de ESCRITURA de este archivo (`docs/DECISIONES.md`,
- * 2026-09-14, "Consecuencia"): el test 3 de `.claude/rules/portal.md`
+ * 2026-09-14): el test 3 de `.claude/rules/portal.md`
  * bloquea `IPV-TRABA` con cinco intentos fallidos reales y tiene que
  * devolverlo a su estado sembrado entre corridas, o la segunda corrida (o un
  * reintento de CI) lo encontraría todavía bloqueado 15 minutos. El mismo
