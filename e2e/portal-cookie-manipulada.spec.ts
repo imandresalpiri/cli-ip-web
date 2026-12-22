@@ -42,9 +42,13 @@ test('firma alterada, lead_id cambiado y cookie vencida no abren nada, y dan la 
   const carga = cookieValida.slice(0, corte)
   const firma = cookieValida.slice(corte + 1)
 
-  // 1. Firma alterada: mismo payload, un carácter distinto en la firma.
-  const ultimo = firma.at(-1)
-  const firmaAlterada = firma.slice(0, -1) + (ultimo === 'A' ? 'B' : 'A')
+  // 1. Firma alterada: mismo payload, un carácter distinto en la firma. Se
+  // cambia el PRIMERO, no el último: el HMAC mide 32 bytes y su base64url
+  // 43 caracteres, y el último sólo aporta 4 bits (los otros 2 se descartan),
+  // así que cambiar «A» por «B» ahí decodifica a los mismos bytes y la firma
+  // seguiría siendo válida (1 de cada 16 cookies). El primero aporta los 6.
+  const inicial = firma[0]
+  const firmaAlterada = (inicial === 'A' ? 'B' : 'A') + firma.slice(1)
   const cookieFirmaAlterada = `${carga}.${firmaAlterada}`
 
   // 2. lead_id cambiado por el de otro lead sembrado (IPV-2V3MQ), sin volver
