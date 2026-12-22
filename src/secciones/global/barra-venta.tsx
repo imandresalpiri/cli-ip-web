@@ -20,7 +20,7 @@ type Vigente = { cierre: CierreVenta; restanteMs: number }
 
 /**
  * Arranca sin nada visible (ni siquiera un "Calculando…"): la lectura del
- * servidor puede tener hasta una hora de antigüedad (`cacheLife('hours')`), y
+ * servidor puede tener hasta una hora de antigüedad (`cacheLife('minutes')`), y
  * hasta que un `useEffect` confirme que sigue habiendo un cierre vigente, la
  * barra entera se queda oculta — sede y hora incluidas, no solo el número. Es
  * la única forma de cumplir "si al montar no queda ninguno vigente, la barra

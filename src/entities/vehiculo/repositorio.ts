@@ -60,15 +60,21 @@ export type OpcionesListado = {
   orden?: OrdenCatalogo
 }
 
+/** Ninguna lectura devuelve una subasta cerrada: la consulta la excluye
+ * (`filtroSinCerradas`). La lista cacheada puede traer lo que cerró después
+ * de guardarse; quien dibuja lo descarta con `sinCerradas`. */
 export interface VehiculoRepositorio {
   listar(filtros?: FiltrosVehiculo, opciones?: OpcionesListado): Promise<ListaVehiculos>
   porSlug(origen: OrigenVehiculo, slug: string): Promise<Vehiculo | null>
   destacados(limite?: number): Promise<Vehiculo[]>
-  masReciente(): Promise<Vehiculo | null>
-  opcionesDisponibles(): Promise<OpcionesFiltro>
+  /** Las opciones de cada faceta del inventario visible. `ahoraMs` es la hora
+   * de quien dibuja: la lectura cacheada puede traer lo que cerró después de
+   * guardarse, y no cuenta (`docs/DECISIONES.md`, 2026-12-22). */
+  opcionesDisponibles(ahoraMs: number): Promise<OpcionesFiltro>
   /** Conteo por opción de cada faceta, con los demás filtros aplicados y sin
-   * el de la propia faceta — ver `entities/vehiculo/facetas.ts`. */
-  contadoresFaceta(filtros?: FiltrosVehiculo): Promise<ContadoresFaceta>
+   * el de la propia faceta — ver `entities/vehiculo/facetas.ts`. Misma
+   * `ahoraMs` que `opcionesDisponibles`. */
+  contadoresFaceta(filtros: FiltrosVehiculo | undefined, ahoraMs: number): Promise<ContadoresFaceta>
   /** Los próximos cierres de subasta, ascendente por `finSubastaUtc`. Solo trae
    * vehículos con `finSubastaUtc` no nulo y futuro — en la práctica, solo `usa`. */
   proximosCierres(limite?: number): Promise<Vehiculo[]>

@@ -35,6 +35,10 @@ export type PortadaRemate<T> = {
    * que llegó: el del listado, primero lo `destacado` y después lo más
    * reciente. Es lo que alimenta la sección «Inventario de hoy». */
   stock: T[]
+  /** El lote publicado más reciente que no cerró: el respaldo del hero cuando
+   * no hay subasta abierta ni stock (queda una subasta «sin fecha»). `null`
+   * sin lotes. Nunca es una subasta cerrada. */
+  masReciente: T | null
 }
 
 function cierreMs(lote: DatosRemate): number {
@@ -77,6 +81,11 @@ export function elegirPortada<T extends DatosPortada>(
   const stock = lotes.filter((lote) => lote.origen === 'oficina' || lote.origen === 'china')
   const enStock = [...stock].sort(compararStock)[0] ?? null
 
+  const masReciente =
+    lotes
+      .filter((lote) => estadoRemate(lote, ahoraMs) !== 'cerrada')
+      .sort((a, b) => b.publicadoEn.localeCompare(a.publicadoEn))[0] ?? null
+
   return {
     abiertas,
     destacado: abiertas[0] ?? null,
@@ -84,5 +93,6 @@ export function elegirPortada<T extends DatosPortada>(
     conteo: { abiertas: abiertas.length, cierranHoy },
     enStock,
     stock,
+    masReciente,
   }
 }

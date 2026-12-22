@@ -36,6 +36,7 @@ describe('elegirPortada sin subastas abiertas', () => {
       conteo: { abiertas: 0, cierranHoy: 0 },
       enStock: null,
       stock: [],
+      masReciente: null,
     })
   })
 
@@ -193,5 +194,42 @@ describe('elegirPortada: «cierra hoy» se cuenta en el día de La Paz, no en el
     expect(fecha.format(new Date('2026-10-10T04:00:00.000Z'))).not.toBe(
       fecha.format(new Date(AHORA)),
     )
+  })
+})
+
+describe('elegirPortada: el lote más reciente que no cerró', () => {
+  const con = (lote: Lote, publicadoEn: string): Lote => ({ ...lote, publicadoEn })
+
+  it('es el más reciente aunque no sea ni abierta ni stock (una subasta sin fecha)', () => {
+    const portada = elegirPortada(
+      [
+        con(subasta('vieja', null), '2026-09-01T00:00:00Z'),
+        con(subasta('nueva', null), '2026-10-05T00:00:00Z'),
+      ],
+      AHORA,
+    )
+    expect(portada.masReciente?.id).toBe('nueva')
+  })
+
+  it('nunca es una subasta cerrada, aunque sea la publicada más recientemente', () => {
+    const portada = elegirPortada(
+      [
+        con(subasta('cerrada', '2026-10-08T12:00:00Z'), '2026-10-08T00:00:00Z'),
+        con(subasta('sin-fecha', null), '2026-09-01T00:00:00Z'),
+      ],
+      AHORA,
+    )
+    expect(portada.masReciente?.id).toBe('sin-fecha')
+  })
+
+  it('con sólo lotes cerrados no hay más reciente', () => {
+    expect(
+      elegirPortada([subasta('cerrada', '2026-10-08T12:00:00Z')], AHORA).masReciente,
+    ).toBeNull()
+  })
+
+  it('un cierre en este mismo instante ya no cuenta', () => {
+    const ahora = new Date(AHORA).toISOString()
+    expect(elegirPortada([subasta('ahora', ahora)], AHORA).masReciente).toBeNull()
   })
 })

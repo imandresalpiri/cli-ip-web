@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import { filtroBusquedaVehiculo, normalizarBusqueda } from '@/entities/vehiculo/busqueda'
+import { filtroSinCerradas, sinCerradas } from '@/entities/vehiculo/estado-remate'
 import { calcularContadoresFaceta } from '@/entities/vehiculo/facetas'
 import { condicionesSolapamientoPrecio } from '@/entities/vehiculo/filtro-precio'
 import { mapearFilaFaceta, mapearFilaVehiculo } from '@/entities/vehiculo/mapper'
@@ -13,7 +14,7 @@ import type {
   OpcionesListado,
   VehiculoRepositorio,
 } from '@/entities/vehiculo/repositorio'
-import { ORIGENES_VEHICULO } from '@/entities/vehiculo/tipos'
+import { ORIGENES_VEHICULO, type OrigenVehiculo } from '@/entities/vehiculo/tipos'
 import { supabasePublico } from '@/infra/supabase/publico'
 
 function baseConsulta() {
@@ -69,8 +70,11 @@ function aplicarBusqueda(consulta: Consulta, filtros: FiltrosVehiculo): Consulta
   return termino ? consulta.or(filtroBusquedaVehiculo(termino)) : consulta
 }
 
-function construirConsulta(filtros: FiltrosVehiculo) {
-  let consulta: Consulta = baseConsulta()
+function construirConsulta(filtros: FiltrosVehiculo, ahoraMs: number) {
+  // Lo cerrado no se publica en ningún listado ni conteo (`docs/DECISIONES.md`,
+  // 2026-12-22): así las páginas y los totales cuadran. Es la primera mitad de
+  // la regla; la segunda, `sinCerradas`, la aplica quien dibuja.
+  let consulta: Consulta = baseConsulta().or(filtroSinCerradas(ahoraMs))
 
   for (const { clave, columna } of FACETAS_MULTIPLES) {
     const valor = filtros[clave]
@@ -118,29 +122,50 @@ function construirOpciones(
 async function proyeccionFaceta() {
   'use cache'
   cacheTag('catalogo')
-  cacheLife('hours')
+  cacheLife('minutes')
   // Una sola lectura de las columnas de faceta para TODO el inventario
   // visible, sin filtrar: `opcionesDisponibles()` y `contadoresFaceta()`
   // arman sus listas y sus conteos en memoria a partir de esta misma
   // proyección, sin repetir la consulta ni traer las columnas completas
-  // (imágenes, descripción...).
+  // (imágenes, descripción...). Trae `fin_subasta_utc` para descartar, al
+  // contar, lo que cerró después de guardarse la proyección.
   const { data } = await supabasePublico
     .schema('web')
     .from('vehiculos')
     .select(
-      'origen, titulo, marca, modelo, anio, carroceria, combustible, transmision, dano_principal, codigo_titulo, enciende_y_anda, tiene_llave',
+      'origen, titulo, marca, modelo, anio, carroceria, combustible, transmision, dano_principal, codigo_titulo, enciende_y_anda, tiene_llave, fin_subasta_utc',
     )
+    .or(filtroSinCerradas(Date.now()))
   return data ?? []
+}
+
+/** La proyección sin lo que cerró desde que se guardó. */
+async function proyeccionVigente(ahoraMs: number) {
+  const filas = await proyeccionFaceta()
+  const vigentes = new Set(
+    sinCerradas(
+      filas.map((fila, indice) => ({
+        indice,
+        origen: fila.origen as OrigenVehiculo,
+        finSubastaUtc: fila.fin_subasta_utc,
+      })),
+      ahoraMs,
+    ).map((fila) => fila.indice),
+  )
+  return filas.filter((_fila, indice) => vigentes.has(indice))
 }
 
 export const vehiculoRepositorio: VehiculoRepositorio = {
   async listar(filtros = {}, opciones: OpcionesListado = {}) {
     'use cache'
     cacheTag('catalogo')
-    cacheLife('hours')
+    cacheLife('minutes')
+
+    // Fijo en el resultado cacheado, como en `proximosCierres`.
+    const ahoraMs = Date.now()
 
     async function ejecutar(pagina?: number): Promise<ListaVehiculos> {
-      let consulta = construirConsulta(filtros)
+      let consulta = construirConsulta(filtros, ahoraMs)
       const criterio = opciones.orden ? criterioDeOrden(opciones.orden) : null
       consulta = criterio
         ? consulta.order(criterio.columna, {
@@ -173,13 +198,14 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
   async porSlug(origen, slug) {
     'use cache'
     cacheTag('catalogo')
-    cacheLife('hours')
+    cacheLife('minutes')
     const { data } = await supabasePublico
       .schema('web')
       .from('vehiculos')
       .select('*')
       .eq('origen', origen)
       .eq('slug', slug)
+      .or(filtroSinCerradas(Date.now()))
       .maybeSingle()
     return data ? mapearFilaVehiculo(data) : null
   },
@@ -187,35 +213,22 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
   async destacados(limite = 6) {
     'use cache'
     cacheTag('catalogo')
-    cacheLife('hours')
+    cacheLife('minutes')
     const { data } = await supabasePublico
       .schema('web')
       .from('vehiculos')
       .select('*')
       .eq('destacado', true)
+      .or(filtroSinCerradas(Date.now()))
       .order('publicado_en', { ascending: false })
       .limit(limite)
     return (data ?? []).map(mapearFilaVehiculo)
   },
 
-  async masReciente() {
-    'use cache'
-    cacheTag('catalogo')
-    cacheLife('hours')
-    const { data } = await supabasePublico
-      .schema('web')
-      .from('vehiculos')
-      .select('*')
-      .order('publicado_en', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-    return data ? mapearFilaVehiculo(data) : null
-  },
-
   async proximosCierres(limite = 5) {
     'use cache'
     cacheTag('catalogo')
-    cacheLife('hours')
+    cacheLife('minutes')
     // `new Date()` es seguro acá: toda la función está detrás de 'use cache',
     // así que el "ahora" que usa el filtro queda fijo en el resultado cacheado
     // hasta la próxima revalidación, no se recalcula por request.
@@ -230,26 +243,22 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
     return (data ?? []).map(mapearFilaVehiculo)
   },
 
-  async opcionesDisponibles() {
-    'use cache'
-    cacheTag('catalogo')
-    cacheLife('hours')
-    const filas = await proyeccionFaceta()
-    return construirOpciones(filas)
+  // Sin `'use cache'` propio: la proyección ya está cacheada, y estas dos
+  // sólo la filtran por la hora de quien dibuja, que no puede entrar al caché.
+  async opcionesDisponibles(ahoraMs) {
+    return construirOpciones(await proyeccionVigente(ahoraMs))
   },
 
-  async contadoresFaceta(filtros = {}) {
-    'use cache'
-    cacheTag('catalogo')
-    cacheLife('hours')
-    const filas = await proyeccionFaceta()
+  async contadoresFaceta(filtros = {}, ahoraMs) {
+    const filas = await proyeccionVigente(ahoraMs)
     return calcularContadoresFaceta(filas.map(mapearFilaFaceta), filtros)
   },
 
   async conteoPorOrigen() {
     'use cache'
     cacheTag('catalogo')
-    cacheLife('hours')
+    cacheLife('minutes')
+    const ahoraMs = Date.now()
     // `{ count: 'exact', head: true }` pide solo el conteo, sin traer filas —
     // el conteo real del hero y de "tres orígenes" no necesita ni una columna.
     const resultados = await Promise.all(
@@ -259,6 +268,7 @@ export const vehiculoRepositorio: VehiculoRepositorio = {
           .from('vehiculos')
           .select('*', { count: 'exact', head: true })
           .eq('origen', origen)
+          .or(filtroSinCerradas(ahoraMs))
         return [origen, count ?? 0] as const
       }),
     )

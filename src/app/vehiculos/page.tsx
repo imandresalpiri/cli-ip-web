@@ -24,6 +24,7 @@ import { esDispositivoMovil } from '@/shared/dispositivo'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { BarraVentaConectada } from '../_composicion/barra-venta'
 import { registrarEvento, solicitarAsesor } from '../_composicion/acciones'
+import { leerResultados } from '../_composicion/leer-resultados'
 import { VistaResultados } from '../_composicion/vista-resultados'
 
 const RUTA = '/vehiculos'
@@ -54,7 +55,8 @@ async function ResultadosCatalogo({ searchParams }: Props) {
   // calcular `filtrosActivos`, si no sus valores por defecto (nunca `null`)
   // lo dejarían siempre en `true`.
   const { pagina, orden, comparar: _comparar, vista: _vista, ...filtros } = estado
-  const { datos, total } = await vehiculoRepositorio.listar(filtros, { pagina, orden })
+  const { datos, total, pagina: paginaVisible } = await leerResultados(filtros, { pagina, orden })
+  const estadoVisible = { ...estado, pagina: paginaVisible }
   const filtrosActivos = Object.values(filtros).some((valor) => valor != null)
 
   if (datos.length === 0) {
@@ -75,13 +77,13 @@ async function ResultadosCatalogo({ searchParams }: Props) {
       <VistaResultados
         vista={estado.vista}
         datos={datos}
-        estado={estado}
+        estado={estadoVisible}
         basePath={RUTA}
         total={total}
         conComparador
       />
-      <PaginacionCatalogo estado={estado} total={total} basePath={RUTA} />
-      <BandejaComparacion estado={estado} basePath={RUTA} vehiculos={datos} />
+      <PaginacionCatalogo estado={estadoVisible} total={total} basePath={RUTA} />
+      <BandejaComparacion estado={estadoVisible} basePath={RUTA} vehiculos={datos} />
     </>
   )
 }
@@ -147,9 +149,11 @@ async function FiltrosCatalogoConOpciones({ searchParams }: Props) {
     vista: _vista,
     ...filtros
   } = cacheDeFiltros.parse(await searchParams)
+  // Después de leer `searchParams`: la hora ya no está en el shell prerenderizado.
+  const ahoraMs = new Date().getTime()
   const [opciones, contadores, movil] = await Promise.all([
-    vehiculoRepositorio.opcionesDisponibles(),
-    vehiculoRepositorio.contadoresFaceta(filtros),
+    vehiculoRepositorio.opcionesDisponibles(ahoraMs),
+    vehiculoRepositorio.contadoresFaceta(filtros, ahoraMs),
     esDispositivoMovil(),
   ])
   return movil ? (

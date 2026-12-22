@@ -138,6 +138,9 @@ UPDATE public.flow_settings
 --        todas las celdas de la hoja llenas y sin «!» ni «¡».
 --      · Toyota Hilux: precio único. Honda CR-V: sin precio. Nissan Frontier:
 --        sin foto. Mazda CX-5: subasta todavía sin fecha.
+--      · Subaru Outback: su subasta cerró hace horas y el CRM todavía la publica.
+--        El sitio no la muestra en ningún lado y su enlace lleva a «ya no está
+--        disponible» (e2e/ficha-no-disponible.spec.ts).
 --    Las fotos son SVG embebidos: cargan sin red, en el carril y en el CI.
 -- -----------------------------------------------------------------------------
 INSERT INTO public.vehicles (
@@ -180,7 +183,11 @@ FROM (VALUES
   ('d0000000-0000-0000-0000-000000000105'::uuid, '41000105', 'Mazda CX-5 Touring', 'Mazda', 'CX-5',
    2021, 'Negro', 'NJ - Newark', 'automatic', '2.5L 4 cil.', '4', 'Delantera', 'SUV', 35120,
    'Inundación', 'Ninguno', 'Limpio', 27300.00, false,
-   NULL, 22400.00, 24800.00, 'dcdcdc', '111827')
+   NULL, 22400.00, 24800.00, 'dcdcdc', '111827'),
+  ('d0000000-0000-0000-0000-000000000106'::uuid, '41000106', 'Subaru Outback Limited', 'Subaru', 'Outback',
+   2020, 'Verde', 'CO - Denver', 'cvt', '2.5L 4 cil.', '4', 'Integral', 'SUV', 54300,
+   'Frontal', 'Ninguno', 'Limpio', 26500.00, false,
+   date_trunc('hour', now()) - interval '3 hours', 21000.00, 23500.00, 'cfe3d0', '14532d')
 ) AS l(id, lote, nombre, marca, modelo, anio, color, ubicacion, transmision, motor, cilindros,
        traccion, carroceria, km, dano, dano2, titulo, valor, destacado, cierre, desde, hasta,
        fondo, carro);

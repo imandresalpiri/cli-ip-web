@@ -527,9 +527,8 @@ redirección. La vista **no se recuerda** entre visitas (ni cookie ni `localStor
 **Las subastas mandan también acá: con el orden por cierre (el default) cada página se agrupa**
 (`design/arquitectura-informacion-catalogo.md`, C.2; `agruparPorRemate`, función pura sobre
 `estadoRemate`), en este orden y con un grupo vacío omitido: **«Subastas abiertas»** (por cierre, y
-al final las `sin-fecha`), **«Inventario sin remate»** (oficina y China, en el orden de la página) y
-**«Subastas cerradas»** (`cerrada`, siempre al final de todo: un lote vencido nunca encabeza el
-catálogo). Con un solo grupo en la página no hay encabezado, y con cualquier otro orden —precio,
+al final las `sin-fecha`) e **«Inventario sin remate»** (oficina y China, en el orden de la página).
+Una subasta `cerrada` no se muestra. Con un solo grupo en la página no hay encabezado, y con cualquier otro orden —precio,
 año, km, recientes— no se agrupa nunca: el orden lo eligió la persona y un grupo lo rompería. El
 encabezado es una etiqueta mono en versales con el conteo de la página («Subastas abiertas · 5»); el
 de subastas abiertas lleva el cuadrado rojo de 7px (bloque, nunca glifo) y los otros dos van en

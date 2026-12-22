@@ -61,7 +61,7 @@ que exponer. «(prod)» no se puede comprobar ni hacer desde acá: es de la pers
 
 ## CRM
 
-- (CRM) `web.vehiculos` y `web.vehiculos_usa` publican lotes `usa` con la subasta vencida: que las vistas los excluyan.
+- (CRM) `web.vehiculos` y `web.vehiculos_usa` publican lotes `usa` con la subasta vencida: que las vistas los excluyan (el sitio ya los oculta, pero los lee).
 - (CRM) Segunda solicitud con otra unidad mientras hay una abierta: `web.solicitar_asesor` contesta con la nueva y guarda la primera.
 - (CRM) Fotos con `cache-control` largo en Storage; hoy `3600` (`src/lib/images/uploads.ts` del CRM).
 - (CRM) Búsqueda sin acentos: exponer en las vistas una columna normalizada (`unaccent`).

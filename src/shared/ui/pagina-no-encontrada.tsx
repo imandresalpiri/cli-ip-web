@@ -12,7 +12,7 @@ type Props = {
 /**
  * El 404 de «Vacíos y 404» (`design/direccion-de-arte.md`): la única tarjeta
  * en `--color-noche-media`, `404` en Archivo 800/54px al 42 %, botón
- * invertido (papel sobre noche). La usan los tres `not-found.tsx` del sitio
+ * invertido (papel sobre noche). La usan los `not-found.tsx` del sitio
  * — cada uno con su propio copy, nunca reescrito acá.
  */
 export function PaginaNoEncontrada({ kicker, titulo, copy, href, textoEnlace }: Props) {

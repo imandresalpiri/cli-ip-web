@@ -1,10 +1,11 @@
 import type { OrdenCatalogo } from './orden'
 import { type DatosRemate, estadoRemate } from './estado-remate'
 
-/** Los tres grupos de una página del catálogo ordenada por cierre, en el
+/** Los dos grupos de una página del catálogo ordenada por cierre, en el
  * orden en que se muestran (`design/arquitectura-informacion-catalogo.md`,
- * C.2): las subastas mandan, como en la home. */
-export type ClaveGrupoRemate = 'subastas-abiertas' | 'inventario-sin-remate' | 'subastas-cerradas'
+ * C.2): las subastas mandan, como en la home. Las cerradas no tienen grupo: no
+ * se muestran (`docs/DECISIONES.md`, 2026-12-22). */
+export type ClaveGrupoRemate = 'subastas-abiertas' | 'inventario-sin-remate'
 
 /** `todos` es la página sin agrupar (orden por precio, año, km o recientes):
  * un solo grupo con todo, en el orden que eligió la persona. */
@@ -15,7 +16,6 @@ export type GrupoVehiculos<T> = { clave: ClaveGrupo; vehiculos: T[] }
 const TITULOS: Record<ClaveGrupoRemate, string> = {
   'subastas-abiertas': 'Subastas abiertas',
   'inventario-sin-remate': 'Inventario sin remate',
-  'subastas-cerradas': 'Subastas cerradas',
 }
 
 /** El título del grupo, o `null` para `todos` (que nunca lleva encabezado). */
@@ -30,11 +30,10 @@ export function tituloGrupo(clave: ClaveGrupo): string | null {
  * 1. **Subastas abiertas** — `abierta` por cierre (el orden de la página), y
  *    al final de ese grupo las `sin-fecha`.
  * 2. **Inventario sin remate** — `stock-oficina` y `stock-china`.
- * 3. **Subastas cerradas** — `cerrada`, siempre al final de todo: un lote
- *    vencido nunca encabeza el catálogo, aunque el orden ascendente por
- *    cierre lo ponga primero (decisión 5 del dueño, `docs/DECISIONES.md`).
  *
- * Un grupo vacío no aparece. Pura: la hora llega inyectada y no muta la
+ * Un lote `cerrada` no entra en ningún grupo: la consulta ya no lo trae y
+ * quien dibuja lo descarta antes (`sinCerradas`); si llegara hasta acá, se
+ * omite en vez de mostrarse. Un grupo vacío no aparece. Pura: la hora llega inyectada y no muta la
  * lista. El reparto es por página: la paginación no cambia (12 por página,
  * orden del servidor).
  */
@@ -45,7 +44,6 @@ export function agruparPorRemate<T extends DatosRemate>(
   const abiertas: T[] = []
   const sinFecha: T[] = []
   const inventario: T[] = []
-  const cerradas: T[] = []
 
   for (const vehiculo of vehiculos) {
     switch (estadoRemate(vehiculo, ahoraMs)) {
@@ -60,7 +58,6 @@ export function agruparPorRemate<T extends DatosRemate>(
         inventario.push(vehiculo)
         break
       case 'cerrada':
-        cerradas.push(vehiculo)
         break
     }
   }
@@ -68,7 +65,6 @@ export function agruparPorRemate<T extends DatosRemate>(
   const grupos: GrupoVehiculos<T>[] = [
     { clave: 'subastas-abiertas', vehiculos: [...abiertas, ...sinFecha] },
     { clave: 'inventario-sin-remate', vehiculos: inventario },
-    { clave: 'subastas-cerradas', vehiculos: cerradas },
   ]
   return grupos.filter((grupo) => grupo.vehiculos.length > 0)
 }

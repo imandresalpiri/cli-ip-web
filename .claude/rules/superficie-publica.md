@@ -92,7 +92,8 @@ export async function listarVehiculos(filtros: Filtros) {
 ```
 
 Perfiles: `'max'` para legales, home y cómo funciona · `'days'` para guías y testimonios ·
-`'hours'` para catálogo, fichas y asesores. **Nunca `'seconds'`**: cualquier `expire` menor a 5
+`'hours'` para asesores, y `'minutes'` para catálogo y fichas: llevan subastas, y una hora de antigüedad
+podría mostrar un lote que ya cerró (`docs/DECISIONES.md`, 2026-12-22). **Nunca `'seconds'`**: cualquier `expire` menor a 5
 minutos saca la ruta del prerender y convierte la vitrina en una página dinámica sin que nadie se
 entere.
 

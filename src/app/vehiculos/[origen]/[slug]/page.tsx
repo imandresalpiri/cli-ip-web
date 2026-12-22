@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import type { SearchParams } from 'nuqs/server'
 import { createSearchParamsCache, createSerializer } from 'nuqs/server'
@@ -14,7 +13,6 @@ import { parsersFiltrosCatalogo } from '@/features/catalogo/esquemas/filtros'
 import { RegistradorEvento } from '@/features/medicion/componentes/registrador-evento'
 import { ajustesRepositorio } from '@/infra/repositorios/ajustes'
 import { asesorRepositorio } from '@/infra/repositorios/asesores'
-import { vehiculoRepositorio } from '@/infra/repositorios/vehiculos'
 import { DanoCondicion } from '@/secciones/ficha-vehiculo/dano-condicion'
 import { DescripcionVehiculo } from '@/secciones/ficha-vehiculo/descripcion-vehiculo'
 import { Galeria } from '@/secciones/ficha-vehiculo/galeria'
@@ -23,25 +21,24 @@ import { TablaTecnica } from '@/secciones/ficha-vehiculo/tabla-tecnica'
 import { construirBreadcrumbListJsonLd } from '@/shared/breadcrumb'
 import { urlSitio } from '@/shared/config'
 import { rutaFicha } from '@/shared/ruta-ficha'
-import { ORIGENES_VEHICULO, type OrigenVehiculo } from '@/shared/tipos/dominio'
 import { JsonLd } from '@/shared/ui/jsonld'
 import { BarraVentaConectada } from '../../../_composicion/barra-venta'
 import { registrarEvento, solicitarAsesor } from '../../../_composicion/acciones'
+import {
+  FichaNoDisponibleConectada,
+  leerFichaDisponible,
+} from '../../../_composicion/ficha-no-disponible'
 import { LotesParecidosConectada } from '../../../_composicion/lotes-parecidos'
 
 // Sin generateStaticParams (el inventario cambia seguido y hoy puede estar
 // vacío): la ruta necesita `params` para el primer fetch, así que se declara
 // bloqueante en vez de envolver toda la página en Suspense. La lectura de
-// `porSlug` sigue cacheada con cacheLife('hours'), que es lo que evita pegarle
+// `porSlug` sigue cacheada con cacheLife('minutes'), que es lo que evita pegarle
 // a la base en cada visita.
 export const instant = false
 
 const cacheDeComparar = createSearchParamsCache({ comparar: parsersFiltrosCatalogo.comparar })
 const serializarComparar = createSerializer({ comparar: parsersFiltrosCatalogo.comparar })
-
-function esOrigenValido(valor: string): valor is OrigenVehiculo {
-  return (ORIGENES_VEHICULO as readonly string[]).includes(valor)
-}
 
 /** El enlace que suma o quita esta ficha del comparador y vuelve a ella. */
 function estadoComparador(consulta: SearchParams, idActual: string, ruta: string) {
@@ -62,27 +59,36 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { origen, slug } = await params
-  if (!esOrigenValido(origen)) return {}
-  const vehiculo = await vehiculoRepositorio.porSlug(origen, slug)
-  if (!vehiculo) return {}
+  const vehiculo = await leerFichaDisponible(origen, slug)
+  // Una ficha cerrada, retirada o que nunca existió muestra la página de
+  // «ya no está disponible»: no se indexa.
+  if (!vehiculo) return { title: 'Vehículo no disponible', robots: { index: false, follow: true } }
   return {
     title: vehiculo.titulo,
     description:
       vehiculo.descripcion ?? `${vehiculo.titulo} — daño, título y precio puesto en Bolivia.`,
     // `?asesor=` y `?comparar=` son la misma ficha.
-    alternates: { canonical: rutaFicha(origen, slug) },
+    alternates: { canonical: rutaFicha(vehiculo.origen, slug) },
   }
 }
 
 export default async function Page({ params, searchParams }: Props) {
-  const { origen, slug } = await params
-  if (!esOrigenValido(origen)) notFound()
-  const vehiculo = await vehiculoRepositorio.porSlug(origen, slug)
-  if (!vehiculo) notFound()
-  const ajustes = await ajustesRepositorio.obtener()
-
+  const { origen: origenCrudo, slug } = await params
   const consulta = await searchParams
   const asesor = await resolverAsesorDeFicha(consulta['asesor'], asesorRepositorio)
+  const vehiculo = await leerFichaDisponible(origenCrudo, slug)
+  // Cerrada, retirada o inexistente: la misma página, que ofrece otros
+  // vehículos y a un asesor. No cuenta como `vehiculo_view`.
+  if (!vehiculo)
+    return (
+      <FichaNoDisponibleConectada
+        origen={origenCrudo}
+        slug={slug}
+        asesor={asesor ? { nombre: asesor.nombre, handle: asesor.handle } : null}
+      />
+    )
+  const origen = vehiculo.origen
+  const ajustes = await ajustesRepositorio.obtener()
   const rutaOrigen = rutaFicha(origen, slug)
   const accionContacto = solicitarAsesor.bind(null, {
     fuente: 'ficha_vehiculo',

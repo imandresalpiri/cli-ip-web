@@ -208,7 +208,6 @@ describe('TablaVehiculos — grupos de remate', () => {
         grupos={[
           { clave: 'subastas-abiertas', vehiculos: [abierta] },
           { clave: 'inventario-sin-remate', vehiculos: [stock] },
-          { clave: 'subastas-cerradas', vehiculos: [cerrada] },
         ]}
         estado={ESTADO}
         basePath="/vehiculos"
@@ -216,13 +215,12 @@ describe('TablaVehiculos — grupos de remate', () => {
     )
     const grupos = screen.getAllByRole('rowgroup')
     // thead + un tbody por grupo
-    expect(grupos).toHaveLength(4)
+    expect(grupos).toHaveLength(3)
     expect(screen.getByRole('rowheader', { name: 'Subastas abiertas · 1' })).toHaveAttribute(
       'scope',
       'rowgroup',
     )
     expect(screen.getByRole('rowheader', { name: 'Inventario sin remate · 1' })).toBeInTheDocument()
-    expect(screen.getByRole('rowheader', { name: 'Subastas cerradas · 1' })).toBeInTheDocument()
   })
 
   it('con un solo grupo no hay fila de grupo', () => {
@@ -239,8 +237,6 @@ describe('TablaVehiculos — grupos de remate', () => {
 
   it('sin agrupar (grupo todos) no hay fila de grupo', () => {
     renderTabla([abierta, stock, cerrada])
-    expect(
-      screen.queryByText(/Subastas abiertas|Inventario sin remate|Subastas cerradas/),
-    ).toBeNull()
+    expect(screen.queryByText(/Subastas abiertas|Inventario sin remate/)).toBeNull()
   })
 })
