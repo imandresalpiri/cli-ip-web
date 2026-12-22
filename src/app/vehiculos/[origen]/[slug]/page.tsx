@@ -33,7 +33,7 @@ import { LotesParecidosConectada } from '../../../_composicion/lotes-parecidos'
 // Sin generateStaticParams (el inventario cambia seguido y hoy puede estar
 // vacío): la ruta necesita `params` para el primer fetch, así que se declara
 // bloqueante en vez de envolver toda la página en Suspense. La lectura de
-// `porSlug` sigue cacheada con cacheLife('hours'), que es lo que evita pegarle
+// `porSlug` sigue cacheada con cacheLife('minutes'), que es lo que evita pegarle
 // a la base en cada visita.
 export const instant = false
 

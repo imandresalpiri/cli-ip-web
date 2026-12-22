@@ -138,7 +138,7 @@ Causas posibles, de más a menos probable con lo que hay:
 2. **Una versión anterior a `254dab1`** (con `next/image` y el optimizador de Vercel): si el
    optimizador falló o se quedó sin cuota, la caja queda vacía. Se descarta o confirma con la
    fecha en que se vio y la lista de despliegues.
-3. **Foto reemplazada en el CRM** mientras `porSlug` (`cacheLife('hours')`) seguía apuntando a la
+3. **Foto reemplazada en el CRM** mientras `porSlug` (`cacheLife('minutes')`) seguía apuntando a la
    URL vieja: 404 y caja vacía hasta que vence la caché o llega un `revalidateTag('catalogo')`.
 
 Lo que hace falta para cerrarlo: navegador y dispositivo, la hora aproximada, y una captura.

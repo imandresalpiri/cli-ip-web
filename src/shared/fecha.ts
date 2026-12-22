@@ -134,7 +134,7 @@ export function formatearTiempoRestante(restanteMs: number): string | null {
  * El primero de una lista ordenada ascendente cuyo cierre sigue en el futuro,
  * o `null` si ya vencieron todos. Recibe `ahoraMs` en vez de calcularlo: el
  * servidor manda varios candidatos porque su propia lectura puede tener hasta
- * una hora de antigüedad (`cacheLife('hours')`), y es el cliente quien sabe
+ * una hora de antigüedad (`cacheLife('minutes')`), y es el cliente quien sabe
  * qué hora es de verdad al momento de montar.
  */
 export function seleccionarCierreVigente<T extends { finSubastaUtc: string }>(
