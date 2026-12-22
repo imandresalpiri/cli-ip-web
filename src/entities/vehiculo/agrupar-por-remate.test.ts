@@ -15,23 +15,15 @@ const lote = (id: string, origen: OrigenVehiculo, finSubastaUtc: string | null =
 const ids = (lotes: Lote[]) => lotes.map((l) => l.id)
 
 describe('agruparPorRemate', () => {
-  it('ordena los grupos: subastas abiertas, inventario sin remate, subastas cerradas', () => {
+  it('ordena los grupos: subastas abiertas, inventario sin remate', () => {
     const grupos = agruparPorRemate(
-      [
-        lote('cerrada', 'usa', PASADO(5)),
-        lote('oficina', 'oficina'),
-        lote('abierta', 'usa', FUTURO(5)),
-      ],
+      [lote('oficina', 'oficina'), lote('abierta', 'usa', FUTURO(5))],
       AHORA,
     )
-    expect(grupos.map((g) => g.clave)).toEqual([
-      'subastas-abiertas',
-      'inventario-sin-remate',
-      'subastas-cerradas',
-    ])
+    expect(grupos.map((g) => g.clave)).toEqual(['subastas-abiertas', 'inventario-sin-remate'])
   })
 
-  it('una subasta vencida que llega primero de la página se manda al final de todo', () => {
+  it('una subasta vencida no entra en ningún grupo: no hay «Subastas cerradas»', () => {
     const grupos = agruparPorRemate(
       [
         lote('vencida', 'usa', PASADO(48)),
@@ -40,8 +32,12 @@ describe('agruparPorRemate', () => {
       ],
       AHORA,
     )
-    expect(grupos.at(-1)).toMatchObject({ clave: 'subastas-cerradas' })
-    expect(ids(grupos.flatMap((g) => g.vehiculos))).toEqual(['abierta', 'china', 'vencida'])
+    expect(grupos.map((g) => g.clave)).toEqual(['subastas-abiertas', 'inventario-sin-remate'])
+    expect(ids(grupos.flatMap((g) => g.vehiculos))).toEqual(['abierta', 'china'])
+  })
+
+  it('una página de solo vencidas no tiene grupos', () => {
+    expect(agruparPorRemate([lote('vencida', 'usa', PASADO(48))], AHORA)).toEqual([])
   })
 
   it('las abiertas conservan el orden por cierre y las sin fecha van al final de su grupo', () => {
@@ -80,7 +76,7 @@ describe('agruparPorRemate', () => {
     expect(agruparPorRemate([], AHORA)).toEqual([])
   })
 
-  it('no pierde ni duplica lotes, y no muta la lista que recibe', () => {
+  it('no pierde ni duplica lotes que se muestran, y no muta la lista que recibe', () => {
     const entrada = [
       lote('1', 'usa', PASADO(1)),
       lote('2', 'oficina'),
@@ -90,13 +86,14 @@ describe('agruparPorRemate', () => {
     ]
     const copia = [...entrada]
     const grupos = agruparPorRemate(entrada, AHORA)
-    expect(ids(grupos.flatMap((g) => g.vehiculos)).sort()).toEqual(['1', '2', '3', '4', '5'])
+    // El «1» está vencido: es el único que no se muestra.
+    expect(ids(grupos.flatMap((g) => g.vehiculos)).sort()).toEqual(['2', '3', '4', '5'])
     expect(entrada).toEqual(copia)
   })
 
-  it('el cierre en este mismo instante cuenta como cerrada', () => {
+  it('el cierre en este mismo instante cuenta como cerrada: no se muestra', () => {
     const grupos = agruparPorRemate([lote('ahora', 'usa', new Date(AHORA).toISOString())], AHORA)
-    expect(grupos.map((g) => g.clave)).toEqual(['subastas-cerradas'])
+    expect(grupos).toEqual([])
   })
 })
 
@@ -111,7 +108,6 @@ describe('agruparSegunOrden', () => {
     expect(agruparSegunOrden(pagina, 'cierre', AHORA).map((g) => g.clave)).toEqual([
       'subastas-abiertas',
       'inventario-sin-remate',
-      'subastas-cerradas',
     ])
   })
 
@@ -130,7 +126,6 @@ describe('tituloGrupo', () => {
   it('da el título de cada grupo y null para la página sin agrupar', () => {
     expect(tituloGrupo('subastas-abiertas')).toBe('Subastas abiertas')
     expect(tituloGrupo('inventario-sin-remate')).toBe('Inventario sin remate')
-    expect(tituloGrupo('subastas-cerradas')).toBe('Subastas cerradas')
     expect(tituloGrupo('todos')).toBeNull()
   })
 })

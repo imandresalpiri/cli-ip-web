@@ -4,7 +4,7 @@
  *
  * El grupo de subastas abiertas lleva el cuadrado rojo de 7px que ya usan las
  * promesas del hero — bloque, nunca glifo — porque es lo que está vivo; el
- * inventario y las subastas cerradas van en `--tenue`, sin marcador
+ * inventario va en `--tenue`, sin marcador
  * (`design/arquitectura-informacion-catalogo.md`, C.1 y C.2). */
 export function EtiquetaGrupoRemate({
   titulo,

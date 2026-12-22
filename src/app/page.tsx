@@ -23,10 +23,9 @@ export default async function Home() {
     vehiculoRepositorio.conteoPorOrigen(),
   ])
   // Sin subastas abiertas, el lote en stock; sin eso tampoco, el más reciente
-  // (que puede ser una subasta cerrada o sin fecha): el hero nunca queda sin
-  // datos si hay algo publicado (`docs/DECISIONES.md`, 2026-09-01).
-  const vehiculoHero =
-    portada.destacado ?? portada.enStock ?? (await vehiculoRepositorio.masReciente())
+  // que no cerró (una subasta sin fecha): el hero nunca queda sin datos si hay
+  // algo publicado (`docs/DECISIONES.md`, 2026-09-01).
+  const vehiculoHero = portada.destacado ?? portada.enStock ?? portada.masReciente
   // La hoja presenta el lote del reloj o, sin subastas abiertas, el lote en
   // stock. Es siempre el mismo lote del hero, así que su botón de contacto usa
   // la misma acción; una subasta cerrada o sin fecha no tiene hoja en la home.

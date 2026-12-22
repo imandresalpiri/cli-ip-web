@@ -52,7 +52,7 @@ export function VistaResultados({
     : undefined
 
   // Solo con el orden por cierre (el default) la página se agrupa en
-  // subastas abiertas, inventario sin remate y subastas cerradas
+  // subastas abiertas e inventario sin remate (las cerradas no se muestran)
   // (`design/arquitectura-informacion-catalogo.md`, C.2). El reloj se lee acá:
   // `agruparSegunOrden` es pura y este árbol ya cuelga de `searchParams`.
   const grupos = agruparSegunOrden(datos, estado.orden, new Date().getTime())
