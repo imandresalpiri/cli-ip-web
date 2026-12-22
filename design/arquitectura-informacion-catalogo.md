@@ -247,7 +247,7 @@ con fecha ya salen primero. Se agrega:
   `entities/vehiculo/agrupar-por-remate.ts → agruparPorRemate(vehiculos, ahoraMs)`, en este orden:
   1. **«Subastas abiertas»** — `abierta`, por cierre; al final del grupo, las `sin-fecha`.
   2. **«Inventario sin remate»** — `stock-oficina` y `stock-china`, en el orden que trae la página.
-  3. **«Subastas cerradas»** — `cerrada`, solo si la vista las publica (ver **[DUEÑO]** abajo).
+     Una subasta `cerrada` no se muestra (`docs/DECISIONES.md`, 2026-12-22): no hay tercer grupo.
      Un grupo vacío no se muestra. Con un solo grupo en la página, no se muestra ningún encabezado
      (hoy, en producción: solo «Inventario sin remate», sin título).
 - **Con cualquier otro orden** (precio, año, km, recientes) **no se agrupa**: el orden lo eligió
@@ -263,11 +263,8 @@ con fecha ya salen primero. Se agrega:
   y el orden por precio, y duplicarían la consulta. La agrupación por página da la jerarquía de la
   home sin tocar el repositorio.
 
-**[DUEÑO / CRM] Subastas vencidas.** No pude determinar si `web.vehiculos` deja de publicar un lote
-`usa` cuando pasa su `fin_subasta_utc`. Si **no** lo hace, con el orden ascendente actual un lote
-vencido sale **primero** del catálogo. Recomendación por defecto: el sitio nunca lo pone primero —
-`agruparPorRemate` lo manda al grupo «Subastas cerradas», al final, con el texto «Cerrada» en
-`--tenue` y sin cuenta regresiva — y se le pide al CRM que la vista los excluya.
+**Subastas vencidas.** El sitio no las muestra en ningún lado: la consulta las excluye y, al
+dibujar, se descarta lo que cerró después de guardarse la lectura (`docs/DECISIONES.md`, 2026-12-22).
 
 ### C.3 Tabla
 

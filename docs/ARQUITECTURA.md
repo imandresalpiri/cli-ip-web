@@ -66,7 +66,8 @@ El catálogo cambia poco y se lee mucho: caché agresiva, revalidación por even
 | ------------------------------------ | ------------------- |
 | Legales, cómo funciona, home         | `'max'`             |
 | Guías, testimonios, FAQ              | `'days'`            |
-| Catálogo, fichas, asesores           | `'hours'`           |
+| Asesores                             | `'hours'`           |
+| Catálogo y fichas (llevan subastas)  | `'minutes'`         |
 | Acceso de cliente, botón de contacto | sin caché, dinámico |
 
 ```ts

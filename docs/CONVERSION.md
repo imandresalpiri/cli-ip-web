@@ -66,8 +66,9 @@ Son los que casi siempre se descuidan, y donde se pierde gente que ya había dec
 2. **El catálogo sin resultados.** Un filtro que no devuelve nada tiene que ofrecer la salida —
    quitar el filtro más restrictivo, o contactar a un asesor para buscar ese modelo. Nunca una
    pantalla vacía.
-3. **El 404.** Un vehículo vendido o despublicado se sigue compartiendo por WhatsApp durante meses.
-   Esa página lleva al catálogo con vehículos parecidos, no a un callejón.
+3. **El enlace viejo.** Un vehículo vendido, despublicado o de subasta cerrada se sigue compartiendo
+   por WhatsApp durante meses. Esa página dice que ya no está y ofrece vehículos disponibles y a un
+   asesor, no un callejón.
 4. **El acceso de cliente cuando todavía no hay novedades.** «Tu vehículo está en X, la próxima
    actualización llega cuando Y» vale más que una pantalla vacía que parece rota.
 
