@@ -88,7 +88,7 @@ issue con la etiqueta `cola` desde el celular, o dejando su spec (sin `id`) en `
 Los campos: `titulo` y `rama` (única entre las vivas); `depende` (separadas por espacio: `T<n>`, una tarea de esta cola, o
 `<repo>:<rama>`, un PR de esa rama integrado en ese repo; abajo; cualquier otra palabra, como un marcador sin reemplazar, no se
 publica desde la entrada y deja trabada una tarea que ya está en la cola); `conflicto` (llaves de área: dos tareas con una llave en común no
-corren a la vez; `llaves-implicitas.txt` suma a las declaradas una llave por registro compartido —una línea `<regex> <llave>`, la regex contra el título, el objetivo y las decisiones, sin distinguir mayúsculas—; una línea mal escrita se avisa y se salta, y `plan` dice qué llave retuvo a la tarea); `planificar: si` para que una sesión del nivel capaz en modo plan escriba el plan antes; `nivel` y `effort` (y
+corren a la vez; `llaves-implicitas.txt` suma a las declaradas una llave por registro compartido —una línea `<regex> <llave>`, la regex contra el título, el objetivo y las decisiones, sin distinguir mayúsculas—; una línea mal escrita se avisa y se salta, y `plan` dice qué llave retuvo a la tarea; una llave de `LLAVES_EXCLUSIVAS` en `config.env`, como `docs`, es exclusiva: la tarea que la lleva no corre junto a ninguna otra); `planificar: si` para que una sesión del nivel capaz en modo plan escriba el plan antes; `nivel` y `effort` (y
 `nivel_plan`, `effort_plan`) si no valen los de `config.env`; `permite: dependencias` para que la sesión pueda correr `pnpm update`
 y `pnpm dedupe` (abajo, «La tarea mensual de dependencias»; otra palabra deja la spec rota); `al_integrar: etiquetar <nombre>` para
 que el orquestador cree esa etiqueta al integrarse la tarea (abajo, «Al integrar»; otra acción deja la spec rota). Un `id` que no es `T<n>` (las specs de
@@ -427,6 +427,9 @@ Si el servicio no encuentra `claude`, `pnpm` o `node`, agrega sus rutas a `PATH_
 - **Lanza** una tarea cuando sus `depende` están integradas, ninguna en curso comparte su `conflicto`, hay carril libre y hay turno en
   la máquina. Primero termina lo empezado (arreglos y retomas), después lo nuevo: las `cola:urgente` y luego por número. Una que se
   retoma o se arregla también espera el área que ocupa otra; entre dos que se retoman con una llave en común pasa la de número menor.
+  Una llave de `LLAVES_EXCLUSIVAS` (en ip, `docs`: la poda y el cierre de la tanda) corre sola: la tarea que la lleva espera a que
+  ninguna otra retenga llaves (con llaves o sin ellas; no corta a las que corren) y, mientras ella las retiene, no se lanza ninguna, ni
+  una `cola:urgente`. `plan` nombra a la que la retuvo, con la llave. Vacía, sólo cuentan las llaves en común.
 - **Redacta** un pedido después de lanzar las tareas: una redacción a la vez por proyecto, con turno de la máquina pero sin carril ni
   lugar en `PARALELO`. `plan` dice en qué está cada pedido (`P<n>  pedido: …`).
 - **No lanza sin lugar**: con menos de `MIN_LIBRE_PCT` % libre (inodos o espacio) en `/tmp`, el disco del repo o el de `TMP_TAREAS`,
