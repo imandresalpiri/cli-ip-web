@@ -1,31 +1,25 @@
 # Estado
 
-**Sin subastas cerradas (2026-12-22).** Ningún vehículo con la subasta cerrada se muestra en el sitio, y un enlace viejo a una ficha
-muestra otros vehículos y a un asesor (`docs/DECISIONES.md`).
-
-**Ficha abierta desde un perfil (2026-12-21).** Los vehículos de `/a/<handle>` abren la ficha con
-`?asesor=<handle>`: dice «Te atiende {nombre}» y el botón contacta directo a esa persona. Desde
-cualquier otro lado la ficha va a la cola (`docs/DECISIONES.md`).
-
 Sitio público de El Importador de vehículos: vitrina del inventario (subasta EE. UU., China y oficina), contacto por turno
-con un asesor y acceso de solo lectura del cliente a su expediente, sobre el Supabase del CRM. Claude Code lo actualiza
-al cerrar cada tarea y `piloto-prompts` lo lee: corto y cierto, sin historia.
+con un asesor y acceso de solo lectura del cliente a su expediente, sobre el Supabase del CRM. Ningún vehículo con la subasta
+cerrada se muestra en ningún lado. Claude Code lo actualiza al cerrar cada tarea y `piloto-prompts` lo lee: corto y cierto, sin
+historia.
 
 ## Rutas
 
-| Ruta                                              | Qué hace                                                                                                                        |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                               | Hero, reloj y tablero de subastas, hoja de condición, stock, proceso, orígenes y equipo                                         |
-| `/vehiculos`                                      | Catálogo con filtros, búsqueda, orden, tres vistas, paginación y bandeja de comparación                                         |
-| `/vehiculos/[origen]/[slug]`                      | Ficha: fotos, datos técnicos, daños (EE. UU.), precio, contacto y lotes parecidos; si ya no existe, otros vehículos y un asesor |
-| `/comparar`                                       | Dos o tres lotes lado a lado (`noindex`)                                                                                        |
-| `/asesores`, `/a/[handle]`                        | Asesores, y perfil con su inventario y contacto directo                                                                         |
-| `/como-funciona`, `/preguntas`                    | El proceso, y las preguntas frecuentes que carga el CRM                                                                         |
-| `/guias`, `/guias/[slug]`                         | Guías escritas en el CRM                                                                                                        |
-| `/legales/privacidad`, `cookies`, `accesibilidad` | Las tres páginas legales publicadas                                                                                             |
-| `/mi-vehiculo` y sus rutas                        | Portal: ingreso con código y clave, cambio obligatorio de clave, expediente y documentos                                        |
-| `/api/revalidar`                                  | El CRM purga el caché por etiqueta                                                                                              |
-| `sitemap.xml`, `robots.txt`, `opengraph-image`    | SEO                                                                                                                             |
+| Ruta                                              | Qué hace                                                                                                                                                                                                                                                             |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                               | Hero, reloj y tablero de subastas, hoja de condición, stock, proceso, orígenes y equipo                                                                                                                                                                              |
+| `/vehiculos`                                      | Catálogo con filtros, búsqueda, orden, tres vistas, paginación y bandeja de comparación                                                                                                                                                                              |
+| `/vehiculos/[origen]/[slug]`                      | Ficha: fotos, datos técnicos, daños (EE. UU.), precio, contacto y lotes parecidos; si ya no existe, otros vehículos y un asesor. Con `?asesor=<handle>` (se abrió desde un perfil) dice «Te atiende {nombre}» y contacta directo a esa persona; sin él, va a la cola |
+| `/comparar`                                       | Dos o tres lotes lado a lado (`noindex`)                                                                                                                                                                                                                             |
+| `/asesores`, `/a/[handle]`                        | Asesores, y perfil con su inventario y contacto directo                                                                                                                                                                                                              |
+| `/como-funciona`, `/preguntas`                    | El proceso, y las preguntas frecuentes que carga el CRM                                                                                                                                                                                                              |
+| `/guias`, `/guias/[slug]`                         | Guías escritas en el CRM                                                                                                                                                                                                                                             |
+| `/legales/privacidad`, `cookies`, `accesibilidad` | Las tres páginas legales publicadas                                                                                                                                                                                                                                  |
+| `/mi-vehiculo` y sus rutas                        | Portal: ingreso con código y clave, cambio obligatorio de clave, expediente y documentos                                                                                                                                                                             |
+| `/api/revalidar`                                  | El CRM purga el caché por etiqueta                                                                                                                                                                                                                                   |
+| `sitemap.xml`, `robots.txt`, `opengraph-image`    | SEO                                                                                                                                                                                                                                                                  |
 
 ## Qué no existe
 

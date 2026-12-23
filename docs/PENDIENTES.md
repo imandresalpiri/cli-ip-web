@@ -1,7 +1,5 @@
 # Pendientes
 
-- El sitio corta el handle de un asesor en 40 caracteres (contacto y `?asesor=`) y la base admite 50: con uno más largo, el botón falla en su perfil y su ficha va a la cola.
-
 Una línea por cosa descubierta y no hecha. «(CRM)» es trabajo del otro repositorio, con lo que tiene
 que exponer. «(prod)» no se puede comprobar ni hacer desde acá: es de la persona.
 
@@ -38,6 +36,7 @@ que exponer. «(prod)» no se puede comprobar ni hacer desde acá: es de la pers
 
 ## Sitio
 
+- El sitio corta el handle de un asesor en 40 caracteres (contacto y `?asesor=`) y la base admite 50: con uno más largo, el botón falla en su perfil y su ficha va a la cola.
 - `calcularRangoPrecio` sin techo da «$us 0 – 0» con precios de 1 a 44 y «$us 0 – 100» de 45 a 55: choca con «nunca $0» (`src/shared/precio.ts`).
 - Los `fetch` a Supabase no tienen timeout: con el backend colgado la ruta termina en 500.
 - Un error de lectura queda cacheado como vacío en los repositorios `ajustes`, `guias`, `preguntas` y `vehiculos` (`asesores` ya lanza).
@@ -58,6 +57,8 @@ que exponer. «(prod)» no se puede comprobar ni hacer desde acá: es de la pers
 - `setup.sh` escribe un `gen:types` contra producción y su texto nombra `PENDIENTES-CRM.md`, que ya no existe.
 - `.claude/agents/auditor-superficie.md` §4 audita `supabase/migrations/publico/`, que no existe.
 - `scripts/verificar-superficie.sh` no lleva la consulta de funciones ejecutables por `anon` (`docs/SUPERFICIE-PUBLICA.md`): se corre a mano.
+- `scripts/orquestador/limite-del-plan.test.ts` (kit) cayó una vez y pasó al repetir (PR #8): espera con pausas fijas de 1 y 3 s; sin la aserción que cayó, no hay arreglo claro.
+- Comandos simples de 2 min en las sesiones de la tanda (un `sed -i` y un `python3` de T4 y T7, según el resumen): sin causa a la vista en los hooks; medir antes de tocar nada.
 
 ## CRM
 

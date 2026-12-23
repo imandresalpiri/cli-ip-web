@@ -69,9 +69,6 @@ grep -rn "SERVICE_ROLE\|service_role\|SERVICE_KEY\|CLIENT_SESSION_SECRET\|sb_sec
 # Debe devolver CERO líneas.
 ```
 
-| Entró por `/a/<handle>`¹ | ese asesor, sin vencimiento (`es_directo`) | no |
-¹ El perfil, o una ficha abierta desde él (`?asesor=<handle>`).
-
 `pnpm superficie` (`scripts/verificar-superficie.sh`) corre la 1, la 3 y la 4, y además comprueba que
 el esquema `web` no le dé privilegios por defecto a `anon`; la consulta 2 se corre a mano. Lo que lee
 la base lo corre una persona antes de cada despliegue, contra producción. En el CI (job `superficie`)
