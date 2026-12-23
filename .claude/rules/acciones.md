@@ -35,7 +35,7 @@ const Entrada = z.object({
   visitorToken: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/), // el RPC lo exige, y lanza si no cumple
   vehiculoId: z.guid().optional(), // guid, no uuid: Postgres no exige versión RFC 4122
   origen: z.enum(['usa', 'china', 'oficina']).optional(),
-  asesorHandle: z.string().min(1).max(40).optional(), // solo en /a/<handle>
+  asesorHandle: z.string().min(1).max(40).optional(), // en /a/<handle> y en la ficha con ?asesor=
 })
 ```
 
