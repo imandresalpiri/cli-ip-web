@@ -98,3 +98,12 @@ Un doc dice lo que es y qué no hacer, nunca cómo se llegó: la historia de un 
 Topes en KB, para que no vuelvan a crecer: `CLAUDE.md` 8, `DECISIONES.md` 80, `ESTADO.md` 15, `PENDIENTES.md` 25, `LECCIONES.md` 40
 y cualquier otro 20 (`LEGALES-BRIEF.md` se queda entero hasta que existan las cinco páginas legales). Al pasarse, se poda; no se
 parte en dos. Lo de antes de la poda de 2026-12 se lee en la etiqueta: `git show docs-hasta-2026-12:docs/<archivo>`.
+
+Los topes y la forma de cada doc los comprueba `scripts/guardas/docs.test.ts` (reglas y números en `scripts/guardas/docs.ts`), así que
+caen en `pnpm test`, no en el cierre de la tanda. La forma:
+
+- `DECISIONES.md`: viñetas `- **AAAA-MM-DD[, AAAA-MM-DD…] · Título.** …` bajo secciones por tema; nunca un `## ` con fecha.
+- `ESTADO.md` y `PENDIENTES.md`: sin titulares de noticia (una línea en negrita con la fecha entre paréntesis); en `PENDIENTES.md`, toda
+  viñeta bajo un `## `.
+- `LECCIONES.md`: una viñeta por trampa, sin repetidas ni líneas sueltas.
+- Cualquier doc: una fila `|…|` sólo dentro de una tabla.
