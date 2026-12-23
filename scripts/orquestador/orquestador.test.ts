@@ -91,6 +91,82 @@ describe('orquestador.sh: la cola', () => {
     expect(plan).toContain('T34  por_retomar, espera el área que ocupa T33 (relacionados)')
   })
 
+  describe('llaves exclusivas (LLAVES_EXCLUSIVAS)', () => {
+    const tarea = (id: string, estado: string, conflicto: string, extra = '') => {
+      mkdirSync(join(datos, 'cola'), { recursive: true })
+      writeFileSync(
+        join(datos, 'cola', `${id}-x.md`),
+        `---\nid: ${id}\ntitulo: x\nrama: feat/${id}\nconflicto: ${conflicto}\n${extra}---\n`,
+      )
+      mkdirSync(join(datos, 'estado', id), { recursive: true })
+      writeFileSync(join(datos, 'estado', id, 'estado'), `${estado}\n`)
+    }
+
+    it('con una exclusiva corriendo no se lanza ninguna otra, con llaves o sin ellas', () => {
+      tarea('T01', 'corriendo', 'docs')
+      tarea('T02', 'pendiente', 'contacto')
+      tarea('T03', 'pendiente', '')
+      const plan = orquestador('plan').salida
+      expect(plan).toContain('T02  espera el área que ocupa T01 (docs)')
+      expect(plan).toContain('T03  espera el área que ocupa T01 (docs)')
+    })
+
+    it('una cola:urgente sin la exclusiva igual espera a la exclusiva que corre', () => {
+      tarea('T01', 'corriendo', 'docs')
+      tarea('T02', 'pendiente', 'contacto', 'urgente: si\n')
+      expect(orquestador('plan').salida).toContain('T02  espera el área que ocupa T01 (docs)')
+    })
+
+    it('una exclusiva espera a que terminen las que corren, con llaves o sin ellas', () => {
+      tarea('T02', 'corriendo', 'contacto')
+      tarea('T03', 'corriendo', '')
+      tarea('T01', 'pendiente', 'flujo docs')
+      expect(orquestador('plan').salida).toContain('T01  espera el área que ocupa T02 (docs)')
+      writeFileSync(join(datos, 'estado', 'T02', 'estado'), 'integrada\n')
+      expect(orquestador('plan').salida).toContain('T01  espera el área que ocupa T03 (docs)')
+      writeFileSync(join(datos, 'estado', 'T03', 'estado'), 'integrada\n')
+      expect(orquestador('plan').salida).toContain('T01  LISTA para lanzar')
+    })
+
+    it('una exclusiva pendiente no frena a las demás: sólo las que retienen la frenan', () => {
+      tarea('T01', 'pendiente', 'docs')
+      tarea('T02', 'pendiente', 'contacto')
+      const plan = orquestador('plan').salida
+      expect(plan).toContain('T01  LISTA para lanzar')
+      expect(plan).toContain('T02  LISTA para lanzar')
+    })
+
+    it('dos exclusivas: la que corre frena a la otra', () => {
+      tarea('T01', 'corriendo', 'docs')
+      tarea('T02', 'pendiente', 'docs')
+      expect(orquestador('plan').salida).toContain('T02  espera el área que ocupa T01 (docs)')
+    })
+
+    it('una exclusiva por retomar espera a la otra que retiene; entre dos por retomar pasa la de antes', () => {
+      tarea('T01', 'por_retomar', 'docs')
+      tarea('T02', 'corriendo', '')
+      expect(orquestador('plan').salida).toContain(
+        'T01  por_retomar, espera el área que ocupa T02 (docs)',
+      )
+      tarea('T02', 'por_retomar', '')
+      const plan = orquestador('plan').salida
+      expect(plan).toMatch(/^T01 {2}por_retomar$/m)
+      expect(plan).toContain('T02  por_retomar, espera el área que ocupa T01 (docs)')
+    })
+
+    it('LLAVES_EXCLUSIVAS vacío: sólo cuentan las llaves en común, como antes', () => {
+      writeFileSync(join(datos, 'config.local.env'), 'LLAVES_EXCLUSIVAS=""\n')
+      tarea('T01', 'corriendo', 'docs')
+      tarea('T02', 'pendiente', 'contacto')
+      tarea('T03', 'pendiente', '')
+      tarea('T04', 'pendiente', 'docs')
+      const plan = orquestador('plan').salida
+      expect(plan).toContain('T02  LISTA para lanzar')
+      expect(plan).toContain('T03  LISTA para lanzar')
+      expect(plan).toContain('T04  espera el área que ocupa T01 (docs)')
+    })
+  })
+
   it('sin «borrador: si» la tarea queda lista para lanzar', () => {
     orquestador('nueva', 'T07', 'avisos-nuevos')
     const ruta = join(datos, 'cola', 'T07-avisos-nuevos.md')

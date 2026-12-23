@@ -3,7 +3,8 @@
 # quedó quieta tras una tanda y main salió verde de punta a punta. Reemplaza las llaves FECHA y RAMA_FECHA (AAAA-MM-DD, La Paz), SHA
 # (el main verde), CORRIDA (su corrida), DEPENDE (vacío en ip: no hay migraciones), TAREAS (las tareas de la tanda) y RESUMEN (resumen-tanda.mjs); en estos comentarios van sin
 # llaves: TAREAS y RESUMEN son de varias líneas y romperían el frontmatter. `cierre: tanda`: no cuenta como tarea de la tanda y, al
-# integrarse, la tanda siguiente cuenta desde ahí y se podan los transcriptos de ésta.
+# integrarse, la tanda siguiente cuenta desde ahí y se podan los transcriptos de ésta. `docs` es una llave exclusiva (LLAVES_EXCLUSIVAS en
+# config.env): el cierre corre solo, y ninguna otra tarea nace con los docs de antes de la poda.
 titulo: cerrar la tanda del {{FECHA}}
 rama: chore/cerrar-tanda-{{RAMA_FECHA}}
 depende: {{DEPENDE}}

@@ -252,10 +252,22 @@ llaves_de() { # id → llaves separadas por espacio
   echo "${dec# }"
 }
 
+# Una llave exclusiva (LLAVES_EXCLUSIVAS, config.env) no corre junto a ninguna otra tarea, con llaves o sin ellas: la tarea que la lleva
+# espera a que ninguna otra retenga sus llaves, y mientras ella las retiene no se lanza ninguna.
+exclusiva_de() { # llaves separadas por espacio → imprime la primera que es exclusiva, si hay
+  local k e
+  for k in $1; do
+    for e in ${LLAVES_EXCLUSIVAS:-}; do [ "$k" = "$e" ] && { echo "$k"; return 0; }; done
+  done
+  return 1
+}
+
 llave_ocupada_por() { # id [retomando] → imprime la tarea que retiene alguna llave de id, si hay
-  local id=$1 retomando=${2:-} mias otra s k despues=no
+  local id=$1 retomando=${2:-} mias otra s k despues=no ellas suya mia_excl
   mias=$(llaves_de "$id")
-  [ -n "$mias" ] || return 1
+  mia_excl=$(exclusiva_de "$mias") || mia_excl=""
+  # Sin llaves propias y sin exclusivas configuradas, nada puede retenerla.
+  [ -n "$mias" ] || [ -n "${LLAVES_EXCLUSIVAS:-}" ] || return 1
   for otra in $(ids); do
     [ "$otra" = "$id" ] && { despues=si; continue; }
     s=$(estado_de "$otra")
@@ -263,7 +275,12 @@ llave_ocupada_por() { # id [retomando] → imprime la tarea que retiene alguna l
     # Dos tareas por retomar o arreglar con una llave en común (las dos quedaron trabadas y se reintentaron): pasa primero la de
     # antes en la cola. Si cada una esperara a la otra, no correría ninguna.
     if [ -n "$retomando" ] && [ "$despues" = si ] && [[ "$s" == por_* ]]; then continue; fi
-    for k in $(llaves_de "$otra" 2>/dev/null); do
+    ellas=$(llaves_de "$otra" 2>/dev/null)
+    # Yo soy exclusiva: espero a cualquiera que retenga, tenga o no llaves.
+    if [ -n "$mia_excl" ]; then echo "$otra ($mia_excl)"; return 0; fi
+    # Ella es exclusiva: nadie corre a su lado, aunque no comparta llaves conmigo.
+    if suya=$(exclusiva_de "$ellas"); then echo "$otra ($suya)"; return 0; fi
+    for k in $ellas; do
       if [[ " $mias " == *" $k "* ]]; then echo "$otra ($k)"; return 0; fi
     done
   done
