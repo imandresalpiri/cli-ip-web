@@ -19,7 +19,7 @@ historia.
 | `/legales/privacidad`, `cookies`, `accesibilidad` | Las tres páginas legales publicadas                                                                                                                                                                                                                                  |
 | `/mi-vehiculo` y sus rutas                        | Portal: ingreso con código y clave, cambio obligatorio de clave, expediente y documentos                                                                                                                                                                             |
 | `/api/revalidar`                                  | El CRM purga el caché por etiqueta                                                                                                                                                                                                                                   |
-| `sitemap.xml`, `robots.txt`, `opengraph-image`    | SEO                                                                                                                                                                                                                                                                  |
+| `sitemap.xml`, `robots.txt`, `opengraph-image`    | SEO. `robots.txt` cierra todo a los robots de IA, y a todos las URL de filtros y comparación                                                                                                                                                                         |
 
 ## Qué no existe
 
