@@ -116,6 +116,7 @@ La historia completa está en la etiqueta `docs-hasta-2026-12` (`git show docs-h
 - **2026-09-11 · `/guias` no tiene tarjeta destacada:** `web.guias` no tiene curaduría y `orden` no la sustituye.
 - **2026-09-10 · `Organization` (layout raíz, con `taxID`) y `Person` se enlazan por `@id`,** sin anidar ni duplicar. El NIT es público en `web.ajustes`; el `COMMENT` de `tax_id` que dice «solo legales» es lo viejo. `Person` no emite `sameAs`: el formato de las redes del asesor no está confirmado.
 - **2026-10-09 · `/vehiculos` declara una sola canónica, sin query,** para toda combinación de vista, orden, página y filtros. Con páginas de aterrizaje por origen o marca se revisa.
+- **2027-01-01 · `robots.txt` cierra el sitio entero a los robots de IA, y a todos `/comparar`, `/vehiculos?` y `/a/*?`** (decisión del dueño). GPTBot fue el 99,6 % de 1,4 millones de peticiones en dos semanas, casi todas combinaciones del catálogo, y cada una consulta la base: cuesta en Vercel y Supabase. Los buscadores llegan a las fichas por el sitemap. La regla es por `?`, así un parámetro nuevo nace cerrado; `/vehiculos/…?asesor=` queda abierto. Un robot de IA nuevo se suma a `ROBOTS_DE_IA`; al que no respete el archivo se lo frena en el Firewall de Vercel, no en el código.
 
 ## Legales y medición
 

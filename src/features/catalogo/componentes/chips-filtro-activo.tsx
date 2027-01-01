@@ -131,6 +131,7 @@ export function ChipsFiltroActivo({ estado, basePath }: Props) {
         <li key={chip.id}>
           <a
             href={chip.href}
+            rel="nofollow"
             className="dato rounded-pildora flex items-center gap-1.5 border border-(--cota) px-3 py-1"
             style={{ background: '#E8F1F8' }}
           >
@@ -146,7 +147,7 @@ export function ChipsFiltroActivo({ estado, basePath }: Props) {
         </li>
       ))}
       <li>
-        <a href={hrefLimpiarTodo(estado, basePath)} className="etiqueta text-rojo">
+        <a href={hrefLimpiarTodo(estado, basePath)} rel="nofollow" className="etiqueta text-rojo">
           QUITAR TODOS
         </a>
       </li>

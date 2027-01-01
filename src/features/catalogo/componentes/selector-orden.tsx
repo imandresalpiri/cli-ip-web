@@ -39,6 +39,7 @@ export function SelectorOrden({ estado, basePath }: Props) {
             <li key={orden}>
               <a
                 href={serializar(basePath, { ...estado, orden, pagina: null })}
+                rel="nofollow"
                 aria-current={activo ? 'true' : undefined}
                 className={
                   activo

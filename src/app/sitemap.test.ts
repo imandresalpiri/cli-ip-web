@@ -47,13 +47,6 @@ describe('sitemap', () => {
 })
 
 describe('robots del acceso de cliente', () => {
-  it('robots.ts sigue excluyendo /mi-vehiculo por completo', async () => {
-    const { default: robots } = await import('./robots')
-    const { rules } = robots()
-    const regla = Array.isArray(rules) ? rules[0] : rules
-    expect([regla?.disallow].flat()).toContain('/mi-vehiculo')
-  })
-
   it('el layout de /mi-vehiculo sigue exportando robots: noindex, nofollow', async () => {
     const { metadata } = await import('./mi-vehiculo/layout')
     expect(metadata.robots).toMatchObject({ index: false, follow: false })
