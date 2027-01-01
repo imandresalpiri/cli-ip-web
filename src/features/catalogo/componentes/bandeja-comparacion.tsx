@@ -41,6 +41,7 @@ export function BandejaComparacion({ estado, basePath, vehiculos }: Props) {
               <li key={id}>
                 <a
                   href={hrefQuitar}
+                  rel="nofollow"
                   className="dato text-carbon rounded-pildora flex items-center gap-1.5 bg-papel px-3 py-1"
                 >
                   {etiqueta}
@@ -59,6 +60,7 @@ export function BandejaComparacion({ estado, basePath, vehiculos }: Props) {
         </ul>
         <a
           href={serializarComparar('/comparar', { comparar })}
+          rel="nofollow"
           className="etiqueta bg-rojo hover:bg-rojo-oscuro ml-auto flex h-10 items-center px-4 text-papel!"
         >
           Ver comparación

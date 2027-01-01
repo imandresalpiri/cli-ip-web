@@ -81,6 +81,7 @@ function EncabezadoOrdenable({
     >
       <a
         href={columna.href}
+        rel="nofollow"
         title={titulo}
         className={`hover:text-papel inline-flex min-h-6 items-center gap-1 ${alinear === 'right' ? 'flex-row-reverse' : ''}`}
       >

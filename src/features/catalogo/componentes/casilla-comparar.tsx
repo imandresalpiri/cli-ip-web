@@ -26,6 +26,7 @@ export function CasillaComparar({ id, comparar, estado, basePath, etiqueta }: Pr
   return (
     <a
       href={href}
+      rel="nofollow"
       role="checkbox"
       aria-checked={marcado}
       aria-label={`Comparar ${etiqueta}`}

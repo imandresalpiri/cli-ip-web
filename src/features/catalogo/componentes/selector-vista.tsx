@@ -81,6 +81,7 @@ export function SelectorVista({ estado, basePath }: Props) {
             // `as Route`: el href lo arma `nuqs` con la URL y los filtros, y
             // `typedRoutes` no puede verificar un string compuesto en runtime.
             href={serializar(basePath, { ...estado, vista }) as Route}
+            rel="nofollow"
             scroll={false}
             aria-current={activa ? 'true' : undefined}
             className={`flex min-h-11 flex-1 items-center justify-center gap-2 px-4 md:flex-none ${
